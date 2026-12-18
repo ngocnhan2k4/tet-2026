@@ -1,6 +1,6 @@
 {
   "name": "cho-tet-bip-bom",
-  "version": "3.0.0",
+  "version": "3.2.0",
   "private": true,
   "description": "Party game Tết chơi qua mạng LAN",
   "main": "server.js",
@@ -9,10 +9,11 @@
     "test": "node test.js"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=20.19"
   },
   "license": "ISC",
   "dependencies": {
+    "mongodb": "^7.10.1",
     "ws": "^8.23.3"
   }
 }

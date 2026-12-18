@@ -3,24 +3,22 @@
 // Mỗi test ứng với 1 dòng trong mục "Checklist logic" của DESIGN.md.
 const crypto = require('crypto');
 const G = require('./server.js');
+const { MemoryStore } = require('./lib/store');
+const WebSocket = require('ws');
 const S = G.S;
 const K = 1000; // tiền Việt: mọi con số trong test tính bằng nghìn đồng
 
 // ---------- công cụ ----------
 let pass = 0, fail = 0;
-const results = [];
-function test(id, name, fn) {
-  reset();
-  const realRandom = Math.random;
-  try { fn(); pass++; results.push(`  \x1b[32m✔\x1b[0m ${id} ${name}`); }
-  catch (e) { fail++; results.push(`  \x1b[31m✘ ${id} ${name}\n      → ${e.message}\x1b[0m`); }
-  finally { Math.random = realRandom; }
-}
+const results = [], queue = [];
+function test(id, name, fn) { queue.push({ id, name, fn }); } // chạy tuần tự ở cuối file, hỗ trợ async
+let mem = null; // kho giả thay MongoDB
+const ip = () => 'test-' + crypto.randomBytes(4).toString('hex'); // mỗi lần một IP để không dính giới hạn thử
 function eq(actual, expected, what = '') {
   if (actual !== expected) throw new Error(`${what} mong đợi ${JSON.stringify(expected)}, nhận ${JSON.stringify(actual)}`);
 }
 function ok(cond, what) { if (!cond) throw new Error(what); }
-function reset() { G.players.clear(); G.phase = 'playing'; G.tables.xidach = null; G.tables.cao = null; }
+function reset() { G.players.clear(); G.phase = 'playing'; G.tables.xidach = null; G.tables.cao = null; mem = new MemoryStore(); G.useStore(mem); }
 function mkP(name, zone) {
   const p = G.newPlayer(crypto.randomBytes(12).toString('hex'));
   p.name = name; p.msgs = [];
@@ -231,36 +229,41 @@ test('F4', 'Ông Địa: chỉ phát khi dưới 200, mỗi phút 1 lần, áo d
 });
 
 // ---------- G. Chợ mở liên tục, lưu tiền, tiền Việt ----------
-const os = require('os'), path = require('path'), fs = require('fs');
-const tmpFile = () => path.join(os.tmpdir(), `chotet-test-${process.pid}-${Math.random().toString(36).slice(2)}.json`);
-test('G1', 'Chợ mở ngay: đủ 4 bàn chạy, không cần host bắt đầu', () => {
-  G.openMarket();
-  eq(G.phase, 'playing'); ok(G.bc && G.race && G.tables.xidach && G.tables.cao, 'phải có đủ bầu cua, đua, 2 bàn bài');
-  const a = mkP('A', 'baucua'); G.bcBet(a, { face: 0, amount: 10 * K }); eq(a.money, 990 * K, 'cược được ngay');
+test('G2', 'Lưu rồi nạp lại (khởi động lại server): giữ nguyên tiền, đồ, đồ đang mặc, ngoại hình, tên hiển thị', async () => {
+  const r = await G.signup('tuan', 'matkhau1', ip()); ok(r.ok, r.error);
+  const p = G.players.get(r.user.id);
+  p.money = 1234 * K; p.owned = ['mu_than_tai', 'quat']; p.equip.hat = 'mu_than_tai'; p.look = { skin: 2, hair: 3, shirt: 4, pants: 1 }; p.name = 'Tuấn Bịp';
+  G.syncDirty(); ok(await G.flushWrites(), 'ghi xong');
+  const docs = await mem.loadPlayers(); G.players.clear();
+  for (const d of docs) { const q = G.playerFromDoc(d); G.players.set(q.id, q); }
+  const b = G.players.get(r.user.id);
+  eq(b.username, 'tuan'); eq(b.name, 'Tuấn Bịp'); eq(b.money, 1234 * K); eq(b.owned.join(), 'mu_than_tai,quat'); eq(b.equip.hat, 'mu_than_tai'); eq(b.look.hair, 3);
+  ok(docs.every((d) => !('passHash' in d)), 'không nạp mã băm mật khẩu lên RAM');
 });
-test('G2', 'Lưu rồi nạp lại: giữ nguyên tiền, đồ, đồ đang mặc, ngoại hình, tên', () => {
-  const a = mkP('Tuấn'); a.money = 1234 * K; a.owned = ['mu_than_tai', 'quat']; a.equip.hat = 'mu_than_tai'; a.look = { skin: 2, hair: 3, shirt: 4, pants: 1 };
-  G.openMarket(); const f = tmpFile(); G.saveData(f);
-  const token = a.token, id = a.id; G.players.clear();
-  eq(G.loadData(f), 1, 'số người nạp'); const b = G.players.get(token);
-  eq(b.name, 'Tuấn'); eq(b.id, id); eq(b.money, 1234 * K); eq(b.owned.join(), 'mu_than_tai,quat'); eq(b.equip.hat, 'mu_than_tai'); eq(b.look.hair, 3);
-  eq(b.ws, null, 'chưa online'); fs.unlinkSync(f);
+test('G3', 'Ghi ngay mỗi lần đổi: mua đồ thì DB cập nhật liền; không đổi gì thì không ghi', async () => {
+  const r = await G.signup('ghi_ngay', 'matkhau1', ip()); const p = G.players.get(r.user.id); at(p, 'shop');
+  G.syncDirty(); await G.flushWrites(); eq(mem.writes, 0, 'chưa đổi gì');
+  G.buy(p, 'mu_than_tai'); G.syncDirty(); await G.flushWrites();
+  eq(mem.writes, 1, 'số lần ghi'); const u = mem.users.get(p.id); eq(u.money, 500 * K); eq(u.equip.hat, 'mu_than_tai');
 });
-test('G3', 'Tắt server giữa ván: tiền đang cược được tính hoàn khi lưu', () => {
-  const a = mkP('A', 'baucua'); G.openMarket();
-  G.bcBet(a, { face: 0, amount: 100 * K }); at(a, 'race'); G.raceBet(a, { racer: 0, amount: 50 * K });
-  at(a, 'cao'); G.cdBet(a, { kind: 'cao', amount: 10 * K }); eq(a.money, 840 * K, 'sau cược'); eq(G.pendingFor(a.token), 160 * K, 'đang treo');
-  const f = tmpFile(); G.saveData(f); const token = a.token; G.players.clear(); G.loadData(f);
-  eq(G.players.get(token).money, 1000 * K, 'sau khi nạp'); fs.unlinkSync(f);
+test('G4', 'Tiền ghi vào DB luôn cộng cả tiền đang cược (server sập giữa ván = hoàn cược)', async () => {
+  const r = await G.signup('dang_cuoc', 'matkhau1', ip()); const p = G.players.get(r.user.id); at(p, 'baucua'); G.openMarket();
+  G.bcBet(p, { face: 2, amount: 100 * K }); at(p, 'cao'); G.cdBet(p, { kind: 'cao', amount: 50 * K });
+  eq(p.money, 850 * K, 'tiền trên RAM'); G.syncDirty(); await G.flushWrites();
+  eq(mem.users.get(p.id).money, 1000 * K, 'tiền trong DB khi đang treo cược');
+  G.bc.dice = [2, 2, 0]; G.bcPayout(); G.syncDirty(); await G.flushWrites();
+  eq(mem.users.get(p.id).money, (850 + 300 + 50) * K, 'sau khi bầu cua trả tiền, bàn cào vẫn treo');
 });
-test('G4', 'Ván đã trả tiền thì không hoàn thêm lần nữa khi lưu', () => {
-  const a = mkP('A', 'baucua'); G.openMarket();
-  G.bcBet(a, { face: 2, amount: 100 * K }); G.bc.dice = [2, 0, 0]; G.bcPayout();
-  eq(a.money, 1100 * K); eq(G.pendingFor(a.token), 0, 'không còn treo');
+test('G5', 'Đổi liên tục khi đang ghi dở: ghi gộp, bản mới nhất thắng, đúng thứ tự', async () => {
+  const r = await G.signup('ghi_gop', 'matkhau1', ip()); const p = G.players.get(r.user.id);
+  mem.delay = 30;
+  for (let k = 1; k <= 6; k++) { p.money = k * 100 * K; G.syncDirty(); }
+  await G.flushWrites(); eq(mem.users.get(p.id).money, 600 * K, 'bản cuối'); ok(mem.writes <= 2, `chỉ cần ghi 2 lần, đã ghi ${mem.writes}`);
 });
-test('G5', 'File lưu hỏng hoặc không có: chợ vẫn mở, không lỗi', () => {
-  eq(G.loadData(path.join(os.tmpdir(), 'khong-ton-tai-' + process.pid + '.json')), 0);
-  const f = tmpFile(); fs.writeFileSync(f, '{hỏng'); eq(G.loadData(f), 0); fs.unlinkSync(f);
+test('G5b', 'Ghi DB lỗi thì tự thử lại, không mất thay đổi', async () => {
+  const r = await G.signup('thu_lai', 'matkhau1', ip()); const p = G.players.get(r.user.id);
+  mem.failNext = 1; p.money = 777 * K; G.syncDirty();
+  ok(await G.flushWrites(5000), 'phải ghi xong trong 5 giây'); eq(mem.users.get(p.id).money, 777 * K);
 });
 test('G6', 'Tiền Việt: khởi đầu 1.000.000đ, chip 10k–500k, giá đồ chẵn nghìn, ghi gọn đúng', () => {
   eq(S.START_MONEY, 1000000); eq(S.CHIPS.join(), '10000,50000,100000,500000');
@@ -272,13 +275,70 @@ test('G7', 'BXH mọi lúc: tính cả người đã thoát, xếp theo tài s�
   const top = G.topList(10); eq(top.map((x) => x.name).join(), 'B,C,A'); eq(top[1].on, false, 'C đang offline');
 });
 
+// ---------- I. Tài khoản ----------
+test('I1', 'Đăng ký: tên sai quy tắc hoặc mật khẩu ngắn bị từ chối; viết hoa tự chuyển chữ thường', async () => {
+  for (const bad of ['ab', 'tên_có_dấu', 'co khoang', 'a'.repeat(21), '']) ok(!(await G.signup(bad, 'matkhau1', ip())).ok, `phải từ chối "${bad}"`);
+  ok(!(await G.signup('hople', '12345', ip())).ok, 'mật khẩu 5 ký tự phải bị từ chối');
+  const r = await G.signup('  TuanBip ', 'matkhau1', ip()); ok(r.ok, r.error); eq(r.user.username, 'tuanbip'); eq(G.players.get(r.user.id).money, 1000 * K);
+});
+test('I2', 'Đăng ký trùng tên (kể cả khác hoa thường) bị từ chối', async () => {
+  ok((await G.signup('trung', 'matkhau1', ip())).ok); const r = await G.signup('TRUNG', 'khac12345', ip());
+  ok(!r.ok, 'phải từ chối'); eq(r.error, 'Tên đăng nhập đã có người dùng');
+});
+test('I3', 'Đăng nhập: đúng thì có phiên; sai mật khẩu và tên không tồn tại báo cùng một câu', async () => {
+  await G.signup('dangnhap', 'matkhau1', ip());
+  const good = await G.login('DangNhap', 'matkhau1', ip()); ok(good.ok && good.session.length === 64, 'phải có phiên 64 ký tự');
+  const a = await G.login('dangnhap', 'saibet', ip()), b = await G.login('khongco', 'matkhau1', ip());
+  ok(!a.ok && !b.ok, 'phải từ chối'); eq(a.error, b.error, 'thông báo');
+});
+test('I4', 'Mật khẩu không lưu dạng thô (scrypt có salt)', async () => {
+  const r = await G.signup('baomat', 'matkhau1', ip()); const u = mem.users.get(r.user.id);
+  ok(u.passHash && u.salt && !JSON.stringify(u).includes('matkhau1'), 'không có mật khẩu thô');
+  ok(await G.verifyPassword('matkhau1', u.salt, u.passHash), 'đúng mật khẩu'); ok(!(await G.verifyPassword('matkhau2', u.salt, u.passHash)), 'sai mật khẩu');
+  const r2 = await G.signup('baomat2', 'matkhau1', ip()); ok(mem.users.get(r2.user.id).passHash !== u.passHash, 'cùng mật khẩu khác mã băm');
+});
+test('I5', 'Phiên: đúng người; phiên rác, đã đăng xuất hoặc hết hạn đều không vào được; DB chỉ lưu mã băm phiên', async () => {
+  const r = await G.signup('phien', 'matkhau1', ip());
+  eq((await G.userFromSession(r.session)).id, r.user.id, 'đúng người');
+  eq(await G.userFromSession('x'.repeat(64)), null, 'phiên rác'); eq(await G.userFromSession(undefined), null, 'không có phiên');
+  ok(!mem.sess.has(r.session), 'không lưu phiên thô');
+  const r2 = await G.login('phien', 'matkhau1', ip()); await G.logout(r2.session); eq(await G.userFromSession(r2.session), null, 'đã đăng xuất');
+  const r3 = await G.login('phien', 'matkhau1', ip()); for (const s of mem.sess.values()) s.expiresAt = new Date(Date.now() - 1000);
+  eq(await G.userFromSession(r3.session), null, 'hết hạn');
+});
+test('I6', 'Chặn dò mật khẩu: quá 10 lần thử mỗi phút từ cùng IP thì bị chặn', async () => {
+  await G.signup('domatkhau', 'matkhau1', ip()); const same = ip();
+  for (let k = 0; k < 10; k++) await G.login('domatkhau', 'sai' + k, same);
+  const r = await G.login('domatkhau', 'matkhau1', same); ok(!r.ok && /quá nhiều/.test(r.error), 'lần 11 phải bị chặn dù đúng mật khẩu');
+  ok((await G.login('domatkhau', 'matkhau1', ip())).ok, 'IP khác vẫn vào được');
+});
+test('I7', 'WebSocket: phiên đúng thì vào chợ; máy mới đá máy cũ; phiên sai bị từ chối', async () => {
+  const r = await G.signup('haimay', 'matkhau1', ip()); G.openMarket();
+  await new Promise((ok2) => G.server.listen(0, '127.0.0.1', ok2));
+  const url = `ws://127.0.0.1:${G.server.address().port}`;
+  const open = (sess) => new Promise((done) => {
+    const w = new WebSocket(url), got = []; w.got = got;
+    w.on('message', (d) => got.push(JSON.parse(d))); w.on('close', (code) => { w.closeCode = code; });
+    w.on('open', () => { w.send(JSON.stringify({ t: 'join', session: sess, name: 'Hai Máy' })); setTimeout(() => done(w), 300); });
+  });
+  try {
+    const a = await open(r.session); ok(a.got.some((m) => m.t === 'welcome'), 'máy A vào được');
+    const b = await open((await G.login('haimay', 'matkhau1', ip())).session);
+    await new Promise((x) => setTimeout(x, 200));
+    ok(b.got.some((m) => m.t === 'welcome'), 'máy B vào được'); ok(a.got.some((m) => m.t === 'kicked'), 'máy A nhận kicked'); eq(a.closeCode, 4001, 'mã đóng của máy A');
+    eq(G.players.get(r.user.id).name, 'Hai Máy', 'tên hiển thị cập nhật');
+    const c = await open('f'.repeat(64)); ok(c.got.some((m) => m.t === 'auth_fail'), 'phiên sai bị từ chối');
+    [a, b, c].forEach((w) => w.terminate());
+  } finally { await new Promise((x) => G.server.close(x)); }
+});
+
 // ---------- H. Mở rộng số người ----------
 test('H1', '12 người cùng cược bầu cua và ngồi 1 bàn xì dách vẫn tính đúng', () => {
   const ps = Array.from({ length: 12 }, (_, i) => mkP('P' + i, 'baucua'));
   bcRound(); ps.forEach((p) => G.bcBet(p, { face: 2, amount: 100 * K })); G.bc.dice = [2, 0, 0]; G.bcPayout();
   ps.forEach((p) => eq(p.money, 1100 * K, p.name));
   ps.forEach((p) => at(p, 'xidach'));
-  const tb = seatTable('xidach', ps.map((p) => [p, 100 * K, [10, 9]])); tb.dealer = [C(10), C(7)];
+  const tb = seatTable('xidach', ps.map((p) => [p, 100 * K, [10, 9]])); tb.dealer = [C(10), C(8)]; // nhà cái 18 luôn dằn (17 thì có 20% rút thêm)
   G.cdShowdown(tb, Date.now()); ps.forEach((p) => eq(p.money, 1200 * K, p.name + ' bàn bài')); // 1100 − 100 cược + 200 trả
 });
 test('H2', 'Tiền không bao giờ âm sau 300 ván ngẫu nhiên', () => {
@@ -302,8 +362,17 @@ test('H2', 'Tiền không bao giờ âm sau 300 ván ngẫu nhiên', () => {
   }
 });
 
-// ---------- kết quả ----------
-console.log('\n🧧 Test Chợ Tết Bịp Bợm\n');
-console.log(results.join('\n'));
-console.log(`\n${fail ? '\x1b[31m' : '\x1b[32m'}${pass} đạt, ${fail} lỗi\x1b[0m\n`);
-process.exit(fail ? 1 : 0);
+// ---------- chạy & kết quả ----------
+(async () => {
+  for (const t of queue) {
+    reset();
+    const realRandom = Math.random;
+    try { await t.fn(); pass++; results.push(`  \x1b[32m✔\x1b[0m ${t.id} ${t.name}`); }
+    catch (e) { fail++; results.push(`  \x1b[31m✘ ${t.id} ${t.name}\n      → ${e.message}\x1b[0m`); }
+    finally { Math.random = realRandom; }
+  }
+  console.log('\n🧧 Test Chợ Tết Bịp Bợm\n');
+  console.log(results.join('\n'));
+  console.log(`\n${fail ? '\x1b[31m' : '\x1b[32m'}${pass} đạt, ${fail} lỗi\x1b[0m\n`);
+  process.exit(fail ? 1 : 0);
+})();

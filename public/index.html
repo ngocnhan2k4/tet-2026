@@ -13,21 +13,46 @@
 <body>
 <canvas id="game"></canvas>
 
-<!-- Màn hình vào game -->
+<!-- Màn hình vào game: bước 1 tài khoản, bước 2 ngoại hình -->
 <div id="join" class="overlay">
   <div class="box joinbox">
     <h1>🧧 CHỢ TẾT BỊP BỢM 🧧</h1>
     <p class="sub">Xuân Đinh Mùi 2027 · Chợ mở cả ngày · Bầu cua · Đua con giáp · Sòng bài · Vốn khởi đầu 1.000.000đ</p>
-    <div class="joingrid">
-      <div class="preview"><canvas id="preview" width="96" height="120"></canvas></div>
-      <div class="form">
-        <label>Tên của bạn</label>
-        <input id="name" maxlength="16" placeholder="VD: Tuấn Bịp" autocomplete="off">
-        <div id="pickers"></div>
-      </div>
+    <div id="authStep">
+      <div class="tabs"><button type="button" class="tab on" data-tab="login">Đăng nhập</button><button type="button" class="tab" data-tab="signup">Đăng ký</button></div>
+      <form id="authForm" autocomplete="on" novalidate>
+        <label for="aUser">Tên đăng nhập</label>
+        <input id="aUser" name="username" maxlength="20" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="vd: tuan_bip">
+        <label for="aPass">Mật khẩu</label>
+        <input id="aPass" name="password" type="password" maxlength="100" autocomplete="current-password" placeholder="Tối thiểu 6 ký tự">
+        <div id="aPass2Wrap" class="hidden"><label for="aPass2">Nhập lại mật khẩu</label><input id="aPass2" type="password" maxlength="100" autocomplete="new-password"></div>
+        <p id="authErr" class="err" role="alert"></p>
+        <button id="authBtn" class="btn big" type="submit">ĐĂNG NHẬP ▶</button>
+        <p class="hint" id="authHint">Chưa có tài khoản? Chọn tab Đăng ký.</p>
+      </form>
     </div>
-    <button id="joinBtn" class="btn big">VÀO CHỢ ▶</button>
-    <p class="hint">WASD / phím mũi tên để đi · Enter để chat · đi tới khu vực nào thì bảng chơi khu đó hiện ra</p>
+    <div id="lookStep" class="hidden">
+      <p class="who">Tài khoản: <b id="whoUser"></b> · <a href="#" id="logoutLink">Đăng xuất</a></p>
+      <div class="joingrid">
+        <div class="preview"><canvas id="preview" width="96" height="120"></canvas></div>
+        <div class="form">
+          <label for="name">Tên hiển thị trong chợ</label>
+          <input id="name" maxlength="16" placeholder="VD: Tuấn Bịp" autocomplete="off">
+          <div id="pickers"></div>
+        </div>
+      </div>
+      <button id="joinBtn" class="btn big">VÀO CHỢ ▶</button>
+      <p class="hint">WASD / phím mũi tên để đi · Enter để chat · đi tới khu vực nào thì bảng chơi khu đó hiện ra</p>
+    </div>
+  </div>
+</div>
+
+<!-- Bị đá vì tài khoản vào ở máy khác -->
+<div id="kicked" class="overlay hidden">
+  <div class="box" style="text-align:center;max-width:460px">
+    <h2>📱 Tài khoản đã vào ở nơi khác</h2>
+    <p>Bạn vừa vào chợ bằng máy hoặc tab khác, nên phiên ở đây bị ngắt. Mỗi tài khoản chỉ có một nhân vật trong chợ.</p>
+    <button id="rejoinBtn" class="btn big">VÀO LẠI Ở ĐÂY</button>
   </div>
 </div>
 

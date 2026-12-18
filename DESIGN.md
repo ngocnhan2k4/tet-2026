@@ -1,14 +1,14 @@
 # Chợ Tết Bịp Bợm — Game Bible
 
-Cập nhật: 18/12/2026 (v3.1) · Bản online: https://claude.ai/artifact/7sFAidZjCFcNacoDkQmyPL
+Cập nhật: 18/12/2026 (v3.2) · Bản online: https://claude.ai/artifact/7sFAidZjCFcNacoDkQmyPL
 
 > File này và doc online có cùng nội dung. Mỗi lần thêm tính năng: chạy `node test.js`, rồi cập nhật cả hai.
 
 ## Hướng đi
 
-Chợ Tết Bịp Bợm là party game Tết chạy qua mạng LAN, mở bằng trình duyệt trên laptop hoặc điện thoại cầm ngang, ở cổng 3979. Từ v3.0, chợ mở liên tục: bật server là chơi, không có host, không có đồng hồ ván, không có vòng quay phạt. Tiền tính bằng đồng Việt Nam và được lưu lại kể cả khi tắt server. Game không giới hạn cứng số người; đã thử với 1–12 người.
+Chợ Tết Bịp Bợm là party game Tết nhiều người, mở bằng trình duyệt trên laptop hoặc điện thoại cầm ngang: chạy LAN ở cổng 3979 hoặc trên Render. Chợ mở liên tục: không có host, không có đồng hồ ván, không có vòng quay phạt. Mỗi người có tài khoản riêng (tên đăng nhập + mật khẩu); tiền tính bằng đồng Việt Nam và được lưu ở MongoDB ngay mỗi lần thay đổi, nên đổi máy hay server khởi động lại vẫn còn. Game không giới hạn cứng số người; đã thử với 1–12 người.
 
-Vòng chơi chính: vào chợ với 1.000.000đ → dạo chợ và cược ở các khu → sắm đồ để khoe và nhận tác dụng → cháy túi thì xin Ông Địa → leo BXH tài sản, hôm sau vào chơi tiếp với số tiền đang có.
+Vòng chơi chính: đăng ký tài khoản, nhận 1.000.000đ → dạo chợ và cược ở các khu → sắm đồ để khoe và nhận tác dụng → cháy túi thì xin Ông Địa → leo BXH tài sản, hôm sau đăng nhập (máy nào cũng được) chơi tiếp với số tiền đang có.
 
 ### Nguyên tắc giữ hướng
 
@@ -26,13 +26,15 @@ Vòng chơi chính: vào chợ với 1.000.000đ → dạo chợ và cược ở
 
 Mọi khu chơi chạy theo vòng lặp riêng trên server, liên tục từ lúc bật server. Muốn cược ở khu nào thì nhân vật phải đứng trong vùng của khu đó. Mọi số tiền tính bằng đồng Việt Nam.
 
-### Chợ mở liên tục và lưu tiền
+### Tài khoản, chợ mở liên tục và lưu tiền
 
-- Bật server là chợ mở. Ai vào cũng chơi ngay, không có sảnh chờ, host hay đồng hồ ván.
-- Người mới vào được 1.000.000đ. Người cũ vào lại thì giữ nguyên tiền, đồ, đồ đang mặc và ngoại hình.
-- Mỗi người được nhận ra qua token lưu trong trình duyệt. Đổi máy hoặc xoá dữ liệu trình duyệt thì vào như người mới.
-- Server lưu toàn bộ người chơi vào `data.json` mỗi 10 giây và lúc tắt (Ctrl+C hoặc đóng cửa sổ). Tiền đang cược ở ván chưa trả được tính hoàn lại khi lưu.
-- Muốn reset cả chợ: tắt server rồi bấm `reset.bat` (xoá `data.json`).
+- **Bắt buộc có tài khoản.** Màn đầu có hai tab Đăng nhập / Đăng ký. Xong mới tới màn chọn tên hiển thị, ngoại hình rồi vào chợ.
+- **Tên đăng nhập** 3–20 ký tự: chữ thường không dấu, số, dấu `_`, không trùng (không phân biệt hoa thường). **Mật khẩu** tối thiểu 6 ký tự. **Tên hiển thị** trong chợ tách riêng, gõ tiếng Việt có dấu được, đổi được mỗi lần vào chợ.
+- Đăng nhập xong trình duyệt nhớ 30 ngày, có nút Đăng xuất. Quên mật khẩu thì không lấy lại được, phải tạo tài khoản mới.
+- **Mỗi tài khoản một nhân vật:** vào ở máy mới thì máy cũ hiện “Tài khoản đã vào ở nơi khác” kèm nút “Vào lại ở đây”.
+- Bật server là chợ mở, các bàn chạy liên tục. Người mới được 1.000.000đ; người cũ giữ nguyên tiền, đồ, đồ đang mặc, ngoại hình.
+- **Lưu tiền:** mỗi thay đổi về tiền, đồ, tên hay ngoại hình được ghi vào MongoDB ngay. Số tiền ghi vào luôn cộng cả tiền đang cược ở ván chưa trả, nên server sập hay khởi động lại giữa ván thì coi như hoàn cược.
+- Reset cả chợ: xoá collection `players` và `sessions` trên Atlas.
 - BXH tài sản tính cả người đang offline, hiện top 10, chấm xanh là người đang trong chợ.
 
 ### Bầu Cua Bịp
@@ -120,7 +122,9 @@ Tiền tính bằng đồng Việt Nam: khởi đầu 1.000.000đ, chip 10k / 50
 | Tỉ lệ có lá trong tay áo | 60% mỗi ván, cần ít nhất 2 người trong khu | server.js `cdDeal` |  |
 | Tỉ lệ cược trường đua | 2, 3, 4, 5, 6, 8 | server.js `ODDS` | Phong độ cao nhất nhận x2 |
 | Tỉ lệ ăn ở sòng bài | Thắng thường x1; xì bàn, xì dách, ngũ linh x2; ba tiên x3 | server.js `xdCompare`, `caoCompare` |  |
-| Lưu dữ liệu | Mỗi 10 giây + lúc tắt server | server.js `saveData` | File `data.json` cạnh server.js |
+| Lưu dữ liệu | Ghi ngay mỗi lần đổi vào MongoDB | server.js `syncDirty` | Tiền ghi vào DB cộng cả tiền đang cược ở ván chưa trả |
+
+Tài khoản: tên đăng nhập 3–20 ký tự, mật khẩu tối thiểu 6 ký tự, phiên đăng nhập 30 ngày, tối đa 10 lần thử đăng nhập/đăng ký mỗi phút mỗi IP (`USERNAME_RE`, `SESSION_DAYS`, `AUTH_LIMIT` trong `server.js`).
 
 ### Thời gian mỗi giai đoạn (giây)
 
@@ -152,7 +156,7 @@ Heo đất hoà vốn sau khoảng 8 phút 20 giây online (400k ÷ 8k × 10 gi�
 
 ## Checklist logic
 
-Bản v3.0 đạt cả 61/61 ca kiểm tra (chạy 3 lần liền, kết quả ổn định). Trên Windows bấm đúp chay-test.bat. Mở cửa sổ lệnh trong thư mục game rồi chạy `node test.js` (hoặc `npm test`). Ca nào sai sẽ hiện màu đỏ kèm số mong đợi và số thực tế. Mỗi ca có mã (A1, E4…) giống hệt mã in ra khi chạy test.
+Bản v3.2 đạt cả 68/68 ca kiểm tra (chạy 25 lần liền, kết quả ổn định). Test dùng kho giả trong bộ nhớ thay MongoDB nên chạy không cần .env. Trên Windows bấm đúp chay-test.bat. Mở cửa sổ lệnh trong thư mục game rồi chạy `node test.js` (hoặc `npm test`). Ca nào sai sẽ hiện màu đỏ kèm số mong đợi và số thực tế. Mỗi ca có mã (A1, E4…) giống hệt mã in ra khi chạy test.
 
 Quy tắc: thêm hoặc sửa luật thì phải thêm hoặc sửa ca tương ứng trong `test.js` và trong bảng này. Test không xanh thì chưa giao bản mới.
 
@@ -176,30 +180,38 @@ Quy tắc: thêm hoặc sửa luật thì phải thêm hoặc sửa ca tương �
 |  | E13 | Chưa ai cược thì bàn chờ, không chia bài |
 | F. Shop và Ông Địa | F1–F3 | Mua thì trừ tiền và mặc luôn. Tài sản tính nửa giá đồ. Bán nhận nửa giá. Không mua trùng, không mua khi thiếu tiền |
 |  | F4 | Ông Địa chỉ phát khi dưới 200k, mỗi phút 1 lần, mặc Áo dài đỏ được x2 |
-| G. Chợ mở liên tục và lưu tiền | G1 | Chợ mở ngay với đủ 4 bàn, cược được liền, không cần ai bắt đầu |
-|  | G2 | Lưu rồi nạp lại giữ nguyên tiền, đồ, đồ đang mặc, ngoại hình, tên, id |
-|  | G3–G4 | Tắt server giữa ván thì tiền đang cược được hoàn khi lưu. Ván đã trả tiền thì không hoàn thêm |
-|  | G5 | File lưu hỏng hoặc không có thì chợ vẫn mở, không lỗi |
+| G. Chợ mở liên tục và lưu MongoDB | G1 | Chợ mở ngay với đủ 4 bàn, cược được liền, không cần ai bắt đầu |
+|  | G2 | Lưu rồi nạp lại (khởi động lại server) giữ nguyên tiền, đồ, đồ đang mặc, ngoại hình, tên hiển thị; không nạp mã băm mật khẩu lên RAM |
+|  | G3 | Ghi ngay mỗi lần đổi; không đổi gì thì không ghi |
+|  | G4 | Tiền ghi vào DB cộng cả tiền đang cược; ván đã trả tiền thì không cộng nữa |
+|  | G5, G5b | Đổi liên tục khi đang ghi dở thì ghi gộp, bản mới nhất thắng. Ghi lỗi thì tự thử lại, không mất thay đổi |
 |  | G6 | Tiền Việt: khởi đầu 1.000.000đ, chip 10k–500k, giá đồ chẵn nghìn, ghi gọn đúng (1,25tr, 500k, 12,5k) |
 |  | G7 | BXH tính cả người đã thoát, xếp theo tài sản |
 | H. Mở rộng số người | H1 | 12 người cùng cược bầu cua và ngồi chung 1 bàn xì dách vẫn được trả tiền đúng |
 |  | H2 | 8 người chơi loạn 300 ván ngẫu nhiên mà tiền không bao giờ âm hoặc bị lỗi số |
+| I. Tài khoản | I1–I2 | Đăng ký: tên sai quy tắc, mật khẩu ngắn, tên trùng (kể cả khác hoa thường) bị từ chối; viết hoa tự chuyển chữ thường |
+|  | I3 | Đăng nhập đúng thì có phiên; sai mật khẩu và tên không tồn tại báo cùng một câu |
+|  | I4 | Mật khẩu không lưu dạng thô (scrypt có salt), cùng mật khẩu ra mã băm khác nhau |
+|  | I5 | Phiên rác, đã đăng xuất, hết hạn đều bị từ chối; DB chỉ lưu mã băm của phiên |
+|  | I6 | Quá 10 lần thử mỗi phút từ cùng IP thì bị chặn, IP khác vẫn vào được |
+|  | I7 | Qua WebSocket thật: phiên đúng thì vào chợ, máy mới đá máy cũ (mã đóng 4001), phiên sai bị từ chối |
 
 ### Kiểm tra tay trước mỗi buổi chơi
 
 Các việc này test tự động không kiểm tra được:
 
-- [ ] Mở 2 tab, đi lại thấy nhau, chat hiện bong bóng
+- [ ] Mở 2 trình duyệt, đăng ký 2 tài khoản, đi lại thấy nhau, chat hiện bong bóng
+- [ ] Đăng nhập cùng tài khoản ở máy thứ hai thì máy đầu hiện “Tài khoản đã vào ở nơi khác”
 - [ ] Bảng chơi hiện đúng khi bước vào từng khu (laptop tự mở, điện thoại hiện nút nổi) và không che mất bàn
 - [ ] Máy khác trong cùng wifi vào được địa chỉ IP:3979
-- [ ] Tắt server (Ctrl+C hoặc đóng cửa sổ), bật lại, vào lại vẫn còn tiền và đồ; cửa sổ server hiện dòng “Đã nạp … người chơi”
-- [ ] Điện thoại thật (cả Android và iPhone): cầm dọc thì thấy màn “Xoay ngang”, cầm ngang thì joystick đi được, nút nổi mở/đóng bảng được, chat gửi được
+- [ ] Cược xong tắt server ngay, bật lại, đăng nhập vẫn còn tiền (được hoàn cược nếu ván chưa trả); trên Atlas thấy collection players cập nhật
+- [ ] Điện thoại thật (cả Android và iPhone): màn đăng nhập dùng được khi cầm dọc, vào chợ thì yêu cầu xoay ngang, joystick đi được, nút nổi mở/đóng bảng được
 - [ ] Laptop vẫn đi bằng WASD, không hiện joystick
 - [ ] Ngày đêm: mở link kèm `?time=21:30` thấy chợ tối và đèn lồng sáng; `?time=giaothua` thấy đếm ngược rồi pháo hoa
 
 ## Kỹ thuật
 
-Game gồm một server Node.js (`server.js`) và một client chạy trên trình duyệt (`public/`), nói chuyện với nhau qua WebSocket ở cổng 3979. Thư viện ngoài duy nhất là `ws`, đã nằm sẵn trong `node_modules` nên không cần `npm install`.
+Game gồm một server Node.js (`server.js`, cần Node 20.19 trở lên) và một client chạy trên trình duyệt (`public/`), nói chuyện qua WebSocket; đăng ký/đăng nhập đi qua HTTP. Dữ liệu nằm ở MongoDB (Atlas), cấu hình bằng `.env` (`MONGODB_URI`, `MONGODB_DB`). Hai thư viện ngoài là `ws` và `mongodb`, khoá phiên bản bằng `package-lock.json`, cài bằng `npm ci`.
 
 Server giữ mọi thứ dính tới tiền, trình duyệt chỉ vẽ và gửi lệnh:
 
@@ -212,35 +224,40 @@ Server giữ mọi thứ dính tới tiền, trình duyệt chỉ vẽ và gửi
                ▲                                       ▲                 ▲
                └──────── public/shared.js ─────────────┘     test.js ────┘ (require)
                     (số liệu, khu, đồ, hằng số chung)
-                                       server.js ──▶ data.json (lưu mỗi 10 giây + lúc tắt)
+                                       server.js ──▶ MongoDB Atlas (players, sessions; ghi ngay mỗi lần đổi)
 ```
 
-Muốn biết tiền ai tăng hay giảm, chỉ cần đọc `server.js`. Client không tự tính tiền.
+Muốn biết tiền ai tăng hay giảm, chỉ cần đọc `server.js`. Client không tự tính tiền. Ngoài sơ đồ trên, server còn nối tới MongoDB qua `lib/store.js`: lúc khởi động nạp toàn bộ người chơi lên RAM, sau đó mỗi thay đổi được ghi ngay theo hàng đợi riêng từng người (`syncDirty` chạy sau mỗi message và mỗi nhịp 50 ms, chỉ ghi người có dữ liệu khác bản đã ghi).
 
 ### Các file
 
 | File | Vai trò |
 | --- | --- |
-| `server.js` | HTTP + WebSocket, logic 4 khu chơi, shop, Ông Địa, lưu/nạp `data.json`. Chỉ mở cổng và tự lưu khi chạy trực tiếp; khi `test.js` gọi tới thì chỉ xuất hàm ra |
-| `data.json` | Tiền, đồ, ngoại hình của mọi người chơi. Tự tạo khi chạy server, xoá đi là reset chợ |
+| `server.js` | HTTP + WebSocket, API đăng ký/đăng nhập, logic 4 khu chơi, shop, Ông Địa, ghi MongoDB. Chỉ kết nối DB và mở cổng khi chạy trực tiếp; khi `test.js` gọi tới thì chỉ xuất hàm ra |
+| `lib/store.js` | Lớp lưu trữ: `MongoStore` (collection `players`, `sessions`) và `MemoryStore` (kho giả cho test), cùng giao diện |
+| `.env.example` | Mẫu cấu hình. Copy thành `.env` rồi điền `MONGODB_URI`; `.env` nằm trong `.gitignore` |
 | `public/shared.js` | Hằng số dùng chung: bản đồ, vùng các khu, mặt bầu cua, con giáp, đồ, giá (đồng), màu nhân vật, hàm ghi tiền `S.fmt` / `S.short` |
-| `public/game.js` | Vẽ pixel art bằng canvas, di chuyển (WASD hoặc joystick) và va chạm, nhận biết điện thoại (`IS_MOBILE`), nút nổi, HUD, các bảng chơi, ngày đêm (`drawSky`), pháo hoa giao thừa (`drawCelebration`) |
-| `public/index.html`, `style.css` | Khung trang và giao diện. Phần cho điện thoại nằm dưới các quy tắc `body.mobile` ở cuối `style.css` |
-| `test.js` | 61 ca kiểm tra logic, xem mục Checklist logic |
-| `start.bat`, `chay-test.bat`, `reset.bat` | Chạy server, chạy test, reset chợ trên Windows. Cùng thư mục còn có render.yaml (deploy lên Render) và .gitattributes (code dùng LF, file .bat dùng CRLF) |
+| `public/game.js` | Màn đăng nhập/đăng ký, vẽ pixel art bằng canvas, di chuyển (WASD hoặc joystick), nút nổi, HUD, các bảng chơi, ngày đêm (`drawSky`), pháo hoa giao thừa (`drawCelebration`) |
+| `public/index.html`, `style.css` | Khung trang và giao diện. Phần cho điện thoại nằm dưới các quy tắc `body.mobile` |
+| `test.js` | 68 ca kiểm tra, xem mục Checklist logic |
+| `start.bat`, `chay-test.bat` | Chạy server (kiểm tra `.env`, tự `npm ci` lần đầu), chạy test trên Windows |
+| `render.yaml`, `.gitattributes` | Deploy lên Render; cố định kiểu xuống dòng (code LF, `.bat` CRLF) |
 
 ### Message giữa client và server
 
 | Chiều | Message | Ý nghĩa |
 | --- | --- | --- |
-| Client → server | `join` | Vào chợ với tên, ngoại hình và token (để vào lại vẫn giữ tiền đã lưu) |
+| HTTP POST | `/api/signup`, `/api/login` | Gửi `{username, password}`, nhận `{ok, session, user}` hoặc `{ok:false, error}` |
+| HTTP POST | `/api/logout` | Gửi `{session}`, xoá phiên |
+| Client → server | `join` | Vào chợ với `session`, tên hiển thị và ngoại hình |
 | Client → server | `pos`, `chat` | Vị trí và hướng nhìn (15 lần/giây), câu chat |
 | Client → server | `bc_bet`, `bc_undo`, `bc_cheat`, `bc_accuse` | Bầu cua |
 | Client → server | `race_bet`, `race_undo`, `race_item` | Trường đua |
 | Client → server | `cd_bet`, `cd_undo`, `cd_hit`, `cd_stand`, `cd_swap`, `cd_peek`, `cd_accuse` | Sòng bài, kèm `kind`: `xidach` hoặc `cao` |
 | Client → server | `buy`, `sell`, `equip`, `beg` | Shop và Ông Địa |
-| Server → client | `welcome` | Id, token và vị trí của người chơi |
-| Server → client | `state` | 15 lần/giây. Phần `s` chung cho cả chợ (người đang online, `top` 10 BXH mọi lúc, các bàn), phần `me` riêng từng người (tiền, bài trên tay, lá trong tay áo, lá đã nhìn trộm) |
+| Server → client | `welcome` | Id, tên đăng nhập và vị trí của người chơi |
+| Server → client | `auth_fail`, `kicked`, `error` | Phiên sai/hết hạn; tài khoản vừa vào ở máy khác (kèm đóng kết nối mã 4001); lỗi máy chủ |
+| Server → client | `state` | 15 lần/giây. Phần `s` chung cho cả chợ (người đang online, `top` 10 BXH mọi lúc, các bàn), phần `me` riêng từng người |
 | Server → client | `toast` | Thông báo, loại `win`, `lose`, `secret`, `big` |
 
 Bài của người khác và lá úp của nhà cái chỉ được gửi đi khi lật bài, nên mở công cụ lập trình của trình duyệt cũng không soi được.
@@ -250,10 +267,11 @@ Bài của người khác và lá úp của nhà cái chỉ được gửi đi k
 Repo có sẵn `render.yaml` (Blueprint): web service Node, gói Free, region Singapore, build `npm ci --omit=dev`, chạy `node server.js`, health check `/healthz`, tự deploy mỗi lần push lên `main`. Cách tạo: Render Dashboard → New → Blueprint → chọn repo → Apply.
 
 - Server tự đọc cổng từ biến `PORT` mà Render cấp, client tự dùng `wss://` khi trang chạy HTTPS.
-- Khi Render tắt hoặc deploy lại, server nhận tín hiệu `SIGTERM` và vẫn lưu `data.json` như bình thường.
-- **Giới hạn gói Free:** 15 phút không có truy cập thì server ngủ, người vào đầu tiên sau đó chờ khoảng 1 phút. Ổ đĩa của gói Free là tạm thời, nên ngủ dậy, restart hay deploy lại đều làm mất `data.json` và tiền cả chợ về 1.000.000đ.
-- Muốn giữ tiền trên Render: gói Starter gắn ổ đĩa rồi đặt `DATA_FILE` vào đường dẫn trên ổ đĩa (khoảng 7,25 USD/tháng), hoặc chuyển phần lưu sang một Postgres miễn phí bên ngoài. Postgres free của chính Render hết hạn sau 30 ngày nên không hợp.
-- Chưa có mật khẩu phòng: ai có link là vào được.
+- `MONGODB_URI` khai báo trong `render.yaml` với `sync: false`: giá trị điền trên dashboard (dịch vụ → Environment), không nằm trong repo. `MONGODB_DB` = `chotet`.
+- Atlas cần cho phép IP `0.0.0.0/0` vì Render gói Free không có IP cố định.
+- Thiếu `MONGODB_URI` hoặc không kết nối được thì server báo lỗi và dừng, Render sẽ hiện deploy thất bại kèm log.
+- Khi Render tắt hoặc deploy lại, server nhận `SIGTERM`, ghi nốt hàng đợi vào MongoDB (tối đa 5 giây) rồi thoát.
+- Gói Free vẫn ngủ sau 15 phút không ai vào (lần vào đầu chờ khoảng 1 phút), nhưng **tiền không còn mất** vì đã lưu ở MongoDB.
 
 ### Thêm một khu chơi mới
 
@@ -273,22 +291,23 @@ Game chưa đặt giới hạn số người, và test H1, H2 đã chạy đúng
 - **Lượng dữ liệu `state`:** tăng theo số người × 15 lần/giây. Với 20 người vẫn ổn trong mạng LAN, xa hơn nữa thì chỉ gửi phần thay đổi.
 - **Cân bằng:** đông người thì tỉ lệ có bịp (75% / 60%) và tiền đền khi bị tố (300) có thể phải chỉnh, để kẻ bịp không bị cả chục người tố một lúc.
 
-Tiền được lưu trong một file JSON, ghi lại toàn bộ mỗi 10 giây. Với vài trăm người chơi vẫn nhẹ; xa hơn nữa thì chuyển sang SQLite.
+Dữ liệu nằm ở MongoDB nên đông người không còn vấn đề ghi file. Server vẫn giữ toàn bộ người chơi trên RAM và chỉ chạy được 1 bản (không tăng số instance trên Render), vì trạng thái các bàn không chia sẻ giữa nhiều server.
 
 ## Nhật ký, backlog và phản hồi
 
-Bản đang chạy là v3.1 (18/12/2026), deploy được lên Render gói Free: chợ mở liên tục, tiền Việt được lưu qua các lần tắt server, ngày đêm theo giờ thật, chơi được trên laptop và điện thoại màn ngang, 61 ca test, chưa có buổi chơi thật nào.
+Bản đang chạy là v3.2 (18/12/2026): có tài khoản đăng ký/đăng nhập, tiền lưu ở MongoDB Atlas ngay mỗi lần đổi, deploy trên Render gói Free, chợ mở liên tục, ngày đêm theo giờ thật, chơi được trên laptop và điện thoại màn ngang, 68 ca test. Phần kết nối Atlas thật chưa được chạy thử (môi trường phát triển không tải được MongoDB), chưa có buổi chơi thật nào.
 
 ### Nhật ký phiên bản
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
-| 18/12/2026 | v3.1 | Deploy lên Render: thêm `render.yaml` (Free, Singapore, health check `/healthz`, tự deploy khi push `main`), server có đường dẫn `/healthz` và báo giới hạn gói Free khi chạy trên Render. Thêm `.gitattributes`. Repo chuyển sang GitHub `ngocnhan2k4/tet-2026`, bỏ `node_modules` khỏi repo, khoá phiên bản bằng `package-lock.json`, `start.bat` tự chạy `npm ci` lần đầu |
-| 18/12/2026 | v3.0 | Chợ mở liên tục: bỏ host, sảnh chờ, đồng hồ ván và vòng quay phạt. Lưu tiền vào `data.json` (mỗi 10 giây + lúc tắt, hoàn cược đang treo), thêm `reset.bat`. BXH mọi lúc top 10. Tiền Việt (nhân 1.000, ghi gọn 500k / 1,25tr). Ngày đêm theo giờ thật với đèn lồng, đôm đóm, pháo hoa giao thừa. Điện thoại: bảng không tự mở nữa, thay bằng nút nổi bấm mới mở, có nút ✕. Test viết lại nhóm G (61 ca) |
-| 18/12/2026 | v2.2 | Chơi được trên điện thoại màn ngang (Android và iPhone): joystick ảo, nút chat, nút BXH, bảng chơi bên phải gọn lại, màn “Xoay ngang” khi cầm dọc, Android tự vào toàn màn hình. Giao diện laptop không đổi |
-| 18/12/2026 | v2.1 | Thêm tài liệu Game Bible, file DESIGN.md và bộ test `test.js` (57 ca). `server.js` chỉ mở cổng khi chạy trực tiếp, để test gọi thẳng được logic |
-| 18/12/2026 | v2.0 | Thêm Sòng Bài Tết: Xì Dách luật Việt (nhà cái úp 2 lá) và Cào 3 Lá, đấu với nhà cái máy. Có lá trong tay áo, nhìn trộm và tố bịp. Kính râm dùng được ở sòng bài. Bảng chơi tự chuyển sang trái khi đứng ở nửa phải màn hình |
-| 18/12/2026 | v1.0 | Bản đầu: chợ Tết pixel art đi lại bằng WASD, chat, Bầu Cua Bịp, Đua Con Giáp, Shop Đồ Tết, Ông Địa, vòng quay phạt, chạy LAN ở cổng 3979 |
+| 18/12/2026 | v3.2 | Tài khoản: đăng ký/đăng nhập bằng tên + mật khẩu (scrypt), phiên 30 ngày, tối đa 10 lần thử/phút/IP, máy mới đá máy cũ, tên hiển thị tách riêng. Lưu trữ chuyển sang MongoDB (`players`, `sessions`), bắt buộc có `MONGODB_URI`, ghi ngay mỗi lần đổi theo hàng đợi từng người, tiền ghi vào cộng cả tiền đang cược. Bỏ `data.json` và `reset.bat`. Thêm `lib/store.js`, `.env.example`, thư viện `mongodb` 7. Test lên 68 ca (thêm nhóm I, viết lại nhóm G, sửa H1 chập chờn) |
+| 18/12/2026 | v3.1 | Deploy lên Render: thêm `render.yaml` (Free, Singapore, health check `/healthz`, tự deploy khi push `main`), server có đường dẫn `/healthz`. Thêm `.gitattributes`. Repo chuyển sang GitHub `ngocnhan2k4/tet-2026`, bỏ `node_modules` khỏi repo, khoá phiên bản bằng `package-lock.json`, `start.bat` tự chạy `npm ci` lần đầu |
+| 18/12/2026 | v3.0 | Chợ mở liên tục: bỏ host, sảnh chờ, đồng hồ ván và vòng quay phạt. Lưu tiền vào `data.json`. BXH mọi lúc top 10. Tiền Việt (nhân 1.000, ghi gọn 500k / 1,25tr). Ngày đêm theo giờ thật với đèn lồng, đôm đóm, pháo hoa giao thừa. Điện thoại: nút nổi bấm mới mở bảng |
+| 18/12/2026 | v2.2 | Chơi được trên điện thoại màn ngang (Android và iPhone): joystick ảo, nút chat, nút BXH, màn “Xoay ngang” khi cầm dọc |
+| 18/12/2026 | v2.1 | Thêm tài liệu Game Bible, file DESIGN.md và bộ test `test.js` (57 ca) |
+| 18/12/2026 | v2.0 | Thêm Sòng Bài Tết: Xì Dách luật Việt (nhà cái úp 2 lá) và Cào 3 Lá, có lá trong tay áo, nhìn trộm và tố bịp |
+| 18/12/2026 | v1.0 | Bản đầu: chợ Tết pixel art, chat, Bầu Cua Bịp, Đua Con Giáp, Shop Đồ Tết, Ông Địa, vòng quay phạt, chạy LAN ở cổng 3979 |
 
 ### Backlog
 
@@ -300,12 +319,13 @@ Làm theo quy trình phỏng vấn → “chốt” → làm, và làm từ từ
 | Khu Bốc thăm lì xì: có bao trúng to, có bao toàn tiền âm phủ |  |
 | Oẳn tù tì cược tay đôi giữa 2 người đứng gần nhau |  |
 | Tương tác giữa người chơi: ném pháo vào người khác, cho vay có lãi, cướp đồ |  |
-| Danh hiệu theo BXH (Đại gia chợ Tết, Con nợ Ông Địa…) | Tiền đã được lưu lâu dài từ v3.0 |
-| Lưu tiền trên Render: gói Starter + ổ đĩa, hoặc Postgres miễn phí bên ngoài (Neon, Supabase). Hiện hạng của mình khi không nằm trong top 10 |  |
-| Mật khẩu phòng cho bản trên Render | Hiện ai có link Render là vào được. Làm sau khi thử xong bản Free |
+| Danh hiệu theo BXH (Đại gia chợ Tết, Con nợ Ông Địa…) |  |
+| Hiện hạng của mình khi không nằm trong top 10 |  |
+| Đổi mật khẩu trong game; công cụ admin đặt lại mật khẩu, khoá tài khoản | Hiện quên mật khẩu là mất tài khoản |
+| Lịch sử giao dịch (thắng/thua/mua/bán) để tra lại khi có tranh cãi | Đã bàn khi chọn MongoDB, chưa làm |
 | Câu chat nhanh bấm một chạm cho điện thoại |  |
 | Mở rộng trên 6 người: bàn bài 2 hàng ghế | Xem ghi chú ở mục Kỹ thuật |
-| Cân bằng lại số liệu sau buổi chơi đầu, đặc biệt heo đất khi chợ mở lâu | Chờ phản hồi của ae |
+| Cân bằng lại số liệu sau buổi chơi đầu, đặc biệt heo đất khi tiền giữ lâu dài | Chờ phản hồi của ae |
 
 ### Phản hồi sau mỗi buổi chơi
 

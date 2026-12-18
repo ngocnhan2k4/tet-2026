@@ -5,7 +5,7 @@ services:
   - type: web
     name: chotet
     runtime: node
-    plan: free            # gói Free: ngủ sau 15 phút không ai vào, data.json mất khi ngủ dậy
+    plan: free            # gói Free: ngủ sau 15 phút không ai vào (tiền vẫn còn vì lưu ở MongoDB)
     region: singapore     # gần Việt Nam nhất; không đổi được sau khi tạo
     branch: main
     buildCommand: npm ci --omit=dev
@@ -15,3 +15,7 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "22"
+      - key: MONGODB_URI   # điền trên dashboard: dịch vụ → Environment (không ghi giá trị vào file này)
+        sync: false
+      - key: MONGODB_DB
+        value: chotet

@@ -211,3 +211,13 @@ body.mobile #side h3 { padding-right: 40px; }
 #board .row.off { opacity: .6; }
 #board .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #3fbf5f; margin-left: 4px; vertical-align: middle; }
 body.mobile #side .phaseline { padding-right: 42px; }
+
+/* ================= v3.2: đăng nhập / đăng ký ================= */
+.tabs { display: flex; gap: 0; margin: 4px auto 6px; max-width: 420px; border: 3px solid #3a0508; }
+.tab { flex: 1; background: #5a080c; color: #ffcf9e; border: 0; padding: 10px; font: 800 15px "Segoe UI", sans-serif; cursor: pointer; }
+.tab.on { background: #f5c542; color: #3a0508; }
+#authForm { max-width: 420px; margin: 0 auto; }
+.err { color: #ffb3b3; background: rgba(0,0,0,.25); min-height: 0; margin: 6px 0 0; padding: 0; font-size: 14px; font-weight: 700; }
+.err:not(:empty) { padding: 6px 10px; border-left: 3px solid #e63946; }
+.who { text-align: center; margin: 0 0 10px; font-size: 14px; }
+.who a, #me a { color: #ffd75e; }

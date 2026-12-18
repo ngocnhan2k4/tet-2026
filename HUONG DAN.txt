@@ -1,16 +1,27 @@
-CHỢ TẾT BỊP BỢM v3.0 - game LAN cổng 3979
+CHỢ TẾT BỊP BỢM v3.2 - game nhiều người, có tài khoản, lưu tiền ở MongoDB
 
-0. Cần cài Node.js 18 trở lên. Lần đầu bấm start.bat sẽ tự cài thư viện (npm ci), cần có mạng.
-1. Bấm đúp start.bat. Cửa sổ đen hiện địa chỉ, ví dụ: Ae vào: http://192.168.1.5:3979
+=== CHUẨN BỊ (một lần) ===
+1. Cài Node.js 20.19 trở lên.
+2. MongoDB Atlas:
+   - Database → Connect → Drivers → copy chuỗi kết nối mongodb+srv://...
+   - Security → Network Access → Add IP Address → "Allow access from anywhere" (0.0.0.0/0).
+     Cần bước này vì Render gói Free không có IP cố định.
+3. Copy file .env.example thành .env rồi điền MONGODB_URI (và MONGODB_DB nếu muốn tên khác "chotet").
+   File .env chứa mật khẩu database, KHÔNG commit lên GitHub (.gitignore đã chặn).
+
+=== CHẠY Ở MÁY (LAN, cổng 3979) ===
+1. Bấm đúp start.bat. Lần đầu sẽ tự cài thư viện (npm ci), cần có mạng.
+   Thiếu .env hoặc không kết nối được MongoDB thì server báo lỗi và dừng.
+2. Cửa sổ đen hiện địa chỉ, ví dụ: Ae vào: http://192.168.1.5:3979
    Lần đầu Windows hỏi tường lửa: tích "Private networks" rồi bấm Allow.
-2. Máy bạn mở http://localhost:3979, ae cùng wifi/LAN mở địa chỉ IP ở trên.
-   Điện thoại: cầm ngang, kéo joystick góc trái để đi, tới khu nào bấm nút nổi góc phải để chơi.
-3. Chợ mở liên tục, vào là chơi. Ai mới vào được 1.000.000đ.
-4. Tiền và đồ của mọi người được lưu vào data.json (mỗi 10 giây và lúc tắt server).
-   Tắt server: đóng cửa sổ đen hoặc Ctrl+C. Hôm sau bật lại vẫn còn tiền.
-5. Reset cả chợ: tắt server rồi bấm reset.bat.
-6. Kiểm tra logic game: bấm chay-test.bat (hoặc npm test).
-7. Dev: npm ci rồi npm start. Tài liệu thiết kế ở DESIGN.md.
+3. Mọi người mở link → Đăng ký tài khoản (tên 3–20 ký tự: chữ thường không dấu, số, dấu _; mật khẩu ≥ 6 ký tự)
+   → chọn tên hiển thị và ngoại hình → Vào chợ. Ai mới được 1.000.000đ.
+4. Trình duyệt nhớ đăng nhập 30 ngày. Vào cùng tài khoản ở máy khác thì máy cũ bị ngắt.
+   Quên mật khẩu là không lấy lại được, phải tạo tài khoản mới.
+5. Điện thoại: cầm ngang, kéo joystick góc trái để đi, tới khu nào bấm nút nổi góc phải để chơi.
+6. Tắt server: đóng cửa sổ đen hoặc Ctrl+C. Tiền được ghi vào MongoDB ngay mỗi lần thay đổi.
+7. Reset cả chợ: xoá collection "players" (và "sessions") trong database trên Atlas.
+8. Kiểm tra logic: bấm chay-test.bat (hoặc npm test). Test không cần MongoDB.
 
 Thử giờ khác trong ngày: thêm ?time=21:30 vào cuối link. Thử giao thừa: ?time=giaothua
 
@@ -19,11 +30,12 @@ Không vào được từ máy khác? -> Kiểm tra cùng mạng wifi, và tư�
 
 === CHẠY TRÊN RENDER (internet, gói Free) ===
 1. Push repo lên GitHub (nhánh main).
-2. Vào https://dashboard.render.com → New → Blueprint → chọn repo tet-2026 → Apply.
-   Render đọc file render.yaml: Node, gói Free, region Singapore, health check /healthz.
-3. Đợi build xong (~2 phút) là có link https://chotet.onrender.com (tên có thể khác nếu bị trùng).
-4. Mỗi lần push lên main, Render tự deploy lại.
+2. Lần đầu: Render Dashboard → New → Blueprint → chọn repo tet-2026 → Apply.
+   Render đọc render.yaml: Node, gói Free, region Singapore, health check /healthz.
+3. Vào dịch vụ "chotet" → Environment → điền MONGODB_URI (giống trong .env) → Save. Render tự deploy lại.
+4. Có link https://chotet.onrender.com (tên có thể khác nếu bị trùng). Mỗi lần push lên main, Render tự deploy.
 Giới hạn gói Free:
 - 15 phút không ai vào thì server ngủ; người vào đầu tiên sau đó chờ khoảng 1 phút.
-- Ngủ dậy, restart hoặc deploy lại thì data.json mất: tiền cả chợ về 1.000.000đ.
-- Ai có link là vào được, chỉ gửi link cho ae.
+- Tiền không mất khi server ngủ hay deploy lại, vì đã lưu ở MongoDB.
+
+Dev: npm ci → tạo .env → npm start. Tài liệu thiết kế ở DESIGN.md.

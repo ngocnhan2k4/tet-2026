@@ -295,7 +295,7 @@ let SCALE = 4;
 const IS_MOBILE = /[?&]mobile=1/.test(location.search) ||
   (matchMedia('(pointer: coarse)').matches && !matchMedia('(pointer: fine)').matches);
 document.body.classList.toggle('mobile', IS_MOBILE);
-if (IS_MOBILE) { const h = document.querySelector('#join .hint'); if (h) h.textContent = 'Cầm ngang điện thoại · kéo joystick góc trái để đi · bấm 💬 để chat · đi tới khu nào thì bảng chơi khu đó hiện ra'; }
+if (IS_MOBILE) { const h = document.querySelector('#lookStep .hint'); if (h) h.textContent = 'Cầm ngang điện thoại · kéo joystick góc trái để đi · bấm 💬 để chat · đi tới khu nào thì bảng chơi khu đó hiện ra'; }
 function resize() {
   cv.width = innerWidth; cv.height = innerHeight;
   SCALE = IS_MOBILE
@@ -308,7 +308,9 @@ function resize() {
 }
 addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 200)); resize();
 
-let ws = null, joined = false, myId = null, everWelcomed = false;
+let ws = null, joined = false, myId = null, everWelcomed = false, kicked = false;
+let session = store.get('chotet_session'), user = null;
+try { user = JSON.parse(store.get('chotet_user') || 'null'); } catch { }
 let st = null, ME = null;
 const me = { x: S.SPAWN.x, y: S.SPAWN.y, dir: 'down', moving: false, walkT: 0 };
 let look = { skin: 0, hair: 0, shirt: 0, pants: 0 };
@@ -318,8 +320,63 @@ let selChip = 50000;
 try { const l = JSON.parse(store.get('chotet_look') || 'null'); if (l) look = Object.assign(look, l); } catch { }
 
 /* =================== MÀN HÌNH VÀO =================== */
+function showAuth(msg) {
+  $('#lookStep').classList.add('hidden'); $('#authStep').classList.remove('hidden');
+  $('#authErr').textContent = msg || '';
+  setTimeout(() => $('#aUser').focus(), 50);
+}
+function showLook() {
+  $('#authStep').classList.add('hidden'); $('#lookStep').classList.remove('hidden');
+  $('#whoUser').textContent = user ? user.username : '';
+  $('#name').value = (user && user.displayName) || '';
+  if (user && user.look) look = Object.assign(look, user.look);
+  document.querySelectorAll('#pickers .sw').forEach((el) => el.classList.toggle('on', look[el.dataset.k] === +el.dataset.i));
+  $('#joinBtn').disabled = false; $('#joinBtn').textContent = 'VÀO CHỢ ▶';
+}
+function clearSession() { session = null; user = null; store.set('chotet_session', ''); store.set('chotet_user', ''); }
+async function doLogout() {
+  const s = session; clearSession();
+  try { await fetch('/api/logout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ session: s }) }); } catch { }
+  location.reload();
+}
+(function setupAuth() {
+  let mode = 'login';
+  const setMode = (m) => {
+    mode = m;
+    document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('on', t.dataset.tab === m));
+    $('#aPass2Wrap').classList.toggle('hidden', m !== 'signup');
+    $('#aPass').autocomplete = m === 'signup' ? 'new-password' : 'current-password';
+    $('#authBtn').textContent = m === 'signup' ? 'TẠO TÀI KHOẢN ▶' : 'ĐĂNG NHẬP ▶';
+    $('#authHint').textContent = m === 'signup'
+      ? 'Tên đăng nhập 3–20 ký tự: chữ thường không dấu, số, dấu _. Mật khẩu tối thiểu 6 ký tự. Quên mật khẩu là không lấy lại được.'
+      : 'Chưa có tài khoản? Chọn tab Đăng ký.';
+    $('#authErr').textContent = '';
+  };
+  document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => setMode(t.dataset.tab)));
+  $('#aUser').addEventListener('input', (e) => { const v = e.target.value.toLowerCase().replace(/\s/g, ''); if (v !== e.target.value) e.target.value = v; });
+  $('#authForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const username = $('#aUser').value.trim().toLowerCase(), password = $('#aPass').value;
+    if (!/^[a-z0-9_]{3,20}$/.test(username)) return ($('#authErr').textContent = 'Tên đăng nhập 3–20 ký tự, chỉ gồm chữ thường không dấu, số và dấu _');
+    if (password.length < 6) return ($('#authErr').textContent = 'Mật khẩu tối thiểu 6 ký tự');
+    if (mode === 'signup' && password !== $('#aPass2').value) return ($('#authErr').textContent = 'Hai lần nhập mật khẩu không khớp');
+    const btn = $('#authBtn'); btn.disabled = true; $('#authErr').textContent = '';
+    try {
+      const r = await fetch('/api/' + mode, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password }) });
+      const d = await r.json();
+      if (!d.ok) { $('#authErr').textContent = d.error || 'Có lỗi, thử lại'; return; }
+      session = d.session; user = d.user;
+      store.set('chotet_session', session); store.set('chotet_user', JSON.stringify(user));
+      $('#aPass').value = ''; $('#aPass2').value = '';
+      showLook();
+    } catch { $('#authErr').textContent = 'Không kết nối được máy chủ'; }
+    finally { btn.disabled = false; }
+  });
+  $('#logoutLink').addEventListener('click', (e) => { e.preventDefault(); doLogout(); });
+  $('#rejoinBtn').addEventListener('click', () => { kicked = false; $('#kicked').classList.add('hidden'); connect(); });
+  if (session && user) showLook(); else showAuth();
+})();
 (function setupJoin() {
-  $('#name').value = store.get('chotet_name') || '';
   const labels = { skin: 'Da', hair: 'Tóc', shirt: 'Áo', pants: 'Quần' };
   const wrap = $('#pickers');
   for (const k of Object.keys(labels)) {
@@ -341,8 +398,9 @@ try { const l = JSON.parse(store.get('chotet_look') || 'null'); if (l) look = Ob
     requestAnimationFrame(prev);
   })();
   const go = () => {
-    myName = $('#name').value.trim() || 'Khách ' + Math.floor(Math.random() * 90 + 10);
-    store.set('chotet_name', myName); store.set('chotet_look', JSON.stringify(look));
+    if (!session) return showAuth();
+    myName = $('#name').value.trim() || (user && user.username) || 'Khách';
+    store.set('chotet_look', JSON.stringify(look));
     $('#joinBtn').disabled = true; $('#joinBtn').textContent = 'Đang vào...';
     if (IS_MOBILE) { // Android: vào toàn màn hình và khoá ngang. iPhone không hỗ trợ, bỏ qua.
       try {
@@ -354,7 +412,7 @@ try { const l = JSON.parse(store.get('chotet_look') || 'null'); if (l) look = Ob
     connect();
   };
   $('#joinBtn').addEventListener('click', go);
-  $('#join').addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
+  $('#name').addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
 })();
 
 /* =================== MẠNG =================== */
@@ -363,22 +421,31 @@ function connect() {
   ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host);
   ws.onopen = () => {
     $('#conn').classList.add('hidden');
-    sendMsg({ t: 'join', token: store.get('chotet_token'), name: myName, look });
+    sendMsg({ t: 'join', session, name: myName, look });
   };
   ws.onmessage = (ev) => {
     let m; try { m = JSON.parse(ev.data); } catch { return; }
+    if (m.t === 'auth_fail') { // phiên hết hạn hoặc bị đăng xuất
+      clearSession(); kicked = true; try { ws.close(); } catch { }
+      if (joined) location.reload(); else showAuth('Phiên đăng nhập đã hết hạn, đăng nhập lại nhé.');
+      return;
+    }
+    if (m.t === 'kicked') { kicked = true; $('#conn').classList.add('hidden'); $('#kicked').classList.remove('hidden'); return; }
+    if (m.t === 'error') { addFeed(m.text); if (!joined) { $('#joinBtn').disabled = false; $('#joinBtn').textContent = 'VÀO CHỢ ▶'; } return; }
     if (m.t === 'welcome') {
-      myId = m.id; store.set('chotet_token', m.token);
+      myId = m.id;
+      if (user) { user.displayName = myName; user.look = { ...look }; store.set('chotet_user', JSON.stringify(user)); }
       if (!everWelcomed) { me.x = m.x; me.y = m.y; everWelcomed = true; }
       if (!joined) { joined = true; document.body.classList.add('joined'); $('#join').classList.add('hidden'); $('#hud').classList.remove('hidden'); }
     } else if (m.t === 'state') {
       st = m.s; ME = m.me; onState();
     } else if (m.t === 'toast') addFeed(m.text, m.kind);
   };
-  ws.onclose = () => {
+  ws.onclose = (ev) => {
+    if (kicked || ev.code === 4001) { kicked = true; return; } // bị đá hoặc hết phiên: không tự nối lại
     if (joined) $('#conn').classList.remove('hidden');
     else { $('#joinBtn').disabled = false; $('#joinBtn').textContent = 'VÀO CHỢ ▶'; addFeed('Không kết nối được server'); }
-    setTimeout(() => { if (joined) connect(); }, 1500);
+    setTimeout(() => { if (joined && !kicked) connect(); }, 1500);
   };
 }
 
@@ -625,7 +692,7 @@ function onState() {
   const mine = st.players.find((p) => p.id === myId);
   // ô của tôi
   const eqNames = ['hat', 'shirt', 'acc'].map((s) => ME.equip[s]).filter(Boolean).map((id) => S.ITEMS[id].name);
-  $('#me').innerHTML = `<div>🧑 <b>${esc(myName)}</b></div>
+  $('#me').innerHTML = `<div>🧑 <b>${esc(myName)}</b> <a href="#" data-act="logout" style="font-size:11px">Đăng xuất</a></div>
     <div class="money">🧧 ${fmt(ME.money)}</div>
     <div style="font-size:12px;opacity:.85">Tài sản: ${fmt(mine ? mine.nw : ME.money)}${eqNames.length ? ' · Đang mặc: ' + esc(eqNames.join(', ')) : ''}</div>`;
   // bảng xếp hạng mọi lúc (cả người đang offline)
@@ -847,6 +914,7 @@ document.addEventListener('click', (e) => {
     case 'equip': sendMsg({ t: 'equip', id: b.dataset.id }); break;
     case 'unequip': sendMsg({ t: 'equip', id: null, slot: b.dataset.slot }); break;
     case 'beg': sendMsg({ t: 'beg' }); break;
+    case 'logout': e.preventDefault(); if (confirm('Đăng xuất khỏi tài khoản này?')) doLogout(); break;
     case 'cdbet': sendMsg({ t: 'cd_bet', kind: b.dataset.k, amount: selChip }); break;
     case 'cdundo': sendMsg({ t: 'cd_undo', kind: b.dataset.k }); break;
     case 'cdhit': sendMsg({ t: 'cd_hit', kind: b.dataset.k }); break;
