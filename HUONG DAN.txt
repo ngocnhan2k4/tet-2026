@@ -1,0 +1,18 @@
+CHỢ TẾT BỊP BỢM v3.0 - game LAN cổng 3979
+
+0. Cần cài Node.js 18 trở lên. Lần đầu bấm start.bat sẽ tự cài thư viện (npm ci), cần có mạng.
+1. Bấm đúp start.bat. Cửa sổ đen hiện địa chỉ, ví dụ: Ae vào: http://192.168.1.5:3979
+   Lần đầu Windows hỏi tường lửa: tích "Private networks" rồi bấm Allow.
+2. Máy bạn mở http://localhost:3979, ae cùng wifi/LAN mở địa chỉ IP ở trên.
+   Điện thoại: cầm ngang, kéo joystick góc trái để đi, tới khu nào bấm nút nổi góc phải để chơi.
+3. Chợ mở liên tục, vào là chơi. Ai mới vào được 1.000.000đ.
+4. Tiền và đồ của mọi người được lưu vào data.json (mỗi 10 giây và lúc tắt server).
+   Tắt server: đóng cửa sổ đen hoặc Ctrl+C. Hôm sau bật lại vẫn còn tiền.
+5. Reset cả chợ: tắt server rồi bấm reset.bat.
+6. Kiểm tra logic game: bấm chay-test.bat (hoặc npm test).
+7. Dev: npm ci rồi npm start. Tài liệu thiết kế ở DESIGN.md.
+
+Thử giờ khác trong ngày: thêm ?time=21:30 vào cuối link. Thử giao thừa: ?time=giaothua
+
+Không vào được từ máy khác? -> Kiểm tra cùng mạng wifi, và tường lửa đã cho phép Node.js
+(Windows Security > Firewall > Allow an app > Node.js: tích Private).

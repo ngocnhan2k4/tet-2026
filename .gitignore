@@ -1,0 +1,11 @@
+# thu vien: cai bang npm ci (start.bat tu lam lan dau)
+node_modules/
+# du lieu tien cua nguoi choi (rieng tung may host)
+data.json
+data.json.tmp
+# file zip cu
+*.zip
+# he dieu hanh / editor
+.DS_Store
+Thumbs.db
+.vscode/
