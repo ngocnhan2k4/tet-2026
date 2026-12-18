@@ -19,6 +19,7 @@ const MIME = {
 const server = http.createServer((req, res) => {
   let p = '/';
   try { p = decodeURIComponent(req.url.split('?')[0]); } catch { }
+  if (p === '/healthz') { res.writeHead(200, { 'Content-Type': 'text/plain' }); return res.end('ok'); } // Render health check
   if (p === '/') p = '/index.html';
   const fp = path.normalize(path.join(PUB, p));
   if (!fp.startsWith(PUB)) { res.writeHead(403); return res.end(); }
@@ -738,6 +739,7 @@ if (IS_MAIN) {
 }
 if (IS_MAIN) server.listen(PORT, '0.0.0.0', () => {
   console.log('\n  🧧  CHỢ TẾT BỊP BỢM đã mở cửa!\n');
+  if (process.env.RENDER) { console.log(`  Đang chạy trên Render: ${process.env.RENDER_EXTERNAL_URL || '(xem link trên dashboard)'}`); console.log('  Gói Free: không ai vào 15 phút thì server ngủ, data.json mất khi ngủ dậy.\n'); return; }
   console.log(`  Máy này:     http://localhost:${PORT}`);
   const nets = os.networkInterfaces();
   for (const name of Object.keys(nets)) for (const n of nets[name] || []) {

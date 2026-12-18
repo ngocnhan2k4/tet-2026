@@ -1,6 +1,6 @@
 # Chợ Tết Bịp Bợm — Game Bible
 
-Cập nhật: 18/12/2026 (v3.0) · Bản online: https://claude.ai/artifact/7sFAidZjCFcNacoDkQmyPL
+Cập nhật: 18/12/2026 (v3.1) · Bản online: https://claude.ai/artifact/7sFAidZjCFcNacoDkQmyPL
 
 > File này và doc online có cùng nội dung. Mỗi lần thêm tính năng: chạy `node test.js`, rồi cập nhật cả hai.
 
@@ -227,7 +227,7 @@ Muốn biết tiền ai tăng hay giảm, chỉ cần đọc `server.js`. Client
 | `public/game.js` | Vẽ pixel art bằng canvas, di chuyển (WASD hoặc joystick) và va chạm, nhận biết điện thoại (`IS_MOBILE`), nút nổi, HUD, các bảng chơi, ngày đêm (`drawSky`), pháo hoa giao thừa (`drawCelebration`) |
 | `public/index.html`, `style.css` | Khung trang và giao diện. Phần cho điện thoại nằm dưới các quy tắc `body.mobile` ở cuối `style.css` |
 | `test.js` | 61 ca kiểm tra logic, xem mục Checklist logic |
-| `start.bat`, `chay-test.bat`, `reset.bat` | Chạy server, chạy test, reset chợ trên Windows |
+| `start.bat`, `chay-test.bat`, `reset.bat` | Chạy server, chạy test, reset chợ trên Windows. Cùng thư mục còn có render.yaml (deploy lên Render) và .gitattributes (code dùng LF, file .bat dùng CRLF) |
 
 ### Message giữa client và server
 
@@ -244,6 +244,16 @@ Muốn biết tiền ai tăng hay giảm, chỉ cần đọc `server.js`. Client
 | Server → client | `toast` | Thông báo, loại `win`, `lose`, `secret`, `big` |
 
 Bài của người khác và lá úp của nhà cái chỉ được gửi đi khi lật bài, nên mở công cụ lập trình của trình duyệt cũng không soi được.
+
+### Chạy trên Render
+
+Repo có sẵn `render.yaml` (Blueprint): web service Node, gói Free, region Singapore, build `npm ci --omit=dev`, chạy `node server.js`, health check `/healthz`, tự deploy mỗi lần push lên `main`. Cách tạo: Render Dashboard → New → Blueprint → chọn repo → Apply.
+
+- Server tự đọc cổng từ biến `PORT` mà Render cấp, client tự dùng `wss://` khi trang chạy HTTPS.
+- Khi Render tắt hoặc deploy lại, server nhận tín hiệu `SIGTERM` và vẫn lưu `data.json` như bình thường.
+- **Giới hạn gói Free:** 15 phút không có truy cập thì server ngủ, người vào đầu tiên sau đó chờ khoảng 1 phút. Ổ đĩa của gói Free là tạm thời, nên ngủ dậy, restart hay deploy lại đều làm mất `data.json` và tiền cả chợ về 1.000.000đ.
+- Muốn giữ tiền trên Render: gói Starter gắn ổ đĩa rồi đặt `DATA_FILE` vào đường dẫn trên ổ đĩa (khoảng 7,25 USD/tháng), hoặc chuyển phần lưu sang một Postgres miễn phí bên ngoài. Postgres free của chính Render hết hạn sau 30 ngày nên không hợp.
+- Chưa có mật khẩu phòng: ai có link là vào được.
 
 ### Thêm một khu chơi mới
 
@@ -267,12 +277,13 @@ Tiền được lưu trong một file JSON, ghi lại toàn bộ mỗi 10 giây.
 
 ## Nhật ký, backlog và phản hồi
 
-Bản đang chạy là v3.0 (18/12/2026): chợ mở liên tục, tiền Việt được lưu qua các lần tắt server, ngày đêm theo giờ thật, chơi được trên laptop và điện thoại màn ngang, 61 ca test, chưa có buổi chơi thật nào.
+Bản đang chạy là v3.1 (18/12/2026), deploy được lên Render gói Free: chợ mở liên tục, tiền Việt được lưu qua các lần tắt server, ngày đêm theo giờ thật, chơi được trên laptop và điện thoại màn ngang, 61 ca test, chưa có buổi chơi thật nào.
 
 ### Nhật ký phiên bản
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 18/12/2026 | v3.1 | Deploy lên Render: thêm `render.yaml` (Free, Singapore, health check `/healthz`, tự deploy khi push `main`), server có đường dẫn `/healthz` và báo giới hạn gói Free khi chạy trên Render. Thêm `.gitattributes`. Repo chuyển sang GitHub `ngocnhan2k4/tet-2026`, bỏ `node_modules` khỏi repo, khoá phiên bản bằng `package-lock.json`, `start.bat` tự chạy `npm ci` lần đầu |
 | 18/12/2026 | v3.0 | Chợ mở liên tục: bỏ host, sảnh chờ, đồng hồ ván và vòng quay phạt. Lưu tiền vào `data.json` (mỗi 10 giây + lúc tắt, hoàn cược đang treo), thêm `reset.bat`. BXH mọi lúc top 10. Tiền Việt (nhân 1.000, ghi gọn 500k / 1,25tr). Ngày đêm theo giờ thật với đèn lồng, đôm đóm, pháo hoa giao thừa. Điện thoại: bảng không tự mở nữa, thay bằng nút nổi bấm mới mở, có nút ✕. Test viết lại nhóm G (61 ca) |
 | 18/12/2026 | v2.2 | Chơi được trên điện thoại màn ngang (Android và iPhone): joystick ảo, nút chat, nút BXH, bảng chơi bên phải gọn lại, màn “Xoay ngang” khi cầm dọc, Android tự vào toàn màn hình. Giao diện laptop không đổi |
 | 18/12/2026 | v2.1 | Thêm tài liệu Game Bible, file DESIGN.md và bộ test `test.js` (57 ca). `server.js` chỉ mở cổng khi chạy trực tiếp, để test gọi thẳng được logic |
@@ -290,8 +301,8 @@ Làm theo quy trình phỏng vấn → “chốt” → làm, và làm từ từ
 | Oẳn tù tì cược tay đôi giữa 2 người đứng gần nhau |  |
 | Tương tác giữa người chơi: ném pháo vào người khác, cho vay có lãi, cướp đồ |  |
 | Danh hiệu theo BXH (Đại gia chợ Tết, Con nợ Ông Địa…) | Tiền đã được lưu lâu dài từ v3.0 |
-| Hiện hạng của mình khi không nằm trong top 10 |  |
-| Mật khẩu phòng trước khi mở chợ ra internet | Cần nếu dùng Cloudflare Tunnel hoặc deploy lên cloud |
+| Lưu tiền trên Render: gói Starter + ổ đĩa, hoặc Postgres miễn phí bên ngoài (Neon, Supabase). Hiện hạng của mình khi không nằm trong top 10 |  |
+| Mật khẩu phòng cho bản trên Render | Hiện ai có link Render là vào được. Làm sau khi thử xong bản Free |
 | Câu chat nhanh bấm một chạm cho điện thoại |  |
 | Mở rộng trên 6 người: bàn bài 2 hàng ghế | Xem ghi chú ở mục Kỹ thuật |
 | Cân bằng lại số liệu sau buổi chơi đầu, đặc biệt heo đất khi chợ mở lâu | Chờ phản hồi của ae |

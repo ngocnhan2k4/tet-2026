@@ -1,0 +1,17 @@
+# Render Blueprint cho Chợ Tết Bịp Bợm
+# Cách dùng: Render Dashboard → New → Blueprint → chọn repo này → Apply.
+# Mỗi lần push lên nhánh main, Render tự deploy lại.
+services:
+  - type: web
+    name: chotet
+    runtime: node
+    plan: free            # gói Free: ngủ sau 15 phút không ai vào, data.json mất khi ngủ dậy
+    region: singapore     # gần Việt Nam nhất; không đổi được sau khi tạo
+    branch: main
+    buildCommand: npm ci --omit=dev
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_VERSION
+        value: "22"

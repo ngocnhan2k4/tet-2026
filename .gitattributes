@@ -1,0 +1,5 @@
+# Code dùng LF trên mọi máy; file .bat dùng CRLF để Windows chạy đúng
+* text=auto eol=lf
+*.bat text eol=crlf
+*.png binary
+*.ico binary

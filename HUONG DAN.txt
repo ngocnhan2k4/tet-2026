@@ -16,3 +16,14 @@ Thử giờ khác trong ngày: thêm ?time=21:30 vào cuối link. Thử giao th
 
 Không vào được từ máy khác? -> Kiểm tra cùng mạng wifi, và tường lửa đã cho phép Node.js
 (Windows Security > Firewall > Allow an app > Node.js: tích Private).
+
+=== CHẠY TRÊN RENDER (internet, gói Free) ===
+1. Push repo lên GitHub (nhánh main).
+2. Vào https://dashboard.render.com → New → Blueprint → chọn repo tet-2026 → Apply.
+   Render đọc file render.yaml: Node, gói Free, region Singapore, health check /healthz.
+3. Đợi build xong (~2 phút) là có link https://chotet.onrender.com (tên có thể khác nếu bị trùng).
+4. Mỗi lần push lên main, Render tự deploy lại.
+Giới hạn gói Free:
+- 15 phút không ai vào thì server ngủ; người vào đầu tiên sau đó chờ khoảng 1 phút.
+- Ngủ dậy, restart hoặc deploy lại thì data.json mất: tiền cả chợ về 1.000.000đ.
+- Ai có link là vào được, chỉ gửi link cho ae.
