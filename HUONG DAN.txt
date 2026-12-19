@@ -1,4 +1,5 @@
-CHỢ TẾT BỊP BỢM v3.2 - game nhiều người, có tài khoản, lưu tiền ở MongoDB
+CHỢ TẾT BỊP BỢM v4.0 - game nhiều người, có tài khoản, lưu tiền ở MongoDB
+Tiền trong game là tiền ảo để vui: không nạp, không rút, không đổi thưởng.
 
 === CHUẨN BỊ (một lần) ===
 1. Cài Node.js 20.19 trở lên.
@@ -8,6 +9,11 @@ CHỢ TẾT BỊP BỢM v3.2 - game nhiều người, có tài khoản, lưu ti�
      Cần bước này vì Render gói Free không có IP cố định.
 3. Copy file .env.example thành .env rồi điền MONGODB_URI (và MONGODB_DB nếu muốn tên khác "chotet").
    File .env chứa mật khẩu database, KHÔNG commit lên GitHub (.gitignore đã chặn).
+4. (Không bắt buộc) Cảnh báo Telegram: điền TELEGRAM_BOT_TOKEN và TELEGRAM_CHAT_ID (cách lấy ghi trong .env.example).
+   Bot báo khi: server bật/tắt, crash, lỗi MongoDB, có người đăng ký mới, có góp ý mới.
+5. (Không bắt buộc) Firebase Analytics: tạo Web app trong Firebase (bật Google Analytics), điền FIREBASE_*.
+   Xem số liệu ở Firebase Console → Analytics (sự kiện: join_market, zone_enter/zone_leave, bet, shop_buy...).
+   Sự kiện realtime thấy ngay ở mục Realtime; báo cáo đầy đủ có sau khoảng 24 giờ.
 
 === CHẠY Ở MÁY (LAN, cổng 3979) ===
 1. Bấm đúp start.bat. Lần đầu sẽ tự cài thư viện (npm ci), cần có mạng.
@@ -19,8 +25,10 @@ CHỢ TẾT BỊP BỢM v3.2 - game nhiều người, có tài khoản, lưu ti�
 4. Trình duyệt nhớ đăng nhập 30 ngày. Vào cùng tài khoản ở máy khác thì máy cũ bị ngắt.
    Quên mật khẩu là không lấy lại được, phải tạo tài khoản mới.
 5. Điện thoại: cầm ngang, kéo joystick góc trái để đi, tới khu nào bấm nút nổi góc phải để chơi.
+   Nút 📜 nhiệm vụ & lì xì, ⚙ cài đặt (âm lượng, chế độ máy yếu), 📮 góp ý.
 6. Tắt server: đóng cửa sổ đen hoặc Ctrl+C. Tiền được ghi vào MongoDB ngay mỗi lần thay đổi.
-7. Reset cả chợ: xoá collection "players" (và "sessions") trong database trên Atlas.
+7. Reset cả chợ: xoá collection "players" (và "sessions", "seasons", "meta") trong database trên Atlas.
+   Góp ý của người chơi nằm ở collection "feedback".
 8. Kiểm tra logic: bấm chay-test.bat (hoặc npm test). Test không cần MongoDB.
 
 Thử giờ khác trong ngày: thêm ?time=21:30 vào cuối link. Thử giao thừa: ?time=giaothua
@@ -33,6 +41,7 @@ Không vào được từ máy khác? -> Kiểm tra cùng mạng wifi, và tư�
 2. Lần đầu: Render Dashboard → New → Blueprint → chọn repo tet-2026 → Apply.
    Render đọc render.yaml: Node, gói Free, region Singapore, health check /healthz.
 3. Vào dịch vụ "chotet" → Environment → điền MONGODB_URI (giống trong .env) → Save. Render tự deploy lại.
+   Muốn có Telegram / Firebase thì điền thêm các biến TELEGRAM_* / FIREBASE_* ở cùng chỗ.
 4. Có link https://chotet.onrender.com (tên có thể khác nếu bị trùng). Mỗi lần push lên main, Render tự deploy.
 Giới hạn gói Free:
 - 15 phút không ai vào thì server ngủ; người vào đầu tiên sau đó chờ khoảng 1 phút.

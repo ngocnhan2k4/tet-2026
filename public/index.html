@@ -17,7 +17,8 @@
 <div id="join" class="overlay">
   <div class="box joinbox">
     <h1>🧧 CHỢ TẾT BỊP BỢM 🧧</h1>
-    <p class="sub">Xuân Đinh Mùi 2027 · Chợ mở cả ngày · Bầu cua · Đua con giáp · Sòng bài · Vốn khởi đầu 1.000.000đ</p>
+    <p class="sub">Xuân Đinh Mùi 2027 · Chợ mở cả ngày · Bầu cua · Đua con giáp · Sòng bài · Đá gà · Thầy đồ · Vốn khởi đầu 1.000.000đ</p>
+    <p class="virtual">🎮 Tiền ảo để vui, không nạp, không rút, không đổi thưởng.</p>
     <div id="authStep">
       <div class="tabs"><button type="button" class="tab on" data-tab="login">Đăng nhập</button><button type="button" class="tab" data-tab="signup">Đăng ký</button></div>
       <form id="authForm" autocomplete="on" novalidate>
@@ -63,7 +64,12 @@
   <div id="board" class="panelbox"></div>
   <div id="side" class="panelbox hidden"></div>
   <div id="feed"></div>
-  <div id="help">WASD đi · Enter chat · Lại gần bàn bầu cua, trường đua, sòng bài, shop, Ông Địa để chơi</div>
+  <div id="help">WASD đi · Enter chat · Lại gần bàn bầu cua, trường đua, sòng bài, shop, Ông Địa, sới gà, thầy đồ để chơi</div>
+  <div id="menuBar">
+    <button id="questBtn" title="Nhiệm vụ, lì xì, thành tựu">📜<span>Nhiệm vụ</span></button>
+    <button id="setBtn" title="Cài đặt">⚙<span>Cài đặt</span></button>
+    <button id="fbBtn" title="Góp ý">📮<span>Góp ý</span></button>
+  </div>
   <form id="chatForm" autocomplete="off"><input id="chat" class="hidden" maxlength="80" placeholder="Nói gì đó rồi Enter..." enterkeyhint="send"></form>
   <!-- điều khiển cho điện thoại -->
   <div id="joyZone"><div id="joy"><div id="knob"></div></div></div>
@@ -74,10 +80,15 @@
   <div id="conn" class="hidden">⚠️ Mất kết nối, đang nối lại...</div>
 </div>
 
+<!-- Cửa sổ: nhiệm vụ / cài đặt / góp ý -->
+<div id="modal" class="overlay hidden"><div class="box modalbox"><button class="mclose" data-act="mclose" aria-label="Đóng">✕</button><div id="modalBody"></div></div></div>
+
 <div id="rotate"><div><div class="rotico">📱↻</div><b>Xoay ngang điện thoại để chơi</b><p>Chợ Tết rộng lắm, cầm ngang mới thấy hết!</p></div></div>
 
 
 <script src="shared.js"></script>
+<script src="audio.js"></script>
+<script src="analytics.js"></script>
 <script src="game.js"></script>
 </body>
 </html>
