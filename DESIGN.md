@@ -1,8 +1,8 @@
 # Chợ Tết — Game Bible
 
-Cập nhật: 22/12/2026 (v5.0) · Bản online: https://claude.ai/artifact/7sFAidZjCFcNacoDkQmyPL
+Cập nhật: 22/12/2026 (v6.0) · Bản online: https://claude.ai/artifact/7sFAidZjCFcNacoDkQmyPL
 
-> File này và doc online phải có cùng nội dung. Mỗi lần thêm tính năng: chạy `node test.js`, rồi cập nhật cả hai. Bản v5.0 mới chỉ cập nhật ở file này, doc online vẫn là v4.0.
+> File này và doc online phải có cùng nội dung. Mỗi lần thêm tính năng: chạy `node test.js`, rồi cập nhật cả hai. Từ v5.0 tới v6.0 mới chỉ cập nhật ở file này, doc online vẫn là v4.0.
 
 ## Hướng đi
 
@@ -137,6 +137,31 @@ Khu trang trí ở góc phải dưới: sân khấu có múa lân, cây nêu, b�
 ### Ông Địa
 
 Ông Địa chỉ phát lì xì cho ai còn dưới 200k: mỗi lần 150k, gấp đôi nếu đang mặc Áo dài đỏ, thêm 20% / 10% nếu hôm nay xin được quẻ Đại cát / Cát, bớt 10% nếu quẻ Hung. Mỗi người được xin 1 lần mỗi phút.
+
+### Làng quanh chợ (từ v6)
+
+Khu chợ cũ nằm giữa, làng bao ba phía, ra vào qua 7 cổng. Cả thế giới 104 × 78 ô. Nút 🗺️ **Làng** mở bản đồ và đi nhanh (chờ 5 giây giữa hai lần, bị khoá khi công an đang kiểm tra), nút 🎒 **Túi đồ** xem hàng. Việc chính ở mỗi chỗ có một nút to giữa màn hình, trên máy tính bấm phím Space cũng được.
+
+- **Đất:** 22 lô thường giá 500k và 8 lô mặt tiền đấu giá từ 3tr. Mỗi người giữ tối đa một lô thường và một lô mặt tiền. Đấu giá đếm 10 phút từ lượt đầu, mỗi lượt hơn ít nhất 10%, trả giá phút cuối thì kéo dài thêm 1 phút, bị vượt thì hoàn tiền ngay.
+- **Nhà:** nhà lá 1tr, nhà ngói 5tr, biệt phủ 30tr (nâng lần lượt). Vào được trong nhà, bày tối đa 10 / 20 / 36 món, ngoài sân thêm 12 món. Đổi được màu mái từ nhà ngói.
+- **Vườn:** lô thường 6 luống, mặt tiền 8 luống. Cây lớn cả khi chủ vắng, không héo. Tưới một lần thì mau lớn hơn 20%.
+- **Gà:** 200k/con, tối đa 3 / 5 / 8 con theo cấp nhà, 15 phút một trứng, để dành tối đa 8 trứng mỗi con.
+- **Câu cá:** mồi 1k, cá cắn sau 7–18 giây, phải giật trong 1,8 giây. **Rừng tre:** 12 giây một lần, được 1 gỗ, 45% có thêm 2 lá dong.
+- **Xưởng nghề:** bếp củi, lò mứt, xưởng mộc, mỗi nơi một mẻ tối đa 20 món. Đồ nội thất mua sẵn đắt gấp đôi giá trị.
+- **Chợ quê:** thương lái mua mọi thứ giá cố định. Có 12 chỗ mở sạp, mỗi sạp 6 loại, giá từ 50% tới 200% giá thương lái, phí 5%. Sạp bán cả khi chủ vắng; khách chợ máy ghé mỗi 2–5 phút, mua món không quá 130%.
+- **Sang nhượng:** rao bán nhà đất từ 50% tới 300% giá trị, cho thuê vườn 24 giờ (10k–500k), hoặc trả đất cho làng lấy nửa giá. Sang tên thì đồ bày và cây về túi chủ cũ.
+- **Hàng xóm chỉ giúp, không phá:** tưới hộ +10k (10 lần/ngày), tặng quà cả hai +20k (5 người/ngày), khách đầu tiên trong ngày vào nhà là xông đất, cả hai +50k (3 nhà/ngày). Không hái trộm, không đập phá được.
+- **Một ví chung,** nhưng nhà đất và hàng hoá không đem cược được. Tài sản trên BXH tính nửa giá nhà đất và hàng hoá. Thu nhập làng không tính vào BXH lãi tuần.
+
+| Cây | Giống | Thời gian | Thu | Giá bán |
+| --- | --- | --- | --- | --- |
+| Rau cải | 5k | 10 phút | 3 | 6k |
+| Nếp | 8k | 20 phút | 3 | 12k |
+| Gừng | 10k | 30 phút | 3 | 18k |
+| Dưa hấu | 30k | 1 giờ | 3 | 40k |
+| Chậu đào, chậu mai | 150k | 8 giờ | 1 | 600k |
+
+Thu nhập ước tính nếu làm liên tục: câu cá 1,45tr/giờ, đốn củi bán thô 0,8tr/giờ, đóng đồ gỗ 1,4tr/giờ, vườn 6 luống 0,4–0,7tr/giờ, một bếp lời thêm 0,2–0,4tr/giờ, gà 0,1–0,26tr/giờ. Người mới khoảng 1,5tr/giờ; có đủ hai lô và chăm hết mọi việc thì khoảng 3tr/giờ.
 
 ### Âm thanh, cài đặt, góp ý
 
@@ -324,6 +349,11 @@ Quy tắc: thêm hoặc sửa luật thì phải thêm hoặc sửa ca tương �
 |  | Q6–Q9 | Rải lộc rơi chỗ đi tới được và phải đi ngang mới nhặt; Niên thú; công an; giảm giá không mua đi bán lại có lời |
 |  | Q10–Q11 | Ném pháo trêu phải gần và có miễn nhiễm; không dịch chuyển tức thời được; đổi mật khẩu |
 | R. Cân bằng | R1–R3 | Bầu cua đeo đủ đồ vẫn không có lời; bốc lì xì trả lại 90–95%; cược hết 6 con không thể lời chắc |
+| V. Làng | V1–V3 | Mua đất, đấu giá (hoàn tiền, kéo dài giờ), xây nhà đúng giá và đúng chủ |
+|  | V4–V6 | Trồng, tưới, thu hoạch, gà; lớn khi vắng nhà; không hái trộm được |
+|  | V7–V9 | Vào nhà, xông đất, bày đồ; câu cá; làm nghề |
+|  | V10–V13 | Sạp có sàn và trần giá, thuê vườn, bán nhà, tặng quà |
+|  | V14–V17 | Lưu và nạp lại, dữ liệu hỏng, mọi nơi trong làng đi tới được, không tính BXH tuần, bấm loạn 4000 lệnh |
 
 ### Kiểm tra tay trước mỗi buổi chơi
 
@@ -338,6 +368,7 @@ Các việc này test tự động không kiểm tra được:
 - [ ] Laptop vẫn đi bằng WASD, không hiện joystick
 - [ ] Ngày đêm: mở link kèm `?time=21:30` thấy chợ tối và đèn lồng sáng; `?time=giaothua` thấy đếm ngược, máy quay ngước lên rồi pháo hoa
 - [ ] Hai người đứng gần nhau: thách oẳn tù tì, ném pháo trêu, bấm biểu cảm
+- [ ] Ra làng: mua đất, trồng cây, vào nhà, câu một con cá; hai người đấu giá cùng một lô
 - [ ] Đo độ mượt trên máy yếu nhất và điện thoại cũ nhất trong nhóm; giật thì thử “Chế độ máy yếu” trong ⚙
 - [ ] Có nhạc sau khi bấm “Vào chợ”, chỉnh âm lượng trong ⚙ được; iPhone không ở chế độ im lặng
 - [ ] Gửi một góp ý, thấy tin Telegram tới (nếu đã cấu hình) và có bản ghi trong collection `feedback`
@@ -370,6 +401,7 @@ Muốn biết tiền ai tăng hay giảm, đọc `games/` (từng khu) và `lib/
 | --- | --- |
 | `server.js` | HTTP + WebSocket, API đăng ký/đăng nhập, `/api/config`, góp ý, ghép các khu trong `GAMES`, vòng lặp, ghi MongoDB, cảnh báo khi bật/tắt/crash. Chỉ kết nối DB và mở cổng khi chạy trực tiếp; khi `test.js` gọi tới thì chỉ xuất hàm ra |
 | `games/*.js` | Mỗi khu một file: `baucua`, `race`, `cards` (xì dách + cào), `shop` (shop, Ông Địa, đồ hiếm, đồ Tết), `thaydo`, `daga`, `loto`, `boc` (cây lì xì), `rps` (oẳn tù tì), `events` (sự kiện cả chợ); `common.js` có kiểm tra tiền cược dùng chung |
+| `games/village.js` | Làng: đất, nhà, vườn, gà, câu cá, nghề, sạp, hàng xóm. Mỗi lô đất lưu một bản ghi `lot:<số>` trong `meta`; túi đồ, mẻ đang làm, sạp nằm ở trường `village` của người chơi |
 | `lib/core.js` | Danh sách người chơi, tiện ích, gửi tin, giờ (`core.clock` để test đổi ngày) |
 | `lib/progress.js` | Lì xì, nhiệm vụ, thành tựu, danh hiệu, BXH tuần |
 | `lib/telegram.js` | Gửi cảnh báo Telegram có hàng đợi và chống bão tin |
@@ -378,10 +410,13 @@ Muốn biết tiền ai tăng hay giảm, đọc `games/` (từng khu) và `lib/
 | `public/audio.js`, `public/analytics.js` | Nhạc + hiệu ứng WebAudio; Firebase Analytics (tải từ gstatic khi có cấu hình) |
 | `public/shared.js` | Hằng số dùng chung: bản đồ, vùng các khu, mặt bầu cua, con giáp, đồ, giá (đồng), màu nhân vật, hàm ghi tiền `S.fmt` / `S.short` |
 | `public/world3d.js` | Toàn bộ phần 3D: chợ, nhân vật và đồ mặc, con giáp, gà, Niên thú, ngày đêm, pháo hoa, máy quay. Mọi thứ dựng bằng hình khối trong code, không dùng file model hay ảnh |
+| `public/village-data.js` | Bản đồ và mọi số liệu của làng (dùng chung server và client). Khu chợ giữ toạ độ cũ nên làng có x âm; phòng trong nhà nằm ở y = 400 |
+| `public/village3d.js` | Dựng làng 3D. Mỗi lô một cụm riêng, chỉ dựng khi tới gần và ẩn khi ở xa |
+| `public/village-ui.js` | Bảng điều khiển làng, bản đồ, túi đồ, nút hành động |
 | `public/vendor/three.min.js` | Thư viện three.js đã cắt gọn (548 KB, gửi đi khoảng 140 KB sau nén). Tạo lại bằng `npm run build:three` từ `tools/three-entry.js` |
 | `public/game.js` | Màn đăng nhập/đăng ký, mạng, di chuyển (WASD theo hướng máy quay, hoặc joystick), lớp chữ 2D phủ lên trên (tên, chat, bảng hiệu), HUD, các bảng chơi, hướng dẫn |
 | `public/index.html`, `style.css` | Khung trang và giao diện. Phần cho điện thoại nằm dưới các quy tắc `body.mobile` |
-| `test.js` | 96 ca kiểm tra, xem mục Checklist logic |
+| `test.js` | 113 ca kiểm tra, xem mục Checklist logic |
 | `start.bat`, `chay-test.bat` | Chạy server (kiểm tra `.env`, tự `npm ci` lần đầu), chạy test trên Windows |
 | `render.yaml`, `.gitattributes` | Deploy lên Render; cố định kiểu xuống dòng (code LF, `.bat` CRLF) |
 
@@ -409,6 +444,8 @@ Muốn biết tiền ai tăng hay giảm, đọc `games/` (từng khu) và `lib/
 | Server → client | `welcome` | Id, tên đăng nhập và vị trí của người chơi |
 | Server → client | `auth_fail`, `kicked`, `error` | Phiên sai/hết hạn; tài khoản vừa vào ở máy khác (kèm đóng kết nối mã 4001); lỗi máy chủ |
 | Server → client | `state` | 15 lần/giây. Phần `s` chung (người đang online kèm danh hiệu, `top` 10 tài sản, `week` BXH tuần, các bàn, `daga`, `shop` đồ hiếm hôm nay), phần `me` riêng từng người (kèm `prog`: lì xì, nhiệm vụ, quẻ, thành tựu, danh hiệu, lãi tuần) |
+| Client → server | `v_…` | Lệnh của làng, ví dụ `v_land`, `v_plant`, `v_stock`, `v_go` (xem cuối `games/village.js`) |
+| Server → client | `vil` | Đất và sạp: gửi trọn bộ khi vào chợ, sau đó chỉ gửi lô hoặc sạp vừa đổi |
 | Server → client | `toast` | Thông báo, loại `win`, `lose`, `secret`, `big`, `ach` |
 
 Bài của người khác và lá úp của nhà cái chỉ được gửi đi khi lật bài, nên mở công cụ lập trình của trình duyệt cũng không soi được.
@@ -452,6 +489,7 @@ Bản mới nhất là v5.0 (22/12/2026): chợ chuyển sang 3D, bỏ hết tr�
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 22/12/2026 | v6.0 | **Làng quanh chợ:** bản đồ rộng gấp 3,5 lần, 30 lô đất, nhà 3 cấp vào được bên trong, vườn, gà, câu cá, rừng tre, xưởng nghề, chợ quê, đấu giá, thuê vườn, xông đất, tặng quà. Thêm 3 nhiệm vụ, 8 thành tựu, bản đồ đi nhanh và túi đồ |
 | 22/12/2026 | v5.0 | **Đổi tên game** từ “Chợ Tết Bịp Bợm” thành “Chợ Tết”. **3D:** cả chợ dựng lại bằng three.js, máy quay xoay / phóng to được, mái nhà tự mờ khi che nhân vật, camera chạy theo đoàn đua, giao thừa tự ngước lên xem pháo hoa. **Bỏ bịp:** gỡ nhà cái gian, lá trong tay áo, nhìn trộm, thuốc cho gà, tố bịp. **Cân bằng:** tỉ lệ đua và đá gà tính từ xác suất, trần cược 2tr mọi khu, đồ mặc còn +5%, heo đất 8k → 3k, pháo ở trường đua không còn thiên vị, luật bằng điểm xì dách và cào. **Mới:** Lô tô, Cây lì xì, oẳn tù tì cược tay đôi, ném pháo trêu, biểu cảm, câu chat nhanh, khách chợ máy, 4 sự kiện (rải lộc, Niên thú, công an, giảm giá), hướng dẫn người mới, đổi mật khẩu, hạng của mình, thông báo theo khu, server chặn dịch chuyển tức thời. Bản đồ cao 53 ô. Test 96 ca (thêm nhóm Q, R) |
 | 19/12/2026 | v4.0 | Bản đồ cao 40 ô, thêm dãy dưới: Đá gà (gà máy, tỉ lệ theo chỉ số, cho gà uống thuốc + tố), Thầy đồ (xin quẻ 1 lần/ngày có hiệu ứng, xin chữ thư pháp ô đồ thứ tư), Sân khấu giao thừa (múa lân, cây nêu, bảng đếm ngược). Giữ chân: lì xì điểm danh 7 ngày, 3 nhiệm vụ/ngày, 20 thành tựu + danh hiệu dưới tên, BXH lãi tuần chốt 00:00 thứ Hai thưởng top 3. Kinh tế: 3 món hiếm/ngày giới hạn 3 cái, đồ giới hạn Tết 31/01–10/02. Nhạc ngũ cung + hiệu ứng WebAudio, bảng cài đặt (âm lượng, máy yếu), góp ý lưu DB. Vận hành: Telegram, Firebase Analytics, bắt crash. Tách server thành `games/*.js` + `lib/core.js`, `lib/progress.js`, `lib/telegram.js`. Collection mới `feedback`, `seasons`, `meta`. Test lên 91 ca (thêm nhóm J–O) |
 | 18/12/2026 | v3.2 | Tài khoản: đăng ký/đăng nhập bằng tên + mật khẩu (scrypt), phiên 30 ngày, tối đa 10 lần thử/phút/IP, máy mới đá máy cũ, tên hiển thị tách riêng. Lưu trữ chuyển sang MongoDB (`players`, `sessions`), bắt buộc có `MONGODB_URI`, ghi ngay mỗi lần đổi theo hàng đợi từng người, tiền ghi vào cộng cả tiền đang cược. Bỏ `data.json` và `reset.bat`. Thêm `lib/store.js`, `.env.example`, thư viện `mongodb` 7. Test lên 68 ca (thêm nhóm I, viết lại nhóm G, sửa H1 chập chờn) |
@@ -468,7 +506,8 @@ Làm theo quy trình phỏng vấn → “chốt” → làm, và làm từ từ
 
 | Ý tưởng | Ghi chú |
 | --- | --- |
-| Tương tác giữa người chơi: cho vay có lãi, tặng đồ |  |
+| Cho vay có lãi giữa người chơi | Tặng đồ đã có ở v6 |
+| Mở cho người lạ: lọc chat, khoá tài khoản, đo tải nhiều người | Chủ game tạm hoãn khi làm v6 |
 | Công cụ admin đặt lại mật khẩu, khoá tài khoản | Hiện quên mật khẩu là mất tài khoản |
 | Lịch sử giao dịch (thắng/thua/mua/bán) để tra lại khi có tranh cãi | Đã bàn khi chọn MongoDB, chưa làm |
 | Cân bằng lại số liệu sau buổi chơi đầu, đặc biệt tiền thưởng sự kiện và heo đất | Chờ phản hồi của ae |

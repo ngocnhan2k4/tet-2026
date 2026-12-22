@@ -19,7 +19,7 @@ const OPEN = (() => {
   const T = S.TILE, seen = new Set(), q = [[Math.floor(S.SPAWN.x / T), Math.floor(S.SPAWN.y / T)]], out = [];
   while (q.length) {
     const [x, y] = q.pop(), k = x + ',' + y;
-    if (seen.has(k) || S.solidAt(x * T + 8, y * T + 8)) continue;
+    if (x < 0 || y < 0 || x >= S.MAP_W || y >= S.MAP_H || seen.has(k) || S.solidAt(x * T + 8, y * T + 8)) continue; // chỉ rơi trong khu chợ
     seen.add(k); out.push({ x: x * T + 8, y: y * T + 8 });
     q.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
   }

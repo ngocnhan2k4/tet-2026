@@ -246,6 +246,7 @@ function connect() {
     } else if (m.t === 'state') {
       st = m.s; ME = m.me; onState();
     } else if (m.t === 'tp') { me.x = m.x; me.y = m.y; // server kéo về chỗ cũ
+    } else if (m.t === 'vil') { Vil.onMsg(m);
     } else if (m.t === 'fx') { onFx(m);
     } else if (m.t === 'toast') {
       addFeed(m.text, m.kind);
@@ -376,7 +377,7 @@ function netSend(t) {
 }
 function currentZone() {
   for (const z of Object.keys(S.ZONES)) { const r = S.ZONES[z]; if (me.x >= r.x && me.x < r.x + r.w && me.y >= r.y && me.y < r.y + r.h) return z; }
-  return null;
+  return Vil.place();
 }
 
 /* =================== KHUNG HÌNH =================== */
@@ -396,7 +397,7 @@ function render(time, dt) {
   W3.board(cd ? `${cd.d} ngày ${cd.hh}:${cd.mm}:${cd.ss}` : 'CHÚC MỪNG NĂM MỚI', cd ? 'ĐẾM NGƯỢC GIAO THỪA ĐINH MÙI' : 'XUÂN ĐINH MÙI 2027');
   W3.frame({
     time, dt, joined, myId, st, celebrate, players: plist, sky: skyAt(d.getHours() + d.getMinutes() / 60), petals: !settings.low, sideW,
-    me: { x: me.x, y: me.y, face: me.face, moving: me.moving, look, equip: (ME && ME.equip) || {}, emote: mine ? mine.emote : -1 },
+    me: { x: me.x, y: me.y, face: me.face, moving: me.moving, look, equip: (ME && ME.equip) || {}, emote: mine ? mine.emote : -1, act: mine ? mine.act : 0, bite: !!(ME && ME.vil && ME.vil.fish === 2) },
     stunned: (id) => (stuns[id] || 0) > performance.now(), onPop: () => Sound.play('pop', 120),
   });
   drawOverlay(time, dt, plist, mine);
@@ -440,6 +441,7 @@ function drawOverlay(time, dt, plist, mine) {
   for (const [txt, x, y, h] of SIGNS) { const p = P(x * T, y * T, h); if (!p.vis || p.d > 26 || p.d < 4) continue; ctx.globalAlpha = clamp(Math.min((26 - p.d) / 6, (p.d - 4) / 1.5), 0, 1); /* đang đứng ngay đó thì thôi hiện bảng tên */ pill(txt, p.x, p.y, base + 1, '#ffe08a', 'rgba(122,15,20,.92)', '#f5c542'); }
   ctx.globalAlpha = 1;
   for (const [txt, x, y, h = 0] of NPC_TAGS) { const p = P(x * T, y * T, 1.62 + h); if (p.vis && p.d < 9) text(txt, p.x, p.y, base - 2, '#ffe9c0', '#1c0508', 800, 3); }
+  Vil.overlay(P, base);
   for (const w of W3.walkers()) { const p = P(w.x, w.y, 1.6); if (p.vis && p.d < 12) bubble(w.say, p.x, p.y, base - 2); }
   const lo = st && st.loto;
   if (lo && lo.phase === 'call' && lo.called.length) { const n = lo.called[lo.called.length - 1], p = P(11.6 * T, 42.5 * T, 2.2); if (p.vis && p.d < 16) bubble(LOTO_CALL[(n * 7 + lo.called.length) % LOTO_CALL.length].replace('{n}', n), p.x, p.y, base); }
@@ -511,7 +513,7 @@ function onState() {
   }
   $('#questBtn').classList.toggle('alert', !!(ME.prog && !ME.prog.claimed));
   renderTopbar();
-  renderSide(); renderSocial(); renderTut();
+  Vil.onState(); renderSide(); renderSocial(); renderTut();
   sideW = $('#side').classList.contains('hidden') ? 0 : $('#side').offsetWidth;
   if (modalKind === 'quest') renderQuestModal();
   stateSounds();
@@ -524,7 +526,7 @@ function renderSide() {
   const z = currentZone();
   const zb = $('#zoneBtn');
   if (z !== mobZone) { mobOpen = false; mobZone = z; }
-  if (!z) { side.classList.add('hidden'); sideKey = ''; zb.classList.add('hidden'); document.body.classList.remove('sideopen'); return; }
+  if (!z || z === 'ben' || z === 'rung') { side.classList.add('hidden'); sideKey = ''; zb.classList.add('hidden'); document.body.classList.remove('sideopen'); return; }
   if (IS_MOBILE && !mobOpen) { // điện thoại: chỉ hiện nút, bấm mới mở bảng
     side.classList.add('hidden'); sideKey = ''; document.body.classList.remove('sideopen');
     zb.classList.remove('hidden'); zb.textContent = zoneBtnLabel(z); zb.classList.toggle('alert', zoneAlert(z));
@@ -543,6 +545,7 @@ function renderSide() {
   else if (z === 'countdown') sideCountdown(side);
   else if (z === 'loto') sideLoto(side);
   else if (z === 'boc') sideBoc(side);
+  else Vil.side(side, z);
 }
 const chipsHTML = () => `<div class="chips">Mức: ${S.CHIPS.map((v) => `<button class="btn sm chip ${v === selChip ? 'on' : ''}" data-act="chip" data-v="${v}">${sh(v)}</button>`).join('')}</div>`;
 let mobOpen = false, mobZone = null;
@@ -558,7 +561,7 @@ function zoneBtnLabel(z) {
   if (z === 'boc') return '🌳 Bốc lì xì';
   if (z === 'shop') return '🛍️ Mở shop';
   if (z === 'ongdia') return '🧧 Xin lì xì';
-  return S.ZONES[z].label;
+  return Vil.label(z) || S.ZONES[z].label;
 }
 function zoneAlert(z) { // có việc cần làm
   if (z === 'thaydo') return !!(ME.prog && !ME.prog.que);
@@ -792,7 +795,7 @@ function renderSocial() {
   // người gần nhất
   let q = null, bd = S.PRANK_RANGE; for (const p of st.players) if (p.id !== myId) { const d = Math.hypot(p.x - me.x, p.y - me.y); if (d < bd) { bd = d; q = p; } }
   const rp = ME.rps, ev = st.ev;
-  setHTML($('#near'), q && !rp && !(IS_MOBILE && mobOpen) ? `<b>${esc(q.name)}</b><button class="btn sm" data-act="rpsamt" title="Đổi mức cược">${sh(selChip)} ⇅</button><button class="btn sm green" data-act="rpsinv" data-id="${q.id}" ${bd > S.RPS_RANGE ? 'disabled title="Lại gần hơn"' : ''}>✊ Oẳn tù tì</button><button class="btn sm red" data-act="prank" data-id="${q.id}">🧨 Trêu</button>` : '');
+  setHTML($('#near'), q && !rp && !(IS_MOBILE && mobOpen) ? `<b>${esc(q.name)}</b><button class="btn sm" data-act="rpsamt" title="Đổi mức cược">${sh(selChip)} ⇅</button><button class="btn sm green" data-act="rpsinv" data-id="${q.id}" ${bd > S.RPS_RANGE ? 'disabled title="Lại gần hơn"' : ''}>✊ Oẳn tù tì</button><button class="btn sm red" data-act="prank" data-id="${q.id}">🧨 Trêu</button><button class="btn sm" data-ui='{"gift":"${q.id}"}' title="Tặng quà">🎁</button>` : '');
   // oẳn tù tì
   let h = '';
   if (rp) {
@@ -831,7 +834,8 @@ const TUT = [
   { h: '👋 Chào mừng tới chợ Tết!', p: () => (IS_MOBILE ? 'Kéo joystick góc trái để đi thử vài bước.' : 'Dùng phím WASD hoặc mũi tên để đi thử vài bước.'), ok: () => Math.hypot(me.x - tut.x, me.y - tut.y) > 30 },
   { h: '🎥 Xoay góc nhìn', p: () => (IS_MOBILE ? 'Vuốt trên màn hình để xoay, chụm hai ngón để phóng to thu nhỏ.' : 'Kéo chuột (hoặc phím Q / E) để xoay, lăn chuột để phóng to thu nhỏ.'), ok: () => Math.abs(W3.yaw - tut.yaw) > .25 },
   { h: '🎲 Vào một khu chơi', p: () => 'Đi lại gần một bảng tên đỏ bất kỳ. ' + (IS_MOBILE ? 'Rồi bấm nút vàng ở góc phải dưới để mở bảng chơi.' : 'Bảng chơi của khu đó sẽ hiện ra bên phải.'), ok: () => !!currentZone() },
-  { h: '🧧 Mẹo cuối', p: () => 'Bấm 📜 Nhiệm vụ để điểm danh nhận lì xì mỗi ngày. Hết tiền thì tìm Ông Địa. Gặp người khác thì thách oẳn tù tì. Trò nào cũng hên xui thật, không ai bịp được!' },
+  { h: '🧧 Mẹo nhỏ', p: () => 'Bấm 📜 Nhiệm vụ để điểm danh nhận lì xì mỗi ngày. Hết tiền thì tìm Ông Địa. Gặp người khác thì thách oẳn tù tì. Trò nào cũng hên xui thật, không ai bịp được!' },
+  { h: '🏡 Ra làng lập nghiệp', p: () => 'Quanh chợ là cả ngôi làng: mua đất, xây nhà, trồng cây, câu cá, mở sạp. Bấm 🗺️ Làng để xem bản đồ và đi nhanh.' },
 ];
 function renderTut() {
   if (tut && TUT[tut.step].ok && TUT[tut.step].ok()) { tut.step++; tut.yaw = W3.yaw; Sound.play('coin'); }
@@ -902,7 +906,7 @@ let modalKind = null, modalKey = '', questTab = 'today', fbKind = 'idea';
 function openModal(kind) {
   modalKind = kind; modalKey = '';
   $('#modal').classList.remove('hidden');
-  if (kind === 'quest') renderQuestModal(); else if (kind === 'settings') renderSettings(); else if (kind === 'feedback') renderFeedback();
+  if (kind === 'quest') renderQuestModal(); else if (kind === 'settings') renderSettings(); else if (kind === 'feedback') renderFeedback(); else Vil.modal(kind);
   Analytics.log('open_panel', { panel: kind });
 }
 function closeModal() { modalKind = null; $('#modal').classList.add('hidden'); $('#modalBody').innerHTML = ''; }

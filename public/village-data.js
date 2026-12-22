@@ -1,0 +1,140 @@
+/* LÀNG QUANH CHỢ: bản đồ, lô đất, giá cả, nông sản, đồ nghề. Dùng chung cho server và trình duyệt (nạp sau shared.js).
+   Khu chợ cũ giữ nguyên toạ độ (0..43 × 0..52), làng bao quanh ba phía nên có toạ độ x âm. */
+(function (root) {
+  const S = typeof module !== 'undefined' && module.exports ? require('./shared.js') : root.S;
+  const T = S.TILE, K = 1000, MIN = 60000;
+  const V = S.V = {
+    X0: -30, Y0: 0, X1: 74, Y1: 78, // bờ của cả thế giới (ô)
+    LOT: 9, // mỗi lô 9 × 9 ô
+    LAND: 500 * K, FRONT_MIN: 3000 * K, BID_STEP: 0.1, BID_MS: 10 * MIN, BID_EXTRA: MIN,
+    HOUSES: [null,
+      { name: 'Nhà lá', price: 1000 * K, w: 7, h: 6, decor: 10, hens: 3 },
+      { name: 'Nhà ngói', price: 5000 * K, w: 9, h: 7, decor: 20, hens: 5 },
+      { name: 'Biệt phủ', price: 30000 * K, w: 12, h: 8, decor: 36, hens: 8 }],
+    YARD_DECOR: 12,
+    ROOFS: ['#b5452c', '#2f6f8f', '#3f7d4a', '#7a3f8f', '#d9a02a', '#3a3f4a'],
+    PLOTS: 6, FRONT_PLOTS: 8,
+    WATER_CUT: 0.2, // tưới một lần thì mau lớn hơn 20%
+    HEN: 200 * K, EGG_MS: 15 * MIN, EGG_CAP: 8, // mỗi con để dành tối đa 8 trứng
+    HELP: 10 * K, HELP_DAY: 10, // tưới hộ hàng xóm
+    GIFT: 20 * K, GIFT_DAY: 5, // tặng quà: cả hai cùng được
+    XONG: 50 * K, XONG_DAY: 3, // xông đất: người đầu tiên ghé nhà trong ngày
+    RENT: [10 * K, 500 * K], RENT_MS: 24 * 60 * MIN,
+    PRICE_BAND: [0.5, 3], // bán lại nhà đất
+    STALL_BAND: [0.5, 2], STALL_FEE: 0.05, STALL_SLOTS: 6, STALL_MAX: 99, NPC_BAND: 1.3,
+    BAIT: 1 * K, BITE: [7000, 18000], BITE_WIN: 1800, CHOP_MS: 12000,
+    CRAFT_MAX: 20, TRAVEL_MS: 5000,
+    FURN_MARKUP: 2, // mua đồ nội thất ở xưởng đắt gấp đôi giá trị, tự đóng thì rẻ hơn nhiều
+  };
+  // ---- vật phẩm trong túi: v = giá thương lái thu mua ----
+  V.GOODS = {
+    rau: { n: 'Rau cải', i: '🥬', v: 6 * K }, nep: { n: 'Nếp', i: '🌾', v: 12 * K }, gung: { n: 'Gừng', i: '🫚', v: 18 * K },
+    dua: { n: 'Dưa hấu', i: '🍉', v: 40 * K }, dao: { n: 'Chậu đào', i: '🌸', v: 600 * K }, mai: { n: 'Chậu mai', i: '🌼', v: 600 * K },
+    trung: { n: 'Trứng gà', i: '🥚', v: 8 * K },
+    ca_ro: { n: 'Cá rô', i: '🐟', v: 3 * K }, ca_chep: { n: 'Cá chép', i: '🐠', v: 6 * K }, tom: { n: 'Tôm càng', i: '🦐', v: 10 * K }, ca_loc: { n: 'Cá lóc', i: '🐡', v: 18 * K }, ca_vang: { n: 'Cá chép vàng', i: '✨', v: 100 * K },
+    go: { n: 'Gỗ', i: '🪵', v: 2 * K }, la: { n: 'Lá dong', i: '🍃', v: 1 * K },
+    banh: { n: 'Bánh chưng', i: '🟩', v: 50 * K }, mut: { n: 'Mứt gừng', i: '🍬', v: 58 * K }, nem: { n: 'Nem rán', i: '🌯', v: 45 * K }, ca_kho: { n: 'Cá kho', i: '🍲', v: 30 * K },
+  };
+  // đồ bày nhà: out = để ngoài sân, còn lại để trong nhà
+  V.FURN = {
+    ghe: { n: 'Ghế gỗ', i: '🪑', v: 32 * K, go: 8 }, ban: { n: 'Bàn trà', i: '🍵', v: 60 * K, go: 15 }, giuong: { n: 'Giường', i: '🛏️', v: 120 * K, go: 30 },
+    tu: { n: 'Tủ thờ', i: '🗄️', v: 160 * K, go: 40 }, sap: { n: 'Sập gụ', i: '🟫', v: 240 * K, go: 60 }, ke: { n: 'Kệ sách', i: '📚', v: 96 * K, go: 24 },
+    tham: { n: 'Thảm đỏ', i: '🟥', v: 100 * K }, tranh: { n: 'Tranh Đông Hồ', i: '🖼️', v: 150 * K }, binh: { n: 'Bình gốm', i: '🏺', v: 120 * K }, den: { n: 'Đèn lồng đứng', i: '🏮', v: 90 * K },
+    tivi: { n: 'Tivi', i: '📺', v: 800 * K }, ca_canh: { n: 'Bể cá', i: '🐠', v: 600 * K },
+    bonsai: { n: 'Bonsai', i: '🪴', v: 250 * K, out: 1 }, xich_du: { n: 'Xích đu', i: '🎠', v: 144 * K, go: 36, out: 1 }, cong_hoa: { n: 'Cổng hoa', i: '🌺', v: 176 * K, go: 44, out: 1 },
+    ho_ca: { n: 'Hồ cá nhỏ', i: '⛲', v: 700 * K, out: 1 }, tuong: { n: 'Sư tử đá', i: '🦁', v: 900 * K, out: 1 }, cho: { n: 'Chó vàng', i: '🐕', v: 500 * K, out: 1 },
+  };
+  V.item = (id) => V.GOODS[id] || V.FURN[id] || null;
+  // ---- cây trồng: seed = giá giống, ms = lớn trong bao lâu, y = thu được mấy cái ----
+  V.CROPS = {
+    rau: { seed: 5 * K, ms: 10 * MIN, y: 3 }, nep: { seed: 8 * K, ms: 20 * MIN, y: 3 }, gung: { seed: 10 * K, ms: 30 * MIN, y: 3 },
+    dua: { seed: 30 * K, ms: 60 * MIN, y: 3 }, dao: { seed: 150 * K, ms: 480 * MIN, y: 1 }, mai: { seed: 150 * K, ms: 480 * MIN, y: 1 },
+  };
+  V.readyAt = (pl) => pl.at + V.CROPS[pl.c].ms * (pl.w ? 1 - V.WATER_CUT : 1);
+  V.FISH = [['ca_ro', 0.5], ['ca_chep', 0.3], ['tom', 0.15], ['ca_loc', 0.04], ['ca_vang', 0.01]];
+  // ---- nghề: ba bếp / xưởng, mỗi nơi làm một mẻ một lúc ----
+  V.STATIONS = { bep: '🔥 Bếp củi', lo: '🍯 Lò mứt', moc: '🪚 Xưởng mộc' };
+  V.CRAFT = {
+    banh: { st: 'bep', need: { nep: 2, la: 2 }, ms: 4 * MIN }, nem: { st: 'bep', need: { trung: 2, rau: 2 }, ms: 3 * MIN }, ca_kho: { st: 'bep', need: { ca_chep: 3 }, ms: 3 * MIN },
+    mut: { st: 'lo', need: { gung: 2 }, ms: 4 * MIN },
+  };
+  for (const [id, f] of Object.entries(V.FURN)) if (f.go) V.CRAFT[id] = { st: 'moc', need: { go: f.go }, ms: Math.round(f.go / 8) * MIN };
+
+  // ---- lô đất: 2 bên chợ, mỗi bên 3 cột × 5 hàng; cột sát chợ (4 hàng trên) là mặt tiền ----
+  V.LOTS = [];
+  for (let r = 0; r < 5; r++) for (const [c, x] of [-29, -20, -11, 46, 55, 64].entries()) V.LOTS.push({ x, y: 1 + r * 11, front: (c === 2 || c === 3) && r < 4 });
+  V.LOTS.sort((a, b) => b.front - a.front); // lô 0–7 là mặt tiền
+  V.LOTS.forEach((l, i) => { l.id = i; l.name = l.front ? `Mặt tiền ${i + 1}` : `Lô ${i - 7}`; });
+  V.plots = (i) => (V.LOTS[i].front ? V.FRONT_PLOTS : V.PLOTS);
+  V.plotPos = (i, k) => ({ x: V.LOTS[i].x + 6.5 + (k % 2), y: V.LOTS[i].y + 1.5 + Math.floor(k / 2) });
+  V.door = (i) => ({ x: V.LOTS[i].x + 3.5, y: V.LOTS[i].y + 4.6 });
+  V.gate = (i) => ({ x: V.LOTS[i].x + 3.5, y: V.LOTS[i].y + 8.5 });
+  V.lotAt = (px, py) => { const x = px / T, y = py / T; return V.LOTS.findIndex((l) => x >= l.x && x < l.x + V.LOT && y >= l.y && y < l.y + V.LOT); };
+  V.landValue = (i, lv) => { let v = V.LOTS[i].front ? V.FRONT_MIN : V.LAND; for (let k = 1; k <= lv; k++) v += V.HOUSES[k].price; return v; };
+  // ---- trong nhà: mỗi lô có một căn phòng riêng ở rất xa ngoài bản đồ ----
+  V.ROOM_Y = 400; V.roomX = (i) => i * 40;
+  V.room = (i, lv) => ({ x: V.roomX(i), y: V.ROOM_Y, w: V.HOUSES[lv].w, h: V.HOUSES[lv].h });
+  V.roomAt = (px, py) => (py / T >= V.ROOM_Y - 2 ? Math.floor((px / T + 2) / 40) : -1);
+  V.roomDoor = (i, lv) => { const r = V.room(i, lv); return { x: r.x + r.w / 2, y: r.y + r.h - 0.6 }; };
+  // ---- sạp ở chợ quê ----
+  V.SPOTS = []; for (const y of [57.5, 61.5]) for (let i = 0; i < 6; i++) V.SPOTS.push({ x: 4.5 + i * 4, y });
+
+  const tz = (x, y, w, h, label) => ({ x: x * T, y: y * T, w: w * T, h: h * T, label });
+  Object.assign(S.ZONES, {
+    choque: tz(2, 56, 25, 7, 'CHỢ QUÊ'), nhalang: tz(29, 56, 12, 7, 'NHÀ LÀNG'), xuong: tz(47, 56, 15, 7, 'XƯỞNG NGHỀ'),
+    rung: tz(-29, 56, 26, 7, 'RỪNG TRE'), ben: tz(-29, 64.5, 102, 5.9, 'BẾN SÔNG'),
+  });
+
+  // ---- lưới ô của làng ----
+  const W = V.X1 - V.X0, H = V.Y1 - V.Y0, G = V.GRID = [];
+  for (let y = 0; y < H; y++) { G.push([]); for (let x = 0; x < W; x++) G[y].push(x === 0 || y === 0 || x === W - 1 || y === H - 1 ? '#' : '.'); }
+  const fill = (x, y, w, h, ch) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (G[j - V.Y0] && G[j - V.Y0][i - V.X0] !== undefined) G[j - V.Y0][i - V.X0] = ch; };
+  for (let r = 0; r < 5; r++) { fill(-29, 10 + r * 11, 29, 2, ','); fill(44, 10 + r * 11, 29, 2, ','); }
+  fill(-2, 1, 2, 63, ','); fill(44, 1, 2, 63, ',');
+  fill(-29, 54, 102, 2, ','); fill(-29, 63, 102, 1, ','); fill(27, 56, 2, 7, ','); fill(15, 53, 3, 1, ',');
+  for (const l of V.LOTS) fill(l.x, l.y, 9, 9, 'o');
+  fill(2, 56, 25, 7, ',');            // sân chợ quê
+  fill(30, 59, 10, 4, ','); fill(31, 56, 8, 3, 'S'); // nhà làng
+  fill(48, 59, 13, 4, ','); fill(49, 56, 11, 3, 'S'); // xưởng nghề
+  for (const p of V.SPOTS) fill(p.x - 1.5, p.y - 0.5, 3, 1, 'x');
+  fill(-29, 66, 102, 8, 'w');         // sông
+  V.DOCKS = [-16, 8, 21, 34, 53]; for (const x of V.DOCKS) fill(x, 64, 2, 6, 'b');
+  // rừng tre + cây hai bên bờ
+  V.TREES = [];
+  let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  for (let k = 0; k < 44; k++) { const x = -28 + Math.floor(rnd() * 24), y = 56 + Math.floor(rnd() * 7); if (G[y][x + 30] === '.' && (x + y) % 2) { fill(x, y, 1, 1, 'g'); V.TREES.push({ x, y, k: 'tre' }); } }
+  for (let x = -28; x < 72; x += 4) for (const y of [65, 75]) { const xx = x + Math.floor(rnd() * 3); if (y === 65 && (rnd() < 0.55 || V.DOCKS.some((d) => Math.abs(d - xx) < 3))) continue; fill(xx, y, 1, 1, 't'); V.TREES.push({ x: xx, y, k: rnd() < 0.5 ? 'dua' : 'cay' }); }
+  for (const [x, y] of [[42, 58], [42, 61], [64, 57], [67, 60], [70, 57], [71, 61], [65, 61], [0, 57], [0, 61]]) { fill(x, y, 1, 1, 't'); V.TREES.push({ x, y, k: 'cay' }); }
+
+  // ---- mở cổng từ chợ ra làng ----
+  const M = S.GRID;
+  for (const y of [15, 16, 27, 28, 39, 40]) { M[y][0] = ','; M[y][S.MAP_W - 1] = ','; }
+  for (let y = 41; y < S.MAP_H; y++) M[y][16] = ','; M[S.MAP_H - 1][15] = M[S.MAP_H - 1][17] = ',';
+  V.GATES = [[0, 15], [0, 27], [0, 39], [43, 15], [43, 27], [43, 39]];
+  S.tile = (x, y) => (x >= 0 && y >= 0 && x < S.MAP_W && y < S.MAP_H ? M[y][x] : (G[y - V.Y0] || [])[x - V.X0] || '#');
+
+  const oldSolid = S.solidAt, SOLID = new Set(['#', 'S', 'w', 't', 'g', 'x']);
+  V.levels = V.LOTS.map(() => 0); // cấp nhà hiện tại của từng lô, để biết chỗ nào đi qua được
+  S.solidAt = (px, py) => {
+    const x = Math.floor(px / T), y = Math.floor(py / T);
+    if (y >= V.ROOM_Y - 2) { const i = V.roomAt(px, py), lv = V.levels[i]; if (!lv) return false; const r = V.room(i, lv), a = px / T, b = py / T; return a < r.x + 0.2 || a > r.x + r.w - 0.2 || b < r.y + 0.35 || b > r.y + r.h - 0.15; }
+    if (x >= 0 && y >= 0 && x < S.MAP_W && y < S.MAP_H) return oldSolid(px, py);
+    const ch = S.tile(x, y); if (SOLID.has(ch)) return true;
+    if (ch === 'o') { const i = V.lotAt(px, py), l = V.LOTS[i]; if (V.levels[i] && x >= l.x + 1 && x < l.x + 6 && y >= l.y + 1 && y < l.y + 4) return true; }
+    return false;
+  };
+  V.SPOT_GO = { cho: { x: S.SPAWN.x / T, y: S.SPAWN.y / T, n: '🏮 Chợ Tết' }, choque: { x: 14.5, y: 59.4, n: '🧺 Chợ quê' }, nhalang: { x: 35, y: 60.5, n: '🏛️ Nhà làng' }, xuong: { x: 54, y: 60.5, n: '🔨 Xưởng nghề' }, rung: { x: -8, y: 63.3, n: '🎋 Rừng tre' }, ben: { x: 21.9, y: 65, n: '🎣 Bến sông' } };
+
+  Object.assign(S.QUESTS, {
+    fish: { txt: 'Câu {n} con cá ở bến sông', goal: 5, reward: 70 * K },
+    craft: { txt: 'Làm {n} món ở xưởng nghề', goal: 3, reward: 100 * K },
+    chop: { txt: 'Kiếm củi, hái lá {n} lần trong rừng', goal: 5, reward: 70 * K },
+  });
+  Object.assign(S.ACHIEVEMENTS, {
+    an_cu: { name: 'An cư lạc nghiệp', desc: 'Xây được căn nhà đầu tiên' }, phu_ong: { name: 'Phú ông', desc: 'Có một căn biệt phủ' },
+    nong_dan: { name: 'Lão nông', desc: 'Thu hoạch 200 nông sản' }, can_thu: { name: 'Cần thủ', desc: 'Câu 100 con cá' },
+    ca_than: { name: 'Cá chép hoá rồng', desc: 'Câu được cá chép vàng' }, nghe_nhan: { name: 'Nghệ nhân', desc: 'Làm 50 món ở xưởng' },
+    tieu_thuong: { name: 'Tiểu thương', desc: 'Bán 50 món ở sạp' }, hang_xom: { name: 'Hàng xóm tốt', desc: 'Tưới cây hộ 30 lần' },
+  });
+  if (typeof module !== 'undefined' && module.exports) module.exports = S;
+})(this);

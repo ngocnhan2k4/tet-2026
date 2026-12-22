@@ -25,8 +25,9 @@ const daga = require('./games/daga');
 const loto = require('./games/loto');
 const bocGame = require('./games/boc');
 const rps = require('./games/rps');
+const village = require('./games/village');
 const events = require('./games/events');
-const GAMES = [baucua, race, cards, shop, thaydo, daga, loto, bocGame, rps, events];
+const GAMES = [baucua, race, cards, shop, thaydo, daga, loto, bocGame, rps, events, village];
 
 const PORT = Number(process.env.PORT) || 3979;
 const IS_MAIN = require.main === module; // false khi test.js require file này
@@ -77,6 +78,7 @@ function newPlayer(token) {
     money: S.START_MONEY, chat: '', chatUntil: 0, emote: -1, emoteUntil: 0, tutorial: false,
     lastBeg: 0, lastItem: 0, lastChatQ: 0, ws: null,
     daily: P.blankDaily(), stats: P.blankStats(), ach: [], title: '', wtitles: [], season: { week: '', profit: 0, prev: null },
+    ...village.blankPlayer(),
   };
 }
 function cleanLook(l) {
@@ -114,6 +116,7 @@ function playerFromDoc(d) {
   p.ach = Array.isArray(d.ach) ? [...new Set(d.ach.filter((id) => S.ACHIEVEMENTS[id]))] : [];
   p.wtitles = Array.isArray(d.wtitles) ? d.wtitles.filter((x) => typeof x === 'string').map((x) => x.slice(0, 60)) : [];
   p.season = cleanSeason(d.season); p.tutorial = !!d.tutorial;
+  Object.assign(p, village.cleanPlayer(d));
   P.setTitle(p, typeof d.title === 'string' ? d.title : '');
   return p;
 }
@@ -237,13 +240,14 @@ async function feedback(p, m) {
 function snapshot(p) {
   return {
     displayName: p.name, look: p.look, money: p.money + pendingFor(p.token), owned: p.owned, equip: p.equip, lastSeen: p.lastSeen || 0,
-    daily: p.daily, stats: p.stats, ach: p.ach, title: p.title, wtitles: p.wtitles, season: p.season, tutorial: p.tutorial,
+    daily: p.daily, stats: p.stats, ach: p.ach, title: p.title, wtitles: p.wtitles, season: p.season, tutorial: p.tutorial, village: village.snap(p),
   };
 }
 function markSaved(p) { p._saved = JSON.stringify(snapshot(p)); }
 const writeQ = new Map(); // id -> { busy, next }: mỗi người một hàng đợi, luôn ghi bản mới nhất, đúng thứ tự
 function syncDirty() {
   if (!store) return;
+  village.save();
   for (const p of players.values()) {
     if (!p.username) continue;
     const snap = snapshot(p), j = JSON.stringify(snap);
@@ -270,7 +274,7 @@ async function drainWrites(id, q) {
 async function flushWrites(timeoutMs = 5000) {
   syncDirty();
   const until = now() + timeoutMs;
-  while ([...writeQ.values()].some((q) => q.busy || q.next)) {
+  while (village.busy() || [...writeQ.values()].some((q) => q.busy || q.next)) {
     if (now() > until) return false;
     await new Promise((r) => setTimeout(r, 20));
   }
@@ -286,7 +290,11 @@ const MOVE_SPEED = 130, MOVE_CAP = 420;
 const CORE_HANDLERS = {
   pos(p, m) {
     if (!isNum(m.x) || !isNum(m.y)) return;
-    const x = clamp(m.x, 0, S.MAP_W * S.TILE), y = clamp(m.y, 0, S.MAP_H * S.TILE), t = now(), d = Math.hypot(x - p.x, y - p.y);
+    // vừa ra hay vào nhà mà máy người chơi còn báo chỗ cũ thì kéo về đúng chỗ
+    if ((p.inside !== null) !== (m.y >= (S.V.ROOM_Y - 2) * S.TILE)) { if (now() - (p.lastTp || 0) > 300) { p.lastTp = now(); send(p, { t: 'tp', x: p.x, y: p.y }); } return; }
+    let x = clamp(m.x, S.V.X0 * S.TILE, S.V.X1 * S.TILE), y = clamp(m.y, S.V.Y0 * S.TILE, S.V.Y1 * S.TILE);
+    if (p.inside !== null) { const lv = village.lots[p.inside].lv; if (!lv) return; const r = S.V.room(p.inside, lv); x = clamp(m.x, r.x * S.TILE, (r.x + r.w) * S.TILE); y = clamp(m.y, r.y * S.TILE, (r.y + r.h) * S.TILE); }
+    const t = now(), d = Math.hypot(x - p.x, y - p.y);
     // chống dịch chuyển: đi bộ 80 px/giây, cho dư để bù mạng chậm
     p.walk = Math.min(MOVE_CAP, (p.walk === undefined ? MOVE_CAP : p.walk) + (t - (p.walkAt || t)) / 1000 * MOVE_SPEED); p.walkAt = t;
     if (d > p.walk) { if (t - (p.lastTp || 0) > 300) { p.lastTp = t; send(p, { t: 'tp', x: p.x, y: p.y }); } return; }
@@ -338,6 +346,7 @@ wss.on('connection', (ws) => {
         send(me, { t: 'welcome', id: me.id, username: me.username, x: me.x, y: me.y, tutorial: !me.tutorial });
         toastAll(`👋 ${me.name} đã tới chợ Tết`);
         if (!me.daily.claimed) toast(me, '🧧 Hôm nay bạn chưa điểm danh nhận lì xì! Bấm nút 📜 để nhận.', 'secret');
+        village.welcome(me);
         P.checkAch(me);
         syncDirty();
       }).catch((e) => { joining = false; console.error('[!] Lỗi vào chợ:', e.message); try { ws.send(JSON.stringify({ t: 'error', text: 'Lỗi máy chủ, thử lại sau' })); } catch { } });
@@ -377,7 +386,7 @@ function broadcast(t) {
     phase: core.state.phase, top: cacheTop, week: { key: S.vnWeek(core.time()), top: cacheWeek, last: P.season.last },
     players: online().map((p) => ({
       id: p.id, name: p.name, x: Math.round(p.x), y: Math.round(p.y), dir: p.dir, moving: p.moving, title: p.title,
-      look: p.look, equip: p.equip, money: p.money, nw: netWorth(p), chat: p.chatUntil > t ? p.chat : '', emote: p.emoteUntil > t ? p.emote : -1,
+      look: p.look, equip: p.equip, money: p.money, nw: netWorth(p), chat: p.chatUntil > t ? p.chat : '', emote: p.emoteUntil > t ? p.emote : -1, act: p.fish ? 1 : p.chop ? 2 : 0,
     })),
     bc: baucua.pub(t), race: race.pub(t), cards: cards.pub(t), daga: daga.pub(t), shop: shop.pub(t), loto: loto.pub(t), ev: events.pub(t),
   };
@@ -431,6 +440,7 @@ async function main() {
   for (const id of await st.seasonIds()) P.season.closed.add(id);
   P.season.last = await st.lastSeason();
   shop.loadMarket(await st.getMeta('market'));
+  await village.load(st);
   openMarket();
   startLoops();
   let closing = false;
@@ -480,7 +490,7 @@ module.exports = {
   ...pick(baucua, ['bcNew', 'bcBet', 'bcUndo', 'bcTick', 'bcPayout']),
   ...pick(race, ['raceNew', 'raceBet', 'raceItem', 'raceTick', 'racePayout']),
   ...pick(cards, ['tables', 'KINDS', 'xdTotal', 'xdEval', 'xdCompare', 'caoEval', 'caoCompare', 'tblNew', 'cdBet', 'cdUndo', 'cdDeal', 'cdHit', 'cdStand', 'cdShowdown', 'cdTick']),
-  buy: shop.buy, sell: shop.sell, equip: shop.equip, beg: shop.beg, shop, thaydo, daga, loto, boc: bocGame, rps, events, changePassword,
+  buy: shop.buy, sell: shop.sell, equip: shop.equip, beg: shop.beg, shop, thaydo, daga, loto, boc: bocGame, rps, events, village, changePassword,
   openMarket, pendingFor, topList, short, fmt, feedback, HANDLERS, broadcast, gameTick,
   useStore, signup, login, logout, userFromSession, playerFromDoc, snapshot, syncDirty, flushWrites, verifyPassword, server, startLoops, stopLoops, clientConfig,
   get phase() { return core.state.phase; }, set phase(v) { core.state.phase = v; },
