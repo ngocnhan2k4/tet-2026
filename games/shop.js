@@ -24,6 +24,8 @@ function loadMarket(doc) { // khởi động lại server trong ngày: giữ s�
 }
 const stockLeft = (id) => S.RARE_STOCK - (market.sold[id] || 0);
 
+const sale = { until: 0 }; // sự kiện Phiên chợ giảm giá: đồ thường giảm 20%
+const priceOf = (it, t = now()) => (sale.until > t && !it.rare && !it.tet ? Math.round(it.price * (1 - S.SALE_OFF) / 1000) * 1000 : it.price);
 function buy(p, id) {
   const it = S.ITEMS[id];
   if (!it || !playing()) return;
@@ -36,7 +38,8 @@ function buy(p, id) {
     if (stockLeft(id) <= 0) return toast(p, `😢 ${it.name} đã bán hết đợt này!`);
   }
   if (it.tet && !S.tetSaleOpen(core.time())) return toast(p, `${it.name} chỉ bán từ 23 tháng Chạp tới mùng 5 Tết.`);
-  if (!pay(p, it.price)) return toast(p, '💸 Không đủ tiền mua ' + it.name);
+  const price = priceOf(it);
+  if (!pay(p, price)) return toast(p, '💸 Không đủ tiền mua ' + it.name);
   p.owned.push(id);
   p.equip[it.slot] = id;
   if (it.rare) {
@@ -67,16 +70,16 @@ function beg(p) {
   const t = now();
   if (p.money >= S.BEG_LIMIT) return toast(p, `👴 Ông Địa: "Còn ${fmt(p.money)} mà xin gì nữa con!" (chỉ phát khi dưới ${fmt(S.BEG_LIMIT)})`);
   if (t - p.lastBeg < S.BEG_COOLDOWN) return toast(p, `👴 Ông Địa: "Từ từ, ${Math.ceil((S.BEG_COOLDOWN - (t - p.lastBeg)) / 1000)} giây nữa quay lại."`);
-  const lk = P.luck(p), bonus = lk === 'daicat' ? 1.2 : lk === 'cat' ? 1.1 : 1;
+  const lk = P.luck(p), bonus = lk === 'daicat' ? 1.2 : lk === 'cat' ? 1.1 : lk === 'hung' ? 0.9 : 1;
   const amt = Math.round(S.BEG_AMOUNT * (wearing(p, 'ao_dai_do') ? 2 : 1) * bonus);
   p.money += amt; p.lastBeg = t;
-  toastAll(`🧧 Ông Địa lì xì ${p.name} ${fmt(amt)}${bonus > 1 ? ` (quẻ ${S.QUE[lk].name} +${Math.round((bonus - 1) * 100)}%)` : ''}. Năm mới phát tài!`);
+  toastAll(`🧧 Ông Địa lì xì ${p.name} ${fmt(amt)}${bonus !== 1 ? ` (quẻ ${S.QUE[lk].name} ${bonus > 1 ? '+' : ''}${Math.round((bonus - 1) * 100)}%)` : ''}. Năm mới phát tài!`);
   P.track(p, 'beg');
 }
 
 module.exports = {
   zone: 'shop',
-  market, rareOf, ensureMarket, loadMarket, stockLeft,
+  sale, priceOf, market, rareOf, ensureMarket, loadMarket, stockLeft,
   buy, sell, equip, beg,
   open() { ensureMarket(); },
   tick() { },
@@ -84,7 +87,7 @@ module.exports = {
   pending() { return 0; },
   pub(t) {
     ensureMarket();
-    return { day: market.day, rare: market.items.map((id) => ({ id, left: stockLeft(id) })), tetOpen: S.tetSaleOpen(core.time()) };
+    return { day: market.day, rare: market.items.map((id) => ({ id, left: stockLeft(id) })), tetOpen: S.tetSaleOpen(core.time()), sale: Math.max(0, sale.until - t) };
   },
   me() { return {}; },
   short,

@@ -1,5 +1,5 @@
 'use strict';
-// Bộ test logic Chợ Tết Bịp Bợm. Chạy: node test.js
+// Bộ test logic Chợ Tết. Chạy: node test.js
 // Mỗi test ứng với 1 dòng trong mục "Checklist logic" của DESIGN.md.
 const crypto = require('crypto');
 const G = require('./server.js');
@@ -69,7 +69,7 @@ test('A9', 'Thắng bằng xì dách ăn x2', () => eq(G.xdCompare(xd(1, 13), xd
 test('A10', 'Thua nhà cái có xì dách thì thua x2', () => eq(G.xdCompare(xd(10, 8), xd(1, 12)), -2));
 test('A11', 'Hai bên cùng quắc thì hoà', () => eq(G.xdCompare(xd(10, 9, 5), xd(10, 8, 7)), 0));
 test('A12', 'Cùng ngũ linh thì ít điểm hơn thắng', () => eq(G.xdCompare(xd(2, 3, 2, 4, 5), xd(2, 3, 4, 4, 5)), 2));
-test('A13', '19 thắng 18 ăn x1, bằng điểm thì hoà', () => { eq(G.xdCompare(xd(10, 9), xd(10, 8)), 1); eq(G.xdCompare(xd(10, 8), xd(9, 9)), 0); });
+test('A13', '19 thắng 18 ăn x1; bằng 19 trở lên thì hoà, bằng 18 trở xuống thì nhà cái ăn', () => { eq(G.xdCompare(xd(10, 7), xd(9, 8)), -1); eq(G.xdCompare(xd(10, 9), xd(10, 8)), 1); eq(G.xdCompare(xd(10, 9), xd(9, 10)), 0); eq(G.xdCompare(xd(10, 8), xd(9, 9)), -1); });
 test('A14', 'Người chơi quắc, nhà cái không quắc thì thua x1', () => eq(G.xdCompare(xd(10, 9, 5), xd(10, 8)), -1));
 
 // ---------- B. Luật cào ----------
@@ -77,8 +77,8 @@ test('B1', 'J-Q-K là ba tiên', () => eq(cao(11, 12, 13).label, 'Ba tiên'));
 test('B2', '4 + 5 + 10 = 9 nút (10 tính 0)', () => eq(cao(4, 5, 10).t, 9));
 test('B3', '7 + 8 + 5 = bù (0 nút)', () => eq(cao(7, 8, 5).t, 0));
 test('B4', 'Ba tiên thắng 9 nút, ăn x3', () => eq(G.caoCompare(cao(11, 12, 13), cao(4, 5, 10)), 3));
-test('B5', 'Nhà cái ba tiên thì người chơi thua x1', () => eq(G.caoCompare(cao(4, 5, 10), cao(11, 12, 13)), -1));
-test('B6', 'Bằng nút thì hoà', () => eq(G.caoCompare(cao(4, 5, 10), cao(9, 10, 10)), 0));
+test('B5', 'Nhà cái ba tiên thì người chơi thua x3 (ăn sao thua vậy)', () => eq(G.caoCompare(cao(4, 5, 10), cao(11, 12, 13)), -3));
+test('B6', 'Bằng nút thì hoà, riêng cùng bù (0 nút) thì nhà cái ăn', () => { eq(G.caoCompare(cao(4, 5, 10), cao(9, 10, 10)), 0); eq(G.caoCompare(cao(7, 8, 5), cao(4, 6, 10)), -1); });
 
 // ---------- C. Bầu cua ----------
 function bcRound(dice) { G.bcNew(); return G.bc; }
@@ -87,13 +87,13 @@ test('C1', 'Cược 100 vào Gà, ra 2 con Gà: lãi 200', () => {
   G.bcBet(a, { face: 2, amount: 100 * K }); eq(a.money, 900 * K, 'sau cược');
   G.bc.dice = [2, 2, 5]; G.bcPayout(); eq(a.money, 1200 * K, 'sau trả');
 });
-test('C2', 'Mũ Thần Tài: lãi +15%', () => {
+test('C2', 'Mũ Thần Tài: lãi +5%', () => {
   const a = mkP('A', 'baucua'); a.owned = ['mu_than_tai']; a.equip.hat = 'mu_than_tai'; bcRound();
-  G.bcBet(a, { face: 2, amount: 100 * K }); G.bc.dice = [2, 2, 5]; G.bcPayout(); eq(a.money, 1230 * K);
+  G.bcBet(a, { face: 2, amount: 100 * K }); G.bc.dice = [2, 2, 5]; G.bcPayout(); eq(a.money, 1210 * K);
 });
-test('C3', 'Áo dài vàng: thua được hoàn 20%', () => {
+test('C3', 'Áo dài vàng: thua được hoàn 5%', () => {
   const a = mkP('A', 'baucua'); a.owned = ['ao_dai_vang']; a.equip.shirt = 'ao_dai_vang'; bcRound();
-  G.bcBet(a, { face: 0, amount: 100 * K }); G.bc.dice = [2, 2, 5]; G.bcPayout(); eq(a.money, 920 * K);
+  G.bcBet(a, { face: 0, amount: 100 * K }); G.bc.dice = [2, 2, 5]; G.bcPayout(); eq(a.money, 905 * K);
 });
 test('C4', 'Đứng ngoài khu thì không cược được', () => {
   const a = mkP('A', 'shop'); bcRound(); G.bcBet(a, { face: 0, amount: 100 * K }); eq(a.money, 1000 * K);
@@ -101,33 +101,15 @@ test('C4', 'Đứng ngoài khu thì không cược được', () => {
 test('C5', 'Không đủ tiền thì không cược được', () => {
   const a = mkP('A', 'baucua'); a.money = 40 * K; bcRound(); G.bcBet(a, { face: 0, amount: 50 * K }); eq(a.money, 40 * K);
 });
-test('C6', 'Nhà cái gian chọn mặt thì chắc chắn có 1 viên ra mặt đó', () => {
-  const a = mkP('A', 'baucua'); mkP('B', 'baucua');
-  for (let k = 0; k < 30; k++) {
-    bcRound(); G.bc.cheater = a.token; G.bc.cheatFace = 4;
-    G.bcTick(G.bc.until + 1);
-    ok(G.bc.rigged && G.bc.dice.includes(4), 'phải có mặt Cua');
-  }
+test('C6', 'Trần cược 2tr mỗi ván cho bầu cua, đua, đá gà', () => {
+  const a = mkP('A', 'baucua'); a.money = 9000 * K; bcRound(); for (let k = 0; k < 6; k++) G.bcBet(a, { face: k, amount: 500 * K }); eq(a.money, 7000 * K, 'bầu cua');
+  at(a, 'race'); G.raceNew(); for (let k = 0; k < 6; k++) G.raceBet(a, { racer: k, amount: 500 * K }); eq(a.money, 5000 * K, 'đua');
+  at(a, 'daga'); G.daga.dgNew(); for (let k = 0; k < 6; k++) G.daga.dgBet(a, { side: 0, amount: 500 * K }); eq(a.money, 3000 * K, 'đá gà');
 });
-test('C7', 'Tố trúng: kẻ bịp đền 300, người tố được hoàn 50', () => {
-  const a = mkP('A', 'baucua'), b = mkP('B', 'baucua'); bcRound();
-  Object.assign(G.bc, { phase: 'result', cheater: a.token, cheatFace: 1, rigged: true });
-  G.bcAccuse(b); eq(b.money, 950 * K, 'sau tố');
-  G.bcResolveAccuse(); eq(b.money, 1300 * K, 'người tố'); eq(a.money, 700 * K, 'kẻ bịp');
-});
-test('C8', 'Kẻ bịp cháy túi: đền tối đa số tiền đang có, không âm', () => {
-  const a = mkP('A', 'baucua'), b = mkP('B', 'baucua'), c = mkP('C', 'baucua'); a.money = 100 * K; bcRound();
-  Object.assign(G.bc, { phase: 'result', cheater: a.token, rigged: true, cheatFace: 0 });
-  G.bcAccuse(b); G.bcAccuse(c); G.bcResolveAccuse();
-  eq(a.money, 0 * K, 'kẻ bịp'); eq(b.money + c.money, (950 * 2 + 100 + 100) * K, 'tổng người tố');
-});
-test('C9', 'Tố nhầm ván sạch thì mất 50', () => {
-  mkP('A', 'baucua'); const b = mkP('B', 'baucua'); bcRound();
-  G.bc.cheater = null; G.bc.phase = 'result'; G.bcAccuse(b); G.bcResolveAccuse(); eq(b.money, 950 * K);
-});
-test('C10', 'Nhà cái gian không tự tố mình được', () => {
-  const a = mkP('A', 'baucua'); mkP('B', 'baucua'); bcRound();
-  Object.assign(G.bc, { phase: 'result', cheater: a.token }); G.bcAccuse(a); eq(a.money, 1000 * K);
+test('C7', 'Không còn đường bịp: mọi lệnh bịp / tố / nhìn trộm đã gỡ, state không có dấu vết', () => {
+  for (const h of ['bc_cheat', 'bc_accuse', 'cd_swap', 'cd_peek', 'cd_accuse', 'dg_dope', 'dg_accuse']) eq(G.HANDLERS[h], undefined, h);
+  const p = mkP('A', 'cao'); G.openMarket(); G.broadcast(Date.now());
+  ok(!/cheat|rigged|sleeve|peek|accus|dope/.test(JSON.stringify(p.msgs.find((m) => m.t === 'state'))), 'state sạch');
 });
 
 // ---------- D. Đua ----------
@@ -135,17 +117,17 @@ test('D1', 'Thắng trả tiền cược x tỉ lệ', () => {
   const a = mkP('A', 'race'); G.raceNew(); G.race.racers[0].odds = 3;
   G.raceBet(a, { racer: 0, amount: 100 * K }); G.race.winner = 0; G.racePayout(); eq(a.money, 1200 * K);
 });
-test('D2', 'Khăn đóng: lãi đua +15%', () => {
+test('D2', 'Khăn đóng: lãi đua +5%', () => {
   const a = mkP('A', 'race'); a.owned = ['khan_dong']; a.equip.hat = 'khan_dong'; G.raceNew(); G.race.racers[0].odds = 3;
-  G.raceBet(a, { racer: 0, amount: 100 * K }); G.race.winner = 0; G.racePayout(); eq(a.money, 1230 * K);
+  G.raceBet(a, { racer: 0, amount: 100 * K }); G.race.winner = 0; G.racePayout(); eq(a.money, 1210 * K);
 });
-test('D3', 'Pháo tốn 40 (20 nếu mặc vest) và có hồi chiêu', () => {
-  const a = mkP('A', 'race'), b = mkP('B', 'race'); b.owned = ['vest']; b.equip.shirt = 'vest';
-  G.raceNew(); G.race.phase = 'run'; G.race.start = Date.now();
-  G.raceItem(a, { kind: 'phao', racer: 1 }); eq(a.money, 960 * K, 'lần 1');
-  G.raceItem(a, { kind: 'phao', racer: 1 }); eq(a.money, 960 * K, 'hồi chiêu');
-  G.raceItem(b, { kind: 'lixi', racer: 2 }); eq(b.money, 980 * K, 'vest');
-  eq(G.race.racers[1].st, 'stun'); eq(G.race.racers[2].st, 'boost');
+test('D3', 'Pháo / lì xì: 10k, có hồi chiêu, mỗi người 3 món mỗi lượt; vọt và khựng bù nhau; gần đích thì thôi ném', () => {
+  const a = mkP('A', 'race'); G.raceNew(); G.race.phase = 'run'; G.race.start = Date.now();
+  fixRandom(0.9); G.raceItem(a, { kind: 'phao', racer: 1 }); eq(a.money, 990 * K, 'lần 1'); eq(G.race.racers[1].st, 'stun', 'xui'); eq(G.race.racers[1].next[0], 'boost', 'rồi chạy bù');
+  G.raceItem(a, { kind: 'phao', racer: 1 }); eq(a.money, 990 * K, 'hồi chiêu');
+  fixRandom(0.1); a.lastItem = 0; G.raceItem(a, { kind: 'lixi', racer: 2 }); eq(G.race.racers[2].st, 'boost', 'hên');
+  for (let k = 3; k < 6; k++) { a.lastItem = 0; G.raceItem(a, { kind: 'phao', racer: k }); } eq(a.money, 970 * K, 'tối đa 3 món');
+  const b = mkP('B', 'race'); G.race.racers[0].pos = 0.8; G.raceItem(b, { kind: 'phao', racer: 0 }); eq(b.money, 1000 * K, 'sắp tới đích');
 });
 test('D4', 'Cuộc đua luôn có người thắng (kể cả khi kẹt quá 45 giây)', () => {
   G.raceNew(); G.race.phase = 'run'; G.race.start = Date.now() - 50000;
@@ -190,34 +172,8 @@ test('E8', 'Cào ba tiên: +3 lần cược', () => {
   const a = mkP('A', 'cao'); const tb = seatTable('cao', [[a, 100 * K, [11, 12, 13]]]); tb.dealer = [C(4), C(5), C(10)];
   G.cdShowdown(tb, Date.now()); eq(a.money, 1300 * K);
 });
-test('E9', 'Nhìn trộm bị bắt: phạt 2 lần cược, không xem được', () => {
-  const a = mkP('A', 'xidach'); const tb = seatTable('xidach', [[a, 100 * K, [10, 9]]]); tb.dealer = [C(10), C(8)];
-  fixRandom(0.1); G.cdPeek(a, { kind: 'xidach', idx: 0 });
-  eq(a.money, (900 - 30 - 200) * K, 'tiền'); eq(tb.seats.get(a.token).peeks.length, 0, 'số lá xem được');
-});
-test('E10', 'Nhìn trộm trót lọt: thấy đúng lá úp của nhà cái', () => {
-  const a = mkP('A', 'xidach'); const tb = seatTable('xidach', [[a, 100 * K, [10, 9]]]); tb.dealer = [C(10), C(8)];
-  fixRandom(0.9); G.cdPeek(a, { kind: 'xidach', idx: 1 });
-  eq(a.money, 870 * K); eq(tb.seats.get(a.token).peeks[0].card, C(8));
-});
-test('E11', 'Chưa cược thì không nhìn trộm được', () => {
-  const a = mkP('A', 'xidach'); G.tblNew('xidach'); G.tables.xidach.phase = 'play'; G.tables.xidach.dealer = [C(1), C(2)];
-  G.cdPeek(a, { kind: 'xidach', idx: 0 }); eq(a.money, 1000 * K);
-});
-test('E12', 'Tráo lá trong tay áo: ván bị đánh dấu bịp, bị tố thì đền', () => {
-  const a = mkP('A', 'cao'), b = mkP('B', 'cao'); const tb = seatTable('cao', [[a, 100 * K, [2, 3, 4]], [b, 100 * K, [5, 5, 5]]]);
-  tb.dealer = [C(1), C(1, 1), C(1, 2)]; tb.seats.get(a.token).sleeve = C(13); tb.cheater = a.token;
-  G.cdSwap(a, { kind: 'cao', idx: 0 }); ok(tb.rigged, 'phải rigged'); eq(tb.seats.get(a.token).hand[0], C(13));
-  G.cdShowdown(tb, Date.now()); const before = a.money;
-  G.cdAccuse(b, { kind: 'cao' }); G.resolveAccuse(tb.rigged, tb.cheater, tb.accusers, 'test');
-  eq(a.money, before - 300 * K, 'kẻ bịp đền');
-});
 test('E13', 'Chưa ai cược thì bàn chờ, không chia bài', () => {
   G.tblNew('cao'); const tb = G.tables.cao; G.cdTick(tb, tb.until + 1); eq(tb.phase, 'bet');
-});
-test('E14', 'Không có lá tay áo thì không tráo được', () => {
-  const a = mkP('A', 'cao'); const tb = seatTable('cao', [[a, 100 * K, [2, 3, 4]]]);
-  G.cdSwap(a, { kind: 'cao', idx: 0 }); eq(tb.rigged, false); eq(tb.seats.get(a.token).hand[0], C(2));
 });
 
 // ---------- F. Shop & Ông Địa ----------
@@ -367,7 +323,7 @@ test('J3', 'Nhiệm vụ ngày: 3 cái khác nhau, xong thì tự cộng thưở
   const p = await acc('nhiemvu'); setNow('2026-12-19T10:00:00');
   const d = G.P.ensureDay(p); eq(d.quests.length, 3); eq(new Set(d.quests.map((q) => q.id)).size, 3, 'khác nhau');
   eq(JSON.stringify(G.P.genQuests(p.id, '2026-12-19')), JSON.stringify(G.P.genQuests(p.id, '2026-12-19')), 'cùng người cùng ngày ra cùng nhiệm vụ');
-  d.quests = [{ id: 'bc_win', n: 0, done: false }, { id: 'cd_play', n: 0, done: false }, { id: 'accuse_hit', n: 0, done: false }];
+  d.quests = [{ id: 'bc_win', n: 0, done: false }, { id: 'cd_play', n: 0, done: false }, { id: 'loto_play', n: 0, done: false }];
   const m0 = p.money;
   for (let k = 0; k < 4; k++) G.P.round(p, 'bc', 50 * K);
   eq(d.quests[0].done, true); eq(d.quests[0].n, 3); eq(p.money - m0, 100 * K, 'thưởng 100k đúng 1 lần');
@@ -405,11 +361,10 @@ test('J6', 'Sang tuần mới khi chưa kịp chốt: lãi tuần cũ vẫn đư
 
 // ---------- K. Đá gà ----------
 const dg = () => G.daga.m;
-test('K1', 'Tỉ lệ cược theo chỉ số: gà mạnh hơn tỉ lệ thấp hơn, luôn trong 1,2–6', () => {
+test('K1', 'Đá gà ghép cặp cân sức: gà mạnh tỉ lệ thấp hơn, tỉ lệ trong 1,2–3,6', () => {
   const strong = { name: 'A', pow: 10, spd: 10, hp: 100, maxHp: 100 }, weak = { name: 'B', pow: 5, spd: 5, hp: 60, maxHp: 60 };
-  const [o1, o2] = G.daga.oddsFor(strong, weak);
-  ok(o1 < o2, `gà mạnh ${o1} phải thấp hơn gà yếu ${o2}`); ok(o1 >= 1.2 && o2 <= 6, 'trong khoảng');
-  for (let k = 0; k < 20; k++) { G.daga.dgNew(); for (const c of dg().cocks) ok(c.odds >= 1.2 && c.odds <= 6 && c.hp === c.maxHp, 'tỉ lệ / máu'); }
+  const [o1, o2] = G.daga.oddsFor(strong, weak); ok(o1 < o2, `gà mạnh ${o1} phải thấp hơn gà yếu ${o2}`);
+  for (let k = 0; k < 20; k++) { G.daga.dgNew(); for (const c of dg().cocks) ok(c.odds >= 1.2 && c.odds <= 3.6 && c.hp === c.maxHp, 'tỉ lệ ' + c.odds); }
 });
 test('K2', 'Cược đúng gà thắng: nhận tiền cược × tỉ lệ; đứng ngoài sới không cược được', () => {
   const a = mkP('A', 'daga'), b = mkP('B', 'shop'); G.daga.dgNew(); dg().cocks[0].odds = 2.5;
@@ -424,21 +379,9 @@ test('K3', 'Trận đá luôn kết thúc (tối đa 12 hiệp) và có bên th�
     eq(dg().phase, 'result', 'phải xong trận'); ok(dg().winner === 0 || dg().winner === 1, 'có bên thắng'); ok(dg().hiep <= 12, 'tối đa 12 hiệp');
   }
 });
-test('K4', 'Cho gà uống thuốc: mạnh hơn; bị tố trúng thì mất tiền thắng trận đó + đền người tố 300k', () => {
-  const a = mkP('A', 'daga'), b = mkP('B', 'daga'); G.daga.dgNew(); dg().cocks[1].odds = 2;
-  G.daga.dgBet(a, { side: 1, amount: 100 * K }); G.daga.dgDope(a, { side: 1 });
-  eq(a.money, 800 * K, 'trả 100k cược + 100k thuốc'); eq(dg().mul[1], 1.25, 'sức +25%');
-  G.daga.dgDope(a, { side: 1 }); eq(a.money, 800 * K, 'mỗi trận 1 liều');
-  dg().winner = 1; dg().phase = 'result'; G.daga.dgPayout(); eq(a.money, 1000 * K, 'thắng nhận 200k');
-  G.daga.dgAccuse(a); eq(dg().accusers.size, 0, 'kẻ bịp không tự tố');
-  G.daga.dgAccuse(b); eq(b.money, 950 * K); G.daga.dgResolveAccuse();
-  eq(a.money, (1000 - 200 - 300) * K, 'mất 200k tiền thắng + đền 300k'); eq(b.money, 1300 * K, 'người tố: hoàn phí + 300k');
-});
-test('K5', 'Tố nhầm trận sạch mất 50k; quẻ Hung mất gấp đôi', () => {
-  const a = mkP('A', 'daga'), b = mkP('B', 'daga'); G.daga.dgNew(); dg().phase = 'result'; dg().winner = 0;
-  b.daily.day = S.vnDay(Date.now()); b.daily.que = { kind: 'hung', verse: '' };
-  G.daga.dgAccuse(a); G.daga.dgAccuse(b); G.daga.dgResolveAccuse();
-  eq(a.money, 950 * K, 'thường'); eq(b.money, 900 * K, 'quẻ Hung');
+test('K4', 'Vest: lãi đá gà +5%', () => {
+  const a = mkP('A', 'daga'); a.equip.shirt = 'vest'; G.daga.dgNew(); dg().cocks[0].odds = 2; G.daga.dgBet(a, { side: 0, amount: 100 * K });
+  dg().winner = 0; G.daga.dgPayout(); eq(a.money, 1105 * K);
 });
 
 // ---------- L. Thầy đồ ----------
@@ -451,13 +394,9 @@ test('L1', 'Xin quẻ: 20k, mỗi ngày 1 lần, phải đứng ở chỗ Thầy
   let n = { daicat: 0, cat: 0, binh: 0, hung: 0 }; for (let k = 0; k < 4000; k++) n[G.thaydo.drawQue()]++;
   ok(n.daicat > 400 && n.daicat < 800 && n.hung > 400 && n.hung < 800, 'Đại cát / Hung khoảng 15%');
 });
-test('L2', 'Quẻ Đại cát: Ông Địa cho thêm 20%, nhìn trộm khó bị bắt hơn (20%)', () => {
-  const a = mkP('A', 'ongdia'); a.money = 0; a.daily.day = S.vnDay(Date.now()); a.daily.que = { kind: 'daicat', verse: '' };
-  G.beg(a); eq(a.money, 180 * K, '150k + 20%');
-  const b = mkP('B', 'xidach'), c = mkP('C', 'xidach'); b.daily.day = S.vnDay(Date.now()); b.daily.que = { kind: 'daicat', verse: '' };
-  const tb = seatTable('xidach', [[b, 100 * K, [10, 9]], [c, 100 * K, [10, 9]]]); tb.dealer = [C(10), C(8)];
-  fixRandom(0.25); G.cdPeek(b, { kind: 'xidach', idx: 0 }); G.cdPeek(c, { kind: 'xidach', idx: 0 });
-  eq(tb.seats.get(b.token).peeks.length, 1, 'Đại cát: 0.25 không bị bắt'); eq(tb.seats.get(c.token).peeks.length, 0, 'thường: 0.25 bị bắt');
+test('L2', 'Quẻ: Đại cát Ông Địa +20%, Hung −10%', () => {
+  const que = (p, kind) => { p.money = 0; p.daily.day = S.vnDay(Date.now()); p.daily.que = { kind, verse: '' }; G.beg(p); return p.money; };
+  eq(que(mkP('A', 'ongdia'), 'daicat'), 180 * K); eq(que(mkP('B', 'ongdia'), 'hung'), 135 * K);
 });
 test('L3', 'Xin chữ: chỉ mua ở Thầy đồ, treo vào ô chữ, lưu lại được', async () => {
   const p = await acc('xinchu', 'shop'); G.buy(p, 'chu_phuc'); eq(p.owned.includes('chu_phuc'), false, 'ở shop không mua được');
@@ -547,8 +486,76 @@ test('O3', 'WebSocket: điểm danh, chọn danh hiệu, xin quẻ, cược đá
   const st = p.msgs.find((m) => m.t === 'state'); ok(st, 'có state');
   ok(st.s.daga && st.s.daga.cocks.length === 2 && st.s.shop.rare.length === 3 && st.s.week, 'phần chung');
   ok(st.me.prog && st.me.prog.quests.length === 3 && st.me.dgBets, 'phần riêng');
-  ok(!JSON.stringify(st.s).includes('"doped"') && !JSON.stringify(st.s).includes('"mul"'), 'không lộ gà uống thuốc');
+  ok(st.s.loto && 'ev' in st.s && 'rps' in st.me && st.me.rank === 1, 'phần v5');
 });
+
+// ---------- Q. Lô tô, bốc lì xì, oẳn tù tì, sự kiện (v5) ----------
+test('Q1', 'Lô tô: 50k/vé, tối đa 3 vé, đủ hàng trước thì ăn hũ; hũ 95% tiền vé của ít nhất 8 vé', () => {
+  const a = mkP('A', 'loto'); G.loto.ltNew(); for (let k = 0; k < 4; k++) G.loto.ltBuy(a);
+  eq(a.money, 850 * K, 'tối đa 3 vé'); eq(G.pendingFor(a.token), 150 * K, 'tiền treo');
+  let t = G.loto.m.until + 1; G.loto.ltTick(t); eq(G.loto.m.tickets.length, 8, 'khách chợ mua cho đủ'); eq(G.loto.m.pot, 380 * K, 'hũ');
+  while (G.loto.m.phase === 'call') G.loto.ltTick(t += 1500);
+  const m = G.loto.m; ok(m.winners.length >= 1 && m.winners.every((w) => G.loto.missing(w, m.called) === 0), 'người kinh có đủ hàng');
+  ok(m.tickets.every((x) => m.winners.includes(x) || G.loto.missing(x, m.called) > 0), 'không bỏ sót ai'); eq(G.pendingFor(a.token), 0);
+  const w = m.winners.filter((x) => x.token).length; eq(a.money, 850 * K + w * Math.floor(m.pot / m.winners.length), 'trả tiền');
+});
+test('Q2', 'Vé lô tô: 15 số khác nhau trong 1–45', () => { for (let k = 0; k < 50; k++) { const n = G.loto.newTicket().flat(); eq(new Set(n).size, 15); ok(n.every((x) => x >= 1 && x <= 45), 'khoảng số'); } });
+test('Q3', 'Bốc lì xì: trả 50k, nhận đúng tiền trong bao đã chọn, chờ 1,5 giây giữa hai lần', () => {
+  const a = mkP('A', 'boc'); G.boc.boc(a, { i: 4 }); eq(a.money, 950 * K + a.boc.vals[4]); eq(a.boc.vals.length, 9);
+  const m = a.money; G.boc.boc(a, { i: 1 }); eq(a.money, m, 'hồi chiêu'); eq(Math.round(S.BOC.reduce((s, x) => s + x[1], 0) * 1000), 1000, 'tổng xác suất');
+});
+test('Q4', 'Oẳn tù tì: búa > kéo > bao > búa; thắng ăn đúng tiền cược, tổng tiền không đổi', () => {
+  ok(G.rps.beats(1, 0) && G.rps.beats(0, 2) && G.rps.beats(2, 1) && !G.rps.beats(0, 1), 'luật');
+  const a = mkP('A', 'boc'), b = mkP('B', 'boc'); G.rps.open(); G.rps.invite(a, { to: b.id, amount: 100 * K }); eq(a.money, 1000 * K, 'chưa nhận lời chưa trừ');
+  G.rps.answer(b, { ok: true }); eq(a.money + b.money, 1800 * K); eq(G.pendingFor(a.token), 100 * K, 'tiền treo');
+  G.rps.pickHand(a, { v: 1 }); eq(G.GAMES.find((g) => g.duels).me(b).rps.foePick, null, 'chưa lộ tay đối thủ'); G.rps.pickHand(b, { v: 0 });
+  eq(a.money, 1100 * K); eq(b.money, 900 * K); eq(G.pendingFor(a.token), 0); eq(a.season.profit, 0, 'không tính BXH tuần');
+});
+test('Q5', 'Oẳn tù tì: đứng xa hoặc thiếu tiền thì không thách được; hoà 3 lần thì trả tiền', () => {
+  const a = mkP('A', 'boc'), b = mkP('B', 'shop'); G.rps.open(); G.rps.invite(a, { to: b.id, amount: 100 * K }); eq(G.rps.duels.size, 0, 'xa');
+  at(b, 'boc'); b.money = 50 * K; G.rps.invite(a, { to: b.id, amount: 100 * K }); eq(G.rps.duels.size, 0, 'thiếu tiền');
+  b.money = 1000 * K; G.rps.invite(a, { to: b.id, amount: 100 * K }); G.rps.answer(b, { ok: true }); let t = Date.now();
+  for (let k = 0; k < 3; k++) { G.rps.pickHand(a, { v: 0 }); G.rps.pickHand(b, { v: 0 }); G.rps.tick(t += 10000); }
+  eq(a.money, 1000 * K); eq(b.money, 1000 * K); eq(G.rps.duels.size, 0, 'xong trận');
+});
+test('Q6', 'Rải lộc: bao rơi chỗ đi tới được, đi ngang là nhặt, không nhặt được từ xa', () => {
+  const a = mkP('A', 'ongdia'); G.events.start('lixi'); const ev = G.events.state.ev; ok(ev.drops.every((d) => !S.solidAt(d.x, d.y)), 'không rơi vào tường');
+  ev.drops = [{ id: 0, x: a.x, y: a.y, v: 20000 }, { id: 1, x: a.x + 200, y: a.y, v: 20000 }]; G.events.tick(Date.now(), 0.05);
+  eq(a.money, 1020 * K); eq(ev.drops.length, 1); G.events.open();
+});
+test('Q7', 'Niên thú: phải lại gần, đuổi được thì ai góp công cũng có thưởng', () => {
+  const a = mkP('A'), b = mkP('B'); G.events.start('nien'); const ev = G.events.state.ev; a.x = ev.x; a.y = ev.y; b.x = ev.x + 500;
+  G.events.hit(b); eq(ev.dmg.size, 0, 'xa quá'); ev.hp = 5; G.events.hit(a); G.events.tick(Date.now(), 0.05);
+  eq(a.money, 1200 * K); eq(b.money, 1000 * K); eq(G.events.state.ev, null); eq(a.stats.niens, 1);
+});
+test('Q8', 'Công an: còn đứng ở khu cược bị phạt 50k, chạy kịp được 50k, người ngoài không sao', () => {
+  const a = mkP('A', 'cao'), b = mkP('B', 'baucua'), c = mkP('C', 'shop'); G.events.start('congan'); at(b, 'ongdia'); G.events.finish();
+  eq(a.money, 950 * K); eq(b.money, 1050 * K); eq(c.money, 1000 * K);
+});
+test('Q9', 'Giảm giá: đồ thường −20%, đồ hiếm giữ giá, hết giờ về giá cũ; mua đi bán lại không lời', () => {
+  const a = mkP('A', 'shop'); G.events.start('sale'); G.buy(a, 'mu_than_tai'); eq(a.money, 600 * K); eq(G.shop.priceOf(S.ITEMS.vuong_mien), 30000 * K);
+  G.sell(a, 'mu_than_tai'); eq(a.money, 850 * K); G.events.open(); eq(G.shop.priceOf(S.ITEMS.mu_than_tai), 500 * K);
+});
+test('Q10', 'Ném pháo trêu: phải gần, người bị ném có 5 giây miễn nhiễm; không dịch chuyển tức thời được', () => {
+  const a = mkP('A', 'shop'), b = mkP('B', 'shop'); G.HANDLERS.prank(a, { to: b.id }); ok(b.msgs.some((m) => m.t === 'fx'), 'b thấy pháo'); eq(a.stats.pranks, 1);
+  a.lastPrank = 0; G.HANDLERS.prank(a, { to: b.id }); eq(a.stats.pranks, 1, 'miễn nhiễm');
+  const x = a.x; G.HANDLERS.pos(a, { x: x + 20, y: a.y, dir: 'right' }); eq(a.x, x + 20, 'đi bộ'); G.HANDLERS.pos(a, { x: x + 600, y: a.y + 300 }); eq(a.x, x + 20, 'dịch chuyển bị chặn'); ok(a.msgs.some((m) => m.t === 'tp'), 'kéo về');
+});
+test('Q11', 'Đổi mật khẩu: phải đúng mật khẩu cũ; mật khẩu mới dùng được, máy khác bị đăng xuất', async () => {
+  const r = await G.signup('doimk', 'matkhau1', ip()), r2 = await G.login('doimk', 'matkhau1', ip());
+  ok(!(await G.changePassword(r.session, 'sai', 'matkhau2', ip())).ok, 'sai mật khẩu cũ'); ok(!(await G.changePassword(r.session, 'matkhau1', '123', ip())).ok, 'quá ngắn');
+  ok((await G.changePassword(r.session, 'matkhau1', 'matkhau2', ip())).ok); ok(!(await G.login('doimk', 'matkhau1', ip())).ok, 'mật khẩu cũ hết dùng'); ok((await G.login('doimk', 'matkhau2', ip())).ok, 'mật khẩu mới');
+  eq(await G.userFromSession(r2.session), null, 'máy khác'); ok(await G.userFromSession(r.session), 'máy này vẫn vào');
+});
+
+// ---------- R. Cân bằng: nhà cái luôn lời nhẹ, không có kèo nào người chơi lời chắc ----------
+test('R1', 'Bầu cua (tính chính xác 216 trường hợp): đeo đủ đồ vẫn không có lời', () => {
+  let e = 0; const a = mkP('A', 'baucua'); a.equip.hat = 'mu_than_tai'; a.equip.shirt = 'ao_dai_vang';
+  for (let k = 0; k < 216; k++) { a.money = 1000 * K; bcRound(); G.bcBet(a, { face: 0, amount: 100 * K }); G.bc.dice = [k % 6, Math.floor(k / 6) % 6, Math.floor(k / 36)]; G.bcPayout(); e += a.money - 1000 * K; }
+  e /= 216 * 100 * K; ok(e < 0 && e > -0.05, `lãi kỳ vọng ${(e * 100).toFixed(2)}%`);
+});
+test('R2', 'Bốc lì xì trả lại 90–95%', () => { const e = S.BOC.reduce((s, [v, w]) => s + v * w, 0) / S.BOC_COST; ok(e > 0.9 && e < 0.95, 'trả lại ' + e); });
+test('R3', 'Đua: tổng 1/tỉ lệ luôn trên 1 (cược hết 6 con không thể lời chắc)', () => { for (let k = 0; k < 15; k++) { G.raceNew(); const s = G.race.racers.reduce((x, r) => x + 1 / r.odds, 0); ok(s > 1.03 && s < 1.25, 'tổng ' + s); } });
 
 // ---------- H. Mở rộng số người ----------
 test('H1', '12 người cùng cược bầu cua và ngồi 1 bàn xì dách vẫn tính đúng', () => {
@@ -556,7 +563,7 @@ test('H1', '12 người cùng cược bầu cua và ngồi 1 bàn xì dách vẫ
   bcRound(); ps.forEach((p) => G.bcBet(p, { face: 2, amount: 100 * K })); G.bc.dice = [2, 0, 0]; G.bcPayout();
   ps.forEach((p) => eq(p.money, 1100 * K, p.name));
   ps.forEach((p) => at(p, 'xidach'));
-  const tb = seatTable('xidach', ps.map((p) => [p, 100 * K, [10, 9]])); tb.dealer = [C(10), C(8)]; // nhà cái 18 luôn dằn (17 thì có 20% rút thêm)
+  const tb = seatTable('xidach', ps.map((p) => [p, 100 * K, [10, 9]])); tb.dealer = [C(10), C(8)]; // nhà cái 18 luôn dằn
   G.cdShowdown(tb, Date.now()); ps.forEach((p) => eq(p.money, 1200 * K, p.name + ' bàn bài')); // 1100 − 100 cược + 200 trả
 });
 test('H2', 'Tiền không bao giờ âm sau 300 ván ngẫu nhiên (cả đá gà)', () => {
@@ -571,12 +578,12 @@ test('H2', 'Tiền không bao giờ âm sau 300 ván ngẫu nhiên (cả đá g�
       G.bcBet(p, { face: Math.floor(Math.random() * 6), amount: amt });
       G.raceBet(p, { racer: Math.floor(Math.random() * 6), amount: amt });
       G.cdBet(p, { kind: z === 'cao' ? 'cao' : 'xidach', amount: amt });
-      G.cdHit(p, { kind: 'xidach' }); G.cdPeek(p, { kind: 'cao', idx: 0 }); G.bcAccuse(p);
+      G.cdHit(p, { kind: 'xidach' }); at(p, 'loto'); G.loto.ltBuy(p); at(p, 'boc'); p.lastBoc = 0; G.boc.boc(p, { i: 3 }); at(p, z);
       p.lastItem = 0; G.raceItem(p, { kind: 'phao', racer: 0 });
-      G.daga.dgBet(p, { side: Math.floor(Math.random() * 2), amount: amt }); G.daga.dgDope(p, { side: 0 }); G.daga.dgAccuse(p);
-      if (G.bc.cheater === p.token) G.bc.cheatFace = 3;
+      G.daga.dgBet(p, { side: Math.floor(Math.random() * 2), amount: amt });
+      G.rps.invite(p, { to: ps[(ps.indexOf(p) + 1) % 8].id, amount: amt }); G.rps.answer(p, { ok: true }); G.rps.pickHand(p, { v: k % 3 });
     }
-    G.bcTick(t + 20000); G.raceTick(t, 1); G.cdTick(G.tables.xidach, t + 20000); G.cdTick(G.tables.cao, t + 20000); G.daga.dgTick(t + 25000);
+    G.bcTick(t + 20000); G.raceTick(t, 1); G.cdTick(G.tables.xidach, t + 20000); G.cdTick(G.tables.cao, t + 20000); G.daga.dgTick(t + 25000); G.loto.ltTick(t + 25000 * (k + 1)); G.rps.tick(t + 1e7); if (k % 20 === 0) G.events.start(G.events.KINDS[(k / 20) % 4], t); G.events.tick(t, 1);
     for (const p of ps) ok(p.money >= 0 && Number.isFinite(p.money), `${p.name} tiền = ${p.money}`);
   }
 });
@@ -590,7 +597,7 @@ test('H2', 'Tiền không bao giờ âm sau 300 ván ngẫu nhiên (cả đá g�
     catch (e) { fail++; results.push(`  \x1b[31m✘ ${t.id} ${t.name}\n      → ${e.message}\x1b[0m`); }
     finally { Math.random = realRandom; }
   }
-  console.log('\n🧧 Test Chợ Tết Bịp Bợm\n');
+  console.log('\n🧧 Test Chợ Tết\n');
   console.log(results.join('\n'));
   console.log(`\n${fail ? '\x1b[31m' : '\x1b[32m'}${pass} đạt, ${fail} lỗi\x1b[0m\n`);
   process.exit(fail ? 1 : 0);

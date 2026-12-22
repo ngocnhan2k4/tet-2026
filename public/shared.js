@@ -6,19 +6,21 @@
   const S = {
     TILE: T,
     MAP_W: 44,
-    MAP_H: 40, // v4: thêm một dãy phía dưới (đá gà, thầy đồ, sân khấu giao thừa)
-    SPAWN: { x: 22 * T, y: 16 * T + 8 },
+    MAP_H: 53, // v5: thêm dãy cuối (lô tô, cây bốc lì xì, ao sen)
+    SPAWN: { x: 16 * T, y: 22 * T }, // lối giữa Shop và Ông Địa: vào chợ là thấy cả hai
     START_MONEY: 1000000, // tiền Việt: 1.000.000đ
     CHIPS: [10000, 50000, 100000, 500000],
-    ITEM_COST: 40000, // pháo / lì xì trong đua
+    MAX_BET: 2000000, // trần cược mỗi ván, mọi khu như nhau
+    BIG_WIN: 1000000, // lãi từ mức này thì cả chợ thấy
+    PERK: 0.05, // tác dụng đồ mặc ở các khu cược: cộng 5%, không bao giờ biến ván cược thành có lời
+    ITEM_COST: 10000, // pháo / lì xì trong đua
+    ITEM_PER_RACE: 3, ITEM_PER_RACER: 4, // mỗi người 3 món mỗi lượt, mỗi con dính tối đa 4 lần
     BEG_AMOUNT: 150000,
     BEG_LIMIT: 200000,
     BEG_COOLDOWN: 60000,
-    ACCUSE_COST: 50000,
-    ACCUSE_REWARD: 300000,
-    PIG_INCOME: 8000, // heo đất, mỗi 10 giây
+    PIG_INCOME: 3000, // heo đất, mỗi 10 giây
     ZONES: {
-      baucua: tz(5, 4, 11, 10, 'BẦU CUA BỊP'),
+      baucua: tz(5, 4, 11, 10, 'BẦU CUA'),
       race: tz(21, 2, 22, 13, 'TRƯỜNG ĐUA CON GIÁP'),
       shop: tz(3, 17, 12, 9, 'SHOP ĐỒ TẾT'),
       ongdia: tz(18, 17, 8, 7, 'ÔNG ĐỊA PHÁT LỘC'),
@@ -27,10 +29,10 @@
       daga: tz(3, 29, 12, 10, 'ĐÁ GÀ'),
       thaydo: tz(17, 29, 9, 10, 'THẦY ĐỒ'),
       countdown: tz(28, 29, 15, 10, 'SÂN KHẤU GIAO THỪA'),
+      loto: tz(3, 41, 14, 10, 'LÔ TÔ'),
+      boc: tz(19, 41, 11, 10, 'CÂY LÌ XÌ'),
     },
     DEALERS: { xidach: 'Chú Ba Sòng', cao: 'Cô Tư Cào' },
-    PEEK_COST: 30000,
-    CARD_MAX_BET: 2000000,
     TRACK: { x0: 23 * T, x1: 40 * T, y0: 4 * T },
     RING: { x: 9 * T, y: 34 * T }, // tâm sới gà
     TET_AT: '2027-02-06T00:00:00+07:00', // giao thừa Đinh Mùi
@@ -55,16 +57,16 @@
     ITEMS: {
       non_la: { name: 'Nón lá', slot: 'hat', price: 60000, perk: '' },
       sung_de: { name: 'Sừng dê Đinh Mùi', slot: 'hat', price: 120000, perk: '' },
-      khan_dong: { name: 'Khăn đóng', slot: 'hat', price: 250000, perk: 'Thắng đua +15%' },
-      mu_than_tai: { name: 'Mũ Thần Tài', slot: 'hat', price: 500000, perk: 'Thắng bầu cua +15%' },
+      khan_dong: { name: 'Khăn đóng', slot: 'hat', price: 250000, perk: 'Lãi trường đua +5%' },
+      mu_than_tai: { name: 'Mũ Thần Tài', slot: 'hat', price: 500000, perk: 'Lãi bầu cua +5%' },
       ao_ba_ba: { name: 'Áo bà ba', slot: 'shirt', price: 60000, perk: '' },
       ao_dai_do: { name: 'Áo dài đỏ', slot: 'shirt', price: 200000, perk: 'Ông Địa lì xì x2' },
-      ao_dai_vang: { name: 'Áo dài vàng', slot: 'shirt', price: 300000, perk: 'Thua bầu cua được hoàn 20%' },
-      vest: { name: 'Vest kim tuyến', slot: 'shirt', price: 450000, perk: 'Pháo & lì xì ở trường đua giảm 50%' },
+      ao_dai_vang: { name: 'Áo dài vàng', slot: 'shirt', price: 300000, perk: 'Thua bầu cua được hoàn 5%' },
+      vest: { name: 'Vest kim tuyến', slot: 'shirt', price: 450000, perk: 'Lãi đá gà +5%' },
       quat: { name: 'Quạt giấy', slot: 'acc', price: 40000, perk: '' },
       canh_mai: { name: 'Cành mai', slot: 'acc', price: 100000, perk: '' },
-      kinh_ram: { name: 'Kính râm soi bịp', slot: 'acc', price: 220000, perk: '70% đánh hơi được ván bầu cua / sòng bài / đá gà có bịp' },
-      heo_dat: { name: 'Heo đất', slot: 'acc', price: 400000, perk: '+8k mỗi 10 giây' },
+      kinh_ram: { name: 'Kính râm', slot: 'acc', price: 220000, perk: 'Nhặt lì xì rơi được thêm 20%' },
+      heo_dat: { name: 'Heo đất', slot: 'acc', price: 400000, perk: '+3k mỗi 10 giây' },
       // đồ hiếm
       non_quai_thao: { name: 'Nón quai thao', slot: 'hat', price: 8000 * K, perk: '', rare: true },
       vuong_mien: { name: 'Vương miện vàng', slot: 'hat', price: 30000 * K, perk: '', rare: true },
@@ -97,13 +99,15 @@
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
       bc_win: { txt: 'Thắng {n} ván bầu cua', goal: 3, reward: 100 * K },
       race_win: { txt: 'Trúng {n} lượt đua con giáp', goal: 1, reward: 100 * K },
-      race_item: { txt: 'Ném pháo hoặc lì xì ở trường đua {n} lần', goal: 3, reward: 50 * K },
+      race_item: { txt: 'Ném pháo hoặc lì xì ở trường đua {n} lần', goal: 3, reward: 70 * K },
       cd_play: { txt: 'Chơi {n} ván bài (xì dách / cào)', goal: 3, reward: 50 * K },
       cd_win: { txt: 'Thắng {n} ván bài', goal: 2, reward: 100 * K },
       daga_play: { txt: 'Cược {n} trận đá gà', goal: 3, reward: 50 * K },
       daga_win: { txt: 'Thắng {n} trận đá gà', goal: 2, reward: 100 * K },
-      accuse_hit: { txt: 'Tố trúng {n} kẻ bịp', goal: 1, reward: 200 * K },
-      cheat_ok: { txt: 'Bịp trót lọt {n} lần', goal: 1, reward: 150 * K },
+      loto_play: { txt: 'Chơi {n} ván lô tô', goal: 2, reward: 70 * K },
+      boc: { txt: 'Bốc {n} bao ở Cây lì xì', goal: 3, reward: 70 * K },
+      rps_play: { txt: 'Oẳn tù tì {n} ván với người khác', goal: 2, reward: 100 * K },
+      pick: { txt: 'Nhặt {n} bao khi Ông Địa rải lộc', goal: 5, reward: 100 * K },
       big_win: { txt: 'Ăn một ván lãi từ 300k', goal: 1, reward: 150 * K },
       que: { txt: 'Xin quẻ đầu năm ở Thầy đồ', goal: 1, reward: 50 * K },
       chat: { txt: 'Chúc Tết {n} câu trong chợ', goal: 3, reward: 50 * K },
@@ -116,10 +120,17 @@
       an_dam: { name: 'Ăn đậm', desc: 'Một ván lãi từ 1 triệu' },
       chay_tui: { name: 'Cháy túi', desc: 'Tiền về 0đ' },
       con_no: { name: 'Con nợ Ông Địa', desc: 'Xin Ông Địa lì xì 10 lần' },
-      thanh_bip: { name: 'Thánh bịp', desc: 'Bịp trót lọt 5 lần' },
-      tay_mo: { name: 'Tay mơ bịp', desc: 'Bị bắt quả tang khi bịp' },
-      than_to: { name: 'Thần tố', desc: 'Tố trúng 5 lần' },
-      to_nham: { name: 'Tố nhầm chuyên nghiệp', desc: 'Tố nhầm 5 lần' },
+      ke_bua: { name: 'Vua kéo búa bao', desc: 'Thắng 10 ván oẳn tù tì' },
+      trum_loto: { name: 'Trùm lô tô', desc: 'Kinh lô tô 5 lần' },
+      tay_nhanh: { name: 'Nhanh tay lẹ mắt', desc: 'Nhặt 50 bao lì xì rơi' },
+      diet_nien: { name: 'Dũng sĩ đuổi Niên', desc: 'Góp sức đuổi Niên thú 5 lần' },
+      trung_doc_dac: { name: 'Trúng độc đắc', desc: 'Bốc trúng bao 1 triệu' },
+      nghich_phao: { name: 'Trùm nghịch pháo', desc: 'Ném pháo trêu người khác 30 lần' },
+      // thành tựu thời còn trò bịp (trước v5): không mở mới được, ai đã có thì giữ làm kỷ niệm
+      thanh_bip: { name: 'Thánh bịp', desc: 'Kỷ niệm thời chợ còn bịp', old: true },
+      tay_mo: { name: 'Tay mơ bịp', desc: 'Kỷ niệm thời chợ còn bịp', old: true },
+      than_to: { name: 'Thần tố', desc: 'Kỷ niệm thời chợ còn bịp', old: true },
+      to_nham: { name: 'Tố nhầm chuyên nghiệp', desc: 'Kỷ niệm thời chợ còn bịp', old: true },
       vua_bau_cua: { name: 'Vua bầu cua', desc: 'Thắng 30 ván bầu cua' },
       than_dua: { name: 'Thần đua', desc: 'Trúng 15 lượt đua' },
       than_bai: { name: 'Thần bài', desc: 'Thắng 20 ván bài' },
@@ -136,13 +147,22 @@
     // ---- thầy đồ ----
     QUE_COST: 20000,
     QUE: {
-      daicat: { name: 'Đại cát', effect: 'Hôm nay Ông Địa lì xì thêm 20%, nhìn trộm bài chỉ 20% bị bắt' },
+      daicat: { name: 'Đại cát', effect: 'Hôm nay Ông Địa lì xì và lì xì rơi đều thêm 20%' },
       cat: { name: 'Cát', effect: 'Hôm nay Ông Địa lì xì thêm 10%' },
       binh: { name: 'Bình', effect: 'Không có gì đặc biệt' },
-      hung: { name: 'Hung', effect: 'Hôm nay tố sai mất gấp đôi phí' },
+      hung: { name: 'Hung', effect: 'Hôm nay Ông Địa lì xì bớt 10%. Mai xin lại nhé!' },
     },
-    // ---- đá gà ----
-    DOPE_COST: 100000, // cho gà uống thuốc
+    // ---- v5: lô tô, bốc lì xì, oẳn tù tì, sự kiện chợ ----
+    LOTO: { price: 50000, max: 3, balls: 45, rows: 3, cols: 5, minTickets: 8, back: 0.95 },
+    BOC_COST: 50000,
+    BOC: [[0, 0.367], [25 * K, 0.3], [50 * K, 0.17], [100 * K, 0.11], [250 * K, 0.045], [1000 * K, 0.008]], // [tiền trong bao, xác suất]
+    RPS: ['✌️', '✊', '🖐️'], RPS_NAME: ['Kéo', 'Búa', 'Bao'], RPS_RANGE: 72,
+    PRANK_RANGE: 100, // ném pháo trêu người khác
+    EMOTES: ['👋', '🙏', '💃', '😂', '😭', '❤️'],
+    QUICK_CHAT: ['Chúc mừng năm mới!', 'Năm mới phát tài!', 'Lì xì đi nào 🧧', 'Oẳn tù tì không?', 'Tất tay luôn!', 'Hên quá trời ơi!', 'Xui dễ sợ 😭', 'Bao giờ cưới?'],
+    SALE_OFF: 0.2,
+    EVENT_NAMES: { lixi: '🧧 Ông Địa rải lộc', nien: '👹 Niên thú tới', congan: '👮 Công an kiểm tra', sale: '🏷️ Phiên chợ giảm giá' },
+    NIEN_RANGE: 120,
     FEEDBACK_LIMIT: 5, // góp ý mỗi người mỗi ngày
     LOOKS: {
       skin: ['#f6d2ab', '#e2ad7f', '#b97a4f'],
@@ -169,6 +189,60 @@
   S.weekLabel = (wk) => { const [, m, d] = wk.split('-'); return `tuần ${+d}/${+m}`; };
   S.questText = (id) => { const q = S.QUESTS[id]; return q ? q.txt.replace('{n}', q.goal) : id; };
   S.tetSaleOpen = (t) => { const d = S.vnDay(t); return d >= S.TET_SALE.from && d <= S.TET_SALE.to; };
+  // ---- bản đồ ô vuông: dùng chung cho va chạm (client), chỗ rơi lì xì (server) và dựng cảnh 3D ----
+  const MW = S.MAP_W, MH = S.MAP_H, grid = [];
+  for (let y = 0; y < MH; y++) { grid.push([]); for (let x = 0; x < MW; x++) grid[y].push(x === 0 || y === 0 || x === MW - 1 || y === MH - 1 ? '#' : '.'); }
+  const fill = (x, y, w, h, ch) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (grid[j] && grid[j][i] !== undefined) grid[j][i] = ch; };
+  fill(1, 15, 42, 2, ',');           // đường chính
+  fill(9, 13, 3, 2, ',');            // lối vào bầu cua
+  fill(6, 5, 9, 8, ',');             // sân bầu cua
+  fill(8, 7, 4, 3, 'T');             // bàn
+  fill(22, 11, 20, 4, ',');          // khán đài
+  fill(22, 3, 20, 1, 'F'); fill(22, 10, 20, 1, 'F');
+  fill(22, 4, 20, 6, '=');           // đường đua
+  fill(7, 17, 3, 4, ',');            // lối vào shop
+  fill(3, 21, 11, 4, ',');           // sân shop
+  fill(4, 18, 9, 3, 'S');            // shop
+  fill(21, 17, 2, 1, ',');
+  fill(19, 18, 6, 5, ',');           // sân ông địa
+  fill(21, 19, 2, 1, 'A');           // bàn thờ
+  fill(28, 18, 15, 9, 'c');          // thảm sòng bài
+  fill(27, 17, 16, 1, 'K'); fill(27, 17, 1, 10, 'K');
+  fill(34, 17, 2, 1, 'c');           // cửa sòng bài
+  fill(29, 20, 4, 2, 'X');           // bàn xì dách
+  fill(36, 20, 4, 2, 'C');           // bàn cào
+  // v4: dãy phía dưới
+  fill(1, 27, 42, 2, ',');           // đường dưới
+  fill(15, 17, 2, 10, ',');          // lối xuống giữa shop và ông địa
+  fill(26, 17, 1, 10, ',');          // lối xuống cạnh sòng bài
+  fill(5, 31, 8, 6, 'f'); fill(6, 32, 6, 4, 'r'); // sới gà: rào + sân đất
+  fill(18, 30, 7, 1, 'H');           // giá treo chữ
+  fill(19, 31, 5, 2, 'p');           // chiếu ông đồ
+  fill(20, 33, 3, 1, 'B');           // bàn viết
+  fill(30, 30, 11, 3, 'P');          // sân khấu
+  fill(29, 33, 1, 1, 'N');           // cây nêu
+  fill(31, 33, 9, 1, ',');           // lối trước sân khấu
+  fill(30, 29, 11, 1, 'H');          // sau sân khấu (chắn, để không đi xuyên bảng đếm ngược)
+  [[6, 5], [14, 5], [6, 12], [14, 12], [5, 14], [16, 14], [18, 17], [25, 17], [30, 14], [28, 26], [42, 26],
+    [15, 30], [27, 30], [15, 37], [27, 37], [42, 37], [3, 37]].forEach(([x, y]) => { grid[y][x] = 'l'; });
+  [[2, 2, 'm'], [17, 3, 'd'], [17, 11, 'm'], [2, 12, 'd'], [3, 7, 'm'], [17, 25, 'd'],
+    [42, 12, 'd'], [20, 25, 'm'], [2, 25, 'm'], [19, 2, 'm'], [12, 2, 'd'], [24, 25, 'd'],
+    [1, 30, 'm'], [1, 35, 'd'], [42, 31, 'd'], [28, 38, 'm']].forEach(([x, y, ch]) => { grid[y][x] = ch; });
+  // v5: dãy cuối
+  fill(15, 29, 2, 10, ','); fill(26, 29, 1, 10, ','); // lối xuống
+  grid[30][15] = grid[37][15] = 'l';
+  fill(1, 39, 42, 2, ',');           // đường cuối
+  fill(5, 43, 10, 7, ',');           // sân lô tô
+  fill(7, 42, 6, 1, 'Q');            // bục hô lô tô
+  fill(6, 45, 3, 1, 'L'); fill(11, 45, 3, 1, 'L'); fill(6, 48, 3, 1, 'L'); fill(11, 48, 3, 1, 'L'); // bàn dò số
+  fill(20, 42, 9, 8, ',');           // sân cây lì xì
+  fill(24, 45, 1, 1, 'Y');           // gốc cây lì xì
+  fill(32, 43, 10, 7, 'w'); fill(36, 43, 2, 7, 'b'); // ao sen + cầu gỗ
+  [[4, 42], [15, 42], [19, 42], [29, 42], [4, 50], [15, 50], [19, 50], [29, 50], [31, 42], [42, 42]].forEach(([x, y]) => { grid[y][x] = 'l'; });
+  [[2, 43, 'm'], [2, 48, 'd'], [17, 44, 'm'], [17, 49, 'd'], [30, 46, 'm'], [31, 51, 'd'], [42, 50, 'm'], [2, 37, 'd'], [24, 51, 'd']].forEach(([x, y, ch]) => { grid[y][x] = ch; });
+  const SOLID = new Set(['#', 'T', 'F', '=', 'S', 'A', 'w', 'm', 'd', 'l', 'K', 'X', 'C', 'f', 'B', 'H', 'P', 'N', 'Q', 'L', 'Y']);
+  S.GRID = grid;
+  S.solidAt = (px, py) => { const x = Math.floor(px / T), y = Math.floor(py / T); return x < 0 || y < 0 || x >= MW || y >= MH || SOLID.has(grid[y][x]); };
   if (typeof module !== 'undefined' && module.exports) module.exports = S;
   else root.S = S;
 })(this);

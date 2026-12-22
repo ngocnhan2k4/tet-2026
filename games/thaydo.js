@@ -22,8 +22,8 @@ const VERSES = {
     'Trời chưa tỏ ý, cứ chơi vui là được.',
   ],
   hung: [
-    'Mây đen che lối, hôm nay tố ai cũng nên nghĩ hai lần.',
-    'Miệng hô có bịp, coi chừng mình mới là người mất.',
+    'Mây đen che lối, hôm nay cược nhỏ thôi cho lành.',
+    'Tay ngứa muốn xuống tiền, nhớ chừa lại ít mà ăn phở.',
     'Ra chợ cẩn thận, đừng nghe ai rủ rê cược tất tay.',
   ],
 };

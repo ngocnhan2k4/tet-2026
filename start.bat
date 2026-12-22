@@ -1,6 +1,6 @@
 @echo off
 chcp 65001 >nul
-title CHO TET BIP BOM - server :3979
+title CHO TET - server :3979
 cd /d "%~dp0"
 where node >nul 2>nul || (echo [!] Chua cai Node.js 20.19+: https://nodejs.org & pause & exit /b)
 if not exist ".env" (

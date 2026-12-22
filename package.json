@@ -1,12 +1,13 @@
 {
-  "name": "cho-tet-bip-bom",
-  "version": "4.0.0",
+  "name": "cho-tet",
+  "version": "5.0.0",
   "private": true,
   "description": "Party game Tết nhiều người chơi trên trình duyệt",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node test.js"
+    "test": "node test.js",
+    "build:three": "esbuild tools/three-entry.js --bundle --format=esm --minify --legal-comments=inline --outfile=public/vendor/three.min.js"
   },
   "engines": {
     "node": ">=20.19"
@@ -15,5 +16,9 @@
   "dependencies": {
     "mongodb": "^7.10.1",
     "ws": "^8.23.3"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0"
   }
 }

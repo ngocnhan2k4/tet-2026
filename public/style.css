@@ -1,7 +1,7 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: #1a0f0a; color: #fff3d6;
   font-family: "Segoe UI", Tahoma, system-ui, sans-serif; }
-canvas#game { position: fixed; inset: 0; display: block; image-rendering: pixelated; }
+canvas#world, canvas#game { position: fixed; inset: 0; width: 100%; height: 100%; display: block; } canvas#game { touch-action: none; }
 .hidden { display: none !important; }
 img.px, canvas.px { image-rendering: pixelated; }
 
@@ -306,3 +306,54 @@ body.mobile .lx { font-size: 9px; } body.mobile .lx b { font-size: 11px; }
 body.mobile .achGrid { grid-template-columns: 1fr 1fr; } body.mobile .ach b { font-size: 11px; }
 body.mobile .bigcd b { font-size: 22px; }
 body.mobile .cock .ctop img { width: 26px; height: 26px; }
+
+/* ================= v5: chợ 3D ================= */
+#join.overlay { background: radial-gradient(circle at 50% 40%, rgba(90,8,12,.25), rgba(30,4,8,.78)); }
+.box { border: 2px solid #f5c542; border-radius: 18px; background: linear-gradient(#8e141b, #640b11); box-shadow: 0 18px 50px rgba(0,0,0,.55); }
+h1, h2 { text-shadow: 0 2px 0 #3a0508; }
+.btn { border: 0; border-radius: 10px; background: linear-gradient(#ffd96a, #eeb42f); box-shadow: 0 3px 0 #9a6a10; transition: filter .15s; }
+.btn:hover { background: linear-gradient(#ffe48f, #f5c542); } .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #9a6a10; }
+.btn.red { background: linear-gradient(#ff5e69, #d42a38); box-shadow: 0 3px 0 #7e1019; } .btn.red:hover { background: linear-gradient(#ff7a84, #e63946); }
+.btn.green { background: linear-gradient(#6fe08a, #35b556); box-shadow: 0 3px 0 #17652c; } .btn.green:hover { background: linear-gradient(#8cf0a4, #3fbf5f); }
+.btn.sm { box-shadow: 0 2px 0 rgba(0,0,0,.45); padding: 4px 9px; } .btn.on { background: #fff; outline: 2px solid #ffd75e; }
+input, textarea#fbText { border: 2px solid transparent; border-radius: 10px; }
+.panelbox { border: 1.5px solid rgba(245,197,66,.85); border-radius: 14px; box-shadow: 0 6px 22px rgba(0,0,0,.35); background: rgba(88,9,14,.88); backdrop-filter: blur(6px); }
+.tabs { border: 0; border-radius: 12px; overflow: hidden; } .sw { border-radius: 8px; border-width: 2px; }
+.preview { border: 0; border-radius: 14px; background: radial-gradient(circle at 50% 75%, #9fd08a, #5c9e47 70%); } .preview canvas { image-rendering: auto; }
+.face, .racer, .item, .cock, .cdrow, .quest, .ach, .lx, .queBox, .dglog, .seat, .bigcd div { border-radius: 9px; }
+.face { border-width: 0; } .dicebox img { border: 0; border-radius: 9px; } .card { border-radius: 6px; border-width: 1px; }
+#feed div { border-radius: 0 10px 10px 0; } #help { border-radius: 20px; opacity: .85; white-space: nowrap; }
+#menuBar button { border: 1.5px solid #f5c542; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,.3); }
+.mclose, body.mobile.sideopen #sideClose { border: 0; border-radius: 10px; }
+#side { scrollbar-width: thin; scrollbar-color: #f5c542 transparent; top: auto; bottom: 44px; transform: none; max-height: min(66vh, calc(100vh - 290px)); min-height: 200px; }
+.note12 { font-size: 12px; opacity: .85; margin: 6px 0 0; }
+.hist { display: flex; align-items: center; gap: 5px; margin-top: 8px; flex-wrap: wrap; } .hist small { opacity: .8; } .hist span { background: #fff3d6; border-radius: 6px; padding: 2px 3px; display: inline-flex; gap: 1px; } .hist img { width: 14px; height: 14px; }
+.saleTag { background: #ffd23f; color: #5a080c; font-weight: 900; text-align: center; border-radius: 9px; padding: 5px; margin: 4px 0 6px; } .price s { opacity: .55; font-weight: 400; }
+.lotoTop { display: flex; gap: 12px; align-items: center; margin-bottom: 8px; } .lotoTop b { color: #ffd75e; font-size: 18px; }
+.ball { width: 58px; height: 58px; flex: none; border-radius: 50%; display: grid; place-items: center; font: 900 26px "Segoe UI", sans-serif; color: #7a0f14; background: radial-gradient(circle at 35% 30%, #fff, #ffe08a 55%, #d99a1a); }
+.ticket { background: #fff3d6; border-radius: 9px; padding: 5px; margin-bottom: 6px; } .trow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; padding: 2px; border-radius: 6px; } .trow.full { background: #ffd23f; }
+.trow span { background: #fff; color: #3a0508; text-align: center; font-weight: 800; border-radius: 5px; padding: 3px 0; } .trow span.on { background: #d42a38; color: #fff; } .trow span.last { outline: 2px solid #ffb000; }
+.called { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 6px; } .called i { font: 700 12px "Segoe UI", sans-serif; background: rgba(255,255,255,.14); border-radius: 50%; width: 24px; height: 24px; display: grid; place-items: center; } .called i:last-child { background: #ffd23f; color: #5a080c; }
+.envs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .env { height: 74px; border: 0; border-radius: 9px; background: linear-gradient(#f0303c, #b8101e); color: #ffd23f; font: 700 28px serif; cursor: pointer; box-shadow: inset 0 0 0 2px #ffd23f66, 0 3px 0 #6a0a12; display: grid; place-items: center; } button.env:hover { filter: brightness(1.15); transform: translateY(-2px); }
+.env.open { background: #fff3d6; color: #7a5a40; font: 800 15px "Segoe UI", sans-serif; opacity: .65; } .env.open.mine { opacity: 1; outline: 3px solid #ffd23f; color: #b8101e; font-size: 20px; } .env.open.big { color: #1a8a3a; }
+.odd9 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; font-size: 12px; text-align: center; } .odd9 b { color: #ffd75e; }
+#event { position: fixed; z-index: 12; top: 84px; left: 50%; transform: translateX(-50%); min-width: 270px; max-width: 92vw; text-align: center; padding: 8px 16px; border-radius: 14px; border: 2px solid #ffd23f; background: linear-gradient(#d42a38, #8e0f1c); box-shadow: 0 6px 22px rgba(0,0,0,.4); }
+.evt { display: flex; justify-content: space-between; gap: 16px; font-size: 16px; } .evt span { color: #ffd75e; font-weight: 900; } #event .warn { color: #ffe27a; font-weight: 900; font-size: 14px; } #event .btn { margin-top: 6px; }
+.hpb { height: 9px; border-radius: 6px; background: rgba(0,0,0,.4); overflow: hidden; margin-top: 5px; } .hpb i { display: block; height: 100%; background: linear-gradient(90deg, #ff9a3a, #ffd23f); }
+#near { position: fixed; z-index: 11; left: 50%; bottom: 44px; transform: translateX(-50%); display: flex; gap: 6px; align-items: center; background: rgba(88,9,14,.9); border-radius: 14px; padding: 6px 12px; white-space: nowrap; }
+#rps { position: fixed; z-index: 14; left: 50%; bottom: 100px; transform: translateX(-50%); min-width: 320px; text-align: center; background: linear-gradient(#8e141b, #640b11); border: 2px solid #f5c542; border-radius: 18px; padding: 12px 18px; box-shadow: 0 12px 40px rgba(0,0,0,.5); } #rps h3 { margin: 0 0 4px; color: #ffd75e; } #rps p { margin: 0 0 8px; }
+.hands { display: flex; justify-content: center; align-items: center; gap: 10px; } .hand3 { border: 0; border-radius: 14px; width: 84px; padding: 8px 0; font-size: 38px; line-height: 1.1; background: #fff3d6; color: #3a0508; cursor: pointer; } .hand3 small { display: block; font: 800 12px "Segoe UI", sans-serif; } button.hand3:hover:enabled { background: #ffe08a; } .hand3.on { outline: 3px solid #ffd23f; } .hand3:disabled:not(.on) { opacity: .4; } .vs { font-size: 20px; color: #ffd75e; }
+#tut { position: fixed; z-index: 13; left: 50%; bottom: 96px; transform: translateX(-50%); width: min(360px, 90vw); background: #fffaf0; color: #3a0508; border-radius: 16px; padding: 12px 16px; box-shadow: 0 12px 40px rgba(0,0,0,.45); } #tut b { font-size: 16px; } #tut p { margin: 4px 0 8px; } .tutf { display: flex; justify-content: space-between; align-items: center; } #tut a { color: #8e141b; margin-right: 8px; }
+#emoBtn { position: fixed; z-index: 11; right: 14px; bottom: 8px; width: 34px; height: 34px; font-size: 20px; line-height: 1; border-radius: 50%; border: 1.5px solid #f5c542; background: rgba(88,9,14,.9); cursor: pointer; }
+#emoBar { position: fixed; z-index: 16; right: 14px; bottom: 48px; width: 300px; background: rgba(88,9,14,.96); border: 1.5px solid #f5c542; border-radius: 14px; padding: 8px; } .emos { display: flex; justify-content: space-between; } #emoBar button { border: 0; background: rgba(255,255,255,.12); color: #fff3d6; border-radius: 9px; cursor: pointer; font: 700 12px "Segoe UI", sans-serif; padding: 6px; } .emos button { font-size: 24px !important; } .quicks { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-top: 7px; } #emoBar button:hover { background: rgba(255,215,94,.35); }
+.pwbox { margin-top: 14px; } .pwbox summary { cursor: pointer; font-weight: 700; color: #ffd75e; } .pwbox .btn { margin-top: 8px; }
+.modalbox:has(.pwbox) { overflow-y: auto; }
+/* điện thoại */
+body.mobile .panelbox { border-width: 1.5px; box-shadow: 0 3px 10px rgba(0,0,0,.35); } body.mobile #boardBtn { border-width: 1.5px; border-radius: 10px; }
+body.mobile #side { max-height: none; min-height: 0; } body.mobile.joined #zoneBtn:not(.hidden) { border: 0; border-radius: 14px; box-shadow: 0 4px 0 #9a6a10; }
+body.mobile #emoBtn { right: auto; left: calc(230px + env(safe-area-inset-left)); bottom: calc(30px + env(safe-area-inset-bottom)); width: 52px; height: 52px; font-size: 26px; } body.mobile #emoBar { right: auto; left: 25vw; bottom: 92px; }
+body.mobile #event { top: calc(40px + env(safe-area-inset-top)); min-width: 220px; padding: 4px 12px; } body.mobile .evt { font-size: 13px; } body.mobile #event small { font-size: 11px; }
+body.mobile #near { bottom: calc(6px + env(safe-area-inset-bottom)); left: 52%; padding: 4px 8px; font-size: 12px; } body.mobile #rps { bottom: 50px; } body.mobile #tut { bottom: auto; top: 74px; padding: 8px 12px; font-size: 13px; } body.mobile .env { height: 52px; }
+body.mobile.sideopen #event, body.mobile.sideopen #tut { left: 29vw; }
+body.mobile:has(#event:not(.hidden)) #feed { top: calc(104px + env(safe-area-inset-top)); }
+body.mobile.landscape #join .sub { display: none; } body.mobile.landscape #join .virtual { margin: 0 0 4px; } body.mobile.landscape #join .who { margin-bottom: 4px; } body.mobile.landscape #join .pick { margin: 3px 0; } body.mobile.landscape #join .hint { display: none; }

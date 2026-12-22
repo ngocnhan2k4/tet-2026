@@ -6,24 +6,26 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#7a0f14">
-<title>Chợ Tết Bịp Bợm</title>
+<title>Chợ Tết</title>
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="data:,">
 </head>
 <body>
+<canvas id="world"></canvas>
 <canvas id="game"></canvas>
+<div id="nogl" class="overlay hidden"><div class="box" style="max-width:460px;text-align:center"><h2>😢 Không mở được cảnh 3D</h2><p>Trình duyệt này chưa bật WebGL. Thử cập nhật trình duyệt, bật "Tăng tốc phần cứng" trong cài đặt, hoặc mở bằng Chrome / Edge / Safari mới.</p></div></div>
 
 <!-- Màn hình vào game: bước 1 tài khoản, bước 2 ngoại hình -->
 <div id="join" class="overlay">
   <div class="box joinbox">
-    <h1>🧧 CHỢ TẾT BỊP BỢM 🧧</h1>
-    <p class="sub">Xuân Đinh Mùi 2027 · Chợ mở cả ngày · Bầu cua · Đua con giáp · Sòng bài · Đá gà · Thầy đồ · Vốn khởi đầu 1.000.000đ</p>
-    <p class="virtual">🎮 Tiền ảo để vui, không nạp, không rút, không đổi thưởng.</p>
+    <h1>🧧 CHỢ TẾT 🧧</h1>
+    <p class="sub">Xuân Đinh Mùi 2027 · Chợ mở cả ngày · Bầu cua · Đua con giáp · Sòng bài · Đá gà · Lô tô · Bốc lì xì · Vốn khởi đầu 1.000.000đ</p>
+    <p class="virtual">🎮 Tiền ảo để vui, không nạp, không rút, không đổi thưởng. Mọi trò đều hên xui thật.</p>
     <div id="authStep">
       <div class="tabs"><button type="button" class="tab on" data-tab="login">Đăng nhập</button><button type="button" class="tab" data-tab="signup">Đăng ký</button></div>
       <form id="authForm" autocomplete="on" novalidate>
         <label for="aUser">Tên đăng nhập</label>
-        <input id="aUser" name="username" maxlength="20" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="vd: tuan_bip">
+        <input id="aUser" name="username" maxlength="20" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="vd: tuan_vui">
         <label for="aPass">Mật khẩu</label>
         <input id="aPass" name="password" type="password" maxlength="100" autocomplete="current-password" placeholder="Tối thiểu 6 ký tự">
         <div id="aPass2Wrap" class="hidden"><label for="aPass2">Nhập lại mật khẩu</label><input id="aPass2" type="password" maxlength="100" autocomplete="new-password"></div>
@@ -38,12 +40,12 @@
         <div class="preview"><canvas id="preview" width="96" height="120"></canvas></div>
         <div class="form">
           <label for="name">Tên hiển thị trong chợ</label>
-          <input id="name" maxlength="16" placeholder="VD: Tuấn Bịp" autocomplete="off">
+          <input id="name" maxlength="16" placeholder="VD: Tuấn Vui" autocomplete="off">
           <div id="pickers"></div>
         </div>
       </div>
       <button id="joinBtn" class="btn big">VÀO CHỢ ▶</button>
-      <p class="hint">WASD / phím mũi tên để đi · Enter để chat · đi tới khu vực nào thì bảng chơi khu đó hiện ra</p>
+      <p class="hint">WASD để đi · kéo chuột để xoay góc nhìn · Enter để chat · tới khu nào thì bảng chơi khu đó hiện ra</p>
     </div>
   </div>
 </div>
@@ -64,7 +66,13 @@
   <div id="board" class="panelbox"></div>
   <div id="side" class="panelbox hidden"></div>
   <div id="feed"></div>
-  <div id="help">WASD đi · Enter chat · Lại gần bàn bầu cua, trường đua, sòng bài, shop, Ông Địa, sới gà, thầy đồ để chơi</div>
+  <div id="help">WASD đi · Kéo chuột / Q E xoay · Lăn chuột phóng to · Enter chat · 1–6 biểu cảm</div>
+  <div id="event" class="hidden"></div>
+  <div id="rps" class="hidden"></div>
+  <div id="near" class="hidden"></div>
+  <div id="tut" class="hidden"></div>
+  <button id="emoBtn" aria-label="Biểu cảm và chat nhanh">😊</button>
+  <div id="emoBar" class="hidden"></div>
   <div id="menuBar">
     <button id="questBtn" title="Nhiệm vụ, lì xì, thành tựu">📜<span>Nhiệm vụ</span></button>
     <button id="setBtn" title="Cài đặt">⚙<span>Cài đặt</span></button>
@@ -90,5 +98,6 @@
 <script src="audio.js"></script>
 <script src="analytics.js"></script>
 <script src="game.js"></script>
+<script type="module" src="world3d.js"></script>
 </body>
 </html>

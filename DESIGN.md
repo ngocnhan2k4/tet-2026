@@ -1,27 +1,27 @@
-# Chợ Tết Bịp Bợm — Game Bible
+# Chợ Tết — Game Bible
 
-Cập nhật: 19/12/2026 (v4.0) · Bản online: https://claude.ai/artifact/7sFAidZjCFcNacoDkQmyPL
+Cập nhật: 22/12/2026 (v5.0) · Bản online: https://claude.ai/artifact/7sFAidZjCFcNacoDkQmyPL
 
-> File này và doc online có cùng nội dung. Mỗi lần thêm tính năng: chạy `node test.js`, rồi cập nhật cả hai.
+> File này và doc online phải có cùng nội dung. Mỗi lần thêm tính năng: chạy `node test.js`, rồi cập nhật cả hai. Bản v5.0 mới chỉ cập nhật ở file này, doc online vẫn là v4.0.
 
 ## Hướng đi
 
-Chợ Tết Bịp Bợm là party game Tết nhiều người, mở bằng trình duyệt trên laptop hoặc điện thoại cầm ngang: chạy LAN ở cổng 3979 hoặc trên Render. Chợ mở liên tục: không có host, không có đồng hồ ván, không có vòng quay phạt. Mỗi người có tài khoản riêng (tên đăng nhập + mật khẩu); tiền tính bằng đồng Việt Nam và được lưu ở MongoDB ngay mỗi lần thay đổi, nên đổi máy hay server khởi động lại vẫn còn. Game không giới hạn cứng số người; đã thử với 1–12 người.
+Chợ Tết là party game Tết 3D nhiều người, mở bằng trình duyệt trên laptop hoặc điện thoại cầm ngang: chạy LAN ở cổng 3979 hoặc trên Render. Chợ mở liên tục: không có host, không có đồng hồ ván, không có vòng quay phạt. Mỗi người có tài khoản riêng (tên đăng nhập + mật khẩu); tiền tính bằng đồng Việt Nam và được lưu ở MongoDB ngay mỗi lần thay đổi, nên đổi máy hay server khởi động lại vẫn còn. Game không giới hạn cứng số người; đã thử với 1–12 người.
 
-Vòng chơi chính: đăng ký tài khoản, nhận 1.000.000đ → dạo chợ và cược ở các khu (bầu cua, đua, sòng bài, đá gà) → sắm đồ để khoe và nhận tác dụng → cháy túi thì xin Ông Địa → leo BXH tài sản và BXH lãi tuần. Mỗi ngày quay lại điểm danh nhận lì xì, làm 3 nhiệm vụ, xin quẻ, săn đồ hiếm bán theo đợt; mở thành tựu để có danh hiệu gắn dưới tên.
+Vòng chơi chính: đăng ký tài khoản, nhận 1.000.000đ → dạo chợ và cược ở các khu (bầu cua, đua, sòng bài, đá gà, lô tô, cây lì xì), oẳn tù tì với nhau, cùng chạy sự kiện cả chợ → sắm đồ để khoe và nhận tác dụng → cháy túi thì xin Ông Địa → leo BXH tài sản và BXH lãi tuần. Mỗi ngày quay lại điểm danh nhận lì xì, làm 3 nhiệm vụ, xin quẻ, săn đồ hiếm bán theo đợt; mở thành tựu để có danh hiệu gắn dưới tên.
 
 Tiền trong game là **tiền ảo để vui**: không nạp, không rút, không đổi thưởng. Dòng này hiện trên màn đăng nhập và phải giữ nguyên khi quảng bá.
 
 ### Nguyên tắc giữ hướng
 
 1. **Vui trước, công bằng sau.** Mỗi tính năng phải tạo ra chuyện để ae la hét hoặc cười, chứ không chỉ để thêm số liệu.
-2. **Bịp luôn là lựa chọn, và luôn có cách bắt.** Mọi kiểu bịp đều có cách phát hiện (tố, kính râm, nhà cái bắt). Người chơi sạch không bao giờ bị thiệt chỉ vì không bịp.
+2. **Hên xui thật, không ai bịp được (từ v5).** Kết quả chỉ do số ngẫu nhiên của server. Không người chơi nào, kể cả nhà cái máy, can thiệp được. Nhà cái chỉ có lợi thế nhỏ, và đồ mặc không bao giờ biến ván cược thành có lời.
 3. **Ván ngắn.** Một ván ở bất kỳ khu nào không quá khoảng 1 phút, để ai cũng ghé vào chơi rồi đi chỗ khác được.
 4. **Không ai bị loại.** Tiền không bao giờ âm. Ông Địa luôn cứu người cháy túi.
 5. **Chợ luôn mở, tiền không mất oan.** Không ai phải chờ ai bắt đầu. Tắt server giữa ván thì tiền đang cược được hoàn lại.
 6. **Server quyết định mọi thứ dính đến tiền.** Client chỉ gửi yêu cầu, server kiểm tra vị trí, giai đoạn và số dư rồi mới xử lý.
 7. **Chơi được trên cả laptop và điện thoại.** Tính năng mới phải dùng được bằng chuột/phím lẫn cảm ứng.
-8. **Mở rộng số người không cần viết lại.** Không đặt giới hạn cứng. Khu mới phải chạy được với 1 người và khi đông hơn 6 người.
+8. **Mở rộng số người không cần viết lại.** Không đặt giới hạn cứng. Khu mới phải chạy được với 1 người (thiếu người thì khách chợ máy chơi cùng) và khi đông hơn 6 người.
 9. **Thêm tính năng theo quy trình:** phỏng vấn → tóm tắt kế hoạch → chủ game nói “chốt” → làm → chạy `node test.js` → cập nhật tài liệu này và file DESIGN.md.
 
 ## Luật chơi từng khu
@@ -44,63 +44,82 @@ Mọi khu chơi chạy theo vòng lặp riêng trên server, liên tục từ l�
 Mọi mốc ngày tính theo giờ Việt Nam (00:00). Nút 📜 mở cửa sổ có 4 tab: Hôm nay, Thành tựu, Danh hiệu, BXH tuần. Nút nhấp nháy khi hôm nay chưa điểm danh.
 
 - **Lì xì điểm danh:** chuỗi 7 ngày 100k, 150k, 200k, 250k, 300k, 400k, 500k rồi lặp lại từ ngày 1. Bỏ một ngày thì về ngày 1. Mỗi ngày nhận một lần.
-- **Nhiệm vụ ngày:** mỗi người 3 nhiệm vụ khác nhau, chọn ngẫu nhiên theo người và ngày từ 13 loại (cược / thắng bầu cua, đua, bài, đá gà, ném pháo, tố trúng, bịp trót lọt, ăn ván lãi từ 300k, xin quẻ, chúc Tết 3 câu…). Thưởng 50k–200k, xong là tự cộng tiền. Câu chat chỉ tính tối đa 1 câu mỗi 4 giây.
-- **Thành tựu:** 20 cái (Lính mới chợ Tết, Đại gia chợ Tết ≥ 10tr, Tỷ phú phố chợ ≥ 50tr, Ăn đậm, Cháy túi, Con nợ Ông Địa, Thánh bịp, Tay mơ bịp, Thần tố, Tố nhầm chuyên nghiệp, Vua bầu cua, Thần đua, Thần bài, Chiến thần gà, Chuyên cần, Tín đồ tâm linh, Số hưởng, Nhà sưu tầm, Dân chơi Tết, Chăm chỉ). Mở khoá thì cả chợ thấy thông báo.
-- **Danh hiệu:** chọn 1 danh hiệu đã có (tên thành tựu hoặc danh hiệu tuần) để hiện «nghiêng» dưới tên nhân vật, hoặc không hiện.
-- **BXH tuần:** tuần tính từ thứ Hai đến Chủ nhật. Xếp theo **lãi từ cược và tố bịp** trong tuần; lì xì, nhiệm vụ, Ông Địa, thưởng tuần không tính. Ví tiền không bị reset. 00:00 thứ Hai chốt: top 3 có lãi dương nhận 3tr / 2tr / 1tr và danh hiệu “🥇 Vua chợ tuần 14/12”, “🥈 Á quân chợ…”, “🥉 Hạng ba chợ…”. Kết quả lưu ở collection `seasons`. BXH tài sản vẫn giữ như cũ; bảng góc phải hiện thêm top 3 lãi tuần.
+- **Nhiệm vụ ngày:** mỗi người 3 nhiệm vụ khác nhau, chọn ngẫu nhiên theo người và ngày từ 15 loại (cược / thắng các khu, lô tô, bốc lì xì, oẳn tù tì, nhặt bao rơi, ném pháo ở trường đua, ăn ván lãi từ 300k, xin quẻ, chúc Tết 3 câu). Thưởng 50k–150k, xong là tự cộng tiền. Câu chat chỉ tính tối đa 1 câu mỗi 4 giây.
+- **Thành tựu:** 22 cái mở được. 4 thành tựu thời còn trò bịp (Thánh bịp, Tay mơ bịp, Thần tố, Tố nhầm chuyên nghiệp) không mở mới được; ai đã có thì giữ làm kỷ niệm, người khác không thấy. Mở khoá thì cả chợ thấy thông báo.
+- **Danh hiệu:** chọn 1 danh hiệu đã có (tên thành tựu hoặc danh hiệu tuần) để hiện dưới tên nhân vật, hoặc không hiện.
+- **BXH tuần:** tuần tính từ thứ Hai đến Chủ nhật. Xếp theo **lãi từ các khu cược** trong tuần; lì xì, nhiệm vụ, sự kiện, Ông Địa, thưởng tuần và **oẳn tù tì** không tính (để hai tài khoản không tự dồn tiền cho nhau leo hạng). 00:00 thứ Hai chốt: top 3 có lãi dương nhận 3tr / 2tr / 1tr và danh hiệu “🥇 Vua chợ tuần 14/12”, “🥈 Á quân chợ…”, “🥉 Hạng ba chợ…”. Kết quả lưu ở collection `seasons`.
+- Bảng góc phải hiện top tài sản, hạng của chính mình khi nằm ngoài top, và top 3 lãi tuần.
 
-### Bầu Cua Bịp
+### Bầu Cua
 
-- Vòng: đặt cược 15 giây → lắc 2,5 giây → kết quả 8 giây.
-- Có 6 mặt: Nai, Bầu, Gà, Cá, Cua, Tôm. Mỗi viên ra trùng mặt mình cược thì ăn x1 tiền cược. Không viên nào trùng thì mất tiền cược.
-- **Nhà cái gian:** đầu mỗi ván, nếu có từ 2 người trong khu thì 75% ván đó một người ngẫu nhiên được làm nhà cái gian. Người này chọn một mặt (hoặc không bịp). Nếu chọn, chắc chắn có 1 viên ra mặt đó.
-- **Tố bịp:** trong lúc hiện kết quả, ai cũng tố được, tốn 50k. Ván có bịp thì nhà cái đền mỗi người tố 300k (tối đa bằng số tiền nhà cái đang có), người tố được hoàn lại 50k. Ván sạch thì người tố mất 50k.
+- Vòng: đặt cược 15 giây → lắc 2,5 giây → kết quả 6 giây.
+- Có 6 mặt: Nai, Bầu, Gà, Cá, Cua, Tôm, 3 viên xúc xắc đều. Mỗi viên ra trùng mặt mình cược thì ăn x1 tiền cược. Không viên nào trùng thì mất tiền cược.
 
 ### Đua Con Giáp
 
 - Vòng: đặt cược 15 giây → đua (tối đa 45 giây) → kết quả 7 giây.
-- 6 con giáp: Tý, Sửu, Dần, Mão, Thìn, Mùi. Mỗi lượt mỗi con có phong độ ngẫu nhiên. Con có phong độ cao nhất nhận tỉ lệ x2, thấp nhất x8 (dãy tỉ lệ 2, 3, 4, 5, 6, 8).
-- Thắng thì nhận lại tiền cược x tỉ lệ.
-- Trong lúc đua: 🧨 pháo làm con bị ném đứng hình 1,5 giây, 🧧 lì xì giúp tăng tốc 2 giây. Mỗi lần tốn 40k, cách nhau ít nhất 1,2 giây.
-- Sự kiện ngẫu nhiên (khoảng mỗi 7 giây một lần cho mỗi con): bị hỏi bao giờ cưới (chạy lùi), mẹ gọi về ăn cơm (đứng im), được lì xì (tăng tốc), say rượu nếp (tốc độ lung tung), thấy crush (tăng tốc), giẫm vỏ hạt dưa (đứng im), bị so sánh con nhà người ta (chạy lùi).
+- 6 con giáp: Tý, Sửu, Dần, Mão, Thìn, Mùi. Mỗi lượt mỗi con có phong độ ngẫu nhiên. **Tỉ lệ tính từ xác suất thắng** (server chạy thử 900 cuộc đua trước mỗi lượt), trả lại khoảng 92% tiền cược, tối đa x25. Thắng thì nhận lại tiền cược x tỉ lệ.
+- Trong lúc đua: 🧨 pháo hoặc 🧧 lì xì, 10k mỗi món. Con bị ném **vọt lên rồi khựng lại, hoặc khựng rồi chạy bù**, hai phần bù trừ nhau nên ném chỉ làm cuộc đua gay cấn chứ không mua được chiến thắng. Mỗi người 3 món mỗi lượt, mỗi con dính tối đa 4 lần, cách nhau ít nhất 1,2 giây. Có con chạy quá 75% đường thì thôi ném.
+- Sự kiện ngẫu nhiên dọc đường: bị hỏi bao giờ cưới (chạy lùi), mẹ gọi về ăn cơm (đứng im), được lì xì (tăng tốc), say rượu nếp (tốc độ lung tung), thấy crush (tăng tốc), giẫm vỏ hạt dưa (đứng im), bị so sánh con nhà người ta (chạy lùi).
+- Đứng ở khán đài thì máy quay tự chạy theo đoàn đua.
 
 ### Xì Dách (Chú Ba Sòng)
 
-- Vòng: đặt cược 12 giây → chơi 16 giây → lật bài 9 giây. Nếu chưa ai cược thì ván chờ tiếp.
+- Vòng: đặt cược 12 giây → chơi 16 giây → lật bài 8 giây. Nếu chưa ai cược thì ván chờ tiếp.
 - Luật Việt. Mỗi người 2 lá, nhà cái **úp cả 2 lá** đến lúc lật bài. A tính 11, 10 hoặc 1 khi có 2 lá, tính 10 hoặc 1 khi có từ 3 lá.
 - Dưới 16 điểm (non) thì bắt buộc rút. Hết giờ mà chưa đủ 16, hệ thống tự rút. Tối đa 5 lá. Quá 21 là quắc.
 - Thứ hạng bài: xì bàn (A-A) > xì dách (A + 10/J/Q/K) > ngũ linh (5 lá không quá 21) > bài thường từ 16 đến 21 điểm > quắc.
 - Người thắng bằng xì bàn, xì dách hoặc ngũ linh ăn x2. Nhà cái thắng bằng mấy bộ này thì người chơi thua x2. Hai bên cùng quắc thì hoà. Hai bên cùng ngũ linh thì bên ít điểm hơn thắng.
-- Nhà cái máy: chưa đủ 16 thì rút, đúng 16 thì 50% rút, đúng 17 thì 20% rút, từ 18 trở lên thì dằn.
+- **Bằng điểm:** từ 19 trở lên thì hoà, từ 18 trở xuống thì nhà cái ăn.
+- Nhà cái máy theo một luật cố định: 16 trở xuống thì rút, từ 17 thì dằn.
 
 ### Cào 3 Lá (Cô Tư Cào)
 
-- Vòng: đặt cược 12 giây → nặn bài 9 giây → lật bài 9 giây.
+- Vòng: đặt cược 12 giây → nặn bài 9 giây → lật bài 8 giây.
 - Lấy hàng đơn vị của tổng 3 lá: A = 1, 10/J/Q/K = 0. 9 nút là cao nhất.
-- Ba tiên (3 lá đều là J/Q/K) thắng mọi bài thường và ăn x3. Bằng điểm thì hoà.
-
-### Bịp ở sòng bài
-
-Bịp là tuỳ mỗi người, áp dụng cho cả 2 bàn.
-
-- **Lá trong tay áo:** lúc chia bài, nếu có từ 2 người trong khu thì 60% ván đó một người đã cược được tặng bí mật 1 lá. Muốn bịp thì tráo lá đó với một lá trong tay. Cuối ván ai cũng tố được, luật tố giống bàn Bầu Cua.
-- **Nhìn trộm:** chỉ người đã cược mới nhìn trộm được. Tốn 30k để xem 1 lá úp của nhà cái; riêng Xì dách còn xem trước được lá sắp rút. Có 30% bị nhà cái bắt: bị bắt thì không xem được, bị phạt gấp đôi tiền cược (tối đa bằng số tiền đang có), và cả chợ đều nhận thông báo.
+- Ba tiên (3 lá đều là J/Q/K) thắng mọi bài thường và ăn x3; nhà cái ba tiên thì người chơi thua x3. Bằng nút thì hoà, riêng cùng bù (0 nút) thì nhà cái ăn.
 
 ### Đá Gà
 
-- Vòng: đặt cược 20 giây → đá tối đa 12 hiệp (mỗi hiệp 1,2 giây) → kết quả 8 giây.
-- Mỗi trận 2 gà máy, gà **Đỏ** và gà **Xanh**, tên ngẫu nhiên (Gà Nòi Bình Định, Gà Tre Củ Chi…), chỉ số ngẫu nhiên: sức 5–10, tốc 5–10, máu 60–100.
-- **Tỉ lệ cược** tính từ xác suất thắng (mô phỏng 400 trận), nhà cái giữ khoảng 10%, luôn nằm trong 1,2–6. Gà mạnh tỉ lệ thấp. Thắng nhận tiền cược × tỉ lệ.
-- Mỗi hiệp gà nhanh hơn đá trước. Tốc cao hơn thì dễ trúng hơn (50–95%), sát thương = sức × 1,2–2,2, 12% trúng cựa (gấp đôi). Hết máu là thua; hết 12 hiệp thì gà còn nhiều % máu hơn thắng.
-- **Cho gà uống thuốc** (bịp): trong lúc đặt cược, trả 100k để gà một bên mạnh hơn 25% (tối đa +50% nếu nhiều người cùng cho), mỗi người 1 liều mỗi trận. Kính râm có 70% đánh hơi được.
-- **Tố:** lúc kết quả, ai không bịp cũng tố được (50k). Có gà uống thuốc thì mỗi kẻ bịp **mất số tiền thắng trận đó** và đền mỗi người tố tối đa 300k; người tố được hoàn phí. Không có thì người tố mất 50k (quẻ Hung mất 100k).
+- Vòng: đặt cược 15 giây → đá tối đa 12 hiệp (mỗi hiệp 1,2 giây) → kết quả 8 giây.
+- Mỗi trận 2 gà máy, gà **Đỏ** và gà **Xanh**, tên và chỉ số (sức, tốc, máu) ngẫu nhiên. Server chỉ ghép những cặp cân sức, nên tỉ lệ luôn nằm trong khoảng 1,2–3,6.
+- **Tỉ lệ cược** tính từ xác suất thắng (mô phỏng 600 trận), trả lại khoảng 93%. Thắng nhận tiền cược × tỉ lệ.
+- Mỗi hiệp gà nhanh hơn đá trước. Tốc cao hơn thì dễ trúng hơn (50–95%), có lúc trúng cựa gấp đôi sát thương. Hết máu là thua; hết 12 hiệp thì gà còn nhiều % máu hơn thắng.
+
+### Lô Tô
+
+- Vòng: bán vé 18 giây → kêu số (1,3 giây một số, thường khoảng 23 số) → kết quả 8 giây. Chưa ai mua vé thì chờ tiếp.
+- Vé 50k, mỗi người tối đa 3 vé. Mỗi vé 3 hàng × 5 số khác nhau trong 1–45. Ai đủ một hàng trước thì **KINH** và ăn cả hũ; nhiều người kinh cùng lúc thì chia đều.
+- Hũ = 95% tiền vé. Ván dưới 8 vé thì khách chợ (Bà Tám, Chú Sáu…) mua thêm cho đủ 8, nên chơi một mình vẫn được, và vé nào cũng có cơ hội như nhau.
+
+### Cây Lì Xì
+
+- 50k một lần, bốc 1 trong 9 bao. Tiền trong cả 9 bao được rút trước khi mở, bốc xong lật hết cho xem.
+- Mỗi bao: tiền âm phủ (0đ) 36,7% · 25k 30% · 50k 17% · 100k 11% · 250k 4,5% · 1tr 0,8%. Trả lại khoảng 93%.
+
+### Chơi với người đứng gần
+
+Đứng gần người khác thì hiện thanh nhỏ có tên người đó:
+
+- **✊ Oẳn tù tì:** chọn mức cược (10k–500k) rồi thách. Người kia có 15 giây để nhận, rồi cả hai có 9 giây để ra kéo / búa / bao (hết giờ thì ra ngẫu nhiên). Thắng ăn đúng tiền cược của người thua, nhà cái không lấy gì. Hoà thì ra lại, hoà 3 lần thì trả tiền.
+- **🧨 Trêu:** ném pháo cho người ta giật mình. Miễn phí, chỉ để vui, 2,5 giây một lần; người vừa bị ném được miễn 5 giây.
+- **Biểu cảm và câu nhanh:** nút 😊 hoặc phím 1–6 (vẫy tay, chúc Tết, múa, cười, khóc, tim) và 8 câu chúc một chạm.
+
+### Sự kiện cả chợ
+
+Có người trong chợ thì cứ 8–12 phút có một sự kiện (lần đầu sau 2–3 phút), xoay đủ 4 loại rồi mới lặp:
+
+- **🧧 Ông Địa rải lộc (45 giây):** 36–90 bao rơi khắp chợ (30 + 6 mỗi người), đi ngang là nhặt. Bao 10k / 20k / 50k / 200k. Mũi tên vàng chỉ bao gần nhất.
+- **👹 Niên thú phá chợ (80 giây):** lại gần rồi ném pháo (nút hoặc phím F). Máu tăng theo số người. Đuổi được thì mỗi người góp công nhận trung bình 200k: nửa chia đều, nửa theo công. Không đuổi được thì ai góp công nhận 30k.
+- **👮 Công an kiểm tra (12 giây):** ai còn đứng ở khu cược thì bị phạt 50k, ai chạy kịp ra ngoài được 50k. Ván đang cược vẫn tính bình thường.
+- **🏷️ Phiên chợ giảm giá (2 phút):** đồ thường trong Shop và chữ Thầy đồ giảm 20%. Đồ hiếm và đồ Tết giữ giá.
 
 ### Thầy Đồ
 
-- **Xin quẻ:** 20k, mỗi ngày 1 quẻ, hiệu lực tới hết ngày. Xác suất: Đại cát 15%, Cát 35%, Bình 35%, Hung 15%, kèm một câu bói vui.
-  - Đại cát: Ông Địa lì xì thêm 20%, nhìn trộm bài chỉ 20% bị bắt (thay vì 30%). Cả chợ thấy thông báo.
-  - Cát: Ông Địa lì xì thêm 10%. Bình: không có gì. Hung: tố sai mất gấp đôi phí (ở mọi khu).
-- **Xin chữ thư pháp:** Phúc, Lộc, Thọ (88k), An (68k), Tài, Phát (168k). Ô đồ thứ tư “chữ”, hiện trên giấy đỏ xoay chéo trên đầu nhân vật. Chỉ mua ở Thầy đồ, bán lại nửa giá.
+- **Xin quẻ:** 20k, mỗi ngày 1 quẻ, hiệu lực tới hết ngày. Xác suất: Đại cát 15%, Cát 35%, Bình 35%, Hung 15%, kèm một câu bói vui. Quẻ không đụng tới các trò cược.
+  - Đại cát: Ông Địa lì xì và bao lì xì rơi đều thêm 20%. Cả chợ thấy thông báo.
+  - Cát: Ông Địa lì xì thêm 10%. Bình: không có gì. Hung: Ông Địa lì xì bớt 10%.
+- **Xin chữ thư pháp:** Phúc, Lộc, Thọ (88k), An (68k), Tài, Phát (168k). Ô đồ thứ tư “chữ”, hiện trên giấy đỏ trên đầu nhân vật. Chỉ mua ở Thầy đồ, bán lại nửa giá.
 
 ### Sân khấu giao thừa
 
@@ -117,19 +136,22 @@ Khu trang trí ở góc phải dưới: sân khấu có múa lân, cây nêu, b�
 
 ### Ông Địa
 
-Ông Địa chỉ phát lì xì cho ai còn dưới 200k: mỗi lần 150k, gấp đôi nếu đang mặc Áo dài đỏ, thêm 20% / 10% nếu hôm nay xin được quẻ Đại cát / Cát. Mỗi người được xin 1 lần mỗi phút.
+Ông Địa chỉ phát lì xì cho ai còn dưới 200k: mỗi lần 150k, gấp đôi nếu đang mặc Áo dài đỏ, thêm 20% / 10% nếu hôm nay xin được quẻ Đại cát / Cát, bớt 10% nếu quẻ Hung. Mỗi người được xin 1 lần mỗi phút.
 
 ### Âm thanh, cài đặt, góp ý
 
 - **Âm thanh** tạo bằng WebAudio ngay trong trình duyệt (`public/audio.js`), không dùng file nên không dính bản quyền: nhạc nền ngũ cung 104 BPM (đàn, trống, mõ, chũm chọe), tiếng xúc xắc, chia bài, dây pháo, xu, thắng/thua, thành tựu, gà đá, gà gáy, pháo hoa giao thừa. Nhạc bắt đầu khi bấm “Vào chợ” (trình duyệt chặn tự phát), tạm dừng khi chuyển tab.
-- **Cài đặt** (nút ⚙): âm lượng nhạc, âm lượng hiệu ứng, chế độ máy yếu (tắt hoa rơi và ánh sáng ban đêm). Lưu trong trình duyệt của từng máy.
+- **Cài đặt** (nút ⚙): âm lượng nhạc, âm lượng hiệu ứng, chế độ máy yếu (tắt bóng đổ, hoa rơi và đèn ban đêm; máy chạy chậm thì game tự bật). Lưu trong trình duyệt của từng máy.
+- **Đổi mật khẩu** nằm trong ⚙: nhập mật khẩu cũ rồi mật khẩu mới hai lần. Đổi xong các máy khác phải đăng nhập lại.
+- **Hướng dẫn** mấy bước ngắn cho người vào chợ lần đầu, bỏ qua được.
+- **Thông báo của từng khu** chỉ người đứng ở khu đó thấy; tin lớn (trúng đậm, sự kiện, thành tựu) thì cả chợ thấy.
 - **Góp ý** (nút 📮): chọn Báo lỗi / Ý tưởng / Khác, tối đa 500 ký tự, mỗi người 5 lần mỗi ngày. Lưu ở collection `feedback` (kèm khu đang đứng) và gửi qua Telegram nếu có cấu hình. (Nút dùng 📮 vì 💬 đã là nút chat trên điện thoại.)
 
 ### Ngày đêm
 
 - Chạy theo giờ thật trên máy của từng người, chỉ để đẹp, luật không đổi. Thanh trên cùng hiện giờ và buổi trong ngày.
-- Sáng sáng rõ (7h30–16h), chiều ngả vàng, hoàng hôn cam đỏ (17h–19h30), tối thì cả chợ tối lại: đèn lồng, bàn chơi, bàn thờ Ông Địa và cột đèn trường đua phát sáng, mỗi nhân vật có quầng sáng nhỏ, có đôm đóm bay.
-- Giao thừa thật (0h ngày 6/2/2027, mùng 1 Tết Đinh Mùi): 60 giây cuối hiện đếm ngược, sau đó 1 giờ pháo hoa và chữ “Chúc mừng năm mới”.
+- Sáng sáng rõ (7h30–16h), chiều ngả vàng, hoàng hôn cam đỏ (17h–19h30), tối thì cả chợ tối lại: đèn lồng trên cột, dây đèn và bàn thờ Ông Địa phát sáng.
+- Giao thừa thật (0h ngày 6/2/2027, mùng 1 Tết Đinh Mùi): 60 giây cuối hiện đếm ngược, sau đó 1 giờ pháo hoa và chữ “Chúc mừng năm mới”. Đúng giao thừa máy quay tự ngước lên trời.
 - Thử giờ khác bằng cách thêm `?time=21:30` vào cuối link. Thử giao thừa bằng `?time=giaothua`.
 
 ### Chơi trên điện thoại
@@ -137,9 +159,10 @@ Khu trang trí ở góc phải dưới: sân khấu có múa lân, cây nêu, b�
 - Chỉ chơi ở màn ngang. Cầm dọc thì hiện màn “Xoay ngang điện thoại để chơi”. Riêng màn hình vào game dùng được cả dọc lẫn ngang.
 - Giao diện điện thoại tự bật khi máy có cảm ứng mà không có chuột. Thêm `?mobile=1` vào cuối link để ép bật.
 - Đi lại bằng joystick ảo ở góc dưới bên trái. Kéo càng xa thì đi càng nhanh.
-- Bước vào khu chơi thì **không tự mở bảng**, chỉ hiện nút nổi ở góc phải dưới, ví dụ “🎲 Bầu cua · cược 12s”. Nút nhấp nháy khi có việc cần làm (được làm nhà cái gian, có lá trong tay áo, đang chờ mình rút/dằn).
+- Bước vào khu chơi thì **không tự mở bảng**, chỉ hiện nút nổi ở góc phải dưới, ví dụ “🎲 Bầu cua · cược 12s”. Nút nhấp nháy khi có việc cần làm (đang chờ mình rút/dằn).
 - Bấm nút thì bảng mở bên phải (khoảng 41% chiều ngang, cuộn được), có nút ✕ để đóng. Rời khu thì bảng tự đóng. Laptop vẫn tự mở bảng như cũ.
-- Nút 💬 mở ô gõ chat. Nút BXH ở góc phải trên cùng bật/tắt bảng xếp hạng. Ngay dưới là 3 nút 📜 ⚙ 📮 (ẩn khi đang mở bảng chơi).
+- Kéo ngón tay trên màn hình để xoay máy quay.
+- Nút 💬 mở ô gõ chat, nút 😊 mở biểu cảm và câu nhanh. Nút BXH ở góc phải trên cùng bật/tắt bảng xếp hạng. Ngay dưới là 3 nút 📜 ⚙ 📮 (ẩn khi đang mở bảng chơi).
 - Trên Android, bấm “Vào chợ” sẽ vào toàn màn hình và khoá màn ngang. iPhone không hỗ trợ nên ae tự xoay máy.
 
 ## Bảng số liệu kinh tế
@@ -152,24 +175,24 @@ Tiền tính bằng đồng Việt Nam: khởi đầu 1.000.000đ, chip 10k / 50
 | --- | --- | --- | --- |
 | Tiền khởi đầu | 1.000.000đ | shared.js `START_MONEY` | Chỉ cho người mới; người cũ giữ tiền đã lưu |
 | Mức cược | 10k / 50k / 100k / 500k | shared.js `CHIPS` |  |
-| Cược tối đa mỗi ván sòng bài | 2tr | shared.js `CARD_MAX_BET` | Bầu cua và đua chưa có giới hạn |
-| Phí tố bịp | 50k | shared.js `ACCUSE_COST` | Tố trúng được hoàn lại |
-| Tiền đền cho mỗi người tố trúng | 300k | shared.js `ACCUSE_REWARD` | Tối đa bằng số tiền kẻ bịp đang có |
-| Pháo / lì xì ở trường đua | 40k (20k nếu mặc vest) | shared.js `ITEM_COST` | Cách nhau ít nhất 1,2 giây |
-| Nhìn trộm bài | 30k, bị bắt 30%, phạt 2 × tiền cược | shared.js `PEEK_COST` |  |
+| Cược tối đa mỗi ván | 2tr | shared.js `MAX_BET` | Mọi khu như nhau |
+| Tác dụng đồ ở khu cược | +5% | shared.js `PERK` | Thấp hơn lợi thế nhà cái ở mọi trò |
+| Pháo / lì xì ở trường đua | 10k, 3 món/người/lượt | shared.js `ITEM_COST`, `ITEM_PER_RACE`, `ITEM_PER_RACER` | Vọt và khựng bù nhau |
 | Ông Địa | 150k mỗi lần, chỉ khi dưới 200k, 1 lần/phút | shared.js `BEG_*` | x2 nếu mặc Áo dài đỏ |
-| Heo đất | +8k mỗi 10 giây khi đang online | shared.js `PIG_INCOME` |  |
-| Tỉ lệ có nhà cái gian (bầu cua) | 75% mỗi ván, cần ít nhất 2 người trong khu | server.js `bcNew` |  |
-| Tỉ lệ có lá trong tay áo | 60% mỗi ván, cần ít nhất 2 người trong khu | server.js `cdDeal` |  |
-| Tỉ lệ cược trường đua | 2, 3, 4, 5, 6, 8 | server.js `ODDS` | Phong độ cao nhất nhận x2 |
-| Tỉ lệ ăn ở sòng bài | Thắng thường x1; xì bàn, xì dách, ngũ linh x2; ba tiên x3 | server.js `xdCompare`, `caoCompare` |  |
+| Heo đất | +3k mỗi 10 giây khi đang online | shared.js `PIG_INCOME` |  |
+| Tỉ lệ cược trường đua | 0,92 ÷ xác suất thắng, tối đa x25 | games/race.js `EDGE`, `MAX_ODDS`, `SIMS` | 900 cuộc chạy thử mỗi lượt |
+| Tỉ lệ ăn ở sòng bài | Thắng thường x1; xì bàn, xì dách, ngũ linh x2; ba tiên x3 | games/cards.js `xdCompare`, `caoCompare` |  |
 | Lưu dữ liệu | Ghi ngay mỗi lần đổi vào MongoDB | server.js `syncDirty` | Tiền ghi vào DB cộng cả tiền đang cược ở ván chưa trả |
 | Lì xì điểm danh | 100k, 150k, 200k, 250k, 300k, 400k, 500k | shared.js `STREAK` | Bỏ 1 ngày về ngày 1 |
-| Nhiệm vụ ngày | 3 cái, thưởng 50k–200k | shared.js `QUESTS`, `QUESTS_PER_DAY` |  |
+| Nhiệm vụ ngày | 3 cái, thưởng 50k–150k | shared.js `QUESTS`, `QUESTS_PER_DAY` |  |
 | Thưởng BXH tuần | 3tr / 2tr / 1tr | shared.js `SEASON_REWARD` | Chỉ top 3 có lãi dương |
 | Xin quẻ | 20k, 1 lần/ngày | shared.js `QUE_COST`; xác suất ở games/thaydo.js `ODDS` | Đại cát 15 · Cát 35 · Bình 35 · Hung 15 (%) |
-| Thuốc cho gà | 100k, +25% sức (tối đa +50%) | shared.js `DOPE_COST`, games/daga.js `dgDope` |  |
-| Tỉ lệ đá gà | 0,9 ÷ xác suất thắng, trong 1,2–6 | games/daga.js `oddsFor` | Nhà cái giữ ~10% |
+| Tỉ lệ đá gà | 0,93 ÷ xác suất thắng, khoảng 1,2–3,6 | games/daga.js `EDGE`, `oddsFor` | Chỉ ghép cặp cân sức |
+| Lô tô | 50k/vé, tối đa 3 vé, hũ 95% tiền vé, ít nhất 8 vé | shared.js `LOTO` |  |
+| Cây lì xì | 50k/lần | shared.js `BOC_COST`, `BOC` | Trả lại khoảng 93% |
+| Oẳn tù tì | 10k–500k, đứng gần nhau | shared.js `RPS_RANGE`; thời gian ở games/rps.js | Nhà cái không ăn |
+| Sự kiện cả chợ | 8–12 phút một lần | games/events.js `soon`, `LEN`, `KINDS` | Phạt / thưởng công an 50k |
+| Giảm giá | 20% trong 2 phút | shared.js `SALE_OFF` | Cao hơn 50% thì mua đi bán lại có lời, không được làm |
 | Đồ hiếm | 3 món/ngày, 3 cái/món, 5tr–50tr | shared.js `RARE_PER_DAY`, `RARE_STOCK`, `ITEMS` (rare) |  |
 | Đợt đồ Tết | 31/01–10/02/2027 | shared.js `TET_SALE` | Giờ VN |
 | Góp ý | 5 lần/người/ngày, 500 ký tự | shared.js `FEEDBACK_LIMIT` |  |
@@ -180,22 +203,38 @@ Tài khoản: tên đăng nhập 3–20 ký tự, mật khẩu tối thiểu 6 k
 
 | Khu | Đặt cược | Chơi | Kết quả |
 | --- | --- | --- | --- |
-| Bầu Cua | 15 | 2,5 (lắc) | 8 |
+| Bầu Cua | 15 | 2,5 (lắc) | 6 |
 | Đua Con Giáp | 15 | tối đa 45 | 7 |
-| Xì Dách | 12 | 16 | 9 |
-| Cào 3 Lá | 12 | 9 (nặn bài) | 9 |
-| Đá Gà | 20 | tối đa 12 hiệp × 1,2 | 8 |
+| Xì Dách | 12 | 16 | 8 |
+| Cào 3 Lá | 12 | 9 (nặn bài) | 8 |
+| Đá Gà | 15 | tối đa 12 hiệp × 1,2 | 8 |
+| Lô Tô | 18 | 1,3 mỗi số, khoảng 30 | 8 |
+
+### Cân bằng (đo khi làm v5.0)
+
+Mức lời / lỗ trung bình của người chơi trên mỗi đồng cược, đo bằng mô phỏng (bầu cua và cây lì xì tính chính xác). Mục tiêu: mọi trò từ khoảng −10% tới 0%, không trò nào dương.
+
+| Trò | Trung bình | Ghi chú |
+| --- | --- | --- |
+| Bầu cua | −7,9%; đeo cả mũ lẫn áo vẫn từ −5% tới 0% | Test R1 tính đủ 216 trường hợp |
+| Đua | −6,8% tới −9,9% tuỳ con | Ném pháo vào con mình cược: con mạnh nhất từ 35,2% lên 36,9% thắng, con yếu nhất từ 4,1% xuống 2,8% |
+| Xì dách | −1,2% nếu dằn từ 18; −3,7% nếu dằn từ 17 | Biết chơi thì đỡ thua hơn |
+| Cào | −0,8% |  |
+| Đá gà | khoảng −7%; mặc vest −4,2% |  |
+| Lô tô | −5% theo thiết kế, mô phỏng ra −3,8% |  |
+| Cây lì xì | khoảng −7% | Test R2 |
+| Oẳn tù tì | 0% | Tiền chỉ chuyển giữa hai người |
 
 ### Đồ trong shop
 
 | Món | Ô | Giá | Bán lại | Tác dụng khi mặc |
 | --- | --- | --- | --- | --- |
-| Mũ Thần Tài | Mũ | 500k | 250k | Thắng bầu cua +15% |
-| Vest kim tuyến | Áo | 450k | 225k | Pháo và lì xì ở trường đua giảm 50% |
-| Heo đất | Phụ kiện | 400k | 200k | +8k mỗi 10 giây |
-| Áo dài vàng | Áo | 300k | 150k | Thua bầu cua được hoàn 20% |
-| Khăn đóng | Mũ | 250k | 125k | Thắng đua +15% |
-| Kính râm soi bịp | Phụ kiện | 220k | 110k | 70% đánh hơi được ván có bịp (bầu cua và sòng bài) |
+| Mũ Thần Tài | Mũ | 500k | 250k | Lãi bầu cua +5% |
+| Vest kim tuyến | Áo | 450k | 225k | Lãi đá gà +5% |
+| Heo đất | Phụ kiện | 400k | 200k | +3k mỗi 10 giây |
+| Áo dài vàng | Áo | 300k | 150k | Thua bầu cua được hoàn 5% |
+| Khăn đóng | Mũ | 250k | 125k | Lãi trường đua +5% |
+| Kính râm | Phụ kiện | 220k | 110k | Nhặt lì xì rơi được thêm 20% |
 | Áo dài đỏ | Áo | 200k | 100k | Ông Địa lì xì x2 |
 | Sừng dê Đinh Mùi | Mũ | 120k | 60k | Chỉ để khoe |
 | Cành mai | Phụ kiện | 100k | 50k | Chỉ để khoe |
@@ -217,35 +256,33 @@ Tài khoản: tên đăng nhập 3–20 ký tự, mật khẩu tối thiểu 6 k
 | Chữ Phúc, Lộc, Thọ | Chữ | 88k | 44k | Mua ở Thầy đồ |
 | Chữ An | Chữ | 68k | 34k | Mua ở Thầy đồ |
 
-Heo đất hoà vốn sau khoảng 8 phút 20 giây online (400k ÷ 8k × 10 giây). Vì chợ giờ mở liên tục và tiền được giữ qua nhiều buổi, heo đất có lợi hơn trước; nếu người có heo bỏ xa BXH quá nhanh thì cân nhắc giảm `PIG_INCOME`. Kính râm có lợi nhất khi bàn đông người.
+Heo đất hoà vốn sau khoảng 22 phút online (400k ÷ 3k × 10 giây); v5 giảm từ 8k xuống 3k vì tiền giữ lâu dài làm người có heo bỏ xa quá nhanh.
 
 ## Checklist logic
 
-Bản v4.0 đạt cả 91/91 ca kiểm tra (chạy 12 lần liền, kết quả ổn định). Test dùng kho giả trong bộ nhớ thay MongoDB nên chạy không cần .env. Trên Windows bấm đúp chay-test.bat. Mở cửa sổ lệnh trong thư mục game rồi chạy `node test.js` (hoặc `npm test`). Ca nào sai sẽ hiện màu đỏ kèm số mong đợi và số thực tế. Mỗi ca có mã (A1, E4…) giống hệt mã in ra khi chạy test.
+Bản v5.0 đạt cả 96/96 ca kiểm tra. Test dùng kho giả trong bộ nhớ thay MongoDB nên chạy không cần .env. Trên Windows bấm đúp chay-test.bat. Mở cửa sổ lệnh trong thư mục game rồi chạy `node test.js` (hoặc `npm test`). Ca nào sai sẽ hiện màu đỏ kèm số mong đợi và số thực tế. Mỗi ca có mã (A1, E4…) giống hệt mã in ra khi chạy test.
 
 Quy tắc: thêm hoặc sửa luật thì phải thêm hoặc sửa ca tương ứng trong `test.js` và trong bảng này. Test không xanh thì chưa giao bản mới.
 
 | Nhóm | Mã | Những gì phải luôn đúng |
 | --- | --- | --- |
 | A. Luật xì dách | A1–A7 | Xì bàn, xì dách (A + 10/J/Q/K), ngũ linh, quắc, non được nhận đúng. A tính 11 khi có 2 lá, tính 10 khi từ 3 lá |
-|  | A8–A14 | Xì bàn thắng xì dách. Bộ đặc biệt ăn và thua x2. Cùng quắc thì hoà. Cùng ngũ linh thì ít điểm hơn thắng. Bằng điểm thì hoà |
-| B. Luật cào | B1–B6 | Ba tiên, cách tính nút (10 tính 0), bù. Ba tiên ăn x3. Nhà cái ba tiên thì người chơi thua x1. Bằng nút thì hoà |
+|  | A8–A14 | Xì bàn thắng xì dách. Bộ đặc biệt ăn và thua x2. Cùng quắc thì hoà. Cùng ngũ linh thì ít điểm hơn thắng. Bằng điểm từ 19 trở lên thì hoà, từ 18 trở xuống thì nhà cái ăn |
+| B. Luật cào | B1–B6 | Ba tiên, cách tính nút (10 tính 0), bù. Ba tiên ăn x3. Nhà cái ba tiên thì người chơi thua x3. Bằng nút thì hoà, riêng cùng bù thì nhà cái ăn |
 | C. Bầu cua | C1–C3 | Trả đúng theo số viên trúng. Tác dụng Mũ Thần Tài và Áo dài vàng đúng |
 |  | C4–C5 | Đứng ngoài khu hoặc thiếu tiền thì không cược được |
-|  | C6 | Nhà cái gian chọn mặt thì chắc chắn có 1 viên ra mặt đó (thử 30 ván) |
-|  | C7–C10 | Tố trúng được 300k và hoàn 50k. Kẻ bịp cháy túi không bị âm. Tố nhầm mất 50k. Nhà cái gian không tự tố mình được |
-| D. Đua | D1–D2 | Trả tiền cược x tỉ lệ. Khăn đóng cộng 15% tiền lãi |
-|  | D3 | Pháo 40k, lì xì 20k khi mặc vest, có hồi chiêu, tác dụng đúng con được chọn |
+|  | C6 | Trần cược 2tr mỗi ván cho bầu cua, đua, đá gà |
+|  | C7 | Mọi lệnh bịp / tố / nhìn trộm đã gỡ, state không có dấu vết |
+| D. Đua | D1–D2 | Trả tiền cược x tỉ lệ. Khăn đóng cộng 5% tiền lãi |
+|  | D3 | Pháo / lì xì 10k, có hồi chiêu, mỗi người 3 món mỗi lượt; vọt và khựng bù nhau; gần đích thì thôi ném |
 |  | D4 | Cuộc đua luôn có người thắng, kể cả khi kẹt quá 45 giây |
 | E. Sòng bài | E1 | Cược tối đa 2tr mỗi ván |
 |  | E2–E5, E8 | Thắng thường x1, ngũ linh x2, thua nhà cái xì dách x2 mà không bị âm tiền, cùng quắc thì hoà, ba tiên x3 |
 |  | E6–E7 | Dưới 16 điểm không được dằn, lúc lật bài hệ thống tự rút cho đủ |
-|  | E9–E11 | Nhìn trộm bị bắt thì phạt 2 × cược và không thấy bài. Trót lọt thì thấy đúng lá. Chưa cược thì không nhìn trộm được |
-|  | E12, E14 | Tráo lá trong tay áo thì ván bị đánh dấu bịp, bị tố thì phải đền. Không có lá thì không tráo được |
 |  | E13 | Chưa ai cược thì bàn chờ, không chia bài |
 | F. Shop và Ông Địa | F1–F3 | Mua thì trừ tiền và mặc luôn. Tài sản tính nửa giá đồ. Bán nhận nửa giá. Không mua trùng, không mua khi thiếu tiền |
 |  | F4 | Ông Địa chỉ phát khi dưới 200k, mỗi phút 1 lần, mặc Áo dài đỏ được x2 |
-| G. Chợ mở liên tục và lưu MongoDB | G1 | Chợ mở ngay với đủ 4 bàn, cược được liền, không cần ai bắt đầu |
+| G. Chợ mở liên tục và lưu MongoDB | G1 | Chợ mở ngay, cược được liền, không cần ai bắt đầu |
 |  | G2 | Lưu rồi nạp lại (khởi động lại server) giữ nguyên tiền, đồ, đồ đang mặc, ngoại hình, tên hiển thị; không nạp mã băm mật khẩu lên RAM |
 |  | G3 | Ghi ngay mỗi lần đổi; không đổi gì thì không ghi |
 |  | G4 | Tiền ghi vào DB cộng cả tiền đang cược; ván đã trả tiền thì không cộng nữa |
@@ -265,13 +302,12 @@ Quy tắc: thêm hoặc sửa luật thì phải thêm hoặc sửa ca tương �
 |  | J3 | 3 nhiệm vụ khác nhau, cùng người cùng ngày ra giống nhau; xong tự thưởng đúng 1 lần; ngày mới làm lại |
 |  | J4 | Thành tựu mở khoá đúng điều kiện, cả chợ thấy, không mở trùng; chỉ chọn được danh hiệu đã có |
 |  | J5–J6 | BXH tuần chỉ tính lãi cược; chốt tuần thưởng 3tr/2tr/1tr + danh hiệu, chốt 1 lần, lưu DB; sang tuần khi chưa kịp chốt vẫn giữ lãi tuần cũ |
-| K. Đá gà | K1 | Gà mạnh tỉ lệ thấp hơn, tỉ lệ luôn trong 1,2–6 |
+| K. Đá gà | K1 | Gà mạnh tỉ lệ thấp hơn, tỉ lệ luôn trong 1,2–3,6 |
 |  | K2 | Thắng nhận cược × tỉ lệ; ngoài sới không cược được; tiền treo được tính khi lưu |
 |  | K3 | Trận luôn kết thúc trong 12 hiệp và có bên thắng (30 trận) |
-|  | K4 | Thuốc trừ 100k, +25% sức, 1 liều/trận; kẻ bịp không tự tố; tố trúng thì kẻ bịp mất tiền thắng + đền 300k |
-|  | K5 | Tố nhầm mất 50k, quẻ Hung mất 100k |
+|  | K4 | Vest: lãi đá gà +5% |
 | L. Thầy đồ | L1 | Quẻ 20k, 1 lần/ngày, phải đứng ở Thầy đồ; Đại cát và Hung khoảng 15% |
-|  | L2 | Đại cát: Ông Địa +20%, nhìn trộm chỉ 20% bị bắt |
+|  | L2 | Đại cát: Ông Địa +20%, Hung −10% |
 |  | L3 | Chữ chỉ mua ở Thầy đồ, đồ shop chỉ mua ở shop; chữ được lưu |
 | M. Đồ hiếm và đồ Tết | M1 | Mỗi ngày 3 món hiếm khác nhau, ai cũng thấy giống nhau, giá 5–50tr |
 |  | M2 | Mỗi món 3 cái cho cả server; món không bày bán thì không mua được; khởi động lại vẫn giữ số đã bán |
@@ -281,7 +317,13 @@ Quy tắc: thêm hoặc sửa luật thì phải thêm hoặc sửa ca tương �
 |  | N3 | Cấu hình Firebase chỉ gửi xuống khi đủ biến môi trường |
 | O. Lưu tiến độ | O1 | Lưu rồi nạp lại giữ điểm danh, nhiệm vụ, quẻ, thống kê, thành tựu, danh hiệu, lãi tuần, chữ |
 |  | O2 | Dữ liệu hỏng trong DB không làm sập server |
-|  | O3 | Điểm danh, cược đá gà qua tin nhắn; state có đủ phần mới và không lộ gà uống thuốc |
+|  | O3 | Điểm danh, cược đá gà qua tin nhắn; state có đủ phần mới |
+| Q. Trò và sự kiện v5 | Q1–Q2 | Lô tô: 50k/vé, tối đa 3 vé, đủ hàng trước thì ăn hũ, hũ 95% của ít nhất 8 vé; vé 15 số khác nhau trong 1–45 |
+|  | Q3 | Bốc lì xì: trả 50k, nhận đúng tiền trong bao đã chọn, chờ 1,5 giây giữa hai lần |
+|  | Q4–Q5 | Oẳn tù tì: đúng luật, tổng tiền không đổi; đứng xa hoặc thiếu tiền thì không thách được; hoà 3 lần thì trả tiền |
+|  | Q6–Q9 | Rải lộc rơi chỗ đi tới được và phải đi ngang mới nhặt; Niên thú; công an; giảm giá không mua đi bán lại có lời |
+|  | Q10–Q11 | Ném pháo trêu phải gần và có miễn nhiễm; không dịch chuyển tức thời được; đổi mật khẩu |
+| R. Cân bằng | R1–R3 | Bầu cua đeo đủ đồ vẫn không có lời; bốc lì xì trả lại 90–95%; cược hết 6 con không thể lời chắc |
 
 ### Kiểm tra tay trước mỗi buổi chơi
 
@@ -294,7 +336,9 @@ Các việc này test tự động không kiểm tra được:
 - [ ] Cược xong tắt server ngay, bật lại, đăng nhập vẫn còn tiền (được hoàn cược nếu ván chưa trả); trên Atlas thấy collection players cập nhật
 - [ ] Điện thoại thật (cả Android và iPhone): màn đăng nhập dùng được khi cầm dọc, vào chợ thì yêu cầu xoay ngang, joystick đi được, nút nổi mở/đóng bảng được
 - [ ] Laptop vẫn đi bằng WASD, không hiện joystick
-- [ ] Ngày đêm: mở link kèm `?time=21:30` thấy chợ tối và đèn lồng sáng; `?time=giaothua` thấy đếm ngược rồi pháo hoa
+- [ ] Ngày đêm: mở link kèm `?time=21:30` thấy chợ tối và đèn lồng sáng; `?time=giaothua` thấy đếm ngược, máy quay ngước lên rồi pháo hoa
+- [ ] Hai người đứng gần nhau: thách oẳn tù tì, ném pháo trêu, bấm biểu cảm
+- [ ] Đo độ mượt trên máy yếu nhất và điện thoại cũ nhất trong nhóm; giật thì thử “Chế độ máy yếu” trong ⚙
 - [ ] Có nhạc sau khi bấm “Vào chợ”, chỉnh âm lượng trong ⚙ được; iPhone không ở chế độ im lặng
 - [ ] Gửi một góp ý, thấy tin Telegram tới (nếu đã cấu hình) và có bản ghi trong collection `feedback`
 - [ ] Firebase Console → Analytics → Realtime thấy người đang chơi (nếu đã cấu hình)
@@ -308,8 +352,8 @@ Server giữ mọi thứ dính tới tiền, trình duyệt chỉ vẽ và gửi
 ```
 ┌ Trình duyệt (mỗi người 1 tab) ┐   lệnh (JSON)   ┌ server.js (máy host, :3979) ┐
 │ index.html + style.css        │ ──────────────▶ │ Xử lý lệnh                  │
-│ game.js: vẽ map, bảng chơi    │    WebSocket    │ Vòng lặp 50 ms              │
-│ gửi vị trí 15 lần/giây, cược  │ ◀────────────── │ Phát state 15 lần/giây      │
+│ world3d.js: vẽ chợ 3D         │    WebSocket    │ Vòng lặp 50 ms              │
+│ game.js: di chuyển, bảng chơi │ ◀────────────── │ Phát state 15 lần/giây      │
 └───────────────────────────────┘ state + toast   └─────────────────────────────┘
                ▲                                       ▲                 ▲
                └──────── public/shared.js ─────────────┘     test.js ────┘ (require)
@@ -325,7 +369,7 @@ Muốn biết tiền ai tăng hay giảm, đọc `games/` (từng khu) và `lib/
 | File | Vai trò |
 | --- | --- |
 | `server.js` | HTTP + WebSocket, API đăng ký/đăng nhập, `/api/config`, góp ý, ghép các khu trong `GAMES`, vòng lặp, ghi MongoDB, cảnh báo khi bật/tắt/crash. Chỉ kết nối DB và mở cổng khi chạy trực tiếp; khi `test.js` gọi tới thì chỉ xuất hàm ra |
-| `games/*.js` | Mỗi khu một file: `baucua`, `race`, `cards` (xì dách + cào), `shop` (shop, Ông Địa, đồ hiếm, đồ Tết), `thaydo`, `daga`; `common.js` có phán quyết tố bịp dùng chung |
+| `games/*.js` | Mỗi khu một file: `baucua`, `race`, `cards` (xì dách + cào), `shop` (shop, Ông Địa, đồ hiếm, đồ Tết), `thaydo`, `daga`, `loto`, `boc` (cây lì xì), `rps` (oẳn tù tì), `events` (sự kiện cả chợ); `common.js` có kiểm tra tiền cược dùng chung |
 | `lib/core.js` | Danh sách người chơi, tiện ích, gửi tin, giờ (`core.clock` để test đổi ngày) |
 | `lib/progress.js` | Lì xì, nhiệm vụ, thành tựu, danh hiệu, BXH tuần |
 | `lib/telegram.js` | Gửi cảnh báo Telegram có hàng đợi và chống bão tin |
@@ -333,9 +377,11 @@ Muốn biết tiền ai tăng hay giảm, đọc `games/` (từng khu) và `lib/
 | `.env.example` | Mẫu cấu hình. Copy thành `.env` rồi điền; `.env` nằm trong `.gitignore` |
 | `public/audio.js`, `public/analytics.js` | Nhạc + hiệu ứng WebAudio; Firebase Analytics (tải từ gstatic khi có cấu hình) |
 | `public/shared.js` | Hằng số dùng chung: bản đồ, vùng các khu, mặt bầu cua, con giáp, đồ, giá (đồng), màu nhân vật, hàm ghi tiền `S.fmt` / `S.short` |
-| `public/game.js` | Màn đăng nhập/đăng ký, vẽ pixel art bằng canvas, di chuyển (WASD hoặc joystick), nút nổi, HUD, các bảng chơi, ngày đêm (`drawSky`), pháo hoa giao thừa (`drawCelebration`) |
+| `public/world3d.js` | Toàn bộ phần 3D: chợ, nhân vật và đồ mặc, con giáp, gà, Niên thú, ngày đêm, pháo hoa, máy quay. Mọi thứ dựng bằng hình khối trong code, không dùng file model hay ảnh |
+| `public/vendor/three.min.js` | Thư viện three.js đã cắt gọn (548 KB, gửi đi khoảng 140 KB sau nén). Tạo lại bằng `npm run build:three` từ `tools/three-entry.js` |
+| `public/game.js` | Màn đăng nhập/đăng ký, mạng, di chuyển (WASD theo hướng máy quay, hoặc joystick), lớp chữ 2D phủ lên trên (tên, chat, bảng hiệu), HUD, các bảng chơi, hướng dẫn |
 | `public/index.html`, `style.css` | Khung trang và giao diện. Phần cho điện thoại nằm dưới các quy tắc `body.mobile` |
-| `test.js` | 91 ca kiểm tra, xem mục Checklist logic |
+| `test.js` | 96 ca kiểm tra, xem mục Checklist logic |
 | `start.bat`, `chay-test.bat` | Chạy server (kiểm tra `.env`, tự `npm ci` lần đầu), chạy test trên Windows |
 | `render.yaml`, `.gitattributes` | Deploy lên Render; cố định kiểu xuống dòng (code LF, `.bat` CRLF) |
 
@@ -347,12 +393,17 @@ Muốn biết tiền ai tăng hay giảm, đọc `games/` (từng khu) và `lib/
 | HTTP POST | `/api/logout` | Gửi `{session}`, xoá phiên |
 | Client → server | `join` | Vào chợ với `session`, tên hiển thị và ngoại hình |
 | Client → server | `pos`, `chat` | Vị trí và hướng nhìn (15 lần/giây), câu chat |
-| Client → server | `bc_bet`, `bc_undo`, `bc_cheat`, `bc_accuse` | Bầu cua |
+| Client → server | `bc_bet`, `bc_undo` | Bầu cua |
 | Client → server | `race_bet`, `race_undo`, `race_item` | Trường đua |
-| Client → server | `cd_bet`, `cd_undo`, `cd_hit`, `cd_stand`, `cd_swap`, `cd_peek`, `cd_accuse` | Sòng bài, kèm `kind`: `xidach` hoặc `cao` |
+| Client → server | `cd_bet`, `cd_undo`, `cd_hit`, `cd_stand` | Sòng bài, kèm `kind`: `xidach` hoặc `cao` |
 | Client → server | `buy`, `sell`, `equip`, `beg` | Shop, Ông Địa, mua chữ (`buy` ở Thầy đồ) |
-| Client → server | `dg_bet`, `dg_undo`, `dg_dope`, `dg_accuse` | Đá gà, kèm `side`: 0 Đỏ, 1 Xanh |
+| Client → server | `dg_bet`, `dg_undo` | Đá gà, kèm `side`: 0 Đỏ, 1 Xanh |
 | Client → server | `que`, `lixi`, `title`, `feedback` | Xin quẻ, điểm danh, chọn danh hiệu, gửi góp ý `{kind, text}` |
+| Client → server | `lt_buy`, `lt_undo`, `boc` | Lô tô; bốc bao thứ `i` (0–8) |
+| Client → server | `rps_invite`, `rps_answer`, `rps_pick` | Oẳn tù tì: `{to, amount}`, `{ok}`, `{v}` |
+| Client → server | `ev_hit`, `emote`, `prank`, `tutorial` | Ném pháo vào Niên thú; biểu cảm; trêu người đứng gần; đã xem hướng dẫn |
+| HTTP POST | `/api/password` | Đổi mật khẩu |
+| Server → client | `fx`, `tp` | Hiệu ứng (pháo, Niên thú trúng đòn…); kéo người chơi về vị trí đúng khi đi nhanh quá mức cho phép |
 | HTTP GET | `/api/config` | Cấu hình Firebase cho trình duyệt (hoặc `null`) |
 | Server → client | `fb_result` | Kết quả gửi góp ý |
 | Server → client | `welcome` | Id, tên đăng nhập và vị trí của người chơi |
@@ -360,7 +411,7 @@ Muốn biết tiền ai tăng hay giảm, đọc `games/` (từng khu) và `lib/
 | Server → client | `state` | 15 lần/giây. Phần `s` chung (người đang online kèm danh hiệu, `top` 10 tài sản, `week` BXH tuần, các bàn, `daga`, `shop` đồ hiếm hôm nay), phần `me` riêng từng người (kèm `prog`: lì xì, nhiệm vụ, quẻ, thành tựu, danh hiệu, lãi tuần) |
 | Server → client | `toast` | Thông báo, loại `win`, `lose`, `secret`, `big`, `ach` |
 
-Bài của người khác và lá úp của nhà cái chỉ được gửi đi khi lật bài, và gà nào bị cho uống thuốc không bao giờ được gửi đi, nên mở công cụ lập trình của trình duyệt cũng không soi được.
+Bài của người khác và lá úp của nhà cái chỉ được gửi đi khi lật bài, nên mở công cụ lập trình của trình duyệt cũng không soi được.
 
 ### Chạy trên Render
 
@@ -377,31 +428,31 @@ Repo có sẵn `render.yaml` (Blueprint): web service Node, gói Free, region Si
 ### Thêm một khu chơi mới
 
 1. Khai báo vùng của khu trong `S.ZONES` (`shared.js`), cộng các hằng số giá và tỉ lệ (tính bằng đồng).
-2. Tạo `games/<khu>.js` xuất `{ open, tick(t, dt), handlers, pending(token), pub(t), me(p) }` theo khuôn `games/daga.js`: các giai đoạn đặt cược / chơi / kết quả, trả tiền xong đặt `paid = true`, gọi `P.round(p, '<khu>', lãi)` để tính nhiệm vụ, thành tựu, BXH tuần. Trò bịp thì dùng `resolveAccuse` / `missAccuse` / `sniff` trong `games/common.js`.
+2. Tạo `games/<khu>.js` xuất `{ open, tick(t, dt), handlers, pending(token), pub(t), me(p) }` theo khuôn `games/daga.js`: các giai đoạn đặt cược / chơi / kết quả, trả tiền xong đặt `paid = true`, gọi `P.round(p, '<khu>', lãi)` để tính nhiệm vụ, thành tựu, BXH tuần. Giữ lợi thế nhà cái khoảng 1–10% và đo bằng mô phỏng trước khi giao.
 3. Thêm module vào mảng `GAMES` trong `server.js` và thêm phần `pub` vào `broadcast`. Vòng lặp, `openMarket`, `pendingFor` (hoàn cược khi tắt server) và định tuyến message tự chạy theo mảng này.
-4. Vẽ khu trên bản đồ trong `game.js`: thêm ô vào lưới, khai báo `SOLID`, vẽ trong `renderMap`, thêm nhãn và nguồn sáng `LIGHTS`.
+4. Khai báo chỗ không đi qua được trong `shared.js` (server và trình duyệt dùng chung `S.solidAt`), dựng khu bằng hình khối trong `world3d.js`, thêm bảng hiệu vào `SIGNS` trong `game.js`. 1 ô bản đồ = 1 đơn vị 3D.
 5. Thêm bảng chơi `sideXxx`, nhãn nút nổi trong `zoneBtnLabel`, `data-act` cho nút bấm, âm thanh trong `stateSounds`.
 6. Nếu có nhiệm vụ mới thì thêm vào `S.QUESTS`. Thêm test vào `test.js`, cập nhật tài liệu này, file `DESIGN.md` và Nhật ký.
 
 ### Ghi chú khi mở rộng hơn 6 người
 
-Game chưa đặt giới hạn số người, và test H1, H2 đã chạy đúng với 8–12 người. Khi đông hơn nữa, có 4 chỗ cần xem lại:
+Game chưa đặt giới hạn số người, và test H1, H2 đã chạy đúng với 8–12 người. Khi đông hơn nữa, có vài chỗ cần xem lại:
 
-- **Bàn bài vẽ trên bản đồ:** mỗi ghế cách nhau 10 px, nên trên 6 ghế thì bài sẽ tràn ra ngoài bàn. Cần xếp ghế thành 2 hàng hoặc thêm bàn.
-- **Bảng xếp hạng góc phải:** đã rút gọn thành top 10; nên thêm dòng hạng của chính mình khi không nằm trong top.
+- **Phần 3D:** mỗi nhân vật tốn thêm hình khối để vẽ. Đông hơn khoảng 20 người thì nên đo lại độ mượt trên điện thoại.
 - **Lượng dữ liệu `state`:** tăng theo số người × 15 lần/giây. Với 20 người vẫn ổn trong mạng LAN, xa hơn nữa thì chỉ gửi phần thay đổi.
-- **Cân bằng:** đông người thì tỉ lệ có bịp (75% / 60%) và tiền đền khi bị tố (300) có thể phải chỉnh, để kẻ bịp không bị cả chục người tố một lúc.
+- **Sự kiện:** số bao lì xì và máu Niên thú đã tăng theo số người; chưa thử với hơn 12 người.
 
 Dữ liệu nằm ở MongoDB nên đông người không còn vấn đề ghi file. Server vẫn giữ toàn bộ người chơi trên RAM và chỉ chạy được 1 bản (không tăng số instance trên Render), vì trạng thái các bàn không chia sẻ giữa nhiều server.
 
 ## Nhật ký, backlog và phản hồi
 
-Bản mới nhất là v4.0 (19/12/2026): thêm Đá gà, Thầy đồ, Sân khấu giao thừa, lì xì điểm danh, nhiệm vụ ngày, 20 thành tựu và danh hiệu, BXH tuần, đồ hiếm theo đợt, đồ giới hạn Tết, nhạc và hiệu ứng WebAudio, bảng cài đặt, góp ý, cảnh báo Telegram, Firebase Analytics, 91 ca test. Kết nối Atlas thật, Telegram thật và Firebase thật chưa được chạy thử từ môi trường phát triển; chưa có buổi chơi thật nào.
+Bản mới nhất là v5.0 (22/12/2026): chợ chuyển sang 3D, bỏ hết trò bịp, cân bằng lại mọi trò cược, thêm lô tô, cây lì xì, oẳn tù tì, 4 sự kiện cả chợ. Độ mượt trên máy và điện thoại thật chưa đo; chưa có buổi chơi thật nào với bản này.
 
 ### Nhật ký phiên bản
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 22/12/2026 | v5.0 | **Đổi tên game** từ “Chợ Tết Bịp Bợm” thành “Chợ Tết”. **3D:** cả chợ dựng lại bằng three.js, máy quay xoay / phóng to được, mái nhà tự mờ khi che nhân vật, camera chạy theo đoàn đua, giao thừa tự ngước lên xem pháo hoa. **Bỏ bịp:** gỡ nhà cái gian, lá trong tay áo, nhìn trộm, thuốc cho gà, tố bịp. **Cân bằng:** tỉ lệ đua và đá gà tính từ xác suất, trần cược 2tr mọi khu, đồ mặc còn +5%, heo đất 8k → 3k, pháo ở trường đua không còn thiên vị, luật bằng điểm xì dách và cào. **Mới:** Lô tô, Cây lì xì, oẳn tù tì cược tay đôi, ném pháo trêu, biểu cảm, câu chat nhanh, khách chợ máy, 4 sự kiện (rải lộc, Niên thú, công an, giảm giá), hướng dẫn người mới, đổi mật khẩu, hạng của mình, thông báo theo khu, server chặn dịch chuyển tức thời. Bản đồ cao 53 ô. Test 96 ca (thêm nhóm Q, R) |
 | 19/12/2026 | v4.0 | Bản đồ cao 40 ô, thêm dãy dưới: Đá gà (gà máy, tỉ lệ theo chỉ số, cho gà uống thuốc + tố), Thầy đồ (xin quẻ 1 lần/ngày có hiệu ứng, xin chữ thư pháp ô đồ thứ tư), Sân khấu giao thừa (múa lân, cây nêu, bảng đếm ngược). Giữ chân: lì xì điểm danh 7 ngày, 3 nhiệm vụ/ngày, 20 thành tựu + danh hiệu dưới tên, BXH lãi tuần chốt 00:00 thứ Hai thưởng top 3. Kinh tế: 3 món hiếm/ngày giới hạn 3 cái, đồ giới hạn Tết 31/01–10/02. Nhạc ngũ cung + hiệu ứng WebAudio, bảng cài đặt (âm lượng, máy yếu), góp ý lưu DB. Vận hành: Telegram, Firebase Analytics, bắt crash. Tách server thành `games/*.js` + `lib/core.js`, `lib/progress.js`, `lib/telegram.js`. Collection mới `feedback`, `seasons`, `meta`. Test lên 91 ca (thêm nhóm J–O) |
 | 18/12/2026 | v3.2 | Tài khoản: đăng ký/đăng nhập bằng tên + mật khẩu (scrypt), phiên 30 ngày, tối đa 10 lần thử/phút/IP, máy mới đá máy cũ, tên hiển thị tách riêng. Lưu trữ chuyển sang MongoDB (`players`, `sessions`), bắt buộc có `MONGODB_URI`, ghi ngay mỗi lần đổi theo hàng đợi từng người, tiền ghi vào cộng cả tiền đang cược. Bỏ `data.json` và `reset.bat`. Thêm `lib/store.js`, `.env.example`, thư viện `mongodb` 7. Test lên 68 ca (thêm nhóm I, viết lại nhóm G, sửa H1 chập chờn) |
 | 18/12/2026 | v3.1 | Deploy lên Render: thêm `render.yaml` (Free, Singapore, health check `/healthz`, tự deploy khi push `main`), server có đường dẫn `/healthz`. Thêm `.gitattributes`. Repo chuyển sang GitHub `ngocnhan2k4/tet-2026`, bỏ `node_modules` khỏi repo, khoá phiên bản bằng `package-lock.json`, `start.bat` tự chạy `npm ci` lần đầu |
@@ -417,16 +468,11 @@ Làm theo quy trình phỏng vấn → “chốt” → làm, và làm từ từ
 
 | Ý tưởng | Ghi chú |
 | --- | --- |
-| Khu Bốc thăm lì xì: có bao trúng to, có bao toàn tiền âm phủ |  |
-| Oẳn tù tì cược tay đôi giữa 2 người đứng gần nhau |  |
-| Tương tác giữa người chơi: ném pháo vào người khác, cho vay có lãi, cướp đồ |  |
-| Hiện hạng của mình khi không nằm trong top 10 |  |
-| Đổi mật khẩu trong game; công cụ admin đặt lại mật khẩu, khoá tài khoản | Hiện quên mật khẩu là mất tài khoản |
+| Tương tác giữa người chơi: cho vay có lãi, tặng đồ |  |
+| Công cụ admin đặt lại mật khẩu, khoá tài khoản | Hiện quên mật khẩu là mất tài khoản |
 | Lịch sử giao dịch (thắng/thua/mua/bán) để tra lại khi có tranh cãi | Đã bàn khi chọn MongoDB, chưa làm |
-| Câu chat nhanh bấm một chạm cho điện thoại |  |
-| Mở rộng trên 6 người: bàn bài 2 hàng ghế | Xem ghi chú ở mục Kỹ thuật |
-| Cân bằng lại số liệu sau buổi chơi đầu, đặc biệt heo đất khi tiền giữ lâu dài | Chờ phản hồi của ae |
-| Chống gian lận vị trí: server kiểm tra tốc độ đi và va chạm | Client hiện tự báo vị trí |
+| Cân bằng lại số liệu sau buổi chơi đầu, đặc biệt tiền thưởng sự kiện và heo đất | Chờ phản hồi của ae |
+| Server kiểm tra va chạm khi di chuyển | Đã chặn đi quá nhanh, chưa chặn đi xuyên tường |
 | Giới hạn spam chat / cược / mua bán dồn dập |  |
 | Ảnh xem trước khi chia sẻ link (Open Graph) và mời bạn có thưởng | Đã đề xuất khi bàn quảng bá v4, chưa chốt |
 | Nuôi gà riêng để thách đấu người khác | Phương án lớn hơn của Đá gà, chưa chốt |

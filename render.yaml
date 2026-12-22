@@ -1,4 +1,4 @@
-# Render Blueprint cho Chợ Tết Bịp Bợm
+# Render Blueprint cho Chợ Tết
 # Cách dùng: Render Dashboard → New → Blueprint → chọn repo này → Apply.
 # Mỗi lần push lên nhánh main, Render tự deploy lại.
 services:
