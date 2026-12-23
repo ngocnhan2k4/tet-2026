@@ -25,7 +25,7 @@ function loadMarket(doc) { // khởi động lại server trong ngày: giữ s�
 const stockLeft = (id) => S.RARE_STOCK - (market.sold[id] || 0);
 
 const sale = { until: 0 }; // sự kiện Phiên chợ giảm giá: đồ thường giảm 20%
-const priceOf = (it, t = now()) => (sale.until > t && !it.rare && !it.tet ? Math.round(it.price * (1 - S.SALE_OFF) / 1000) * 1000 : it.price);
+const priceOf = (it, t = now()) => (sale.until > t && !it.rare && !it.tet && !it.noel ? Math.round(it.price * (1 - S.SALE_OFF) / 1000) * 1000 : it.price);
 function buy(p, id) {
   const it = S.ITEMS[id];
   if (!it || !playing()) return;
@@ -38,6 +38,7 @@ function buy(p, id) {
     if (stockLeft(id) <= 0) return toast(p, `😢 ${it.name} đã bán hết đợt này!`);
   }
   if (it.tet && !S.tetSaleOpen(core.time())) return toast(p, `${it.name} chỉ bán từ 23 tháng Chạp tới mùng 5 Tết.`);
+  if (it.noel && !S.noelOpen(core.time())) return toast(p, `${it.name} chỉ bán dịp Noel, hẹn năm sau nhé!`);
   const price = priceOf(it);
   if (!pay(p, price)) return toast(p, '💸 Không đủ tiền mua ' + it.name);
   p.owned.push(id);
@@ -49,7 +50,8 @@ function buy(p, id) {
   } else if (it.tet) {
     toastAll(`🧧 ${p.name} vừa sắm đồ Tết giới hạn ${it.name}!`, 'big');
     P.track(p, 'tet');
-  } else toastAll(`🛍️ ${p.name} vừa sắm ${it.name}`);
+  } else if (it.noel) toastAll(`🎄 ${p.name} vừa sắm đồ Noel ${it.name}!`, 'big');
+  else toastAll(`🛍️ ${p.name} vừa sắm ${it.name}`);
   P.checkAch(p);
 }
 function sell(p, id) {

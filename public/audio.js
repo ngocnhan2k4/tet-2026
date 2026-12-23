@@ -7,18 +7,21 @@ const Sound = (() => {
   const last = {}; // chống phát dồn dập cùng một âm
 
   // Ngũ cung kiểu Bắc (Đô Rê Fa Son La), giọng Son: tên nốt → số MIDI
-  const N = { G3: 55, A3: 57, C4: 60, D4: 62, F4: 65, G4: 67, A4: 69, C5: 72, D5: 74, F5: 77, G5: 79, A5: 81, C6: 84 };
+  const N = { G3: 55, A3: 57, C4: 60, D4: 62, F4: 65, G4: 67, A4: 69, C5: 72, D5: 74, F5: 77, G5: 79, A5: 81, C6: 84, E4: 64, E5: 76 };
+  const NOEL = S.noelOpen(Date.now()); // dịp Noel: Jingle Bells (1857, hết bản quyền) đánh bằng đàn tranh
   // Giai điệu: mỗi phần tử = [nốt | null, số móc đơn]. 4 câu × 2 nhịp 4/4 = 64 móc đơn mỗi vòng.
-  const MEL = [
+  const JB = [['E5', 2], ['E5', 2], ['E5', 4], ['E5', 2], ['E5', 2], ['E5', 4], ['E5', 2], ['G5', 2], ['C5', 3], ['D5', 1], ['E5', 8],
+    ['F5', 2], ['F5', 2], ['F5', 3], ['F5', 1], ['F5', 2], ['E5', 2], ['E5', 2], ['E5', 1], ['E5', 1]];
+  const MEL = NOEL ? [...JB, ['E5', 2], ['D5', 2], ['D5', 2], ['E5', 2], ['D5', 4], ['G5', 4], ...JB, ['G5', 2], ['G5', 2], ['F5', 2], ['D5', 2], ['C5', 8]] : [
     ['G4', 2], ['A4', 1], ['C5', 1], ['D5', 2], ['C5', 1], ['A4', 1], ['G4', 2], ['F4', 2], ['G4', 4],
     ['C5', 2], ['D5', 1], ['F5', 1], ['G5', 2], ['F5', 1], ['D5', 1], ['C5', 2], ['D5', 2], ['A4', 4],
     ['G5', 1], ['F5', 1], ['D5', 2], ['F5', 1], ['D5', 1], ['C5', 2], ['A4', 1], ['C5', 1], ['D5', 2], ['G4', 4],
     ['A4', 2], ['C5', 2], ['D5', 1], ['C5', 1], ['A4', 2], ['G4', 1], ['F4', 1], ['D4', 2], ['G4', 4],
   ];
-  const BASS = ['G3', 'G3', 'C4', 'C4', 'F4', 'F4', 'G3', 'G3', 'C4', 'C4', 'D4', 'D4', 'A3', 'A3', 'G3', 'G3']; // mỗi phần tử = 4 móc đơn
+  const BASS = NOEL ? ['C4', 'G3', 'C4', 'G3', 'C4', 'G3', 'C4', 'G3', 'F4', 'C4', 'C4', 'G3', 'D4', 'G3', 'G3', 'G3', 'C4', 'G3', 'C4', 'G3', 'C4', 'G3', 'C4', 'G3', 'F4', 'C4', 'C4', 'G3', 'G3', 'G3', 'C4', 'C4'] : ['G3', 'G3', 'C4', 'C4', 'F4', 'F4', 'G3', 'G3', 'C4', 'C4', 'D4', 'D4', 'A3', 'A3', 'G3', 'G3']; // mỗi phần tử = 4 móc đơn
   const melSteps = []; // trải giai điệu ra theo từng móc đơn
   for (const [n, len] of MEL) { melSteps.push({ n, len }); for (let i = 1; i < len; i++) melSteps.push(null); }
-  const LOOP = melSteps.length, EIGHTH = 60 / 104 / 2; // 104 BPM
+  const LOOP = melSteps.length, EIGHTH = 60 / (NOEL ? 168 : 104) / 2; // 104 BPM, Noel nhanh hơn
 
   const freq = (m) => 440 * Math.pow(2, (m - 69) / 12);
   function ensure() {
@@ -62,6 +65,7 @@ const Sound = (() => {
       if (i % 4 === 0) { const b = BASS[Math.floor(i / 4) % BASS.length]; tone(musicG, 'triangle', freq(N[b]) / 2, t, EIGHTH * 3.6, 0.2); }
       if (i % 4 === 0) tone(musicG, 'sine', 140, t, 0.16, 0.35, { slide: 45 }); // trống
       if (i % 4 === 2) tone(musicG, 'square', 1250, t, 0.035, 0.05, { filter: ['bandpass', 1300, 6] }); // mõ
+      if (NOEL && i % 2 === 0) noise(musicG, t, 0.07, 0.07, 'highpass', 8000); // lục lạc
       if (i % 16 === 14) noise(musicG, t, 0.25, 0.05, 'highpass', 6000); // chũm chọe
       nextT += EIGHTH; step++;
     }
@@ -88,6 +92,7 @@ const Sound = (() => {
       for (let i = 0; i < 18; i++) { const tt = t + i * 0.055 + Math.random() * 0.04; noise(sfxG, tt, 0.06, 0.5, 'bandpass', 900 + Math.random() * 1400, 0.8); tone(sfxG, 'sine', 180, tt, 0.05, 0.25, { slide: 60 }); }
     },
     pop(t) { noise(sfxG, t, 0.25, 0.35, 'lowpass', 1200); tone(sfxG, 'sine', 120, t, 0.2, 0.3, { slide: 40 }); },
+    snow(t) { noise(sfxG, t, 0.12, 0.45, 'lowpass', 1500); noise(sfxG, t + 0.03, 0.2, 0.15, 'highpass', 5000); },
     hit(t) { tone(sfxG, 'sine', 160, t, 0.12, 0.4, { slide: 50 }); noise(sfxG, t, 0.08, 0.3, 'lowpass', 900); },
     miss(t) { noise(sfxG, t, 0.15, 0.18, 'bandpass', 2200, 0.7); },
     crow(t) { // gà gáy: Ò ó o o

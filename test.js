@@ -548,6 +548,39 @@ test('Q11', 'Đổi mật khẩu: phải đúng mật khẩu cũ; mật khẩu m
   eq(await G.userFromSession(r2.session), null, 'máy khác'); ok(await G.userFromSession(r.session), 'máy này vẫn vào');
 });
 
+// ---------- X. Noel ghé chợ ----------
+const nearTree = (p) => { p.x = S.NOEL.tree.x; p.y = S.NOEL.tree.y + 30; };
+test('X1', 'Noel tự mở 23/12 và tự tắt hết 25/12 (giờ VN); đồ Noel chỉ bán trong dịp này, không giảm giá', async () => {
+  const p = await acc('donoel', 'shop'); setNow('2026-12-22T23:59:00'); eq(G.noel.pub(), null); G.buy(p, 'mu_noel'); eq(p.owned.length, 0, 'chưa tới');
+  setNow('2026-12-23T00:00:00'); ok(G.noel.pub(), 'mở'); G.events.start('sale'); G.buy(p, 'mu_noel'); eq(p.money, 800 * K, 'giữ giá'); G.events.open();
+  setNow('2026-12-25T23:59:00'); G.buy(p, 'gay_keo'); ok(p.owned.includes('gay_keo'), 'phút cuối');
+  setNow('2026-12-26T00:00:00'); G.buy(p, 'ao_len_do'); eq(p.owned.includes('ao_len_do'), false, 'hết dịp'); ok(p.owned.includes('mu_noel'), 'đồ đã mua vẫn giữ'); eq(G.noel.pub(), null);
+});
+test('X2', 'Quà cây thông: phải đứng gần, mỗi ngày 1 hộp, nạp lại từ DB vẫn nhớ đã mở', async () => {
+  const p = await acc('moqua', 'shop'), g = () => G.HANDLERS.noel_gift(p, {}); setNow('2026-12-24T10:00:00'); g(); eq(p.money, 1000 * K, 'đứng xa');
+  nearTree(p); fixRandom(0.9, 0.99); g(); eq(p.money, 1500 * K); g(); eq(p.money, 1500 * K, 'lần hai');
+  const q = G.playerFromDoc({ _id: p.id, username: p.username, ...JSON.parse(JSON.stringify(G.snapshot(p))) }); eq(G.noel.canOpen(q), false, 'nạp lại');
+  setNow('2026-12-25T10:00:00'); fixRandom(0.01); g(); eq(p.owned.length, 1, 'ra đồ'); ok(S.ITEMS[p.owned[0]].noel, 'đồ Noel');
+  setNow('2026-12-26T10:00:00'); g(); eq(p.money, 1500 * K, 'hết dịp'); const k = mkP('Khach'); nearTree(k); setNow('2026-12-24T10:00:00'); G.HANDLERS.noel_gift(k, {}); eq(k.money, 1000 * K, 'khách không tài khoản');
+});
+test('X3', 'Ông già Noel: rơi quà ở chỗ đi tới được, đi ngang là nhặt', () => {
+  const a = mkP('A'); a.x = a.y = 0; G.events.start('santa', 1e6); const ev = G.events.state.ev; for (let t = 1e6; t < 1e6 + 55000; t += 100) G.events.tick(t, 0.1);
+  ok(ev.drops.length > 30, 'có quà'); ok(ev.drops.every((d) => !S.solidAt(d.x, d.y)), 'không kẹt'); const d = ev.drops[0], n = ev.drops.length; a.x = d.x; a.y = d.y; G.events.tick(1e6 + 61000, 0.1);
+  ok(ev.drops.length < n && a.money > 1000 * K, 'nhặt được'); G.events.tick(1e6 + 66000, 0.1); eq(G.events.state.ev, null); G.events.open();
+});
+test('X4', 'Đại chiến ném tuyết: tính lần trúng, miễn nhiễm 1,5 giây, nhất được 1tr và danh hiệu; ngoài dịp Noel là ném pháo', async () => {
+  const a = await acc('nemtuyet', 'shop'), b = await acc('bitrung', 'shop'); setNow('2026-12-24T21:00:00'); G.events.start('snow');
+  G.HANDLERS.prank(a, { to: b.id }); a.lastPrank = 0; G.HANDLERS.prank(a, { to: b.id }); eq(G.events.state.ev.score.get(a.token), 1, 'miễn nhiễm'); ok(b.msgs.some((m) => m.t === 'fx' && m.k === 'tuyet'), 'thấy tuyết');
+  const m0 = a.money; G.events.finish(); eq(a.money - m0, 1000 * K); ok(a.wtitles.includes(S.NOEL_KING.title), 'danh hiệu'); eq(b.wtitles.length, 0);
+  setNow('2026-12-26T00:00:00'); a.lastPrank = b.lastScared = 0; b.msgs.length = 0; G.HANDLERS.prank(a, { to: b.id }); ok(b.msgs.some((m) => m.t === 'fx' && m.k === 'phao'), 'về lại pháo'); G.events.open();
+});
+test('X5', 'Giờ hẹn tối 24: 20:30 mở màn, 21:00 đại chiến đúng một lần, không có công an; hết dịp thì hết ông già Noel', () => {
+  const a = mkP('A'), T0 = Date.now(), end = () => { G.events.finish(T0); }; G.events.open(); setNow('2026-12-24T20:29:59'); eq(G.events.kinds().includes('congan'), true);
+  setNow('2026-12-24T20:30:00'); G.events.tick(T0); eq(G.events.state.ev.kind, 'santa'); end(); eq(G.events.kinds().includes('congan'), false); ok(G.events.state.next - T0 <= 4 * 60000, 'dồn dập');
+  setNow('2026-12-24T21:00:00'); G.events.tick(T0); eq(G.events.state.ev.kind, 'snow'); end(); G.events.tick(T0); eq(G.events.state.ev, null, 'chỉ một lần');
+  setNow('2026-12-26T00:00:00'); eq(G.events.kinds().includes('santa'), false); G.events.open();
+});
+
 // ---------- R. Cân bằng: nhà cái luôn lời nhẹ, không có kèo nào người chơi lời chắc ----------
 test('R1', 'Bầu cua (tính chính xác 216 trường hợp): đeo đủ đồ vẫn không có lời', () => {
   let e = 0; const a = mkP('A', 'baucua'); a.equip.hat = 'mu_than_tai'; a.equip.shirt = 'ao_dai_vang';

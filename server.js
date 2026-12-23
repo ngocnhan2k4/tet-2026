@@ -27,7 +27,8 @@ const bocGame = require('./games/boc');
 const rps = require('./games/rps');
 const village = require('./games/village');
 const events = require('./games/events');
-const GAMES = [baucua, race, cards, shop, thaydo, daga, loto, bocGame, rps, events, village];
+const noel = require('./games/noel');
+const GAMES = [baucua, race, cards, shop, thaydo, daga, loto, bocGame, rps, events, noel, village];
 
 const PORT = Number(process.env.PORT) || 3979;
 const IS_MAIN = require.main === module; // false khi test.js require file này
@@ -96,6 +97,7 @@ function cleanDaily(d) {
   o.claimed = !!d.claimed; o.fb = clamp(num(d.fb) | 0, 0, 99);
   o.streak = clamp(num(d.streak) | 0, 0, 7); if (typeof d.streakDay === 'string') o.streakDay = d.streakDay;
   if (Array.isArray(d.quests)) o.quests = d.quests.filter((q) => q && S.QUESTS[q.id]).slice(0, S.QUESTS_PER_DAY).map((q) => ({ id: q.id, n: clamp(num(q.n) | 0, 0, S.QUESTS[q.id].goal), done: !!q.done }));
+  if (typeof d.gift === 'string') o.gift = d.gift;
   if (d.que && S.QUE[d.que.kind]) o.que = { kind: d.que.kind, verse: cleanText(d.que.verse, 200) };
   return o;
 }
@@ -310,12 +312,15 @@ const CORE_HANDLERS = {
   },
   emote(p, m) { const k = m.k | 0; if (k < 0 || k >= S.EMOTES.length || now() - p.emoteUntil < -2000) return; p.emote = k; p.emoteUntil = now() + 3000; },
   prank(p, m) { // ném pháo trêu người khác: chỉ cho vui, người trúng giật mình đứng khựng một chút
-    const q = players.get(m.to), t = now();
-    if (!q || q === p || !q.ws || !near(p, q, S.PRANK_RANGE) || t - (p.lastPrank || 0) < 2500) return;
-    if (t - (q.lastScared || 0) < 5000) return toast(p, `${q.name} vừa giật mình xong, tha cho người ta đi!`);
+    // dịp Noel thì ném tuyết; đang đại chiến thì ném nhanh hơn và tính điểm
+    const q = players.get(m.to), t = now(), snow = S.noelOpen(core.time()), war = events.warOn();
+    if (!q || q === p || !q.ws || !near(p, q, S.PRANK_RANGE) || t - (p.lastPrank || 0) < (war ? 1000 : 2500)) return;
+    if (war && t - (q.lastScared || 0) < 1500) return;
+    if (!war && t - (q.lastScared || 0) < 5000) return toast(p, `${q.name} vừa giật mình xong, tha cho người ta đi!`);
     p.lastPrank = t; q.lastScared = t;
-    const msg = JSON.stringify({ t: 'fx', k: 'phao', from: p.id, to: q.id }); for (const x of online()) send(x, msg);
-    toast(q, `🧨 ${p.name} ném pháo trêu bạn!`); P.track(p, 'prank');
+    const msg = JSON.stringify({ t: 'fx', k: snow ? 'tuyet' : 'phao', from: p.id, to: q.id }); for (const x of online()) send(x, msg);
+    if (war) events.snowHit(p); else toast(q, snow ? `⛄ ${p.name} ném tuyết trúng bạn!` : `🧨 ${p.name} ném pháo trêu bạn!`);
+    P.track(p, 'prank');
   },
   tutorial(p) { p.tutorial = true; },
   lixi(p) { P.claimLixi(p); },
@@ -388,7 +393,7 @@ function broadcast(t) {
       id: p.id, name: p.name, x: Math.round(p.x), y: Math.round(p.y), dir: p.dir, moving: p.moving, title: p.title,
       look: p.look, equip: p.equip, money: p.money, nw: netWorth(p), chat: p.chatUntil > t ? p.chat : '', emote: p.emoteUntil > t ? p.emote : -1, act: p.fish ? 1 : p.chop ? 2 : 0,
     })),
-    bc: baucua.pub(t), race: race.pub(t), cards: cards.pub(t), daga: daga.pub(t), shop: shop.pub(t), loto: loto.pub(t), ev: events.pub(t),
+    bc: baucua.pub(t), race: race.pub(t), cards: cards.pub(t), daga: daga.pub(t), shop: shop.pub(t), loto: loto.pub(t), ev: events.pub(t), noel: noel.pub(),
   };
   const pubStr = JSON.stringify(pub);
   for (const p of online()) {
@@ -490,7 +495,7 @@ module.exports = {
   ...pick(baucua, ['bcNew', 'bcBet', 'bcUndo', 'bcTick', 'bcPayout']),
   ...pick(race, ['raceNew', 'raceBet', 'raceItem', 'raceTick', 'racePayout']),
   ...pick(cards, ['tables', 'KINDS', 'xdTotal', 'xdEval', 'xdCompare', 'caoEval', 'caoCompare', 'tblNew', 'cdBet', 'cdUndo', 'cdDeal', 'cdHit', 'cdStand', 'cdShowdown', 'cdTick']),
-  buy: shop.buy, sell: shop.sell, equip: shop.equip, beg: shop.beg, shop, thaydo, daga, loto, boc: bocGame, rps, events, village, changePassword,
+  buy: shop.buy, sell: shop.sell, equip: shop.equip, beg: shop.beg, shop, thaydo, daga, loto, boc: bocGame, rps, events, noel, village, changePassword,
   openMarket, pendingFor, topList, short, fmt, feedback, HANDLERS, broadcast, gameTick,
   useStore, signup, login, logout, userFromSession, playerFromDoc, snapshot, syncDirty, flushWrites, verifyPassword, server, startLoops, stopLoops, clientConfig,
   get phase() { return core.state.phase; }, set phase(v) { core.state.phase = v; },

@@ -116,6 +116,7 @@ function groundTex() {
     each(',x', (a, b) => { for (let k = 0; k < 7; k++) { x.fillStyle = pickR(['rgba(140,100,60,.3)', 'rgba(245,220,170,.4)']); x.fillRect(a + rnd(Q), b + rnd(Q), rnd(1, 3), rnd(1, 2)); } });
     for (const l of V.LOTS) { x.fillStyle = l.front ? 'rgba(255,225,140,.35)' : 'rgba(200,220,140,.35)'; x.fillRect((l.x - V.X0) * Q, l.y * Q, 9 * Q, 9 * Q); }
     x.fillStyle = '#d9c08a'; x.fillRect(Q, 64.6 * Q, W - 2 * Q, 1.8 * Q); x.fillRect(Q, 73.6 * Q, W - 2 * Q, 1.2 * Q);
+    if (S.noelOpen(Date.now())) { x.fillStyle = 'rgba(238,246,255,.62)'; each('.#t', (a, b) => x.fillRect(a, b, Q, Q)); for (let i = 0; i < 900; i++) { x.fillStyle = 'rgba(244,250,255,.16)'; x.beginPath(); x.arc(rnd(W), rnd(H), rnd(8, 40), 0, 7); x.fill(); } } // dịp Noel phủ tuyết
   });
 }
 function build(env) {

@@ -80,6 +80,11 @@
       ao_dai_rong: { name: 'Áo dài rồng vàng', slot: 'shirt', price: 8000 * K, perk: '', tet: true },
       canh_dao: { name: 'Cành đào Tết', slot: 'acc', price: 2000 * K, perk: '', tet: true },
       day_phao: { name: 'Dây pháo đỏ', slot: 'acc', price: 3000 * K, perk: '', tet: true },
+      // đồ Noel: chỉ bán trong dịp Noel, chỉ để khoe
+      mu_noel: { name: 'Mũ Noel', slot: 'hat', price: 200 * K, perk: '', noel: true },
+      sung_tuan_loc: { name: 'Sừng tuần lộc', slot: 'hat', price: 300 * K, perk: '', noel: true },
+      ao_len_do: { name: 'Áo len đỏ', slot: 'shirt', price: 500 * K, perk: '', noel: true },
+      gay_keo: { name: 'Gậy kẹo', slot: 'acc', price: 150 * K, perk: '', noel: true },
       // chữ thư pháp (Thầy đồ)
       chu_phuc: { name: 'Chữ Phúc', slot: 'chu', price: 88000, perk: '', glyph: 'Phúc' },
       chu_loc: { name: 'Chữ Lộc', slot: 'chu', price: 88000, perk: '', glyph: 'Lộc' },
@@ -92,6 +97,11 @@
     RARE_PER_DAY: 3, // số món hiếm bày bán mỗi ngày
     RARE_STOCK: 3, // mỗi món hiếm chỉ có 3 cái cho cả server mỗi đợt
     TET_SALE: { from: '2027-01-31', to: '2027-02-10' }, // 23 tháng Chạp → mùng 5 Tết (giờ VN)
+    // ---- Noel ghé chợ (giờ VN) ----
+    NOEL: { from: '2026-12-23', to: '2026-12-25', tree: { x: 18.5 * T, y: 17.5 * T }, range: 56 },
+    NOEL_PARTY: { from: Date.parse('2026-12-24T20:30:00+07:00'), to: Date.parse('2026-12-24T21:30:00+07:00') }, // giờ hẹn: sự kiện dồn dập
+    NOEL_WAR: Date.parse('2026-12-24T21:00:00+07:00'), // đại chiến ném tuyết
+    NOEL_KING: { reward: 1000 * K, title: '⛄ Vua ném tuyết 2026' },
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     QUESTS_PER_DAY: 3,
@@ -161,7 +171,7 @@
     EMOTES: ['👋', '🙏', '💃', '😂', '😭', '❤️'],
     QUICK_CHAT: ['Chúc mừng năm mới!', 'Năm mới phát tài!', 'Lì xì đi nào 🧧', 'Oẳn tù tì không?', 'Tất tay luôn!', 'Hên quá trời ơi!', 'Xui dễ sợ 😭', 'Bao giờ cưới?'],
     SALE_OFF: 0.2,
-    EVENT_NAMES: { lixi: '🧧 Ông Địa rải lộc', nien: '👹 Niên thú tới', congan: '👮 Công an kiểm tra', sale: '🏷️ Phiên chợ giảm giá' },
+    EVENT_NAMES: { lixi: '🧧 Ông Địa rải lộc', nien: '👹 Niên thú tới', congan: '👮 Công an kiểm tra', sale: '🏷️ Phiên chợ giảm giá', santa: '🎅 Ông già Noel rải quà', snow: '⛄ Đại chiến ném tuyết' },
     NIEN_RANGE: 120,
     FEEDBACK_LIMIT: 5, // góp ý mỗi người mỗi ngày
     LOOKS: {
@@ -189,6 +199,8 @@
   S.weekLabel = (wk) => { const [, m, d] = wk.split('-'); return `tuần ${+d}/${+m}`; };
   S.questText = (id) => { const q = S.QUESTS[id]; return q ? q.txt.replace('{n}', q.goal) : id; };
   S.tetSaleOpen = (t) => { const d = S.vnDay(t); return d >= S.TET_SALE.from && d <= S.TET_SALE.to; };
+  S.noelOpen = (t) => { const d = S.vnDay(t); return d >= S.NOEL.from && d <= S.NOEL.to; };
+  S.noelParty = (t) => t >= S.NOEL_PARTY.from && t < S.NOEL_PARTY.to;
   // ---- bản đồ ô vuông: dùng chung cho va chạm (client), chỗ rơi lì xì (server) và dựng cảnh 3D ----
   const MW = S.MAP_W, MH = S.MAP_H, grid = [];
   for (let y = 0; y < MH; y++) { grid.push([]); for (let x = 0; x < MW; x++) grid[y].push(x === 0 || y === 0 || x === MW - 1 || y === MH - 1 ? '#' : '.'); }

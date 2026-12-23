@@ -283,7 +283,7 @@ addEventListener('keydown', (e) => {
   if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault();
   if (e.repeat) return;
   if (/^Digit[1-6]$/.test(e.code)) sendMsg({ t: 'emote', k: +e.code[5] - 1 });
-  if (e.code === 'KeyF' && st && st.ev && st.ev.kind === 'nien') throwAtNien();
+  if (e.code === 'KeyF' && st) { const b = $('#near [data-act=prank]'); if (st.ev && st.ev.kind === 'nien') throwAtNien(); else if (st.noel && b) b.click(); }
 });
 addEventListener('keyup', (e) => { keys[e.code] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
@@ -416,10 +416,11 @@ function autoLow(dt) {
 /* =================== LỚP CHỮ TRÊN CẢNH 3D =================== */
 const floats = []; // số bay lên: { x, y, h, txt, col, t }
 const floatText = (x, y, h, txt, col) => { floats.push({ x, y, h, txt, col, t: 0 }); if (floats.length > 30) floats.shift(); };
-const HAT_H = { non_la: .16, sung_de: .15, mu_than_tai: .2, vuong_mien: .2, mao_ngoc_hoang: .12, khan_dong: .03 };
+const HAT_H = { non_la: .16, sung_de: .15, mu_than_tai: .2, vuong_mien: .2, mao_ngoc_hoang: .12, khan_dong: .03, mu_noel: .22, sung_tuan_loc: .34 };
+const NOEL = S.noelOpen(Date.now());
 const FONT = '"Segoe UI", Tahoma, sans-serif';
 const SIGNS = [['🎲 BẦU CUA', 10, 5.4, 3.3], ['🏇 TRƯỜNG ĐUA CON GIÁP', 31.5, 3.2, 3.5], ['🛍️ SHOP ĐỒ TẾT', 8.5, 20.4, 4.1], ['🧧 ÔNG ĐỊA', 22, 19.2, 4.1], ['🃏 SÒNG BÀI TẾT', 35, 17.5, 3.9],
-  ['🐓 SỚI ĐÁ GÀ', 9, 31, 2.4], ['🖌️ THẦY ĐỒ', 21.5, 30.5, 2.9], ['🎤 LÔ TÔ', 10, 42.4, 4.3], ['🌳 CÂY LÌ XÌ', 24.5, 45.5, 5], ['🎆 SÂN KHẤU', 35.5, 30.2, 5]];
+  ['🐓 SỚI ĐÁ GÀ', 9, 31, 2.4], ['🖌️ THẦY ĐỒ', 21.5, 30.5, 2.9], ['🎤 LÔ TÔ', 10, 42.4, 4.3], ['🌳 CÂY LÌ XÌ', 24.5, 45.5, 5], ['🎆 SÂN KHẤU', 35.5, 30.2, 5], ...(NOEL ? [['🎄 CÂY THÔNG NOEL', 18.5, 17.5, 5.6]] : [])];
 const NPC_TAGS = [[S.DEALERS.xidach + ' · Xì dách', 31, 19.55], [S.DEALERS.cao + ' · Cào 3 lá', 38, 19.55], ['Cô chủ shop', 8.5, 21.3], ['Ông đồ', 21.5, 32.6], ['Bà Tám hô lô tô', 11.6, 42.5, .42], ['Dì Bảy lắc bầu cua', 10, 6.55]];
 const LOTO_CALL = ['Gió xuân đưa đẩy, lộc tới tận tay, con số {n} đây!', 'Mai vàng trước ngõ, bánh tét trên bàn, ra con {n}!', 'Dò cho kỹ nha bà con, con {n}!', 'Pháo nổ đì đùng, cả nhà cùng vui, số {n}!', 'Ai chờ con này thì la lên, con {n}!', 'Mứt dừa mứt bí, hạt dưa đỏ môi, con số {n}!'];
 function text(txt, x, y, size, col, stroke = '#1c0508', w = 900, sw = 4) { ctx.font = `${w} ${size}px ${FONT}`; ctx.lineJoin = 'round'; ctx.lineWidth = sw; ctx.strokeStyle = stroke; ctx.strokeText(txt, x, y); ctx.fillStyle = col; ctx.fillText(txt, x, y); }
@@ -465,8 +466,9 @@ function drawOverlay(time, dt, plist, mine) {
   }
   const ev = st && st.ev;
   if (ev && ev.kind === 'nien') { const p = P(ev.x, ev.y, 4); if (p.vis) { text('👹 NIÊN THÚ', p.x, p.y - 4, base + 3, '#ff8a5a'); meterBar(p.x, p.y, 130, 9, ev.hp / ev.max, '#ff4a3a'); } }
+  if (ev && ev.kind === 'santa') { const p = P(ev.x, ev.y, 2.5); if (p.vis) text('🎅 ÔNG GIÀ NOEL', p.x, p.y, base + 2, '#ffd9d9', '#7a0f14'); }
   // mũi tên chỉ đường tới bao lì xì gần nhất hoặc Niên thú
-  let tgt = null; if (ev && ev.kind === 'nien') tgt = ev; else if (ev && ev.kind === 'lixi') { let b = 1e9; for (const [, x, y] of ev.drops) { const q = Math.hypot(x - me.x, y - me.y); if (q < b) { b = q; tgt = { x, y }; } } }
+  let tgt = null; if (ev && ev.kind === 'nien') tgt = ev; else if (ev && ev.drops) { if (ev.kind === 'santa') tgt = ev; let b = 1e9; for (const [, x, y] of ev.drops) { const q = Math.hypot(x - me.x, y - me.y); if (q < b) { b = q; tgt = { x, y }; } } }
   if (tgt) { const dx = tgt.x - me.x, dy = tgt.y - me.y, l = Math.hypot(dx, dy); if (l > 70) { const a = P(me.x + dx / l * 14, me.y + dy / l * 14, .1), b = P(me.x + dx / l * 26, me.y + dy / l * 26, .1); ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(Math.atan2(b.y - a.y, b.x - a.x)); ctx.beginPath(); ctx.moveTo(16, 0); ctx.lineTo(-10, -12); ctx.lineTo(-4, 0); ctx.lineTo(-10, 12); ctx.closePath(); ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = '#5a080c'; ctx.lineWidth = 3; ctx.stroke(); ctx.fill(); ctx.restore(); text(Math.round(l / T) + ' bước', b.x, b.y - 14, 12, '#ffe9a8', '#1c0508', 800, 3); } }
   for (let i = floats.length - 1; i >= 0; i--) { const f = floats[i]; f.t += dt; if (f.t > 1.6) { floats.splice(i, 1); continue; } const p = P(f.x, f.y, f.h + f.t * .8); if (!p.vis) continue; ctx.globalAlpha = Math.min(1, (1.6 - f.t) * 2); text(f.txt, p.x, p.y, base + 5, f.col); ctx.globalAlpha = 1; }
   drawCelebration(time);
@@ -512,7 +514,7 @@ function onState() {
         `<div class="row ${p.id === myId ? 'you' : ''}"><span>${['🥇', '🥈', '🥉'][i]} ${esc(p.name)}</span><span class="${p.profit >= 0 ? 'pos' : 'neg'}">${p.profit >= 0 ? '+' : ''}${sh(p.profit)}</span></div>`).join('') : '<div class="row off"><span>Chưa ai có lãi tuần này</span></div>');
   }
   $('#questBtn').classList.toggle('alert', !!(ME.prog && !ME.prog.claimed));
-  renderTopbar();
+  renderTopbar(); renderNoel();
   Vil.onState(); renderSide(); renderSocial(); renderTut();
   sideW = $('#side').classList.contains('hidden') ? 0 : $('#side').offsetWidth;
   if (modalKind === 'quest') renderQuestModal();
@@ -626,22 +628,25 @@ function sideRace(side) {
   }
 }
 
-const onSale = (it) => !!(st.shop && st.shop.sale > 0 && !it.rare && !it.tet);
+const onSale = (it) => !!(st.shop && st.shop.sale > 0 && !it.rare && !it.tet && !it.noel);
 const priceNow = (it) => (onSale(it) ? Math.round(it.price * (1 - S.SALE_OFF) / 1000) * 1000 : it.price);
 function itemRow(id, it, { canBuy = true, note = '' } = {}) {
   const own = ME.owned.includes(id), on = ME.equip[it.slot] === id;
-  return `<div class="item ${it.rare ? 'rare' : it.tet ? 'tet' : ''}"><div><div><b>${it.name}</b> <span class="price">${onSale(it) ? `<s>${sh(it.price)}</s> ` : ''}${sh(priceNow(it))}</span>${on ? ' · <span style="color:#9fe6a0">đang dùng</span>' : ''}</div>${it.perk ? `<div class="perk">✨ ${it.perk}</div>` : ''}${note ? `<div class="perk note">${note}</div>` : ''}</div><div class="acts">` +
+  return `<div class="item ${it.rare ? 'rare' : it.tet || it.noel ? 'tet' : ''}"><div><div><b>${it.name}</b> <span class="price">${onSale(it) ? `<s>${sh(it.price)}</s> ` : ''}${sh(priceNow(it))}</span>${on ? ' · <span style="color:#9fe6a0">đang dùng</span>' : ''}</div>${it.perk ? `<div class="perk">✨ ${it.perk}</div>` : ''}${note ? `<div class="perk note">${note}</div>` : ''}</div><div class="acts">` +
     (!own ? (canBuy ? `<button class="btn sm" data-act="buy" data-id="${id}">Mua</button>` : '')
       : (on ? `<button class="btn sm" data-act="unequip" data-slot="${it.slot}">Tháo</button>` : `<button class="btn sm green" data-act="equip" data-id="${id}">Dùng</button>`) + `<button class="btn sm red" data-act="sell" data-id="${id}">Bán</button>`) +
     `</div></div>`;
 }
 function sideShop(side) {
   const sp = st.shop || { rare: [], tetOpen: false };
-  const key = `shop|${ME.owned.join()}|${S.SLOTS.map((k) => ME.equip[k]).join()}|${JSON.stringify([sp.rare, sp.tetOpen, sp.sale > 0])}`;
+  const key = `shop|${ME.owned.join()}|${S.SLOTS.map((k) => ME.equip[k]).join()}|${JSON.stringify([sp.rare, sp.tetOpen, sp.sale > 0, !!st.noel])}`;
   if (key === sideKey) return;
   sideKey = key;
   const groups = { hat: '🎩 Mũ', shirt: '👘 Áo', acc: '✨ Phụ kiện' };
   let h = `<h3>🛍️ SHOP ĐỒ TẾT</h3>${sp.sale > 0 ? `<div class="saleTag">🏷️ ĐANG GIẢM ${S.SALE_OFF * 100}% đồ thường!</div>` : ''}<p style="font-size:12px;margin:0 0 8px">Mua xong mặc luôn. Món có ✨ chỉ có tác dụng khi đang mặc. Tài sản = tiền + nửa giá đồ đang có (bán lại được nửa giá).</p>`;
+  // đồ Noel
+  const noelIds = Object.keys(S.ITEMS).filter((id) => S.ITEMS[id].noel && (st.noel || ME.owned.includes(id)));
+  if (noelIds.length) h += `<div class="shopgrp"><b>🎄 Đồ Noel</b> <span class="sub3">${st.noel ? 'chỉ bán tới hết 25/12' : 'đã ngừng bán'}</span>${noelIds.map((id) => itemRow(id, S.ITEMS[id], { canBuy: !!st.noel })).join('')}</div>`;
   // đồ hiếm hôm nay
   h += `<div class="shopgrp"><b>💎 Đồ hiếm hôm nay</b> <span class="sub3">mỗi món ${S.RARE_STOCK} cái cho cả chợ · đổi đợt lúc 00:00</span>`;
   for (const r of sp.rare) { const it = S.ITEMS[r.id]; h += itemRow(r.id, it, { canBuy: r.left > 0, note: r.left > 0 ? `Còn ${r.left}/${S.RARE_STOCK} cái` : '😢 Đã bán hết' }); }
@@ -655,7 +660,7 @@ function sideShop(side) {
   h += '</div>';
   for (const slot of Object.keys(groups)) {
     h += `<div class="shopgrp"><b>${groups[slot]}</b>`;
-    for (const [id, it] of Object.entries(S.ITEMS)) if (it.slot === slot && !it.rare && !it.tet) h += itemRow(id, it);
+    for (const [id, it] of Object.entries(S.ITEMS)) if (it.slot === slot && !it.rare && !it.tet && !it.noel) h += itemRow(id, it);
     h += '</div>';
   }
   side.innerHTML = h;
@@ -795,7 +800,7 @@ function renderSocial() {
   // người gần nhất
   let q = null, bd = S.PRANK_RANGE; for (const p of st.players) if (p.id !== myId) { const d = Math.hypot(p.x - me.x, p.y - me.y); if (d < bd) { bd = d; q = p; } }
   const rp = ME.rps, ev = st.ev;
-  setHTML($('#near'), q && !rp && !(IS_MOBILE && mobOpen) ? `<b>${esc(q.name)}</b><button class="btn sm" data-act="rpsamt" title="Đổi mức cược">${sh(selChip)} ⇅</button><button class="btn sm green" data-act="rpsinv" data-id="${q.id}" ${bd > S.RPS_RANGE ? 'disabled title="Lại gần hơn"' : ''}>✊ Oẳn tù tì</button><button class="btn sm red" data-act="prank" data-id="${q.id}">🧨 Trêu</button><button class="btn sm" data-ui='{"gift":"${q.id}"}' title="Tặng quà">🎁</button>` : '');
+  setHTML($('#near'), q && !rp && !(IS_MOBILE && mobOpen) ? `<b>${esc(q.name)}</b><button class="btn sm" data-act="rpsamt" title="Đổi mức cược">${sh(selChip)} ⇅</button><button class="btn sm green" data-act="rpsinv" data-id="${q.id}" ${bd > S.RPS_RANGE ? 'disabled title="Lại gần hơn"' : ''}>✊ Oẳn tù tì</button><button class="btn sm red" data-act="prank" data-id="${q.id}">${st.noel ? '⛄ Ném tuyết' + (IS_MOBILE ? '' : ' (F)') : '🧨 Trêu'}</button><button class="btn sm" data-ui='{"gift":"${q.id}"}' title="Tặng quà">🎁</button>` : '');
   // oẳn tù tì
   let h = '';
   if (rp) {
@@ -811,6 +816,8 @@ function renderSocial() {
   if (kind !== evKind) { if (kind && evKind !== null) { Sound.play('ach'); splash = { txt: S.EVENT_NAMES[kind], t: performance.now() }; Analytics.log('market_event', { kind }); } evKind = kind; }
   const inBet = ['baucua', 'race', 'xidach', 'cao', 'daga', 'loto'].includes(currentZone());
   setHTML($('#event'), !ev ? '' : `<div class="evt"><b>${S.EVENT_NAMES[kind]}</b><span>${mmss(ev.left)}</span></div>` + ({
+    santa: `<small>Đuổi theo ông già Noel, đi ngang hộp quà là nhặt. Còn ${ev.drops ? ev.drops.length : 0} hộp.</small>`,
+    snow: `<small>Lại gần người khác rồi bấm ⛄ Ném tuyết${IS_MOBILE ? '' : ' (phím F)'}. Bạn trúng: <b>${ME.snow || 0}</b></small>` + (ev.top && ev.top.length ? `<div><small>${ev.top.slice(0, 3).map((x, i) => ['🥇', '🥈', '🥉'][i] + ' ' + esc(x.name) + ' ' + x.n).join(' · ')}</small></div>` : ''),
     lixi: `<small>Chạy theo mũi tên vàng, đi ngang bao là nhặt. Còn ${ev.drops ? ev.drops.length : 0} bao.</small>`,
     nien: `<div class="hpb"><i style="width:${ev.hp / ev.max * 100}%"></i></div>` + (Math.hypot(ev.x - me.x, ev.y - me.y) <= S.NIEN_RANGE ? '<button class="btn red" data-act="evhit">🧨 NÉM PHÁO' + (IS_MOBILE ? '' : ' (F)') + '</button>' : '<small>Chạy lại gần rồi ném pháo đuổi nó!</small>'),
     congan: `<small class="${inBet ? 'warn' : ''}">${inBet ? '🏃 Bạn đang ở khu cược, CHẠY RA NGAY!' : '✅ Bạn đang an toàn. Đừng vào khu cược!'}</small>`,
@@ -821,6 +828,7 @@ const throwAtNien = () => sendMsg({ t: 'ev_hit' });
 function onFx(m) { // pháo ném trêu người, pháo ném Niên thú
   const id = (v) => (v === myId ? 'me' : v); if (!W3) return;
   if (m.k === 'phao') W3.cracker(id(m.from), id(m.to), () => { stuns[m.to] = performance.now() + 700; const o = m.to === myId ? me : W3.posOf(m.to); if (o && Math.hypot(o.x - me.x, o.y - me.y) < 260) Sound.play('phao', 300); });
+  else if (m.k === 'tuyet') W3.cracker(id(m.from), id(m.to), () => { stuns[m.to] = performance.now() + 500; const o = m.to === myId ? me : W3.posOf(m.to); if (!o) return; if (m.from === myId) floatText(o.x, o.y, 1.9, 'TRÚNG!', '#dff1ff'); if (Math.hypot(o.x - me.x, o.y - me.y) < 260) Sound.play('snow', 120); }, true);
   else if (m.k === 'nien') W3.cracker(id(m.from), 'nien', () => { Sound.play('pop', 90); const e = st && st.ev; if (e && e.kind === 'nien') floatText(e.x + (Math.random() - .5) * 20, e.y, 3, (m.crit ? 'BÙM! ' : '') + '-' + m.dmg, m.crit ? '#ffd23f' : '#fff'); });
 }
 
@@ -876,6 +884,7 @@ document.addEventListener('click', (e) => {
     case 'rpspick': sendMsg({ t: 'rps_pick', v: i }); break;
     case 'prank': sendMsg({ t: 'prank', to: b.dataset.id }); break;
     case 'evhit': throwAtNien(); break;
+    case 'noelgift': sendMsg({ t: 'noel_gift' }); Analytics.log('noel_gift'); break;
     case 'emote': sendMsg({ t: 'emote', k: i }); $('#emoBar').classList.add('hidden'); break;
     case 'quick': sendMsg({ t: 'chat', text: S.QUICK_CHAT[i] }); $('#emoBar').classList.add('hidden'); break;
     case 'tutnext': tut.step++; tut.yaw = W3.yaw; renderTut(); break;
@@ -1039,6 +1048,18 @@ function dayName(d) {
   if (h >= 17 && h < 19) return '🌇 Hoàng hôn';
   if (h >= 19 && h < 23) return '🏮 Buổi tối';
   return '🌙 Đêm khuya';
+}
+function noelLine() { // giờ hẹn tối 24, tính theo đồng hồ server
+  const n = st && st.noel; if (!n) return '';
+  if (n.party) return '🎄 ĐẠI HỘI NOEL đang diễn ra!';
+  if (n.left <= 0) return '🎄 Giáng sinh an lành';
+  const s = Math.floor(n.left / 1000), p = (v) => String(v).padStart(2, '0');
+  return `🎄 Đại hội Noel 20:30 tối 24 · còn ${Math.floor(s / 3600)}:${p(Math.floor(s / 60) % 60)}:${p(s % 60)}`;
+}
+function renderNoel() {
+  const l = noelLine(), el = $('#noelCd'); if (el.textContent !== l) el.textContent = l; el.classList.toggle('hidden', !l);
+  const d = Math.hypot(me.x - S.NOEL.tree.x, me.y - S.NOEL.tree.y);
+  $('#noelBtn').classList.toggle('hidden', !(st.noel && ME.noelGift && d <= S.NOEL.range && !(IS_MOBILE && mobOpen)));
 }
 let topMinute = '';
 function renderTopbar() {
