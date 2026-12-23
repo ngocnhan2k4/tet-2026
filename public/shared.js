@@ -31,6 +31,7 @@
       countdown: tz(28, 29, 15, 10, 'SÂN KHẤU GIAO THỪA'),
       loto: tz(3, 41, 14, 10, 'LÔ TÔ'),
       boc: tz(19, 41, 11, 10, 'CÂY LÌ XÌ'),
+      banca: tz(38, 46, 4, 4, 'SẠP BẮN CÁ ÔNG CƯỜNG'),
     },
     DEALERS: { xidach: 'Chú Ba Sòng', cao: 'Cô Tư Cào' },
     TRACK: { x0: 23 * T, x1: 40 * T, y0: 4 * T },
@@ -115,6 +116,7 @@
       daga_play: { txt: 'Cược {n} trận đá gà', goal: 3, reward: 50 * K },
       daga_win: { txt: 'Thắng {n} trận đá gà', goal: 2, reward: 100 * K },
       loto_play: { txt: 'Chơi {n} ván lô tô', goal: 2, reward: 70 * K },
+      ban_ca: { txt: 'Bắn hạ {n} con cá ở sạp ông Cường', goal: 10, reward: 70 * K },
       boc: { txt: 'Bốc {n} bao ở Cây lì xì', goal: 3, reward: 70 * K },
       rps_play: { txt: 'Oẳn tù tì {n} ván với người khác', goal: 2, reward: 100 * K },
       pick: { txt: 'Nhặt {n} bao khi Ông Địa rải lộc', goal: 5, reward: 100 * K },
@@ -135,6 +137,7 @@
       tay_nhanh: { name: 'Nhanh tay lẹ mắt', desc: 'Nhặt 50 bao lì xì rơi' },
       diet_nien: { name: 'Dũng sĩ đuổi Niên', desc: 'Góp sức đuổi Niên thú 5 lần' },
       trung_doc_dac: { name: 'Trúng độc đắc', desc: 'Bốc trúng bao 1 triệu' },
+      sat_ca: { name: 'Sát thủ ao làng', desc: 'Bắn hạ 200 con cá ở sạp ông Cường' },
       nghich_phao: { name: 'Trùm nghịch pháo', desc: 'Ném pháo trêu người khác 30 lần' },
       // thành tựu thời còn trò bịp (trước v5): không mở mới được, ai đã có thì giữ làm kỷ niệm
       thanh_bip: { name: 'Thánh bịp', desc: 'Kỷ niệm thời chợ còn bịp', old: true },
@@ -166,6 +169,22 @@
     LOTO: { price: 50000, max: 3, balls: 45, rows: 3, cols: 5, minTickets: 8, back: 0.95 },
     BOC_COST: 50000,
     BOC: [[0, 0.367], [25 * K, 0.3], [50 * K, 0.17], [100 * K, 0.11], [250 * K, 0.045], [1000 * K, 0.008]], // [tiền trong bao, xác suất]
+    // ---- sạp bắn cá ông Cường ---- x: hệ số ăn (xs: rút ngẫu nhiên, trung bình bằng x) · r: bán kính trúng · d: số giây bơi qua bể · w: độ hay gặp · y: tầng nước
+    BANCA: {
+      W: 960, H: 540, SEATS: 6, RTP: 0.94, SPEED: 820, BETS: [1 * K, 2 * K, 5 * K, 10 * K, 20 * K, 50 * K],
+      FISH: [
+        { id: 'long', name: 'Cá lòng tong', x: 2, r: 15, d: 13, w: 22, school: true },
+        { id: 'ro', name: 'Cá rô đồng', x: 3, r: 20, d: 15, w: 16, school: true },
+        { id: 'tom', name: 'Tôm càng xanh', x: 5, r: 23, d: 16, w: 13 },
+        { id: 'chep', name: 'Cá chép đỏ', x: 8, r: 30, d: 17, w: 12 },
+        { id: 'tre', name: 'Cá trê', x: 12, r: 32, d: 18, w: 9, y: [230, 400] },
+        { id: 'cua', name: 'Cua đồng', x: 15, r: 28, d: 22, w: 7, y: [395, 420], wave: 8 },
+        { id: 'lixi', name: 'Cá lì xì', x: 20, xs: [5, 10, 20, 45], r: 32, d: 16, w: 6 },
+        { id: 'rua', name: 'Rùa vàng', x: 25, r: 40, d: 25, w: 5 },
+        { id: 'sau', name: 'Cá sấu', x: 50, r: 58, d: 26, w: 2.2, y: [150, 380], wave: 12 },
+        { id: 'rong', name: 'Cá chép hoá rồng', x: 100, r: 66, d: 30, w: 0, y: [120, 330], wave: 40 }, // trùm: ra riêng mỗi phút
+      ],
+    },
     RPS: ['✌️', '✊', '🖐️'], RPS_NAME: ['Kéo', 'Búa', 'Bao'], RPS_RANGE: 72,
     PRANK_RANGE: 100, // ném pháo trêu người khác
     EMOTES: ['👋', '🙏', '💃', '😂', '😭', '❤️'],
@@ -201,6 +220,11 @@
   S.tetSaleOpen = (t) => { const d = S.vnDay(t); return d >= S.TET_SALE.from && d <= S.TET_SALE.to; };
   S.noelOpen = (t) => { const d = S.vnDay(t); return d >= S.NOEL.from && d <= S.NOEL.to; };
   S.noelParty = (t) => t >= S.NOEL_PARTY.from && t < S.NOEL_PARTY.to;
+  // vị trí một con cá trong bể lúc t (server và mọi máy tính ra như nhau)
+  S.fishPos = (f, t) => {
+    const B = S.BANCA, K = B.FISH[f.k], m = K.r * 2.2, u = (t - f.b) / f.d, at = (v) => ({ x: f.dir > 0 ? -m + (B.W + 2 * m) * v : B.W + m - (B.W + 2 * m) * v, y: f.y0 + (f.y1 - f.y0) * v + Math.sin(f.ph + v * f.w) * f.a });
+    const a = at(u), b = at(u + 0.004); return { x: a.x, y: a.y, ang: Math.atan2(b.y - a.y, b.x - a.x), u };
+  };
   // ---- bản đồ ô vuông: dùng chung cho va chạm (client), chỗ rơi lì xì (server) và dựng cảnh 3D ----
   const MW = S.MAP_W, MH = S.MAP_H, grid = [];
   for (let y = 0; y < MH; y++) { grid.push([]); for (let x = 0; x < MW; x++) grid[y].push(x === 0 || y === 0 || x === MW - 1 || y === MH - 1 ? '#' : '.'); }
@@ -250,9 +274,10 @@
   fill(20, 42, 9, 8, ',');           // sân cây lì xì
   fill(24, 45, 1, 1, 'Y');           // gốc cây lì xì
   fill(32, 43, 10, 7, 'w'); fill(36, 43, 2, 7, 'b'); // ao sen + cầu gỗ
+  fill(38, 44, 4, 2, 'G'); fill(38, 46, 4, 4, 'b'); // sạp bắn cá ông Cường + sàn gỗ trên ao
   [[4, 42], [15, 42], [19, 42], [29, 42], [4, 50], [15, 50], [19, 50], [29, 50], [31, 42], [42, 42]].forEach(([x, y]) => { grid[y][x] = 'l'; });
   [[2, 43, 'm'], [2, 48, 'd'], [17, 44, 'm'], [17, 49, 'd'], [30, 46, 'm'], [31, 51, 'd'], [42, 50, 'm'], [2, 37, 'd'], [24, 51, 'd']].forEach(([x, y, ch]) => { grid[y][x] = ch; });
-  const SOLID = new Set(['#', 'T', 'F', '=', 'S', 'A', 'w', 'm', 'd', 'l', 'K', 'X', 'C', 'f', 'B', 'H', 'P', 'N', 'Q', 'L', 'Y']);
+  const SOLID = new Set(['#', 'T', 'F', '=', 'S', 'A', 'w', 'm', 'd', 'l', 'K', 'X', 'C', 'f', 'B', 'H', 'P', 'N', 'Q', 'L', 'Y', 'G']);
   S.GRID = grid;
   S.solidAt = (px, py) => { const x = Math.floor(px / T), y = Math.floor(py / T); return x < 0 || y < 0 || x >= MW || y >= MH || SOLID.has(grid[y][x]); };
   if (typeof module !== 'undefined' && module.exports) module.exports = S;

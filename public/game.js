@@ -12,27 +12,7 @@ const store = {
 
 /* =================== PIXEL ART =================== */
 function rect(c, x, y, w, h, col) { c.fillStyle = col; c.fillRect(x, y, w, h); }
-function drawPattern(c, pat, pal, x, y, s = 1) {
-  for (let j = 0; j < pat.length; j++) for (let i = 0; i < pat[j].length; i++) {
-    const ch = pat[j][i]; if (ch === '.' || !pal[ch]) continue;
-    rect(c, x + i * s, y + j * s, s, s, pal[ch]);
-  }
-}
-const FACE_ART = {
-  nai: [['a.a..a.a', '.aa..aa.', '..bbbb..', '.bkbbkb.', '.bbbbbb.', '..bbbb..', '..bnnb..', '...bb...'],
-    { a: '#7a4a1f', b: '#c98a4a', k: '#111', n: '#3a2a1a' }],
-  bau: [['....s...', '...gg...', '..gggg..', '...gg...', '..gggg..', '.gglggg.', '.gglggg.', '..gggg..'],
-    { s: '#5a3a1a', g: '#5cae38', l: '#b7f08a' }],
-  ga: [['..rr....', '.rww....', 'owkw....', '.www...t', '..wwwwtt', '..wwwwwt', '...www..', '...y.y..'],
-    { r: '#e23b3b', w: '#fafafa', k: '#111', o: '#f39c12', t: '#2f7a3a', y: '#e0a020' }],
-  ca: [['........', '...bbb..', 'b.bbbbb.', 'bbbbbbkb', 'bbbbbbbb', 'b.bbbbb.', '...bbb..', '........'],
-    { b: '#3a8fd8', k: '#111' }],
-  cua: [['r......r', 'rr....rr', '.r.kk.r.', '..rrrr..', '.rrrrrr.', 'rrrrrrrr', 'r.r..r.r', '........'],
-    { r: '#e0402a', k: '#111' }],
-  tom: [['......o.', '.....o..', '..oooo..', '.ooooko.', 'oooooo..', 'o.oooo..', '..o..o..', '.o......'],
-    { o: '#ff8a3d', k: '#111' }],
-};
-function drawFace(c, i, x, y, s = 1) { const [p, pal] = FACE_ART[S.FACES[i].id]; drawPattern(c, p, pal, x, y, s); }
+// sáu hình bầu cua nằm ở baucua-art.js (drawFace)
 
 function drawAnimal(c, x, y, i, f) {
   const R = S.RACERS[i], b = R.c, d = R.d;
@@ -83,7 +63,7 @@ const iconCache = {};
 function iconURL(kind, i) {
   const k = kind + i; if (iconCache[k]) return iconCache[k];
   const cv = document.createElement('canvas');
-  if (kind === 'face') { cv.width = 8; cv.height = 8; drawFace(cv.getContext('2d'), i, 0, 0); }
+  if (kind === 'face') { cv.width = cv.height = 176; drawFace(cv.getContext('2d'), i, 4, 4, 21); }
   else if (kind === 'cock') { cv.width = 20; cv.height = 20; drawRooster(cv.getContext('2d'), 10, 19, i, i ? -1 : 1, 0, 0); }
   else { cv.width = 16; cv.height = 11; drawAnimal(cv.getContext('2d'), 0, 2, i, 0); }
   return (iconCache[k] = cv.toDataURL());
@@ -116,11 +96,11 @@ let myName = '';
 const stuns = {}; // id -> đứng khựng vì pháo tới lúc nào
 let selChip = 50000;
 // cài đặt riêng từng máy: âm lượng nhạc, hiệu ứng, chế độ máy yếu
-const settings = Object.assign({ music: 0.45, sfx: 0.7, low: false, autoDone: false }, (() => { try { return JSON.parse(store.get('chotet_settings') || '{}'); } catch { return {}; } })());
+const settings = Object.assign({ music: 0.45, sfx: 0.7, low: false, autoDone: false, follow: true }, (() => { try { return JSON.parse(store.get('chotet_settings') || '{}'); } catch { return {}; } })());
 const saveSettings = () => store.set('chotet_settings', JSON.stringify(settings));
 (function boot3D() {
   const fail = (e) => { console.error(e); $('#nogl').classList.remove('hidden'); };
-  const init = () => { try { window.World3D.init($('#world'), { mobile: IS_MOBILE, low: settings.low }); W3 = window.World3D; W3.resetView(); W3.resize(VW, VH); } catch (e) { fail(e); } };
+  const init = () => { try { window.World3D.init($('#world'), { mobile: IS_MOBILE, low: settings.low }); W3 = window.World3D; W3.setFollow(settings.follow); W3.resize(VW, VH); } catch (e) { fail(e); } };
   if (window.World3D) init(); else { addEventListener('world3d', init, { once: true }); addEventListener('load', () => { if (!window.World3D) fail('Không nạp được world3d.js'); }); }
 })();
 Sound.setVolume('music', settings.music); Sound.setVolume('sfx', settings.sfx);
@@ -241,12 +221,13 @@ function connect() {
     if (m.t === 'welcome') {
       myId = m.id;
       if (user) { user.displayName = myName; user.look = { ...look }; store.set('chotet_user', JSON.stringify(user)); }
-      if (!everWelcomed) { me.x = m.x; me.y = m.y; everWelcomed = true; if (m.tutorial && W3) tut = { step: 0, x: m.x, y: m.y, yaw: W3.yaw }; }
+      if (!everWelcomed) { me.x = m.x; me.y = m.y; everWelcomed = true; if (m.tutorial && W3) tut = { step: 0, x: m.x, y: m.y, yaw: W3.turned }; }
       if (!joined) { joined = true; document.body.classList.add('joined'); $('#join').classList.add('hidden'); $('#hud').classList.remove('hidden'); Analytics.setUser(myId); Analytics.log('join_market', { device: IS_MOBILE ? 'mobile' : 'desktop' }); }
     } else if (m.t === 'state') {
       st = m.s; ME = m.me; onState();
     } else if (m.t === 'tp') { me.x = m.x; me.y = m.y; // server kéo về chỗ cũ
     } else if (m.t === 'vil') { Vil.onMsg(m);
+    } else if (m.t === 'bn') { Banca.onMsg(m);
     } else if (m.t === 'fx') { onFx(m);
     } else if (m.t === 'toast') {
       addFeed(m.text, m.kind);
@@ -261,6 +242,7 @@ function connect() {
     }
   };
   ws.onclose = (ev) => {
+    Banca.hide(false);
     if (kicked || ev.code === 4001) { kicked = true; return; } // bị đá hoặc hết phiên: không tự nối lại
     if (joined) $('#conn').classList.remove('hidden');
     else { $('#joinBtn').disabled = false; $('#joinBtn').textContent = 'VÀO CHỢ ▶'; addFeed('Không kết nối được server'); }
@@ -385,7 +367,7 @@ let lastT = performance.now(), sideW = 0;
 function frame(t) {
   const dt = Math.min(0.1, (t - lastT) / 1000); lastT = t;
   if (joined) { updateMe(dt); netSend(t); }
-  if (W3) render(t / 1000, dt);
+  if (W3 && !window.BANCA_ON) render(t / 1000, dt); // đang ngồi bắn cá thì khỏi vẽ chợ cho nhẹ máy
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
@@ -420,8 +402,8 @@ const HAT_H = { non_la: .16, sung_de: .15, mu_than_tai: .2, vuong_mien: .2, mao_
 const NOEL = S.noelOpen(Date.now());
 const FONT = '"Segoe UI", Tahoma, sans-serif';
 const SIGNS = [['🎲 BẦU CUA', 10, 5.4, 3.3], ['🏇 TRƯỜNG ĐUA CON GIÁP', 31.5, 3.2, 3.5], ['🛍️ SHOP ĐỒ TẾT', 8.5, 20.4, 4.1], ['🧧 ÔNG ĐỊA', 22, 19.2, 4.1], ['🃏 SÒNG BÀI TẾT', 35, 17.5, 3.9],
-  ['🐓 SỚI ĐÁ GÀ', 9, 31, 2.4], ['🖌️ THẦY ĐỒ', 21.5, 30.5, 2.9], ['🎤 LÔ TÔ', 10, 42.4, 4.3], ['🌳 CÂY LÌ XÌ', 24.5, 45.5, 5], ['🎆 SÂN KHẤU', 35.5, 30.2, 5], ...(NOEL ? [['🎄 CÂY THÔNG NOEL', 18.5, 17.5, 5.6]] : [])];
-const NPC_TAGS = [[S.DEALERS.xidach + ' · Xì dách', 31, 19.55], [S.DEALERS.cao + ' · Cào 3 lá', 38, 19.55], ['Cô chủ shop', 8.5, 21.3], ['Ông đồ', 21.5, 32.6], ['Bà Tám hô lô tô', 11.6, 42.5, .42], ['Dì Bảy lắc bầu cua', 10, 6.55]];
+  ['🐓 SỚI ĐÁ GÀ', 9, 31, 2.4], ['🖌️ THẦY ĐỒ', 21.5, 30.5, 2.9], ['🎤 LÔ TÔ', 10, 42.4, 4.3], ['🌳 CÂY LÌ XÌ', 24.5, 45.5, 5], ['🎆 SÂN KHẤU', 35.5, 30.2, 5], ['🐟 BẮN CÁ ÔNG CƯỜNG', 40, 45, 5.2], ...(NOEL ? [['🎄 CÂY THÔNG NOEL', 18.5, 17.5, 5.6]] : [])];
+const NPC_TAGS = [[S.DEALERS.xidach + ' · Xì dách', 31, 19.55], [S.DEALERS.cao + ' · Cào 3 lá', 38, 19.55], ['Cô chủ shop', 8.5, 21.3], ['Ông đồ', 21.5, 32.6], ['Bà Tám hô lô tô', 11.6, 42.5, .42], ['Dì Bảy lắc bầu cua', 10, 6.55], ['Ông Cường', 40, 45, .15]];
 const LOTO_CALL = ['Gió xuân đưa đẩy, lộc tới tận tay, con số {n} đây!', 'Mai vàng trước ngõ, bánh tét trên bàn, ra con {n}!', 'Dò cho kỹ nha bà con, con {n}!', 'Pháo nổ đì đùng, cả nhà cùng vui, số {n}!', 'Ai chờ con này thì la lên, con {n}!', 'Mứt dừa mứt bí, hạt dưa đỏ môi, con số {n}!'];
 function text(txt, x, y, size, col, stroke = '#1c0508', w = 900, sw = 4) { ctx.font = `${w} ${size}px ${FONT}`; ctx.lineJoin = 'round'; ctx.lineWidth = sw; ctx.strokeStyle = stroke; ctx.strokeText(txt, x, y); ctx.fillStyle = col; ctx.fillText(txt, x, y); }
 function pill(txt, x, y, size, col, bg, border) { ctx.font = `900 ${size}px ${FONT}`; const w = ctx.measureText(txt).width + size * 1.2, h = size * 1.7; ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(x - w / 2, y - h, w, h, h / 2); ctx.fill(); if (border) { ctx.lineWidth = 2; ctx.strokeStyle = border; ctx.stroke(); } ctx.fillStyle = col; ctx.textBaseline = 'middle'; ctx.fillText(txt, x, y - h / 2 + 1); ctx.textBaseline = 'bottom'; return h; }
@@ -547,6 +529,7 @@ function renderSide() {
   else if (z === 'countdown') sideCountdown(side);
   else if (z === 'loto') sideLoto(side);
   else if (z === 'boc') sideBoc(side);
+  else if (z === 'banca') Banca.side(side);
   else Vil.side(side, z);
 }
 const chipsHTML = () => `<div class="chips">Mức: ${S.CHIPS.map((v) => `<button class="btn sm chip ${v === selChip ? 'on' : ''}" data-act="chip" data-v="${v}">${sh(v)}</button>`).join('')}</div>`;
@@ -561,6 +544,7 @@ function zoneBtnLabel(z) {
   if (z === 'countdown') { const cd = countdownParts(); return cd ? `🎆 Còn ${cd.d} ngày tới Tết` : '🎆 Chúc mừng năm mới'; }
   if (z === 'loto' && st.loto) return `🎤 Lô tô · ${{ bet: 'bán vé ' + sec(st.loto.left), call: 'kêu số', result: 'KINH!' }[st.loto.phase]}`;
   if (z === 'boc') return '🌳 Bốc lì xì';
+  if (z === 'banca') return '🐟 Bắn cá ông Cường';
   if (z === 'shop') return '🛍️ Mở shop';
   if (z === 'ongdia') return '🧧 Xin lì xì';
   return Vil.label(z) || S.ZONES[z].label;
@@ -580,9 +564,9 @@ function sideBauCua(side) {
     sideKey = key;
     let h = `<h3>🎲 BẦU CUA — Ván ${bc.round}</h3><div class="phaseline"><span id="bcPh"></span><b id="bcLeft"></b></div>`;
     if (bc.phase !== 'bet') h += `<div class="dicebox" id="bcDice"></div>`;
-    h += `<div class="faces">` + S.FACES.map((f, i) => `<div class="face" data-act="bcbet" data-i="${i}" id="bcF${i}"><span class="mine" id="bcM${i}"></span><img class="px" src="${iconURL('face', i)}"><div class="nm">${f.name}</div><div class="tot" id="bcT${i}"></div><div class="who" id="bcW${i}"></div></div>`).join('') + `</div>`;
+    h += `<div class="faces">` + S.FACES.map((f, i) => `<div class="face" data-act="bcbet" data-i="${i}" id="bcF${i}"><span class="mine" id="bcM${i}"></span><img src="${iconURL('face', i)}"><div class="nm">${f.name}</div><div class="tot" id="bcT${i}"></div><div class="who" id="bcW${i}"></div></div>`).join('') + `</div>`;
     if (bc.phase === 'bet') h += chipsHTML() + `<button class="btn sm" data-act="bcundo">↩ Huỷ cược ván này</button>`;
-    if (bc.hist && bc.hist.length) h += `<div class="hist"><small>Các ván trước</small>${bc.hist.slice(-6).reverse().map((d) => `<span>${d.map((x) => `<img class="px" src="${iconURL('face', x)}" alt="${S.FACES[x].name}">`).join('')}</span>`).join('')}</div>`;
+    if (bc.hist && bc.hist.length) h += `<div class="hist"><small>Các ván trước</small>${bc.hist.slice(-6).reverse().map((d) => `<span>${d.map((x) => `<img src="${iconURL('face', x)}" alt="${S.FACES[x].name}">`).join('')}</span>`).join('')}</div>`;
     if (bc.phase === 'bet') h += `<p class="note12">Bấm vào ô để đặt. Mỗi viên ra trúng mặt bạn cược thì ăn x1 tiền cược. Tối đa ${sh(S.MAX_BET)} mỗi ván. Ván sau không phụ thuộc ván trước.</p>`;
     side.innerHTML = h;
   }
@@ -591,7 +575,7 @@ function sideBauCua(side) {
   const dbox = $('#bcDice');
   if (dbox) {
     const k = bc.dice ? bc.dice.join() : 'roll';
-    if (dbox.dataset.k !== k) { dbox.dataset.k = k; dbox.innerHTML = bc.dice ? bc.dice.map((d) => `<img class="px" src="${iconURL('face', d)}">`).join('') : '<span style="font-size:28px">🥣 lắc lắc lắc...</span>'; }
+    if (dbox.dataset.k !== k) { dbox.dataset.k = k; dbox.innerHTML = bc.dice ? bc.dice.map((d) => `<img src="${iconURL('face', d)}">`).join('') : '<span style="font-size:28px">🥣 lắc lắc lắc...</span>'; }
   }
   for (let i = 0; i < 6; i++) {
     const my = ME.bcBets ? ME.bcBets[i] : 0, t = bc.totals[i];
@@ -840,13 +824,13 @@ $('#emoBar').innerHTML = `<div class="emos">${S.EMOTES.map((e, i) => `<button da
 let tut = null; // { step, x, y, yaw }
 const TUT = [
   { h: '👋 Chào mừng tới chợ Tết!', p: () => (IS_MOBILE ? 'Kéo joystick góc trái để đi thử vài bước.' : 'Dùng phím WASD hoặc mũi tên để đi thử vài bước.'), ok: () => Math.hypot(me.x - tut.x, me.y - tut.y) > 30 },
-  { h: '🎥 Xoay góc nhìn', p: () => (IS_MOBILE ? 'Vuốt trên màn hình để xoay, chụm hai ngón để phóng to thu nhỏ.' : 'Kéo chuột (hoặc phím Q / E) để xoay, lăn chuột để phóng to thu nhỏ.'), ok: () => Math.abs(W3.yaw - tut.yaw) > .25 },
+  { h: '🎥 Xoay góc nhìn', p: () => (IS_MOBILE ? 'Vuốt trên màn hình để xoay, chụm hai ngón để phóng to thu nhỏ.' : 'Kéo chuột (hoặc phím Q / E) để xoay, lăn chuột để phóng to thu nhỏ.'), ok: () => Math.abs(W3.turned - tut.yaw) > .25 },
   { h: '🎲 Vào một khu chơi', p: () => 'Đi lại gần một bảng tên đỏ bất kỳ. ' + (IS_MOBILE ? 'Rồi bấm nút vàng ở góc phải dưới để mở bảng chơi.' : 'Bảng chơi của khu đó sẽ hiện ra bên phải.'), ok: () => !!currentZone() },
   { h: '🧧 Mẹo nhỏ', p: () => 'Bấm 📜 Nhiệm vụ để điểm danh nhận lì xì mỗi ngày. Hết tiền thì tìm Ông Địa. Gặp người khác thì thách oẳn tù tì. Trò nào cũng hên xui thật, không ai bịp được!' },
   { h: '🏡 Ra làng lập nghiệp', p: () => 'Quanh chợ là cả ngôi làng: mua đất, xây nhà, trồng cây, câu cá, mở sạp. Bấm 🗺️ Làng để xem bản đồ và đi nhanh.' },
 ];
 function renderTut() {
-  if (tut && TUT[tut.step].ok && TUT[tut.step].ok()) { tut.step++; tut.yaw = W3.yaw; Sound.play('coin'); }
+  if (tut && TUT[tut.step].ok && TUT[tut.step].ok()) { tut.step++; tut.yaw = W3.turned; Sound.play('coin'); }
   setHTML($('#tut'), !tut ? '' : `<b>${TUT[tut.step].h}</b><p>${TUT[tut.step].p()}</p><div class="tutf"><small>${tut.step + 1}/${TUT.length}</small><span>${tut.step < TUT.length - 1 ? '<a href="#" data-act="tutend">Bỏ qua</a> <button class="btn sm" data-act="tutnext">Tiếp</button>' : '<button class="btn sm green" data-act="tutend">Vào chơi thôi!</button>'}</span></div>`);
 }
 
@@ -877,6 +861,7 @@ document.addEventListener('click', (e) => {
     case 'ltbuy': sendMsg({ t: 'lt_buy' }); Analytics.log('bet', { game: 'loto', amount: S.LOTO.price }); break;
     case 'ltundo': sendMsg({ t: 'lt_undo' }); break;
     case 'boc': sendMsg({ t: 'boc', i }); Analytics.log('bet', { game: 'boc', amount: S.BOC_COST }); break;
+    case 'bnsit': Banca.sit(); break;
     case 'rpsamt': selChip = S.CHIPS[(S.CHIPS.indexOf(selChip) + 1) % S.CHIPS.length]; sideKey = ''; onState(); break;
     case 'rpsinv': sendMsg({ t: 'rps_invite', to: b.dataset.id, amount: selChip }); Analytics.log('rps_invite', { amount: selChip }); break;
     case 'rpsok': sendMsg({ t: 'rps_answer', ok: true }); break;
@@ -887,7 +872,7 @@ document.addEventListener('click', (e) => {
     case 'noelgift': sendMsg({ t: 'noel_gift' }); Analytics.log('noel_gift'); break;
     case 'emote': sendMsg({ t: 'emote', k: i }); $('#emoBar').classList.add('hidden'); break;
     case 'quick': sendMsg({ t: 'chat', text: S.QUICK_CHAT[i] }); $('#emoBar').classList.add('hidden'); break;
-    case 'tutnext': tut.step++; tut.yaw = W3.yaw; renderTut(); break;
+    case 'tutnext': tut.step++; tut.yaw = W3.turned; renderTut(); break;
     case 'tutend': e.preventDefault(); tut = null; renderTut(); sendMsg({ t: 'tutorial' }); break;
     case 'que': sendMsg({ t: 'que' }); Analytics.log('xin_que'); break;
     // cửa sổ nhiệm vụ / cài đặt / góp ý
@@ -904,7 +889,7 @@ document.addEventListener('click', (e) => {
       break;
     }
   }
-  if (['bcbet', 'rbet', 'cdbet', 'dgbet', 'buy', 'chip', 'cdhit', 'cdstand', 'phao', 'lixi', 'claimlixi', 'que', 'ltbuy', 'rpspick', 'rpsinv', 'boc'].includes(a)) Sound.play('click');
+  if (['bcbet', 'rbet', 'cdbet', 'dgbet', 'buy', 'chip', 'cdhit', 'cdstand', 'phao', 'lixi', 'claimlixi', 'que', 'ltbuy', 'rpspick', 'rpsinv', 'boc', 'bnsit'].includes(a)) Sound.play('click');
   if (a === 'bcbet' || a === 'rbet' || a === 'cdbet') Analytics.log('bet', { game: { bcbet: 'baucua', rbet: 'race', cdbet: b.dataset.k }[a], amount: selChip });
   if (a === 'buy') Analytics.log('shop_buy', { item: b.dataset.id });
   b.blur();
@@ -961,6 +946,7 @@ function renderSettings() {
   $('#modalBody').innerHTML = `<h2>⚙ CÀI ĐẶT</h2><p class="sub3 center">Lưu riêng trên máy này.</p>
     <label for="volMusic">🎵 Nhạc nền <span id="vmV"></span></label><input type="range" id="volMusic" min="0" max="100" value="${Math.round(settings.music * 100)}">
     <label for="volSfx">🔔 Hiệu ứng âm thanh <span id="vsV"></span></label><input type="range" id="volSfx" min="0" max="100" value="${Math.round(settings.sfx * 100)}">
+    <label class="chk"><input type="checkbox" id="camFollow" ${settings.follow ? 'checked' : ''}> 🎥 Góc nhìn theo nhân vật <small>(máy quay ở sau lưng, tự xoay theo hướng đi)</small></label>
     <label class="chk"><input type="checkbox" id="lowFx" ${settings.low ? 'checked' : ''}> 🐢 Chế độ máy yếu <small>(tắt bóng đổ, hoa rơi và đèn ban đêm cho mượt hơn)</small></label>
     <details class="pwbox"><summary>🔑 Đổi mật khẩu</summary><form id="pwForm"><input type="text" autocomplete="username" value="${esc(user ? user.username : '')}" hidden>
       <label for="pwOld">Mật khẩu hiện tại</label><input id="pwOld" type="password" maxlength="100" autocomplete="current-password">
@@ -982,6 +968,7 @@ function renderSettings() {
   $('#volMusic').addEventListener('input', (e) => { settings.music = e.target.value / 100; Sound.setVolume('music', settings.music); saveSettings(); upd(); });
   $('#volSfx').addEventListener('input', (e) => { settings.sfx = e.target.value / 100; Sound.setVolume('sfx', settings.sfx); saveSettings(); upd(); });
   $('#volSfx').addEventListener('change', () => Sound.play('coin'));
+  $('#camFollow').addEventListener('change', (e) => { settings.follow = e.target.checked; saveSettings(); if (W3) W3.setFollow(settings.follow); });
   $('#lowFx').addEventListener('change', (e) => { settings.low = e.target.checked; settings.autoDone = true; saveSettings(); if (W3) W3.setLow(settings.low); });
 }
 function renderFeedback() {

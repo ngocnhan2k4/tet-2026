@@ -19,7 +19,7 @@
 <div id="join" class="overlay">
   <div class="box joinbox">
     <h1>🧧 CHỢ TẾT 🧧</h1>
-    <p class="sub">Xuân Đinh Mùi 2027 · Chợ mở cả ngày · Bầu cua · Đua con giáp · Sòng bài · Đá gà · Lô tô · Mua đất xây nhà · Vốn khởi đầu 1.000.000đ</p>
+    <p class="sub">Xuân Đinh Mùi 2027 · Chợ mở cả ngày · Bầu cua · Đua con giáp · Sòng bài · Đá gà · Lô tô · Bắn cá · Mua đất xây nhà · Vốn khởi đầu 1.000.000đ</p>
     <p class="virtual">🎮 Tiền ảo để vui, không nạp, không rút, không đổi thưởng. Mọi trò đều hên xui thật.</p>
     <div id="authStep">
       <div class="tabs"><button type="button" class="tab on" data-tab="login">Đăng nhập</button><button type="button" class="tab" data-tab="signup">Đăng ký</button></div>
@@ -84,6 +84,12 @@
     <button id="fbBtn" title="Góp ý">📮<span>Góp ý</span></button>
   </div>
   <form id="chatForm" autocomplete="off"><input id="chat" class="hidden" maxlength="80" placeholder="Nói gì đó rồi Enter..." enterkeyhint="send"></form>
+  <!-- sạp bắn cá -->
+  <div id="banca" class="hidden" role="dialog" aria-label="Bắn cá">
+    <div class="bnTop"><b class="bnName">🐟 Bắn cá ông Cường</b><span id="bnMoney"></span><button id="bnHelp" aria-label="Bảng hệ số">📖 <span>Hệ số</span></button><button id="bnX" aria-label="Rời bàn">✕</button></div>
+    <div class="bnStage"><canvas id="bnCv"></canvas><div id="bnInfo" class="hidden"></div></div>
+    <div class="bnBar"><button id="bnDn" aria-label="Giảm mức đạn">−</button><div class="bnBet"><small>Mỗi viên</small><b id="bnBet"></b></div><button id="bnUp" aria-label="Tăng mức đạn">+</button><button id="bnAuto">🎯 Tự bắn</button><small class="bnTip">Giữ chuột để bắn · Space bắn · Q / E đổi đạn · Esc rời bàn</small></div>
+  </div>
   <!-- điều khiển cho điện thoại -->
   <div id="joyZone"><div id="joy"><div id="knob"></div></div></div>
   <button id="chatBtn" aria-label="Chat">💬</button>
@@ -103,8 +109,10 @@
 <script src="village-data.js"></script>
 <script src="audio.js"></script>
 <script src="analytics.js"></script>
+<script src="baucua-art.js"></script>
 <script src="game.js"></script>
 <script src="village-ui.js"></script>
+<script src="banca.js"></script>
 <script type="module" src="world3d.js"></script>
 </body>
 </html>

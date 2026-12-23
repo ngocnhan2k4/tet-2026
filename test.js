@@ -548,6 +548,38 @@ test('Q11', 'Đổi mật khẩu: phải đúng mật khẩu cũ; mật khẩu m
   eq(await G.userFromSession(r2.session), null, 'máy khác'); ok(await G.userFromSession(r.session), 'máy này vẫn vào');
 });
 
+// ---------- Y. Sạp bắn cá ông Cường ----------
+const BC = G.banca, sitDown = (n, o = {}) => { const p = mkP(n, 'banca'); Object.assign(p, o); BC.sit(p); return p; };
+const target = (k) => { const t = Date.now(); BC.fish.clear(); return BC.add(k, t - 8000); };
+test('Y1', 'Bắn cá: phải đứng ở sạp, đạn trừ tiền ngay, hạ được ăn đạn × hệ số, trượt thì mất đạn', () => {
+  BC.open(); const a = mkP('A', 'shop'); BC.sit(a); eq(BC.seatOf(a), -1, 'đứng xa'); at(a, 'banca'); BC.sit(a); eq(BC.seatOf(a), 0); ok(BC.fish.size >= 18, 'có sẵn cá');
+  let f = target(3); BC.shot(a, { b: 1, a: 0.2, bet: 10 * K }); eq(a.money, 990 * K, 'trừ đạn'); eq(BC.pending(a.token), 10 * K, 'tiền treo');
+  fixRandom(0.05); BC.hit(a, { b: 1, f: f.i }); eq(a.money, 1070 * K, 'ăn ×8'); eq(BC.fish.has(f.i), false); BC.hit(a, { b: 1, f: f.i }); eq(a.money, 1070 * K, 'đạn dùng rồi');
+  f = target(3); BC.shot(a, { b: 2, a: 0, bet: 10 * K }); fixRandom(0.5); BC.hit(a, { b: 2, f: f.i }); eq(a.money, 1060 * K, 'trượt'); ok(BC.fish.has(f.i), 'cá còn sống'); BC.open();
+});
+test('Y2', 'Bắn cá: từ chối mức đạn lạ, góc sai, bắn quá nhanh, hết tiền; báo trúng viên chưa bắn không được gì', () => {
+  BC.open(); const a = sitDown('A'), t = Date.now(); for (const bet of [0, -1000, 1500, 1e9, '1000', NaN]) BC.shot(a, { b: 9, a: 0, bet }, t); BC.shot(a, { b: 9, a: NaN, bet: K }, t); BC.shot(a, { b: 1.5, a: 0, bet: K }, t); eq(a.money, 1000 * K, 'lệnh sai');
+  const f = target(0); fixRandom(0); BC.hit(a, { b: 77, f: f.i }); eq(a.money, 1000 * K, 'đạn ma'); for (let i = 10; i < 60; i++) BC.shot(a, { b: i, a: 0, bet: K }, t); ok(a.money >= 995 * K, 'chặn bắn liên thanh ' + a.money);
+  const b = sitDown('B', { money: 500 }); BC.shot(b, { b: 1, a: 0, bet: K }); eq(b.money, 500, 'hết tiền'); BC.open();
+});
+test('Y3', 'Bắn cá: đạn chưa trúng được trả lại khi rời sạp, rớt mạng, quá giờ, hoặc cá đã bị người khác hạ', () => {
+  BC.open(); const a = sitDown('A'), b = sitDown('B'), t = Date.now(); BC.shot(a, { b: 1, a: 0, bet: 50 * K }); BC.leave(a); eq(a.money, 1000 * K, 'rời'); eq(BC.seatOf(a), -1);
+  BC.sit(a); BC.shot(a, { b: 1, a: 0, bet: 50 * K }); BC.tick(t + BC.LIFE + 500); eq(a.money, 1000 * K, 'quá giờ'); const f = target(0);
+  BC.shot(a, { b: 2, a: 0, bet: 20 * K }); BC.shot(b, { b: 1, a: 0, bet: 20 * K }); fixRandom(0); BC.hit(b, { b: 1, f: f.i }); BC.hit(a, { b: 2, f: f.i }); eq(a.money, 1000 * K, 'cá đã chết'); eq(b.money, 1020 * K, 'người hạ ăn');
+  BC.shot(b, { b: 5, a: 0, bet: 20 * K }); b.ws = null; BC.tick(t + 1000); eq(b.money, 1020 * K, 'rớt mạng'); eq(BC.seatOf(b), -1); at(a, 'shop'); BC.tick(t + 1100); eq(BC.seatOf(a), -1, 'đi khỏi sạp'); eq(BC.fish.size, 0, 'hết người thì dọn bể'); BC.open();
+});
+test('Y4', 'Bắn cá: tối đa 6 ghế; con nào cũng hoàn vốn trung bình đúng 94%', () => {
+  BC.open(); const ps = Array.from({ length: 7 }, (_, i) => sitDown('P' + i)); eq(ps.filter((p) => BC.seatOf(p) >= 0).length, 6); eq(G.banca.pub().who.length, 6); BC.open();
+  for (const f of S.BANCA.FISH) if (f.xs) eq(f.xs.reduce((a, x) => a + x, 0) / f.xs.length, f.x, f.name);
+  const a = sitDown('A', { money: 1e9 }); let spent = 0, t = Date.now(); const m0 = a.money; for (let i = 0; i < 60000; i++) { const f = target([0, 1, 2, 3][i % 4]); t += 200; BC.shot(a, { b: i, a: 0, bet: K }, t); BC.hit(a, { b: i, f: f.i }, f.b + 3000); spent += K; if (i % 1000 === 0) a.msgs && (a.msgs.length = 0); }
+  const back = 1 + (a.money - m0) / spent; ok(back > 0.9 && back < 0.98, 'hoàn vốn đo được ' + back.toFixed(3)); BC.open();
+});
+test('Y5', 'Bắn cá: có nhiệm vụ, thành tựu và tính BXH tuần; sạp đi bộ tới được; cá tính ra cùng chỗ ở mọi máy', async () => {
+  BC.open(); const a = await acc('sanca', 'banca'); BC.sit(a); a.stats.bancas = 199; const f = target(1); BC.shot(a, { b: 1, a: 0, bet: 50 * K }); fixRandom(0); BC.hit(a, { b: 1, f: f.i }); ok(a.ach.includes('sat_ca'), 'thành tựu'); eq(a.season.profit, 100 * K); BC.open();
+  const z = S.ZONES.banca, seen = new Set(), q = [[Math.floor(S.SPAWN.x / 16), Math.floor(S.SPAWN.y / 16)]]; while (q.length) { const [x, y] = q.pop(), k = x + ',' + y; if (seen.has(k) || x < 0 || y < 0 || x >= S.MAP_W || y >= S.MAP_H || S.solidAt(x * 16 + 8, y * 16 + 8)) continue; seen.add(k); q.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]); } ok(seen.has((z.x / 16 + 2) + ',' + (z.y / 16 + 2)), 'tới được sạp');
+  const g = JSON.parse(JSON.stringify(f)); eq(JSON.stringify(S.fishPos(f, f.b + 5000)), JSON.stringify(S.fishPos(g, f.b + 5000))); const mid = S.fishPos(f, f.b + f.d / 2); ok(mid.x > 400 && mid.x < 560, 'giữa đường ở giữa bể');
+});
+
 // ---------- X. Noel ghé chợ ----------
 const nearTree = (p) => { p.x = S.NOEL.tree.x; p.y = S.NOEL.tree.y + 30; };
 test('X1', 'Noel tự mở 23/12 và tự tắt hết 25/12 (giờ VN); đồ Noel chỉ bán trong dịp này, không giảm giá', async () => {

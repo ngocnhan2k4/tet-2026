@@ -24,11 +24,12 @@ const thaydo = require('./games/thaydo');
 const daga = require('./games/daga');
 const loto = require('./games/loto');
 const bocGame = require('./games/boc');
+const banca = require('./games/banca');
 const rps = require('./games/rps');
 const village = require('./games/village');
 const events = require('./games/events');
 const noel = require('./games/noel');
-const GAMES = [baucua, race, cards, shop, thaydo, daga, loto, bocGame, rps, events, noel, village];
+const GAMES = [baucua, race, cards, shop, thaydo, daga, loto, bocGame, banca, rps, events, noel, village];
 
 const PORT = Number(process.env.PORT) || 3979;
 const IS_MAIN = require.main === module; // false khi test.js require file này
@@ -393,7 +394,7 @@ function broadcast(t) {
       id: p.id, name: p.name, x: Math.round(p.x), y: Math.round(p.y), dir: p.dir, moving: p.moving, title: p.title,
       look: p.look, equip: p.equip, money: p.money, nw: netWorth(p), chat: p.chatUntil > t ? p.chat : '', emote: p.emoteUntil > t ? p.emote : -1, act: p.fish ? 1 : p.chop ? 2 : 0,
     })),
-    bc: baucua.pub(t), race: race.pub(t), cards: cards.pub(t), daga: daga.pub(t), shop: shop.pub(t), loto: loto.pub(t), ev: events.pub(t), noel: noel.pub(),
+    bc: baucua.pub(t), race: race.pub(t), cards: cards.pub(t), daga: daga.pub(t), shop: shop.pub(t), loto: loto.pub(t), banca: banca.pub(), ev: events.pub(t), noel: noel.pub(),
   };
   const pubStr = JSON.stringify(pub);
   for (const p of online()) {
@@ -495,7 +496,7 @@ module.exports = {
   ...pick(baucua, ['bcNew', 'bcBet', 'bcUndo', 'bcTick', 'bcPayout']),
   ...pick(race, ['raceNew', 'raceBet', 'raceItem', 'raceTick', 'racePayout']),
   ...pick(cards, ['tables', 'KINDS', 'xdTotal', 'xdEval', 'xdCompare', 'caoEval', 'caoCompare', 'tblNew', 'cdBet', 'cdUndo', 'cdDeal', 'cdHit', 'cdStand', 'cdShowdown', 'cdTick']),
-  buy: shop.buy, sell: shop.sell, equip: shop.equip, beg: shop.beg, shop, thaydo, daga, loto, boc: bocGame, rps, events, noel, village, changePassword,
+  buy: shop.buy, sell: shop.sell, equip: shop.equip, beg: shop.beg, shop, thaydo, daga, loto, boc: bocGame, banca, rps, events, noel, village, changePassword,
   openMarket, pendingFor, topList, short, fmt, feedback, HANDLERS, broadcast, gameTick,
   useStore, signup, login, logout, userFromSession, playerFromDoc, snapshot, syncDirty, flushWrites, verifyPassword, server, startLoops, stopLoops, clientConfig,
   get phase() { return core.state.phase; }, set phase(v) { core.state.phase = v; },

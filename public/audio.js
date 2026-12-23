@@ -85,6 +85,8 @@ const Sound = (() => {
     notify(t) { tone(sfxG, 'triangle', 880, t, 0.25, 0.15); tone(sfxG, 'triangle', 1320, t + 0.09, 0.3, 0.1); },
     secret(t) { tone(sfxG, 'sine', 660, t, 0.2, 0.1, { slide: 990 }); },
     ach(t) { [784, 880, 1047, 1319, 1568].forEach((f, i) => tone(sfxG, 'triangle', f, t + i * 0.07, 0.35, 0.13)); },
+    ban(t) { tone(sfxG, 'square', 620, t, 0.09, 0.07, { slide: 180, filter: ['lowpass', 1800] }); noise(sfxG, t, 0.05, 0.12, 'bandpass', 1400, 1.5); },
+    luoi(t) { noise(sfxG, t, 0.12, 0.14, 'lowpass', 900, 1); tone(sfxG, 'sine', 330, t, 0.09, 0.06, { slide: 520 }); },
     dice(t) { for (let i = 0; i < 10; i++) noise(sfxG, t + i * 0.06 + Math.random() * 0.02, 0.04, 0.35, 'bandpass', 2500 + Math.random() * 1500, 4); },
     card(t) { noise(sfxG, t, 0.07, 0.3, 'highpass', 3500); },
     deal(t) { for (let i = 0; i < 3; i++) noise(sfxG, t + i * 0.11, 0.07, 0.28, 'highpass', 3500); },

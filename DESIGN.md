@@ -1,8 +1,8 @@
 # Chợ Tết — Game Bible
 
-Cập nhật: 23/12/2026 (v6.1) · Bản online: https://claude.ai/artifact/7sFAidZjCFcNacoDkQmyPL
+Cập nhật: 23/12/2026 (v6.2) · Bản online: https://claude.ai/artifact/7sFAidZjCFcNacoDkQmyPL
 
-> File này và doc online phải có cùng nội dung. Mỗi lần thêm tính năng: chạy `node test.js`, rồi cập nhật cả hai. Từ v5.0 tới v6.1 mới chỉ cập nhật ở file này, doc online vẫn là v4.0.
+> File này và doc online phải có cùng nội dung. Mỗi lần thêm tính năng: chạy `node test.js`, rồi cập nhật cả hai. Từ v5.0 tới v6.2 mới chỉ cập nhật ở file này, doc online vẫn là v4.0.
 
 ## Hướng đi
 
@@ -190,6 +190,21 @@ Thu nhập ước tính nếu làm liên tục: câu cá 1,45tr/giờ, đốn c�
 - Nút 💬 mở ô gõ chat, nút 😊 mở biểu cảm và câu nhanh. Nút BXH ở góc phải trên cùng bật/tắt bảng xếp hạng. Ngay dưới là 3 nút 📜 ⚙ 📮 (ẩn khi đang mở bảng chơi).
 - Trên Android, bấm “Vào chợ” sẽ vào toàn màn hình và khoá màn ngang. iPhone không hỗ trợ nên ae tự xoay máy.
 
+### Sạp bắn cá ông Cường
+
+Nhà sàn trên ao sen (khu `banca`), 6 ghế bắn chung một bể. Số liệu ở shared.js `BANCA`, luật ở `games/banca.js`, màn hình ở `public/banca.js`.
+
+- **Đạn:** 1k, 2k, 5k, 10k, 20k, 50k một viên, trừ tiền lúc bắn, tối đa 8 viên/giây. Đạn dội thành bể tới khi trúng cá.
+- **Ăn tiền:** hạ được con nào thì ăn đạn × hệ số. Xác suất hạ mỗi viên = 94% / hệ số, nên con nào cũng hoàn vốn trung bình 94%.
+- **Hệ số:** lòng tong 2, rô đồng 3, tôm càng 5, chép đỏ 8, trê 12, cua 15, cá lì xì 5/10/20/45 (ngẫu nhiên, trung bình 20), rùa vàng 25, cá sấu 50, cá chép hoá rồng 100 (trùm, khoảng mỗi phút một con).
+- **Chống gian:** máy người chơi chỉ báo viên đạn nào trúng con nào, hạ được hay không do server quay. Báo gian không lợi hơn vì con nào cũng hoàn vốn như nhau.
+- **Trả lại đạn** chưa trúng khi rời bàn, rớt mạng, quá 8 giây, hoặc cá vừa bị người khác hạ.
+- Lãi lỗ tính vào BXH tuần. Có nhiệm vụ ngày (hạ 10 con, 70k) và thành tựu “Sát thủ ao làng” (200 con).
+
+### Góc nhìn theo nhân vật
+
+Máy quay ở sau lưng và tự xoay theo hướng đi, tắt được trong Cài đặt. Vật chắn giữa máy quay và nhân vật tự khoét thưa ra (`cutter` trong world3d.js).
+
 ### Noel ghé chợ (23–25/12/2026)
 
 Tự mở 00:00 ngày 23/12, tự tắt hết ngày 25/12 (giờ VN), sửa ở shared.js `NOEL`. Cảnh tuyết và nhạc chọn lúc mở trang, nên ai đang mở sẵn thì tải lại trang mới đổi.
@@ -365,6 +380,7 @@ Quy tắc: thêm hoặc sửa luật thì phải thêm hoặc sửa ca tương �
 |  | V7–V9 | Vào nhà, xông đất, bày đồ; câu cá; làm nghề |
 |  | V10–V13 | Sạp có sàn và trần giá, thuê vườn, bán nhà, tặng quà |
 |  | V14–V17 | Lưu và nạp lại, dữ liệu hỏng, mọi nơi trong làng đi tới được, không tính BXH tuần, bấm loạn 4000 lệnh |
+| Y. Bắn cá | Y1–Y5 | Trừ và trả tiền đạn, chặn lệnh sai, 6 ghế, hoàn vốn 94%, nhiệm vụ, đường tới sạp |
 | X. Noel | X1–X5 | Tự mở và tự tắt theo ngày, quà mỗi ngày 1 hộp, ông già Noel rơi quà, đại chiến ném tuyết, giờ hẹn tối 24 |
 
 ### Kiểm tra tay trước mỗi buổi chơi
@@ -446,6 +462,8 @@ Muốn biết tiền ai tăng hay giảm, đọc `games/` (từng khu) và `lib/
 | Client → server | `buy`, `sell`, `equip`, `beg` | Shop, Ông Địa, mua chữ (`buy` ở Thầy đồ) |
 | Client → server | `dg_bet`, `dg_undo` | Đá gà, kèm `side`: 0 Đỏ, 1 Xanh |
 | Client → server | `que`, `lixi`, `title`, `feedback` | Xin quẻ, điểm danh, chọn danh hiệu, gửi góp ý `{kind, text}` |
+| Client → server | `bn_sit`, `bn_leave`, `bn_shot`, `bn_hit` | Bắn cá: ngồi, rời, bắn (`b` mã đạn, `a` góc, `bet`), báo trúng (`b`, `f` mã cá) |
+| Server → client | `bn` | Bắn cá: ghế, cá mới, phát bắn của người khác, cá bị hạ |
 | Client → server | `lt_buy`, `lt_undo`, `boc` | Lô tô; bốc bao thứ `i` (0–8) |
 | Client → server | `rps_invite`, `rps_answer`, `rps_pick` | Oẳn tù tì: `{to, amount}`, `{ok}`, `{v}` |
 | Client → server | `ev_hit`, `emote`, `prank`, `tutorial` | Ném pháo vào Niên thú; biểu cảm; trêu người đứng gần; đã xem hướng dẫn |
@@ -495,12 +513,13 @@ Dữ liệu nằm ở MongoDB nên đông người không còn vấn đề ghi f
 
 ## Nhật ký, backlog và phản hồi
 
-Bản mới nhất là v6.1 (23/12/2026): thêm sự kiện Noel. Bản v5.0 (22/12/2026): chợ chuyển sang 3D, bỏ hết trò bịp, cân bằng lại mọi trò cược, thêm lô tô, cây lì xì, oẳn tù tì, 4 sự kiện cả chợ. Độ mượt trên máy và điện thoại thật chưa đo; chưa có buổi chơi thật nào với bản này.
+Bản mới nhất là v6.2 (23/12/2026): thêm sạp bắn cá ông Cường, góc nhìn theo nhân vật, giao diện mới. Bản v6.1 (23/12/2026): thêm sự kiện Noel. Bản v5.0 (22/12/2026): chợ chuyển sang 3D, bỏ hết trò bịp, cân bằng lại mọi trò cược, thêm lô tô, cây lì xì, oẳn tù tì, 4 sự kiện cả chợ. Độ mượt trên máy và điện thoại thật chưa đo; chưa có buổi chơi thật nào với bản này.
 
 ### Nhật ký phiên bản
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 23/12/2026 | v6.2 | **Sạp bắn cá ông Cường** (`games/banca.js`, `public/banca.js`), góc nhìn theo nhân vật, vật che nhân vật tự khoét thưa, làm lại giao diện sơn mài đỏ vàng, sáu hình bầu cua vẽ lại như bàn giấy (`public/baucua-art.js`). Thêm 5 ca test nhóm Y |
 | 23/12/2026 | v6.1 | **Noel ghé chợ** (23–25/12): cảnh tuyết, cây thông mở quà mỗi ngày, 4 món đồ Noel, ông già Noel rải quà, ném tuyết, đại hội tối 24. File mới `games/noel.js`. Thêm 5 ca test nhóm X |
 | 22/12/2026 | v6.0 | **Làng quanh chợ:** bản đồ rộng gấp 3,5 lần, 30 lô đất, nhà 3 cấp vào được bên trong, vườn, gà, câu cá, rừng tre, xưởng nghề, chợ quê, đấu giá, thuê vườn, xông đất, tặng quà. Thêm 3 nhiệm vụ, 8 thành tựu, bản đồ đi nhanh và túi đồ |
 | 22/12/2026 | v5.0 | **Đổi tên game** từ “Chợ Tết Bịp Bợm” thành “Chợ Tết”. **3D:** cả chợ dựng lại bằng three.js, máy quay xoay / phóng to được, mái nhà tự mờ khi che nhân vật, camera chạy theo đoàn đua, giao thừa tự ngước lên xem pháo hoa. **Bỏ bịp:** gỡ nhà cái gian, lá trong tay áo, nhìn trộm, thuốc cho gà, tố bịp. **Cân bằng:** tỉ lệ đua và đá gà tính từ xác suất, trần cược 2tr mọi khu, đồ mặc còn +5%, heo đất 8k → 3k, pháo ở trường đua không còn thiên vị, luật bằng điểm xì dách và cào. **Mới:** Lô tô, Cây lì xì, oẳn tù tì cược tay đôi, ném pháo trêu, biểu cảm, câu chat nhanh, khách chợ máy, 4 sự kiện (rải lộc, Niên thú, công an, giảm giá), hướng dẫn người mới, đổi mật khẩu, hạng của mình, thông báo theo khu, server chặn dịch chuyển tức thời. Bản đồ cao 53 ô. Test 96 ca (thêm nhóm Q, R) |
