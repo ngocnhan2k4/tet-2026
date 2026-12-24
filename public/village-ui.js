@@ -166,6 +166,7 @@ const Vil = (() => {
       }
       h += `<p class="note12">Nhà càng to nấu càng nhanh. Giấy màu mua ở cô Năm ngoài Chợ quê.</p>`;
     } else if (c === 'chuong') {
+      if (Object.keys(pens).length > 1) h += `<div class="vbtns">${B('🧺 Thu và chăm hết', { t: 'v_penall' }, 'green')}</div>`;
       h += Object.entries(V.PENS).map(([id, d]) => {
         const x = pens[id], out = Object.entries(d.out).map(([k, n]) => `${n} ${it(k).n.toLowerCase()} (${sh(it(k).v)}/cái)`).join(', '), feed = Object.entries(d.feed);
         const need = feed.length ? 'Ăn: ' + feed.map(([k, n]) => `<span class="${bagN(k) >= n ? '' : 'neg'}">${it(k).n} ${bagN(k)}/${n}</span>`).join(', ') : 'Không cần cho ăn';
@@ -202,7 +203,7 @@ const Vil = (() => {
   function auctionTab() {
     const a = my().auctions || [], A = V.AUCTION, bag = Object.keys(my().bag);
     let h = `<p class="note12">Trả giá cao nhất khi hết giờ thì được đồ. Người gửi trả phí chợ ${A.fee * 100}%. Bị vượt giá thì được hoàn tiền ngay.</p>`;
-    h += a.length ? a.map((x) => row(`<b>${nm(x.item)}</b> ×${x.n} <span class="price">${sh(x.by ? x.amt : x.min)}</span>`, x.seller === myId ? '<small>của bạn</small>' : x.by === myId ? '<small>đang dẫn đầu</small>' : B('Trả ' + sh(x.min), { t: 'v_abid', aid: x.id, amt: x.min }, 'green', ME.money < x.min), `${esc(x.sn)} gửi · ${x.by ? esc(x.bn) + ' dẫn đầu' : 'chưa ai trả'} · còn ${left(x.until)}`)).join('') : '<p>Chưa có món nào đang đấu giá.</p>';
+    h += a.length ? a.map((x) => row(`<b>${nm(x.item)}</b> ×${x.n} <span class="price">${sh(x.by ? x.amt : x.min)}</span>`, x.seller === myId ? (x.by ? '<small>của bạn</small>' : B('Rút về', { t: 'v_acancel', aid: x.id }, 'red')) : x.by === myId ? '<small>đang dẫn đầu</small>' : B('Trả ' + sh(x.min), { t: 'v_abid', aid: x.id, amt: x.min }, 'green', ME.money < x.min) + U('Giá khác', { ask: 'abid', aid: x.id, id: x.item, min: x.min, n: x.n }), `${esc(x.sn)} gửi · ${x.by ? esc(x.bn) + ' dẫn đầu' : 'chưa ai trả'} · còn ${left(x.until)}`)).join('') : '<p>Chưa có món nào đang đấu giá.</p>';
     if (a.some((x) => x.seller === myId)) return h + '<p class="note12">Mỗi người gửi một món một lần.</p>';
     return h + '<h4>Gửi đồ của bạn</h4>' + (bag.length ? bag.map((id) => row(`<b>${nm(id)}</b> ×${bagN(id)}`, U('Gửi đấu giá', { ask: 'consign', id }, 'green'))).join('') : '<p>Túi trống.</p>');
   }
@@ -286,6 +287,7 @@ const Vil = (() => {
     sale: (a) => { const v = value(a.lot); return { h: '🏷️ RAO BÁN', p: `Từ ${fmt(v * V.PRICE_BAND[0])} tới ${fmt(v * V.PRICE_BAND[1])}`, price: v, msg: (x) => ({ t: 'v_list', lot: a.lot, price: x }) }; },
     rent: (a) => ({ h: '🔑 CHO THUÊ VƯỜN', p: `Giá một ngày, từ ${fmt(V.RENT[0])} tới ${fmt(V.RENT[1])}`, price: 100000, msg: (x) => ({ t: 'v_rent', lot: a.lot, price: x }) }),
     giveup: (a) => ({ h: '⚠️ TRẢ ĐẤT CHO LÀNG?', p: `Mất cả đất lẫn nhà, nhận lại ${fmt(Math.floor(value(a.lot) / 2))}. Không lấy lại được!`, danger: 1, msg: () => ({ t: 'v_sell', lot: a.lot }) }),
+    abid: (a) => ({ h: `📦 TRẢ GIÁ ${nm(a.id)} ×${a.n}`, p: `Thấp nhất ${fmt(a.min)}, cao nhất ${fmt(it(a.id).v * a.n * V.AUCTION.top)}.`, price: a.min, msg: (x) => ({ t: 'v_abid', aid: a.aid, amt: x }) }),
     consign: (a) => ({ h: `📦 ĐẤU GIÁ ${nm(a.id)}`, p: `Giá khởi điểm mỗi món từ ${fmt(it(a.id).v * V.AUCTION.start[0])} tới ${fmt(it(a.id).v * V.AUCTION.start[1])}.`, price: it(a.id).v, qty: Math.min(V.AUCTION.qty, bagN(a.id)), msg: (x, n) => ({ t: 'v_consign', id: a.id, n, price: x }) }),
     stock: (a) => ({ h: `⛱️ BÀY ${nm(a.id)}`, p: `Mỗi món từ ${fmt(it(a.id).v * V.STALL_BAND[0])} tới ${fmt(it(a.id).v * V.STALL_BAND[1])}. Thương lái mua ${fmt(it(a.id).v)}.`, price: Math.round(it(a.id).v * 1.2), qty: Math.min(V.STALL_MAX, bagN(a.id)), msg: (x, n) => ({ t: 'v_stock', id: a.id, n, price: x }) }),
   };

@@ -478,7 +478,7 @@ async function drain() {
   }
 }
 function save() { if (core.store) { N.save(core.store); D.save(core.store); } if (!saving && dirty.size && core.store) saving = drain().finally(() => { saving = null; }); return saving; }
-const busy = () => !!saving || dirty.size > 0;
+const busy = () => !!saving || dirty.size > 0 || N.busy() || D.busy(); // tắt máy chủ phải chờ cả phiên đấu giá ghi xong
 function cleanLot(i, d) {
   const l = blank(); if (!d || typeof d !== 'object') return l;
   const who = (id) => (typeof id === 'string' && players.has(id) ? id : null);

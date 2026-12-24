@@ -8,7 +8,7 @@ const V = S.V;
 
 module.exports = (vil) => { // vil: { time, has, give, take, itemName, tell }
   const { time, has, give, take, itemName, tell } = vil;
-  let list = [], seq = 0, dirty = false;
+  let list = [], seq = 0, dirty = false, writing = 0;
   const worth = (a) => V.item(a.item).v * a.n;
   const minBid = (a) => (a.by ? Math.ceil(Math.round(a.amt * (1 + V.AUCTION.step)) / 100) * 100 : a.start);
 
@@ -33,12 +33,20 @@ module.exports = (vil) => { // vil: { time, has, give, take, itemName, tell }
     if (!Number.isInteger(m.amt) || m.amt < min) return toast(p, `Giá thấp nhất bây giờ là ${fmt(min)}`);
     if (m.amt > top) return toast(p, `Món này trả tối đa ${fmt(top)}`); // trần để không ai dồn tiền qua đấu giá
     const seller = players.get(a.seller);
-    if (!guard.canGive(p, m.amt - worth(a))) return;
+    // tài khoản mới: tính cả phần trả vượt giá trị ở các phiên khác đang dẫn đầu, kẻo dồn tiền qua nhiều phiên cùng lúc
+    const lead = list.reduce((s, x) => s + (x !== a && x.by === p.token ? Math.max(0, x.amt - worth(x)) : 0), 0);
+    if (!guard.canGive(p, Math.max(0, m.amt - worth(a)) + lead)) return;
     if (seller && !guard.canGive(seller, worth(a) - m.amt)) return toast(p, 'Người gửi là tài khoản mới, chưa bán rẻ hơn giá trị được');
     if (!pay(p, m.amt)) return toast(p, '💸 Không đủ tiền trả giá');
     refund(a, `📦 ${p.name} trả cao hơn bạn ${itemName(a.item, a.n)}`);
     a.by = p.token; a.amt = m.amt; a.until = Math.max(a.until, time() + V.AUCTION.extra); dirty = true;
     toast(p, `🔨 Bạn dẫn đầu với ${fmt(m.amt)}`, 'win');
+  }
+  function cancel(p, m) { // rút món khi chưa ai trả
+    const a = list.find((x) => x.id === m.aid); if (!a || a.seller !== p.token || !core.playing()) return;
+    if (!inZone(p, 'nhalang')) return toast(p, 'Tới Nhà làng mới rút được');
+    if (a.by) return toast(p, 'Đã có người trả giá, không rút được nữa');
+    list = list.filter((x) => x !== a); dirty = true; give(p, a.item, a.n); toast(p, `📦 Đã rút ${itemName(a.item, a.n)} về túi`);
   }
   function refund(a, why) {
     const q = a.by && players.get(a.by); if (!q) return;
@@ -68,7 +76,7 @@ module.exports = (vil) => { // vil: { time, has, give, take, itemName, tell }
   }
   async function save(st) {
     if (!dirty) return; dirty = false;
-    try { await st.setMeta('daugia', JSON.parse(JSON.stringify({ seq, list }))); } catch (e) { dirty = true; console.error('[!] Lỗi lưu phiên đấu giá:', e.message); }
+    writing++; try { await st.setMeta('daugia', JSON.parse(JSON.stringify({ seq, list }))); } catch (e) { dirty = true; console.error('[!] Lỗi lưu phiên đấu giá:', e.message); } finally { writing--; }
   }
-  return { settle, pub, worthOf, load, save, get list() { return list; }, reset() { list = []; seq = 0; dirty = false; }, handlers: { v_consign: consign, v_abid: bid } };
+  return { settle, pub, worthOf, load, save, busy: () => writing > 0, get list() { return list; }, reset() { list = []; seq = 0; dirty = false; }, handlers: { v_consign: consign, v_abid: bid, v_acancel: cancel } };
 };

@@ -1121,6 +1121,20 @@ test('NG11', 'Chống bot: đang bị hỏi câu đố thì không thu chuồng,
   a.quiz = null; vh.v_order(a, { oid: o.id }); ok(a.money > m, 'trả lời xong thì giao được'); ok(a.workLeft !== undefined, 'có đếm việc');
 });
 
+test('DG3', 'Đấu giá: rút món khi chưa ai trả; tài khoản mới không dồn tiền qua nhiều phiên cùng lúc; đang ghi thì máy chủ chờ', async () => {
+  const s1 = await acc('dg_s1', 'nhalang'), s2 = await acc('dg_s2', 'nhalang'), b = await acc('dg_tre', 'nhalang'); b.money = 100000 * K; setNow('2027-03-01T10:00:00'); b.born = G.core.time(); const D = VL.D, v = V.item('mai').v;
+  s1.bag.mai = 2; s2.bag.mai = 2; vh.v_consign(s1, { id: 'mai', n: 1, price: v }); const first = D.list[0].id;
+  vh.v_acancel(s2, { aid: first }); eq(D.list.length, 1, 'người khác không rút được'); vh.v_acancel(s1, { aid: first }); eq(D.list.length, 0); eq(s1.bag.mai, 2);
+  vh.v_consign(s1, { id: 'mai', n: 1, price: v }); vh.v_consign(s2, { id: 'mai', n: 1, price: v }); const over = v + Math.floor(S.GUARD.NEW_OUT * 0.6);
+  vh.v_abid(b, { aid: D.list[0].id, amt: over }); eq(D.list[0].by, b.token); vh.v_abid(b, { aid: D.list[1].id, amt: over }); eq(D.list[1].by, null, 'cộng dồn quá hạn mức');
+  vh.v_acancel(s1, { aid: D.list[0].id }); eq(D.list.length, 2, 'có người trả thì hết rút');
+  let done; const p = D.save({ setMeta: () => new Promise((r) => { done = r; }) }); ok(VL.busy(), 'đang ghi'); done(); await p; ok(!D.busy());
+});
+test('NG12', 'Thu và chăm hết: thu chuồng tới giờ rồi cho ăn lại chuồng đủ đồ', async () => {
+  const a = await nhaCo('thu_het'); setNow('2027-03-01T10:00:00'); a.pens = { ong: { at: 1 }, vit: { at: 1 } }; vh.v_penall(a, {});
+  eq(a.bag.mat, V.PENS.ong.out.mat); ok(a.bag.trung_vit > 0); ok(a.pens.ong.at > G.core.time(), 'ong chăm lại'); eq(a.pens.vit.at > 0, Object.keys(V.PENS.vit.feed).length === 0, 'vịt thiếu thức ăn thì chờ');
+});
+
 // ---------- chạy & kết quả ----------
 (async () => {
   const [part, of] = (process.argv[2] || '0/1').split('/').map(Number); // node test.js 0/4 … 3/4: chia ra chạy song song cho nhanh

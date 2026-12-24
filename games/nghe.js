@@ -66,6 +66,14 @@ module.exports = (vil) => { // vil: { time, today, has, give, take, itemName, te
     toast(p, `🧺 Thu được ${got.map(([k, q]) => itemName(k, q)).join(', ')}`, 'win'); guard.busyWork(p);
   }
 
+  function penAll(p) { // thu mọi chuồng tới giờ, rồi cho ăn những chuồng đủ đồ ăn
+    for (const id of Object.keys(p.pens || {})) {
+      const x = p.pens[id], d = V.PENS[id]; if (!d) continue;
+      if (x.at && time() >= x.at) penTake(p, { id });
+      if (!x.at && Object.entries(d.feed).every(([k, q]) => has(p, k, q))) penFeed(p, { id });
+    }
+  }
+
   /* ---------- quán trước nhà ---------- */
   const stockOf = (q) => Object.values(q.goods).reduce((a, b) => a + b, 0);
   function quanOpen(p) {
@@ -142,7 +150,7 @@ module.exports = (vil) => { // vil: { time, today, has, give, take, itemName, te
   }
 
   /* ---------- nhà đẹp: điểm chủ yếu theo đồ bày và kiểu nhà, tim cộng ít ---------- */
-  let week = '', dirtyWeek = false;
+  let week = '', dirtyWeek = false, writing = 0;
   function score(i) {
     const l = lots()[i]; if (!l.owner || !l.lv) return 0;
     const P = V.SCORE, styles = Object.keys(V.STYLE).filter((k) => l[k]).length;
@@ -173,10 +181,11 @@ module.exports = (vil) => { // vil: { time, today, has, give, take, itemName, te
     get week() { return week; },
     set week(w) { week = w; },
     async load(st) { const d = await st.getMeta('home:week'); week = d && typeof d.wk === 'string' ? d.wk : S.vnWeek(time()); dirtyWeek = !d; },
-    async save(st) { if (!dirtyWeek) return; dirtyWeek = false; try { await st.setMeta('home:week', { wk: week }); } catch (e) { dirtyWeek = true; console.error('[!] Lỗi lưu tuần nhà đẹp:', e.message); } },
+    async save(st) { if (!dirtyWeek) return; dirtyWeek = false; writing++; try { await st.setMeta('home:week', { wk: week }); } catch (e) { dirtyWeek = true; console.error('[!] Lỗi lưu tuần nhà đẹp:', e.message); } finally { writing--; } },
+    busy: () => writing > 0,
     reset() { orders = []; week = ''; dirtyWeek = false; },
     handlers: {
-      v_station: buyStation, v_cook: cook, v_penbuy: penBuy, v_penfeed: penFeed, v_pentake: penTake,
+      v_station: buyStation, v_cook: cook, v_penbuy: penBuy, v_penfeed: penFeed, v_pentake: penTake, v_penall: penAll,
       v_quan: quanOpen, v_quanput: quanPut, v_quantake: quanTake, v_staff: quanStaff, v_quanbuy: quanBuy, v_order: deliver, v_heart: heart,
     },
   };
