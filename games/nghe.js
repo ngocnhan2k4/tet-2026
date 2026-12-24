@@ -49,7 +49,7 @@ module.exports = (vil) => { // vil: { time, today, has, give, take, itemName, te
   function penBuy(p, m) {
     const d = penOf(p, m); if (!d || p.pens[m.id]) return;
     if (!pay(p, d.price)) return toast(p, `💸 ${d.n} giá ${fmt(d.price)}`);
-    p.pens[m.id] = { at: 0 }; toast(p, `${d.i} Đã dựng ${d.n.toLowerCase()}!`, 'win');
+    p.pens[m.id] = { at: 0 }; touch(p); toast(p, `${d.i} Đã dựng ${d.n.toLowerCase()}!`, 'win');
   }
   function penFeed(p, m) {
     const d = penOf(p, m), x = d && p.pens[m.id]; if (!x || x.at) return;

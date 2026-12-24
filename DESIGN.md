@@ -478,7 +478,7 @@ Muốn biết tiền ai tăng hay giảm, đọc `games/` (từng khu) và `lib/
 | `public/index.html`, `style.css` | Khung trang và giao diện. Phần cho điện thoại nằm dưới các quy tắc `body.mobile` |
 | `lib/guard.js` | Chống gian: giới hạn tài khoản mới, câu đố chống bot, sổ chuyển tiền |
 | `games/xe.js` | Xe cộ: lái, chở bạn, tự gửi xe |
-| `test.js` | 176 ca kiểm tra, xem mục Checklist logic |
+| `test.js` | 179 ca kiểm tra, xem mục Checklist logic |
 | `start.bat`, `chay-test.bat` | Chạy server (kiểm tra `.env`, tự `npm ci` lần đầu), chạy test trên Windows |
 | `render.yaml`, `.gitattributes` | Deploy lên Render; cố định kiểu xuống dòng (code LF, `.bat` CRLF) |
 
@@ -548,12 +548,13 @@ Dữ liệu nằm ở MongoDB nên đông người không còn vấn đề ghi f
 
 ## Nhật ký, backlog và phản hồi
 
-Bản mới nhất là v7.4.0 (25/12/2026): khách mặc cả ở sạp, vá kẽ hở mua đi bán lại. Bản v7.3.0 (25/12/2026): vẽ lại hình đua con giáp và đá gà. Bản v7.2.1 (25/12/2026): khung chat không đè bảng ở cửa sổ hẹp. Bản v7.2.0 (25/12/2026): nghề ở nhà, quán, đơn hàng, nhà đẹp, logo và nút rủ bạn. Bản v7.1.0 (24/12/2026): xe đạp, đặt đồ dễ hơn. Bản v7.0.2 (24/12/2026): sửa hai lỗi giao diện. Bản v7.0.1 (24/12/2026): vá lỗ hổng trả đồ mua lầm. Bản v6.8 (24/12/2026): sửa nhà trong ngoài, đặt tên nhà. Bản v6.7.1 (24/12/2026): bảng tỉ lệ không mất lượt khi deploy. Bản v6.7 (24/12/2026): tiến lên miền Nam. Bản v6.6 (24/12/2026): kiểu nhà và nút nhảy. Bản v6.5 (24/12/2026): cô Năm hàng xén ở chợ quê. Bản v6.4.1 (24/12/2026): sửa hai lỗi người chơi góp ý. Bản v6.4 (24/12/2026): công cụ quản lý, bảng tỉ lệ, lưu chat, heo đất ngủ khi treo máy. Bản v6.3.2 (24/12/2026): bắn cá chạm là bắn ngay. Bản v6.3.1 (24/12/2026): vá an toàn. Bản v6.3 (24/12/2026): khung chat chung, máy quay hết xoay vòng. Bản v6.2 (23/12/2026): thêm sạp bắn cá ông Cường, góc nhìn theo nhân vật, giao diện mới. Bản v6.1 (23/12/2026): thêm sự kiện Noel. Bản v5.0 (22/12/2026): chợ chuyển sang 3D, bỏ hết trò bịp, cân bằng lại mọi trò cược, thêm lô tô, cây lì xì, oẳn tù tì, 4 sự kiện cả chợ. Độ mượt trên máy và điện thoại thật chưa đo; chưa có buổi chơi thật nào với bản này.
+Bản mới nhất là v7.5.0 (25/12/2026): đấu giá đồ, chuồng và quán hiện trên cảnh 3D. Bản v7.4.0 (25/12/2026): khách mặc cả ở sạp, vá kẽ hở mua đi bán lại. Bản v7.3.0 (25/12/2026): vẽ lại hình đua con giáp và đá gà. Bản v7.2.1 (25/12/2026): khung chat không đè bảng ở cửa sổ hẹp. Bản v7.2.0 (25/12/2026): nghề ở nhà, quán, đơn hàng, nhà đẹp, logo và nút rủ bạn. Bản v7.1.0 (24/12/2026): xe đạp, đặt đồ dễ hơn. Bản v7.0.2 (24/12/2026): sửa hai lỗi giao diện. Bản v7.0.1 (24/12/2026): vá lỗ hổng trả đồ mua lầm. Bản v6.8 (24/12/2026): sửa nhà trong ngoài, đặt tên nhà. Bản v6.7.1 (24/12/2026): bảng tỉ lệ không mất lượt khi deploy. Bản v6.7 (24/12/2026): tiến lên miền Nam. Bản v6.6 (24/12/2026): kiểu nhà và nút nhảy. Bản v6.5 (24/12/2026): cô Năm hàng xén ở chợ quê. Bản v6.4.1 (24/12/2026): sửa hai lỗi người chơi góp ý. Bản v6.4 (24/12/2026): công cụ quản lý, bảng tỉ lệ, lưu chat, heo đất ngủ khi treo máy. Bản v6.3.2 (24/12/2026): bắn cá chạm là bắn ngay. Bản v6.3.1 (24/12/2026): vá an toàn. Bản v6.3 (24/12/2026): khung chat chung, máy quay hết xoay vòng. Bản v6.2 (23/12/2026): thêm sạp bắn cá ông Cường, góc nhìn theo nhân vật, giao diện mới. Bản v6.1 (23/12/2026): thêm sự kiện Noel. Bản v5.0 (22/12/2026): chợ chuyển sang 3D, bỏ hết trò bịp, cân bằng lại mọi trò cược, thêm lô tô, cây lì xì, oẳn tù tì, 4 sự kiện cả chợ. Độ mượt trên máy và điện thoại thật chưa đo; chưa có buổi chơi thật nào với bản này.
 
 ### Nhật ký phiên bản
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 25/12/2026 | v7.5.0 | **Đấu giá đồ** ở Nhà làng (`games/daugia.js`): phiên 10 phút, bị vượt thì hoàn tiền, phí 10%, trả tối đa 3 lần giá trị, tài khoản mới bị giới hạn như khi mua bán. Chuồng trại và quán hiện trên cảnh 3D ở căn nhà chính. Ca test DG1, DG2, NG10. |
 | 25/12/2026 | v7.4.0 | **Khách mặc cả:** đứng ở Chợ quê trông sạp thì có khách trả giá, chọn bán hoặc giữ giá (tối đa 1,3 lần giá thương lái). Vá: cô Năm bán tối đa 60 cái mỗi thứ một ngày (trước đó mua nguyên liệu, nấu rồi bán quán/đơn lời mãi); bán nhà thì quán đóng; tài khoản mới không nhận giải nhà đẹp. Quán bán lúc vắng được báo lại khi vào chợ. Ca test NG8, NG9, MC1. |
 | 25/12/2026 | v7.3.0 | Sáu con đua và hai chú gà chọi trên bảng chơi vẽ lại bằng nét mượt (`public/con-art.js`), thay hình pixel cũ. Ca test CL2. |
 | 25/12/2026 | v7.2.1 | Cửa sổ máy tính hẹp (dưới 780px): khung chat và tin báo thu lại, không đè lên bảng bên phải. |

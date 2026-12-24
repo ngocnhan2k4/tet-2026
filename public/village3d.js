@@ -88,6 +88,22 @@ function gateway(g, gl, x, z, kind) { // cổng nhà, lối đi rộng 3 ô ở 
   else if (kind === 3) { for (const s of S2) g.box(x + s, 0, z, .16, 1.7, .16, '#fdf8ee'); for (let n = 0; n <= 14; n++) { const a = Math.PI * n / 14, px = x - Math.cos(a) * 1.55, py = 1.55 + Math.sin(a) * .6; g.sph(px, py, z, .19, n % 3 ? '#3f8a45' : '#4f9b4a', { seg: 7 }); g.sph(px, py + .06, z + .15, .1, n % 2 ? '#e0408a' : '#ff8fb1', { seg: 6 }); } for (const s of S2) for (let n = 0; n < 4; n++) g.sph(x + s, .35 + n * .35, z + .1, .12, n % 2 ? '#e0408a' : '#3f8a45', { seg: 6 }); }
   else { for (const s of S2) { g.box(x + s, 0, z, .5, .3, .5, '#8f8a80'); g.box(x + s, .3, z, .38, 1.6, .38, '#b8b2a6'); g.box(x + s, 1.9, z, .56, .12, .56, '#8f8a80'); g.sph(x + s, 2.14, z, .17, '#ffd23f'); gl.sph(x + s, 1.35, z + .36, .15, '#ff3b2a'); g.box(x + s, 1.55, z + .27, .05, .05, .24, '#5a3420'); } }
 }
+// chuồng trại sau nhà (dải đất bên trái) và quán trước nhà
+function pen(g, id, x, z) {
+  for (const [a, b] of [[-.42, -.42], [.42, -.42], [-.42, .42], [.42, .42]]) g.box(x + a, 0, z + b, .07, .42, .07, WOOD);
+  for (const s of [-.42, .42]) { g.box(x, .26, z + s, .86, .05, .04, WOOD); g.box(x + s, .26, z, .04, .05, .86, WOOD); }
+  if (id === 'vit') for (const [a, b] of [[-.15, .1], [.18, -.14]]) { g.sph(x + a, .14, z + b, .11, '#fdfdf5', { sz: 1.3 }); g.sph(x + a, .27, z + b + .11, .065, '#fdfdf5'); g.cone(x + a, .24, z + b + .19, .03, .06, '#f1a020', { rx: Math.PI / 2 }); }
+  else if (id === 'heo') { g.sph(x, .2, z - .04, .2, '#f2a9b4', { sz: 1.35 }); g.sph(x, .27, z + .24, .12, '#f2a9b4'); g.cyl(x, .25, z + .36, .05, .05, .05, '#e07f92', { rx: Math.PI / 2, seg: 8 }); }
+  else if (id === 'ca') { g.box(x, .01, z, .76, .04, .76, '#4aa8d0'); for (const [a, b] of [[-.16, -.1], [.14, .16]]) g.sph(x + a, .07, z + b, .07, '#e8772a', { sz: 1.9 }); }
+  else { g.box(x, .1, z, .4, .34, .4, '#d9a02a'); g.box(x, .44, z, .5, .07, .5, '#8e5a2a'); g.box(x, .2, z + .21, .2, .04, .02, DARK); }
+}
+function quan(g, gl, x, z) {
+  g.box(x, 0, z, 1.5, .55, .55, '#a8743a'); g.box(x, .55, z, 1.66, .08, .7, '#d9b377');
+  for (const s of [-.74, .74]) g.cyl(x + s, 0, z - .3, .04, .04, 1.45, DARK, { seg: 6 });
+  for (let k = 0; k < 6; k++) g.box(x - .7 + k * .28, 1.42, z - .02, .28, .07, .95, k % 2 ? '#fff6dc' : '#c1121f');
+  for (const a of [-.45, 0, .45]) { g.cyl(x + a, .63, z + .06, .12, .08, .1, '#fdfdf5', { seg: 10 }); g.sph(x + a, .76, z + .06, .07, '#e9a020', { seg: 8 }); }
+  gl.sph(x + .74, 1.2, z + .2, .1, '#ff5a3a', { seg: 8 });
+}
 function buildLot(i) { // phần ít đổi: viền đất, biển, nhà, đồ ngoài sân
   const q = lots[i], l = q.d, L = V.LOTS[i], g = new E.Geo(), h = new E.Geo(), gl = new E.Geo(), edge = l.o ? (L.front ? '#d9a02a' : '#c9c0b0') : '#a89878';
   for (const m of [q.base, q.house, q.glow]) dispose(m);
@@ -98,6 +114,8 @@ function buildLot(i) { // phần ít đổi: viền đất, biển, nhà, đồ 
   if (!l.o || l.sale || l.rent) { const c = !l.o ? (L.front ? '#c1121f' : '#e9a020') : l.sale ? '#2f8f4a' : '#2a7fb8'; g.cyl(L.x + 5.6, 0, L.y + 8.3, .05, .05, 1.1, DARK, { seg: 6 }); g.box(L.x + 5.6, .75, L.y + 8.33, .95, .55, .06, c); g.box(L.x + 5.6, .82, L.y + 8.37, .8, .4, .02, '#fff6dc'); g.box(L.x + 5.6, 1.0, L.y + 8.385, .5, .07, .01, c); g.box(L.x + 5.6, .88, L.y + 8.385, .34, .05, .01, c); }
   for (const d of l.d) if (d.y < V.ROOM_Y && FURN[d.id]) { g.at(d.x, 0, d.y, d.r * Math.PI / 2); FURN[d.id](g); g.pop(); }
   if (l.h) { g.box(L.x + 7.6, 0, L.y + 6.4, 1.3, .7, .9, '#a8743a'); g.box(L.x + 7.6, .7, L.y + 6.4, 1.6, .1, 1.2, '#8e2a1e'); g.box(L.x + 7.6, .05, L.y + 6.86, .5, .45, .03, '#2a1a10'); }
+  (l.pn || []).forEach((id) => { const k = Object.keys(V.PENS).indexOf(id); if (k >= 0) pen(g, id, L.x + .62, L.y + 1.25 + k * 1.05); });
+  if (l.sq) quan(g, gl, L.x + 7.5, L.y + 5.35);
   if (l.lv) house(h, gl, L.x + 3.5, L.y + 2.5, l.lv, l.rf, V.STYLE.wall[l.wl || 0].c, V.STYLE.door[l.dr || 0].c, l.fr);
   q.base = put(g, true); q.glow = put(gl, true, E.GLOW, false); q.house = h.p.length ? h.build() : null;
   if (q.house) E.fader(q.house, 0, 0, 0, 0);

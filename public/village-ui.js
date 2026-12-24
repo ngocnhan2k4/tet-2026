@@ -132,7 +132,8 @@ const Vil = (() => {
   }
   /* ---- nhà làng ---- */
   function sideNhaLang() {
-    const [c, t] = tabs('lang', [['dau', '🔨 Đấu giá'], ['ban', '🏷️ Rao bán'], ['dep', '🏅 Nhà đẹp']]); let h = '<h3>🏛️ NHÀ LÀNG</h3>' + t; const fr = V.LOTS.map((l, i) => i).filter((i) => V.LOTS[i].front);
+    const [c, t] = tabs('lang', [['dau', '🔨 Đấu giá'], ['ban', '🏷️ Rao bán'], ['dep', '🏅 Nhà đẹp'], ['do', '📦 Đấu giá đồ']]); let h = '<h3>🏛️ NHÀ LÀNG</h3>' + t; const fr = V.LOTS.map((l, i) => i).filter((i) => V.LOTS[i].front);
+    if (c === 'do') return h + auctionTab();
     if (c === 'dep') return h + beautyTab();
     if (c === 'dau') h += fr.map((i) => { const l = L[i]; return row(`<b>${V.LOTS[i].name}</b> ${l.o ? `<small>chủ: ${esc(l.on)}</small>` : `<span class="price">${sh(l.auc ? l.auc.amt : V.FRONT_MIN)}</span>`}`, l.o ? '' : U('Xem', { bidbox: i }), l.auc ? `${esc(l.auc.n)} dẫn đầu, còn ${left(l.auc.until)}` : l.o ? '' : 'Chưa ai trả giá') + (tab.bid === i && !l.o ? `<div class="vbox">${aucBox(i)}</div>` : ''); }).join('');
     else { const s = V.LOTS.map((_, i) => i).filter((i) => L[i].o && !mine(i) && (L[i].sale || (L[i].rent && !rented(L[i])))); h += s.length ? s.map((i) => { const l = L[i]; return row(`<b>${V.LOTS[i].name}</b> <span class="price">${sh(l.sale || l.rent.price)}</span>`, l.sale ? B('Mua', { t: 'v_buy', lot: i, price: l.sale }, 'green', ME.money < l.sale, l.sale) : B('Thuê', { t: 'v_rentin', lot: i, price: l.rent.price }, 'green', ME.money < l.rent.price), `${l.sale ? (l.lv ? V.HOUSES[l.lv].name : 'Đất trống') : 'Thuê vườn 24 giờ'} của ${esc(l.on)}`); }).join('') : '<p>Chưa ai rao bán hay cho thuê.</p>'; }
@@ -197,6 +198,13 @@ const Vil = (() => {
     const top = V.LOTS.map((_, i) => i).filter((i) => L[i] && L[i].o && L[i].sc).sort((a, b) => L[b].sc - L[a].sc).slice(0, 10);
     return `<p class="note12">Thứ Hai hằng tuần, 3 nhà điểm cao nhất (từ ${V.SCORE.min} điểm) được ${V.SCORE.prize.map(sh).join(', ')}. Điểm tính theo cấp nhà, số loại đồ, kiểu trang trí; tim cộng ít.</p>` +
       (top.length ? top.map((i, k) => row(`<b>${k + 1}. ${esc(L[i].nm || L[i].on)}</b> <span class="price">${L[i].sc} điểm</span>`, B('Ghé', { t: 'v_go', lot: i }), `❤️ ${(L[i].hb || []).length}`)).join('') : '<p>Chưa có nhà nào.</p>');
+  }
+  function auctionTab() {
+    const a = my().auctions || [], A = V.AUCTION, bag = Object.keys(my().bag);
+    let h = `<p class="note12">Trả giá cao nhất khi hết giờ thì được đồ. Người gửi trả phí chợ ${A.fee * 100}%. Bị vượt giá thì được hoàn tiền ngay.</p>`;
+    h += a.length ? a.map((x) => row(`<b>${nm(x.item)}</b> ×${x.n} <span class="price">${sh(x.by ? x.amt : x.min)}</span>`, x.seller === myId ? '<small>của bạn</small>' : x.by === myId ? '<small>đang dẫn đầu</small>' : B('Trả ' + sh(x.min), { t: 'v_abid', aid: x.id, amt: x.min }, 'green', ME.money < x.min), `${esc(x.sn)} gửi · ${x.by ? esc(x.bn) + ' dẫn đầu' : 'chưa ai trả'} · còn ${left(x.until)}`)).join('') : '<p>Chưa có món nào đang đấu giá.</p>';
+    if (a.some((x) => x.seller === myId)) return h + '<p class="note12">Mỗi người gửi một món một lần.</p>';
+    return h + '<h4>Gửi đồ của bạn</h4>' + (bag.length ? bag.map((id) => row(`<b>${nm(id)}</b> ×${bagN(id)}`, U('Gửi đấu giá', { ask: 'consign', id }, 'green'))).join('') : '<p>Túi trống.</p>');
   }
   // ---- ba trò khéo tay ----
   const MINI_ICON = { nho: ['🫚', '🍬', '🥥', '🔥'], to: ['🔴', '🟡', '🟢', '🔵'] };
@@ -278,6 +286,7 @@ const Vil = (() => {
     sale: (a) => { const v = value(a.lot); return { h: '🏷️ RAO BÁN', p: `Từ ${fmt(v * V.PRICE_BAND[0])} tới ${fmt(v * V.PRICE_BAND[1])}`, price: v, msg: (x) => ({ t: 'v_list', lot: a.lot, price: x }) }; },
     rent: (a) => ({ h: '🔑 CHO THUÊ VƯỜN', p: `Giá một ngày, từ ${fmt(V.RENT[0])} tới ${fmt(V.RENT[1])}`, price: 100000, msg: (x) => ({ t: 'v_rent', lot: a.lot, price: x }) }),
     giveup: (a) => ({ h: '⚠️ TRẢ ĐẤT CHO LÀNG?', p: `Mất cả đất lẫn nhà, nhận lại ${fmt(Math.floor(value(a.lot) / 2))}. Không lấy lại được!`, danger: 1, msg: () => ({ t: 'v_sell', lot: a.lot }) }),
+    consign: (a) => ({ h: `📦 ĐẤU GIÁ ${nm(a.id)}`, p: `Giá khởi điểm mỗi món từ ${fmt(it(a.id).v * V.AUCTION.start[0])} tới ${fmt(it(a.id).v * V.AUCTION.start[1])}.`, price: it(a.id).v, qty: Math.min(V.AUCTION.qty, bagN(a.id)), msg: (x, n) => ({ t: 'v_consign', id: a.id, n, price: x }) }),
     stock: (a) => ({ h: `⛱️ BÀY ${nm(a.id)}`, p: `Mỗi món từ ${fmt(it(a.id).v * V.STALL_BAND[0])} tới ${fmt(it(a.id).v * V.STALL_BAND[1])}. Thương lái mua ${fmt(it(a.id).v)}.`, price: Math.round(it(a.id).v * 1.2), qty: Math.min(V.STALL_MAX, bagN(a.id)), msg: (x, n) => ({ t: 'v_stock', id: a.id, n, price: x }) }),
   };
   function askModal() {

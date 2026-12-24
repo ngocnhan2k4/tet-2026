@@ -1096,6 +1096,25 @@ test('MC1', 'Khách mặc cả: chỉ tới khi chủ đứng ở chợ quê; b�
   at(a, 'ben'); a.haggleNext = 0; VL.slow(7e6); VL.slow(8e6); ok(!a.offer, 'không ở chợ quê');
 });
 
+test('DG1', 'Đấu giá đồ: bị vượt thì hoàn tiền, hết giờ giao đồ và trả tiền trừ phí; không ai trả thì đồ về; trần 3 lần giá trị', async () => {
+  const a = await acc('dg_gui', 'nhalang'), b = await acc('dg_b', 'nhalang'), c = await acc('dg_c', 'nhalang'); a.money = 0; b.money = c.money = 10000 * K; const t0 = setNow('2027-03-01T10:00:00'), D = VL.D, v = V.item('banh').v;
+  a.bag.banh = 5; vh.v_consign(a, { id: 'banh', n: 5, price: v * 3 }); eq(D.list.length, 0, 'khởi điểm quá cao'); vh.v_consign(a, { id: 'banh', n: 5, price: v }); eq(D.list.length, 1); ok(!a.bag.banh, 'đồ bị giữ');
+  const id = D.list[0].id; vh.v_abid(a, { aid: id, amt: v * 5 }); eq(D.list[0].by, null, 'tự trả'); vh.v_abid(b, { aid: id, amt: v * 16 }); eq(b.money, 10000 * K, 'quá trần');
+  vh.v_abid(b, { aid: id, amt: v * 5 }); eq(b.money, 10000 * K - v * 5); vh.v_abid(c, { aid: id, amt: v * 5 }); eq(c.money, 10000 * K, 'phải hơn 10%');
+  setNow(t0 + V.AUCTION.ms - 1000); vh.v_abid(c, { aid: id, amt: v * 6 }); eq(b.money, 10000 * K, 'hoàn tiền'); setNow(t0 + V.AUCTION.ms + 1000); D.settle(); eq(D.list.length, 1, 'được kéo dài');
+  setNow(t0 + V.AUCTION.ms + V.AUCTION.extra); D.settle(); eq(D.list.length, 0); eq(c.bag.banh, 5); eq(a.money, Math.round(v * 6 * 0.9));
+  a.bag.rau = 2; vh.v_consign(a, { id: 'rau', n: 2, price: V.item('rau').v }); setNow(t0 + 3 * V.AUCTION.ms); D.settle(); eq(a.bag.rau, 2, 'ế thì về túi');
+});
+test('DG2', 'Đấu giá đồ: tài khoản mới không bán rẻ quá hạn mức; phiên được lưu và nạp lại', async () => {
+  const a = await acc('dg_moi', 'nhalang'), b = await acc('dg_mua', 'nhalang'); b.money = 100000 * K; setNow('2027-03-01T10:00:00'); a.born = G.core.time(); const D = VL.D;
+  a.bag.mai = 99; vh.v_consign(a, { id: 'mai', n: 99, price: V.item('mai').v / 2 }); vh.v_abid(b, { aid: D.list[0].id, amt: D.list[0].start }); eq(D.list[0].by, null, 'bán rẻ quá hạn mức');
+  const st = new MemoryStore(); await D.save(st); const saved = await st.getMeta('daugia'); D.reset(); await D.load(st); eq(D.list.length, 1); eq(D.list[0].n, 99); eq(saved.list[0].item, 'mai');
+});
+test('NG10', 'Chuồng và quán hiện ở căn nhà chính của chủ (cho cảnh 3D)', async () => {
+  const a = await nhaCo('canh_3d', 2); setNow('2027-03-01T10:00:00'); vh.v_penbuy(a, { id: 'heo' }); vh.v_quan(a);
+  eq(VL.lotPub(LO).pn.join(), 'heo'); eq(VL.lotPub(LO).sq, 1); VL.lots[LO].lv = 0; eq(VL.lotPub(LO).pn.length, 0, 'không còn nhà');
+});
+
 // ---------- chạy & kết quả ----------
 (async () => {
   const [part, of] = (process.argv[2] || '0/1').split('/').map(Number); // node test.js 0/4 … 3/4: chia ra chạy song song cho nhanh
