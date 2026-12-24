@@ -961,7 +961,7 @@ function moneyGuide() {
     li('🧧 Điểm danh và nhiệm vụ', 'Mỗi ngày ở tab Hôm nay.') + li('🎣 Câu cá, 🪓 kiếm củi', 'Ra Bến sông, Rừng tre rồi bán cho thương lái ở Chợ quê.') +
     '<h4>Có vốn thì làm ăn</h4>' + li('🌱 Trồng trọt', `Mua đất ${sh(V.LAND)}. Rau cải bán ${sh(lo('rau'))}, chậu mai ${sh(lo('mai'))}.`) + li('🐖 Chuồng trại', `Xây nhà rồi dựng ${pens}.`) +
     li('🍳 Bếp và thủ công', `Nấu ở Xưởng nghề hoặc sắm bếp ở nhà, làm khéo được thêm ${V.SKILL_BONUS * 100}%.`) + li('🍜 Quán trước nhà', `Mở ${sh(V.QUAN.price)}, bán giá cao hơn thương lái ${Math.round((V.QUAN.markup - 1) * 100)}%.`) +
-    li('📋 Đơn đặt hàng', `Ở Chợ quê, trả cao hơn thương lái ${Math.round((V.ORDER.markup - 1) * 100)}%, mỗi giờ ${V.ORDER.perHour} đơn.`) + li('⛱️ Sạp và 📦 đấu giá', 'Tự đặt giá bán cho bà con; đứng trông sạp thì có khách mặc cả.') + li('🏅 Nhà đẹp', `Top 3 mỗi tuần được ${V.SCORE.prize.map(sh).join(', ')}.`) +
+    li('📋 Đơn đặt hàng', `Ở Chợ quê, trả cao hơn thương lái ${Math.round((V.ORDER.markup - 1) * 100)}%, mỗi giờ ${V.ORDER.perHour} đơn.`) + li('🎋 Mâm cỗ làng', `Mỗi ngày cả chợ góp một món ở Chợ quê, tab Đơn. Đủ mâm thì người góp được thêm ${sh(V.FEAST.bonus)}.`) + li('⛱️ Sạp và 📦 đấu giá', 'Tự đặt giá bán cho bà con; đứng trông sạp thì có khách mặc cả.') + li('🏅 Nhà đẹp', `Top 3 mỗi tuần được ${V.SCORE.prize.map(sh).join(', ')}.`) +
     `<h4>Để không ai làm giàu quá nhanh</h4><p class="sub3">Một món bán cho thương lái quá ${V.SELL_FULL} cái trong ngày thì rẻ dần, thấp nhất còn ${V.SELL_FLOOR * 100}%. Quán, đơn hàng và thưởng khéo tay quá ${sh(V.EXTRA_CAP)} một ngày chỉ còn ${V.EXTRA_OVER * 100}%. Cô Năm bán mỗi thứ tối đa ${V.HX_DAY} cái một ngày.</p>`;
 }
 function renderQuestModal() {

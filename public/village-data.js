@@ -101,6 +101,7 @@
   V.AUCTION = { ms: 10 * MIN, extra: MIN, step: 0.1, fee: 0.1, max: 12, qty: 99, start: [0.5, 2], top: 3 }; // đấu giá đồ: trả tối đa 3 lần giá trị
   V.ORDER = { count: 6, ms: 15 * MIN, perHour: 3, markup: 1.4, pool: ['banh', 'nem', 'ca_kho', 'long_den', 'cau_doi', 'non_la', 'trung', 'trung_vit', 'thit', 'ca_tra', 'mat', 'dua'] };
   V.EXTRA_CAP = 5000 * K; V.EXTRA_OVER = 0.2; // quán + đơn hàng + thưởng khéo tay: quá 5 triệu một ngày chỉ còn 20%
+  V.FEAST = { pool: ['banh', 'nem', 'ca_kho', 'mut', 'trung', 'thit', 'ca_tra'], goal: 40, mine: 15, markup: 1.2, need: 5, bonus: 200 * K }; // mâm cỗ làng: cả chợ góp một món mỗi ngày
   V.SCORE = { level: 30, kind: 10, item: 1, style: 8, heart: 2, heartMax: 30, perDay: 5, min: 60, prize: [2000 * K, 1000 * K, 500 * K] };
   V.HX_MAX = 20; V.HX_DAY = 60; /* mỗi người mỗi ngày mua của cô tối đa 60 cái mỗi thứ, để không ai mua đi bán lại kiếm lời mãi */ V.HX_DEAL = 1.5; // mỗi lần mua tối đa 20 cái; hàng hời: mỗi ngày một món bày nhà, xưởng bán gấp 2 thì cô bán gấp 1,5, mỗi người một cái
   V.hxPrice = (id) => Math.ceil(V.item(id).v * V.HX[id] / 1000) * 1000;

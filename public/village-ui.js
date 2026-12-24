@@ -191,9 +191,14 @@ const Vil = (() => {
     if (!mine(i) && l.qg && Object.keys(l.qg).length) h += '<h4>🍜 Quán nhà này</h4>' + Object.entries(l.qg).map(([id, n]) => { const p = Math.round(it(id).v * V.QUAN.markup); return row(`<b>${nm(id)}</b> ×${n} <span class="price">${sh(p)}</span>`, B('Mua 1', { t: 'v_quanbuy', who: l.o, id }, 'green', ME.money < p)); }).join('');
     return h;
   }
+  function feastBox() {
+    const f = my().feast, F = V.FEAST; if (!f) return '';
+    const n = Math.min(bagN(f.item), F.mine - f.mine, F.goal - f.got), pay = Math.round(it(f.item).v * F.markup);
+    return `<div class="vbox">🎋 <b>Mâm cỗ làng hôm nay: ${nm(f.item)}</b> — đã có ${f.got}/${F.goal}<br><small>Mỗi món được ${sh(pay)}. Đủ mâm thì ai góp từ ${F.need} món được lì xì ${sh(F.bonus)}. Bạn đã góp ${f.mine}/${F.mine}.</small>${f.done ? '<p class="okmsg">Hôm nay đủ mâm rồi!</p>' : n > 0 ? `<div class="vbtns">${B(`Góp ${n} món`, { t: 'v_feast', n }, 'green')}</div>` : ''}</div>`;
+  }
   function orderTab() {
     const o = my().orders || [];
-    return `<p class="note12">Ai giao trước được trước, mỗi người tối đa ${V.ORDER.perHour} đơn một giờ.</p>` + o.map((x) => row(`<b>${nm(x.item)}</b> ×${x.n} <span class="price">${sh(x.pay)}</span>`, B('Giao', { t: 'v_order', oid: x.id }, 'green', bagN(x.item) < x.n), `${esc(x.who)} đặt · có ${bagN(x.item)}/${x.n} · còn ${left(x.until)}`)).join('') + extraNote();
+    return feastBox() + `<p class="note12">Ai giao trước được trước, mỗi người tối đa ${V.ORDER.perHour} đơn một giờ.</p>` + o.map((x) => row(`<b>${nm(x.item)}</b> ×${x.n} <span class="price">${sh(x.pay)}</span>`, B('Giao', { t: 'v_order', oid: x.id }, 'green', bagN(x.item) < x.n), `${esc(x.who)} đặt · có ${bagN(x.item)}/${x.n} · còn ${left(x.until)}`)).join('') + extraNote();
   }
   function beautyTab() {
     const top = V.LOTS.map((_, i) => i).filter((i) => L[i] && L[i].o && L[i].sc).sort((a, b) => L[b].sc - L[a].sc).slice(0, 10);

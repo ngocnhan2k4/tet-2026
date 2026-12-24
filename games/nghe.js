@@ -141,12 +141,37 @@ module.exports = (vil) => { // vil: { time, today, has, give, take, itemName, te
     if (!core.playing()) return; refill();
     const k = orders.findIndex((o) => o.id === m.oid); if (k < 0) return toast(p, 'Đơn này có người giao mất rồi');
     if (!inZone(p, 'choque')) return toast(p, 'Ra Chợ quê mới giao đơn được');
-    p.delivered = (p.delivered || []).filter((x) => time() - x < 3600e3);
-    if (p.delivered.length >= V.ORDER.perHour) return toast(p, `Mỗi giờ giao tối đa ${V.ORDER.perHour} đơn, nhường bà con với`);
+    const d = today(p); d.dl = (d.dl || []).filter((x) => time() - x < 3600e3); // ghi theo người, máy chủ khởi động lại vẫn nhớ
+    if (d.dl.length >= V.ORDER.perHour) return toast(p, `Mỗi giờ giao tối đa ${V.ORDER.perHour} đơn, nhường bà con với`);
     if (guard.blocked(p)) return;
     const o = orders[k]; if (!take(p, o.item, o.n)) return toast(p, `Cần đủ ${itemName(o.item, o.n)}`);
-    orders.splice(k, 1); p.delivered.push(time()); const paid = earn(p, o.pay); refill();
+    orders.splice(k, 1); d.dl.push(time()); const paid = earn(p, o.pay); refill();
     toast(p, `📋 Giao đơn cho ${o.who}: +${fmt(paid)}`, 'win'); guard.busyWork(p);
+  }
+
+  /* ---------- mâm cỗ làng: mỗi ngày một món, cả chợ cùng góp; đủ số thì ai góp từ V.FEAST.need món được lì xì ---------- */
+  let feast = { day: '', got: 0, by: {}, done: false }, dirtyFeast = false;
+  function feastNow() {
+    const day = S.vnDay(time()); if (feast.day !== day) { feast = { day, got: 0, by: {}, done: false }; dirtyFeast = true; }
+    const F = V.FEAST, k = Math.floor(Date.parse(day) / 864e5); return F.pool[(Number.isFinite(k) ? k : 0) % F.pool.length];
+  }
+  const feastPub = (p) => { const item = feastNow(); return { item, got: feast.got, done: feast.done, mine: feast.by[p.token] || 0, n: Object.keys(feast.by).length }; };
+  function feastGive(p, m) {
+    if (!core.playing()) return; const F = V.FEAST, item = feastNow();
+    if (!inZone(p, 'choque')) return toast(p, 'Ra Chợ quê mới góp mâm cỗ được');
+    if (feast.done) return toast(p, 'Mâm cỗ hôm nay đủ rồi, mai góp tiếp nhé');
+    const mine = feast.by[p.token] || 0, n = Math.min(Number.isInteger(m.n) && m.n > 0 ? m.n : 0, F.mine - mine, F.goal - feast.got);
+    if (mine >= F.mine) return toast(p, `Mỗi người góp tối đa ${F.mine} món một ngày, nhường bà con với`);
+    if (!n) return;
+    if (guard.blocked(p)) return;
+    if (!take(p, item, n)) return toast(p, `Cần đủ ${itemName(item, n)}`);
+    feast.by[p.token] = mine + n; feast.got += n; dirtyFeast = true;
+    const paid = earn(p, Math.round(V.item(item).v * F.markup) * n); guard.busyWork(p);
+    toast(p, `🎋 Góp ${itemName(item, n)} vào mâm cỗ: +${fmt(paid)}`, 'win');
+    if (feast.got < F.goal) return;
+    feast.done = true;
+    for (const [tk, c] of Object.entries(feast.by)) { const q = players.get(tk); if (!q || c < F.need || guard.young(q)) continue; q.money += F.bonus; tell(q, `🎋 Mâm cỗ làng đã đủ! Lì xì cho người góp: +${fmt(F.bonus)}`, 'big'); }
+    toastAll(`🎋 Mâm cỗ làng hôm nay đã đủ ${itemName(item, F.goal)}. Cảm ơn bà con!`, 'big');
   }
 
   /* ---------- nhà đẹp: điểm chủ yếu theo đồ bày và kiểu nhà, tim cộng ít ---------- */
@@ -180,13 +205,16 @@ module.exports = (vil) => { // vil: { time, today, has, give, take, itemName, te
     get orders() { return orders; },
     get week() { return week; },
     set week(w) { week = w; },
-    async load(st) { const d = await st.getMeta('home:week'); week = d && typeof d.wk === 'string' ? d.wk : S.vnWeek(time()); dirtyWeek = !d; },
-    async save(st) { if (!dirtyWeek) return; dirtyWeek = false; writing++; try { await st.setMeta('home:week', { wk: week }); } catch (e) { dirtyWeek = true; console.error('[!] Lỗi lưu tuần nhà đẹp:', e.message); } finally { writing--; } },
+    async load(st) { const d = await st.getMeta('home:week'); const f = await st.getMeta('home:feast'); if (!dirtyFeast && f && typeof f.day === 'string') feast = { day: f.day, got: Math.max(0, f.got | 0), by: Object.fromEntries(Object.entries(f.by || {}).filter(([k]) => players.has(k)).map(([k, n]) => [k, Math.max(0, n | 0)])), done: !!f.done }; week = d && typeof d.wk === 'string' ? d.wk : S.vnWeek(time()); dirtyWeek = !d; },
+    async save(st) {
+      if (dirtyFeast) { dirtyFeast = false; writing++; st.setMeta('home:feast', JSON.parse(JSON.stringify(feast))).catch((e) => { dirtyFeast = true; console.error('[!] Lỗi lưu mâm cỗ:', e.message); }).finally(() => { writing--; }); }
+      if (!dirtyWeek) return; dirtyWeek = false; writing++; try { await st.setMeta('home:week', { wk: week }); } catch (e) { dirtyWeek = true; console.error('[!] Lỗi lưu tuần nhà đẹp:', e.message); } finally { writing--; } },
     busy: () => writing > 0,
-    reset() { orders = []; week = ''; dirtyWeek = false; },
+    reset() { orders = []; week = ''; dirtyWeek = false; feast = { day: '', got: 0, by: {}, done: false }; dirtyFeast = false; },
+    feast: feastPub,
     handlers: {
       v_station: buyStation, v_cook: cook, v_penbuy: penBuy, v_penfeed: penFeed, v_pentake: penTake, v_penall: penAll,
-      v_quan: quanOpen, v_quanput: quanPut, v_quantake: quanTake, v_staff: quanStaff, v_quanbuy: quanBuy, v_order: deliver, v_heart: heart,
+      v_quan: quanOpen, v_quanput: quanPut, v_quantake: quanTake, v_staff: quanStaff, v_quanbuy: quanBuy, v_order: deliver, v_heart: heart, v_feast: feastGive,
     },
   };
 };

@@ -1053,7 +1053,7 @@ test('NG4', 'Quán: có chủ ở nhà hoặc phụ quán mới bán; chủ đ�
 test('NG5', 'Đơn hàng: ai giao trước được trước, tối đa 3 đơn mỗi giờ; quá mức tiền ngày chỉ còn 20%', async () => {
   const a = await acc('giao_a', 'choque'), b = await acc('giao_b', 'choque'); a.money = b.money = 0; setNow('2027-03-01T10:00:00'); NG.refill(); eq(NG.orders.length, V.ORDER.count);
   const o = NG.orders[0]; a.bag[o.item] = b.bag[o.item] = o.n; vh.v_order(a, { oid: o.id }); eq(a.money, o.pay); vh.v_order(b, { oid: o.id }); eq(b.money, 0, 'đơn đã có người giao'); eq(NG.orders.length, V.ORDER.count, 'có đơn mới');
-  for (let i = 0; i < 5; i++) { const x = NG.orders[0]; a.bag[x.item] = x.n; vh.v_order(a, { oid: x.id }); } eq(a.delivered.length, V.ORDER.perHour);
+  for (let i = 0; i < 5; i++) { const x = NG.orders[0]; a.bag[x.item] = x.n; vh.v_order(a, { oid: x.id }); } eq(a.vday.dl.length, V.ORDER.perHour);
   b.money = 0; b.vday = { day: '2027-03-01', extra: V.EXTRA_CAP - 100 * K }; eq(NG.earn(b, 200 * K), 120 * K);
   for (const id of V.ORDER.pool) ok(!V.HX[id] || V.hxPrice(id) > V.item(id).v * V.ORDER.markup * 0.99, 'mua cô Năm rồi giao đơn: ' + id);
 });
@@ -1133,6 +1133,20 @@ test('DG3', 'Đấu giá: rút món khi chưa ai trả; tài khoản mới khôn
 test('NG12', 'Thu và chăm hết: thu chuồng tới giờ rồi cho ăn lại chuồng đủ đồ', async () => {
   const a = await nhaCo('thu_het'); setNow('2027-03-01T10:00:00'); a.pens = { ong: { at: 1 }, vit: { at: 1 } }; vh.v_penall(a, {});
   eq(a.bag.mat, V.PENS.ong.out.mat); ok(a.bag.trung_vit > 0); ok(a.pens.ong.at > G.core.time(), 'ong chăm lại'); eq(a.pens.vit.at > 0, Object.keys(V.PENS.vit.feed).length === 0, 'vịt thiếu thức ăn thì chờ');
+});
+
+test('NG13', 'Mâm cỗ làng: góp được trả tiền, có trần mỗi người, đủ mâm thì người góp nhiều được lì xì một lần', async () => {
+  setNow('2027-03-01T10:00:00'); const F = V.FEAST, ps = [];
+  for (let k = 0; k < 3; k++) { const p = await acc('co_' + k, 'choque'); p.money = 0; ps.push(p); }
+  const item = NG.feast(ps[0]).item; for (const p of ps) p.bag[item] = 30;
+  vh.v_feast(ps[0], { n: 30 }); eq(NG.feast(ps[0]).mine, F.mine, 'trần mỗi người'); eq(ps[0].money, Math.round(V.item(item).v * F.markup) * F.mine); vh.v_feast(ps[0], { n: 1 }); eq(ps[0].bag[item], 30 - F.mine);
+  vh.v_feast(ps[1], { n: 15 }); const before = ps[0].money; vh.v_feast(ps[2], { n: 15 }); eq(NG.feast(ps[2]).got, F.goal); eq(ps[2].bag[item], 30 - (F.goal - 30), 'chỉ lấy đủ phần còn thiếu'); eq(ps[0].money, before + F.bonus); ok(NG.feast(ps[0]).done);
+  vh.v_feast(ps[1], { n: 1 }); eq(ps[1].bag[item], 15, 'đủ rồi thì thôi'); setNow('2027-03-02T10:00:00'); eq(NG.feast(ps[0]).got, 0, 'ngày mới');
+});
+test('NG14', 'Giới hạn giao đơn mỗi giờ còn nguyên sau khi lưu và nạp lại người chơi', async () => {
+  const a = await acc('don_luu', 'choque'); setNow('2027-03-01T10:00:00'); a.vday = { day: S.vnDay(G.core.time()), dl: [G.core.time(), G.core.time(), G.core.time()] };
+  NG.refill(); const o = NG.orders[0]; a.bag[o.item] = o.n; const m = a.money; vh.v_order(a, { oid: o.id }); eq(a.money, m, 'đủ 3 đơn trong giờ');
+  eq(VL.cleanPlayer(JSON.parse(JSON.stringify({ village: VL.snap(a) }))).vday.dl.length, 3);
 });
 
 // ---------- chạy & kết quả ----------
