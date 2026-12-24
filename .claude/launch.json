@@ -1,0 +1,7 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "chotet", "runtimeExecutable": "node", "runtimeArgs": ["server.js"], "port": 3979 },
+    { "name": "chotet-dev", "runtimeExecutable": "node", "runtimeArgs": ["C:/Users/Dell/AppData/Local/Temp/claude/s/796938225577/scratchpad/dev.js"], "port": 3979 }
+  ]
+}

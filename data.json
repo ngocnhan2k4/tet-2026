@@ -1,0 +1,85 @@
+{
+ "version": 3,
+ "savedAt": "2026-12-18T10:09:40.723Z",
+ "players": [
+  {
+   "token": "461a3a87728cd328a7979a18",
+   "id": "4302f5c2",
+   "name": "Thảo Ngọt",
+   "look": {
+    "skin": 0,
+    "hair": 0,
+    "shirt": 2,
+    "pants": 0
+   },
+   "owned": [],
+   "equip": {
+    "hat": null,
+    "shirt": null,
+    "acc": null
+   },
+   "money": 1000000,
+   "lastSeen": 1797588245110
+  },
+  {
+   "token": "75d46e358a023a48c8bf1f27",
+   "id": "f7cd3758",
+   "name": "Nhân Bịp",
+   "look": {
+    "skin": 0,
+    "hair": 3,
+    "shirt": 1,
+    "pants": 0
+   },
+   "owned": [],
+   "equip": {
+    "hat": null,
+    "shirt": null,
+    "acc": null
+   },
+   "money": 1000000,
+   "lastSeen": 1797587998712
+  },
+  {
+   "token": "201a03b993a26b9554e8a206",
+   "id": "c84079bb",
+   "name": "Mẫn Nhi",
+   "look": {
+    "skin": 2,
+    "hair": 4,
+    "shirt": 4,
+    "pants": 1
+   },
+   "owned": [
+    "vest",
+    "heo_dat"
+   ],
+   "equip": {
+    "hat": null,
+    "shirt": "vest",
+    "acc": "heo_dat"
+   },
+   "money": 846000,
+   "lastSeen": 1797588523567
+  },
+  {
+   "token": "e6bef035038a9b2a328bab95",
+   "id": "8aeed621",
+   "name": "Nhân bịp",
+   "look": {
+    "skin": 0,
+    "hair": 3,
+    "shirt": 0,
+    "pants": 0
+   },
+   "owned": [],
+   "equip": {
+    "hat": null,
+    "shirt": null,
+    "acc": null
+   },
+   "money": 1000000,
+   "lastSeen": 1797588085317
+  }
+ ]
+}
