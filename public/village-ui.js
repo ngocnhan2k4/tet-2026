@@ -85,8 +85,9 @@ const Vil = (() => {
       return `<div class="${on === v ? 'vtry' : ''}">` + row(`${c ? `<i class="vchip" style="background:${c}"></i>` : ''}<b>${s.n}</b> <span class="price">${s.p ? sh(s.p) : 'miễn phí'}</span>`, v === cur ? '<small>Đang dùng</small>' : (on === v ? U('Thôi', { pvend: 1 }) : U('👀 Xem', { pv: [i, k, v] })) + B('Đổi', { t: 'v_style', lot: i, k, v }, 'green', ME.money < s.p)) + '</div>'; }).join('');
   }
   function styleTab(i) {
-    const l = L[i], list = l.lv ? [['wall', 'Tường'], ['door', 'Cửa'], ['front', 'Hiên'], ['gate', 'Cổng'], ['fence', 'Rào']] : [['gate', 'Cổng'], ['fence', 'Rào']]; if (l.lv > 1) list.splice(1, 0, ['mai', 'Mái']);
+    const l = L[i], list = l.lv ? [['wall', 'Tường'], ['door', 'Cửa'], ['front', 'Hiên'], ['gate', 'Cổng'], ['fence', 'Rào']] : [['gate', 'Cổng'], ['fence', 'Rào']]; if (l.lv) list.splice(1, 0, ['mai', 'Mái']);
     const [c, t] = tabs('kieu', list); let h = row(`🪧 <b>${l.nm ? esc(l.nm) : 'Chưa đặt tên nhà'}</b>`, U('Đặt tên', { ask: 'name', lot: i }, 'green')) + t;
+    if (c === 'mai' && l.lv < 2) return h + '<p class="note12">🌾 Nhà lá lợp tranh nên không sơn mái được. Nâng lên nhà ngói là chọn được 6 màu.</p>';
     if (c === 'mai') return h + `<h4>Màu mái <small>miễn phí</small></h4><div class="vbtns">${V.ROOFS.map((x, k) => `<button class="vsw ${l.rf === k ? 'on' : ''}" style="background:${x}" data-msg='${js({ t: 'v_roof', lot: i, c: k })}' aria-label="Màu mái ${k + 1}"></button>`).join('')}</div>`;
     h += styleRows(i, c, { wall: '🏠 Sơn tường ngoài', door: '🚪 Màu cửa', front: '🏮 Trang trí hiên nhà', gate: '⛩️ Cổng', fence: '🪵 Hàng rào' }[c]) + PAY1;
     return h + (l.lv ? '<p class="note12">🛋️ Vào trong nhà để đổi tường và sàn bên trong.</p>' : '<p class="note12">Xây nhà rồi thì sơn được tường, cửa, mái và sửa bên trong.</p>');
@@ -94,7 +95,7 @@ const Vil = (() => {
   function decorBox(out) { // đồ trong túi bày được ở chỗ đang đứng
     const have = Object.keys(V.FURN).filter((id) => bagN(id) && !!V.FURN[id].out === !!out);
     return `<h4>${out ? '🌿 Bày trí sân' : '🛋️ Đồ trong túi'}</h4>` + (have.length ? `<div class="vgrid">${have.map((id) => `<button class="vi" data-msg='${js({ t: 'v_place', id })}'><b>${it(id).i}</b><small>${it(id).n} ×${bagN(id)}</small></button>`).join('')}</div>` : `<p class="note12">Chưa có đồ ${out ? 'ngoài sân' : 'trong nhà'}. Đóng hoặc mua ở Xưởng nghề.</p>`) +
-      `<div class="vbtns">${B('🔄 Xoay món gần nhất', { t: 'v_turn' })}${B('📦 Cất món gần nhất', { t: 'v_pick' })}</div><p class="note12">Bấm vào món đồ để đặt ngay trước mặt bạn.</p>`;
+      `<div class="vbtns">${B('🔄 Xoay món gần nhất', { t: 'v_turn' })}${B('📦 Cất món gần nhất', { t: 'v_pick' })}</div><p class="note12">Bấm vào món đồ để đặt trước mặt bạn, vướng thì tự nhích sang chỗ trống bên cạnh.</p>`;
   }
   function landTab(i) {
     const l = L[i], v = value(i); if (rented(l)) return `<p>🔑 Đang cho ${esc(l.rent.tn)} thuê vườn, còn ${left(l.rent.until)}. Hết hạn mới bán hay đổi giá được.</p>`;

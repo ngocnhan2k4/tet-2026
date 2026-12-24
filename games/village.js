@@ -230,14 +230,24 @@ function placeSpot(p, i) { // món đồ đặt ngay trước mặt, quay mặt 
   if (p.inside === i) { const r = V.room(i, l.lv); return { x: clamp(x, r.x + 0.7, r.x + r.w - 0.7), y: clamp(y, r.y + 0.6, r.y + r.h - 1.2) }; }
   const o = V.LOTS[i]; return { x: clamp(x, o.x + 0.8, o.x + 5.5), y: clamp(y, o.y + 5, o.y + 8.2) };
 }
+// Chỗ trước mặt vướng món khác thì nhích dần sang chỗ trống gần nhất (vẫn trong phòng / trong sân)
+function freeNear(p, i, id) {
+  const want = placeSpot(p, i), l = L[i], inn = p.inside === i, r = inn ? V.room(i, l.lv) : null, o = V.LOTS[i];
+  const [x0, x1, y0, y1] = inn ? [r.x + 0.7, r.x + r.w - 0.7, r.y + 0.6, r.y + r.h - 1.2] : [o.x + 0.8, o.x + 5.5, o.y + 5, o.y + 8.2];
+  const free = (a) => !l.decor.some((d) => (d.id === 'tham') === (id === 'tham') && Math.hypot(d.x - a.x, d.y - a.y) < 0.45);
+  const around = [];
+  for (let dx = -2; dx <= 2; dx++) for (let dy = -2; dy <= 2; dy++) around.push({ x: clamp(want.x + dx / 2, x0, x1), y: clamp(want.y + dy / 2, y0, y1) });
+  around.sort((a, b) => Math.hypot(a.x - want.x, a.y - want.y) - Math.hypot(b.x - want.x, b.y - want.y));
+  return around.find(free) || null;
+}
 const homeOf = (p) => (p.inside !== null && p.inside !== undefined ? p.inside : V.lotAt(p.x, p.y));
 function place(p, m) {
   const i = homeOf(p), f = Object.prototype.hasOwnProperty.call(V.FURN, m.id) ? V.FURN[m.id] : null; if (i < 0 || !f || L[i].owner !== p.token || !L[i].lv) return; const l = L[i], inn = p.inside === i;
   if (!!f.out === inn) return toast(p, f.out ? 'Món này bày ngoài sân' : 'Món này bày trong nhà');
   const max = inn ? V.HOUSES[l.lv].decor : V.YARD_DECOR, now = l.decor.filter((d) => inRoom(d) === inn).length;
   if (now >= max) return toast(p, `Chỗ này bày tối đa ${max} món`);
-  const at = placeSpot(p, i);
-  if (l.decor.some((d) => (d.id === 'tham') === (m.id === 'tham') && Math.hypot(d.x - at.x, d.y - at.y) < 0.45)) return toast(p, 'Chỗ này vướng món khác rồi');
+  const at = freeNear(p, i, m.id);
+  if (!at) return toast(p, 'Quanh đây kín đồ rồi, qua góc khác nhé');
   if (!take(p, m.id)) return toast(p, 'Trong túi không có món này');
   l.decor.push({ id: m.id, x: at.x, y: at.y, r: { up: 0, left: 1, down: 2, right: 3 }[p.dir] || 0 }); mark(i);
 }

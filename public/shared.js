@@ -74,6 +74,7 @@
       kinh_ram: { name: 'Kính râm', slot: 'acc', price: 220000, perk: 'Nhặt lì xì rơi được thêm 20%' },
       heo_dat: { name: 'Heo đất', slot: 'acc', price: 400000, perk: '+3k mỗi 10 giây khi đang chơi (tối đa 1tr mỗi ngày, treo máy 5 phút là heo ngủ)' },
       // xe: chỉ để đi nhanh và chở bạn, không thêm tiền
+      xe_dap: { name: 'Xe đạp', slot: 'xe', price: 1000 * K, perk: 'Đi nhanh hơn chút, chở thêm 1 người' },
       xe_may: { name: 'Xe máy', slot: 'xe', price: 5000 * K, perk: 'Đi nhanh hơn, chở thêm 1 người' },
       xe_hoi: { name: 'Xe hơi mui trần xanh rêu', slot: 'xe', price: 15000 * K, perk: 'Đi nhanh nhất, 4 chỗ ngồi' },
       // đồ hiếm
@@ -103,7 +104,7 @@
       chu_phat: { name: 'Chữ Phát', slot: 'chu', price: 168000, perk: '', glyph: 'Phát' },
     },
     SLOTS: ['hat', 'shirt', 'acc', 'chu', 'xe'],
-    XE: { xe_may: { v: 1.4, seats: 2 }, xe_hoi: { v: 1.7, seats: 4 } }, XE_REACH: 60, // v: nhanh gấp mấy lần đi bộ
+    XE: { xe_dap: { v: 1.2, seats: 2 }, xe_may: { v: 1.4, seats: 2 }, xe_hoi: { v: 1.7, seats: 4 } }, XE_REACH: 60, // v: nhanh gấp mấy lần đi bộ
     REFUND: 3 * 60000, // mua lầm (đồ thường) trả lại trong 3 phút thì nhận đủ tiền
     RARE_PER_DAY: 3, // số món hiếm bày bán mỗi ngày
     RARE_STOCK: 3, // mỗi món hiếm chỉ có 3 cái cho cả server mỗi đợt

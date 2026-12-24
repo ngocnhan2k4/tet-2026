@@ -467,12 +467,16 @@ function throwCracker(from, to, onHit, snow) { flying.push({ from: from.clone(),
 /* ================= VẼ MỖI KHUNG HÌNH ================= */
 const DAY = new THREE.Color('#a9dcf2'), DUSK = new THREE.Color('#f2a27a'), NIGHT = new THREE.Color('#141a3e'), TMP = new THREE.Color(), V = new THREE.Vector3();
 // ---- xe ---- mũi xe hướng +Z
-const SEATS = { xe_may: [[0, .2, .02], [0, .24, -.42]], xe_hoi: [[-.31, .06, .1], [.31, .06, .1], [-.31, .1, -.62], [.31, .1, -.62]] };
+const SEATS = { xe_dap: [[0, .22, -.08], [0, .26, -.48]], xe_may: [[0, .2, .02], [0, .24, -.42]], xe_hoi: [[-.31, .06, .1], [.31, .06, .1], [-.31, .1, -.62], [.31, .1, -.62]] };
 function makeXe(id) {
   const g = new Geo(), wheel = (x, z, r, w) => { g.cyl(x, r - w / 2, z, r, r, w, '#1c1c1f', { rz: Math.PI / 2, seg: 18 }); g.cyl(x, r - w / 2 - .01, z, r * .55, r * .55, w + .02, '#d5dade', { rz: Math.PI / 2, seg: 12 }); };
   if (id === 'xe_may') {
     const c = '#c1121f'; wheel(0, .62, .24, .11); wheel(0, -.62, .24, .11); g.box(0, .28, -.1, .22, .16, .8, c); g.box(0, .44, -.22, .26, .1, .8, '#26211f'); g.box(0, .3, .42, .3, .42, .08, c, { rx: -.25 });
     g.bar(0, .3, .62, 0, .92, .42, .035, '#d5dade'); g.bar(-.28, .92, .4, .28, .92, .4, .025, '#26211f'); g.sph(0, .82, .5, .09, '#fff3c4', { seg: 10 }); g.box(0, .5, -.68, .16, .07, .06, '#ff5a4a');
+  } else if (id === 'xe_dap') {
+    const c = '#1f7a8c'; for (const z of [.5, -.5]) { g.tor(0, .25, z, .23, .025, '#1c1c1f', { ry: Math.PI / 2 }); g.cyl(0, .23, z, .04, .04, .08, '#d5dade', { rz: Math.PI / 2, seg: 8 }); }
+    g.bar(0, .25, -.5, 0, .5, -.18, .025, c); g.bar(0, .25, -.5, 0, .25, -.02, .025, c); g.bar(0, .25, -.02, 0, .52, -.18, .025, c); g.bar(0, .25, -.02, 0, .6, .36, .025, c); g.bar(0, .5, -.18, 0, .6, .36, .025, c); g.bar(0, .25, .5, 0, .78, .34, .025, '#d5dade');
+    g.bar(-.22, .78, .33, .22, .78, .33, .02, '#26211f'); g.box(0, .52, -.18, .14, .05, .24, '#26211f'); g.box(0, .48, -.5, .2, .04, .3, '#d5dade');
   } else {
     const c = '#55683f', d = '#3f4e2f'; for (const x of [-.62, .62]) for (const z of [-.82, .84]) wheel(x, z, .25, .16);
     g.box(0, .2, 0, 1.3, .16, 2.6, d); g.box(0, .34, .95, 1.22, .24, .72, c); g.box(0, .34, -1.12, 1.22, .26, .4, c); for (const s of [-1, 1]) g.box(s * .6, .34, -.15, .08, .26, 1.6, c);

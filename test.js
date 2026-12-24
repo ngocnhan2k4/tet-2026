@@ -977,7 +977,7 @@ test('CG8', 'Chat dồn dập hoặc lặp một câu thì tự khoá 1 phút', 
 const xeAt = async (n, id) => { const p = await acc(n); Object.assign(p, S.V ? { x: S.SPAWN.x, y: 27.5 * 16 } : {}); if (id) { p.owned.push(id); p.equip.xe = id; } return p; };
 test('XE1', 'Lái xe: phải có xe, ở ngoài khu chơi; vào khu thì gửi xe; xe chỉ nhanh đúng mức', async () => {
   const a = await xeAt('lai_a'); ok(!Object.values(S.ZONES).some((r) => a.x >= r.x && a.x < r.x + r.w && a.y >= r.y && a.y < r.y + r.h)); G.HANDLERS.xe(a, {}); ok(!a.drive, 'chưa có xe');
-  a.owned.push('xe_hoi'); a.equip.xe = 'xe_hoi'; G.HANDLERS.xe(a, {}); ok(a.drive); a.walk = 0; a.walkAt = Date.now() - 100; const x = a.x; G.HANDLERS.pos(a, { x: x + 20, y: a.y, dir: 'right' }); eq(a.x, x + 20, 'nhanh hơn đi bộ'); a.walk = 0; a.walkAt = Date.now() - 100; G.HANDLERS.pos(a, { x: x + 60, y: a.y, dir: 'right' }); eq(a.x, x + 20, 'không nhanh quá');
+  a.owned.push('xe_may'); a.equip.xe = 'xe_may'; G.HANDLERS.xe(a, {}); ok(a.drive); a.walk = 0; a.walkAt = Date.now() - 100; const x = a.x; G.HANDLERS.pos(a, { x: x + 17, y: a.y, dir: 'right' }); eq(a.x, x + 17, 'nhanh hơn đi bộ'); a.walk = 0; a.walkAt = Date.now() - 100; G.HANDLERS.pos(a, { x: x + 60, y: a.y, dir: 'right' }); eq(a.x, x + 17, 'không nhanh quá');
   at(a, 'shop'); G.xe.tick(); ok(!a.drive); G.HANDLERS.xe(a, {}); ok(!a.drive, 'trong khu thì không lái'); at(a, 'nhalang'); G.HANDLERS.xe(a, {}); G.xe.tick(); ok(a.drive, 'trong làng lái được');
 });
 test('XE2', 'Chở bạn: đủ ghế thì thôi, người ngồi đi theo xe, dừng xe thì xuống, tháo xe hay rớt mạng cũng vậy', async () => {
@@ -995,6 +995,24 @@ test('CG9', 'Mua lầm: đồ đã phát tác dụng thì không trả nguyên g
   for (let i = 0; i < 5; i++) { G.buy(a, 'non_la'); G.sell(a, 'non_la'); } eq(a.money, 1000 * K); eq(heard(), 1, 'chỉ báo một lần');
   G.buy(a, 'mu_than_tai'); ok(G.core.perk(a, 'mu_than_tai')); G.sell(a, 'mu_than_tai'); eq(a.money, 750 * K, 'dùng rồi chỉ được nửa giá');
   G.buy(a, 'heo_dat'); const t = Date.now() + 1e9, m = a.money; a.lastAct = t; G.gameTick(t, 0.05); eq(a.money, m + S.PIG_INCOME); G.sell(a, 'heo_dat'); eq(a.money, m + S.PIG_INCOME + 200 * K);
+});
+
+test('XE4', 'Xe đạp: chở được bạn, nhanh hơn đi bộ nhưng chậm hơn xe máy', async () => {
+  const a = await xeAt('dap_a', 'xe_dap'), b = await xeAt('dap_b'); G.HANDLERS.xe(a, {}); G.HANDLERS.xe_ride(b, { id: a.id }); ok(b.ride === a); ok(S.XE.xe_dap.v > 1 && S.XE.xe_dap.v < S.XE.xe_may.v && S.XE.xe_may.v < S.XE.xe_hoi.v);
+});
+
+test('GY3', 'Đặt đồ vào chỗ vướng thì tự nhích sang chỗ trống bên cạnh, không mất đồ', async () => {
+  const p = await acc('dat_do'), l = landlord(p), id = Object.keys(V.FURN).find((k) => V.FURN[k].out); p.bag[id] = 3;
+  for (let i = 0; i < 3; i++) vh.v_place(p, { id });
+  eq(l.decor.length, 3); ok(!p.bag[id]); for (const a of l.decor) for (const b of l.decor) if (a !== b) ok(Math.hypot(a.x - b.x, a.y - b.y) >= 0.45, 'không chồng lên nhau');
+});
+
+test('CL1', 'Mọi file chạy trên trình duyệt đều đúng cú pháp (sai một dấu là trắng cả chợ)', () => {
+  const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process'), dir = path.join(__dirname, 'public');
+  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.js'))) {
+    const src = fs.readFileSync(path.join(dir, f), 'utf8'), type = /^(import|export) /m.test(src) ? 'module' : 'commonjs';
+    try { execFileSync(process.execPath, ['--input-type=' + type, '--check'], { input: src, stdio: ['pipe', 'pipe', 'pipe'] }); } catch (e) { throw new Error(f + ': ' + String(e.stderr).slice(0, 300)); }
+  }
 });
 
 // ---------- chạy & kết quả ----------

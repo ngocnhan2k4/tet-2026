@@ -15,13 +15,13 @@ function off(p) { // người ngồi xuống xe ngay chỗ xe đang đứng
 }
 function park(p, why) {
   if (!p.drive) return;
-  p.drive = false; for (const q of riders(p)) { off(q); toast(q, `🚗 ${p.name} dừng xe rồi`); }
+  p.drive = false; for (const q of riders(p)) { off(q); toast(q, `🛵 ${p.name} dừng xe rồi`); }
   if (why) toast(p, why);
 }
 function drive(p) {
   if (p.ride) return off(p);
   if (p.drive) return park(p);
-  if (!playing() || !S.XE[p.equip.xe]) return toast(p, '🚗 Bạn chưa có xe, ghé Shop đồ Tết nhé');
+  if (!playing() || !S.XE[p.equip.xe]) return toast(p, '🛵 Bạn chưa có xe, ghé Shop đồ Tết nhé');
   if (busy(p)) return toast(p, 'Đang bận tay, chưa lái xe được');
   if (inPlay(p)) return toast(p, '🅿️ Trong khu vui chơi phải đi bộ, ra lối đi hoặc ra làng rồi lái nha');
   p.drive = true;
@@ -31,7 +31,7 @@ function ride(p, m) {
   if (!q || q === p || p.ride || p.drive || !kind(q) || busy(p)) return;
   if (!near(p, q, S.XE_REACH)) return toast(p, 'Lại gần xe hơn');
   if (riders(q).length >= kind(q).seats - 1) return toast(p, 'Xe hết chỗ rồi');
-  p.ride = q; p.moving = false; p.x = q.x; p.y = q.y; toast(q, `🚗 ${p.name} lên xe`);
+  p.ride = q; p.moving = false; p.x = q.x; p.y = q.y; toast(q, `🛵 ${p.name} lên xe`);
 }
 module.exports = {
   drive, ride, off, park, kind,
