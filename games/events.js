@@ -6,7 +6,7 @@
 const core = require('../lib/core');
 const P = require('../lib/progress');
 const shop = require('./shop');
-const { S, now, rnd, pick, online, toast, toastAll, near, wearing, fmt, playing } = core;
+const { S, now, rnd, pick, online, toast, toastAll, near, perk, fmt, playing } = core;
 
 const KINDS = ['lixi', 'nien', 'congan', 'sale'];
 const BET_ZONES = ['baucua', 'race', 'xidach', 'cao', 'daga', 'loto'];
@@ -132,7 +132,7 @@ function tick(t, dt = 0.05) {
     for (const p of online()) if (!p.drive && !p.ride) for (let i = ev.drops.length - 1; i >= 0; i--) {
       const d = ev.drops[i]; if (!near(p, d, 13)) continue;
       ev.drops.splice(i, 1);
-      const amt = Math.round(d.v * (1 + (wearing(p, 'kinh_ram') ? 0.2 : 0) + (P.luck(p) === 'daicat' ? 0.2 : 0)));
+      const amt = Math.round(d.v * (1 + (perk(p, 'kinh_ram') ? 0.2 : 0) + (P.luck(p) === 'daicat' ? 0.2 : 0)));
       p.money += amt; ev.got.set(p.token, (ev.got.get(p.token) || 0) + amt);
       toast(p, `${ev.kind === 'santa' ? '🎁' : '🧧'} +${fmt(amt)}`, 'win'); P.track(p, 'pick');
       if (d.v >= 200000) toastAll(`🎊 ${p.name} nhặt được ${ev.kind === 'santa' ? 'hộp quà' : 'bao lì xì'} TO ${fmt(amt)}!`, 'big');

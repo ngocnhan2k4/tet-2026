@@ -6,7 +6,7 @@ const core = require('../lib/core');
 const P = require('../lib/progress');
 const board = require('../lib/board');
 const { underMax, betSummary } = require('./common');
-const { S, players, now, rnd, pick, clamp, toast, toastAll, toastZone, inZone, wearing, pay, fmt, playing } = core;
+const { S, players, now, rnd, pick, clamp, toast, toastAll, toastZone, inZone, perk, pay, fmt, playing } = core;
 
 const R_BET = 15000, R_RES = 7000, R_MAX = 45000;
 const EDGE = 0.92; // trả lại trung bình 92% tiền cược
@@ -125,7 +125,7 @@ function racePayout() {
   for (const [token, b] of race.bets) {
     const p = players.get(token); if (!p) continue;
     const total = b.reduce((a, c) => a + c, 0);
-    const ret = b[w] ? Math.round(b[w] + b[w] * (odds - 1) * (wearing(p, 'khan_dong') ? 1 + S.PERK : 1)) : 0;
+    const ret = b[w] ? Math.round(b[w] + b[w] * (odds - 1) * (perk(p, 'khan_dong') ? 1 + S.PERK : 1)) : 0;
     p.money += ret;
     const net = ret - total;
     toast(p, `🏇 Đua: ${net >= 0 ? '+' : ''}${fmt(net)}`, net > 0 ? 'win' : 'lose');

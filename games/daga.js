@@ -5,7 +5,7 @@ const core = require('../lib/core');
 const P = require('../lib/progress');
 const board = require('../lib/board');
 const { underMax, betSummary } = require('./common');
-const { S, players, now, rnd, pick, clamp, toast, toastAll, toastZone, inZone, wearing, pay, fmt, playing } = core;
+const { S, players, now, rnd, pick, clamp, toast, toastAll, toastZone, inZone, perk, pay, fmt, playing } = core;
 
 const DG_BET = 15000, HIEP_MS = 1200, MAX_HIEP = 12, DG_RES = 8000;
 const SIDES = ['Đỏ', 'Xanh'];
@@ -108,7 +108,7 @@ function dgPayout() {
   toastZone('daga', `🏆 ${d.cocks[w].name} (${SIDES[w]}) thắng trận! (x${odds})`, 'big');
   for (const [tk, b] of d.bets) {
     const p = players.get(tk); if (!p) continue;
-    const total = b[0] + b[1], ret = Math.round(b[w] + b[w] * (odds - 1) * (wearing(p, 'vest') ? 1 + S.PERK : 1));
+    const total = b[0] + b[1], ret = Math.round(b[w] + b[w] * (odds - 1) * (perk(p, 'vest') ? 1 + S.PERK : 1));
     p.money += ret;
     const net = ret - total;
     toast(p, `🐓 Đá gà: ${net >= 0 ? '+' : ''}${fmt(net)}`, net > 0 ? 'win' : 'lose');

@@ -147,6 +147,7 @@ Khu trang trí ở góc phải dưới: sân khấu có múa lân, cây nêu, b�
 
 - Mua xong mặc luôn. Mỗi người có 4 ô đồ: mũ, áo, phụ kiện, chữ (chữ mua ở Thầy đồ).
 - Tác dụng chỉ có khi đang mặc món đó.
+- Mua lầm trả trong 3 phút nhận đủ tiền, trừ đồ hiếm và đồ đã phát tác dụng.
 - Bán lại được nửa giá. Tài sản = tiền mặt + nửa giá các món đồ đang có.
 - **Đồ hiếm bán theo đợt:** mỗi ngày (giờ VN) Shop bày 3 món trong 7 món hiếm, ai cũng thấy giống nhau. Mỗi món chỉ có 3 cái cho cả server mỗi đợt, giá 5tr–50tr. Mua được thì cả chợ thấy thông báo. Số đã bán lưu ở collection `meta` nên khởi động lại server vẫn giữ.
 - **Đồ giới hạn dịp Tết:** Mão Ngọc Hoàng 5tr, Áo dài rồng vàng 8tr, Cành đào Tết 2tr, Dây pháo đỏ 3tr. Chỉ bán từ 23 tháng Chạp đến hết mùng 5 (31/01–10/02/2027, giờ VN), qua Tết không bán lại.
@@ -477,7 +478,7 @@ Muốn biết tiền ai tăng hay giảm, đọc `games/` (từng khu) và `lib/
 | `public/index.html`, `style.css` | Khung trang và giao diện. Phần cho điện thoại nằm dưới các quy tắc `body.mobile` |
 | `lib/guard.js` | Chống gian: giới hạn tài khoản mới, câu đố chống bot, sổ chuyển tiền |
 | `games/xe.js` | Xe cộ: lái, chở bạn, tự gửi xe |
-| `test.js` | 161 ca kiểm tra, xem mục Checklist logic |
+| `test.js` | 162 ca kiểm tra, xem mục Checklist logic |
 | `start.bat`, `chay-test.bat` | Chạy server (kiểm tra `.env`, tự `npm ci` lần đầu), chạy test trên Windows |
 | `render.yaml`, `.gitattributes` | Deploy lên Render; cố định kiểu xuống dòng (code LF, `.bat` CRLF) |
 
@@ -547,12 +548,13 @@ Dữ liệu nằm ở MongoDB nên đông người không còn vấn đề ghi f
 
 ## Nhật ký, backlog và phản hồi
 
-Bản mới nhất là v6.8 (24/12/2026): sửa nhà trong ngoài, đặt tên nhà. Bản v6.7.1 (24/12/2026): bảng tỉ lệ không mất lượt khi deploy. Bản v6.7 (24/12/2026): tiến lên miền Nam. Bản v6.6 (24/12/2026): kiểu nhà và nút nhảy. Bản v6.5 (24/12/2026): cô Năm hàng xén ở chợ quê. Bản v6.4.1 (24/12/2026): sửa hai lỗi người chơi góp ý. Bản v6.4 (24/12/2026): công cụ quản lý, bảng tỉ lệ, lưu chat, heo đất ngủ khi treo máy. Bản v6.3.2 (24/12/2026): bắn cá chạm là bắn ngay. Bản v6.3.1 (24/12/2026): vá an toàn. Bản v6.3 (24/12/2026): khung chat chung, máy quay hết xoay vòng. Bản v6.2 (23/12/2026): thêm sạp bắn cá ông Cường, góc nhìn theo nhân vật, giao diện mới. Bản v6.1 (23/12/2026): thêm sự kiện Noel. Bản v5.0 (22/12/2026): chợ chuyển sang 3D, bỏ hết trò bịp, cân bằng lại mọi trò cược, thêm lô tô, cây lì xì, oẳn tù tì, 4 sự kiện cả chợ. Độ mượt trên máy và điện thoại thật chưa đo; chưa có buổi chơi thật nào với bản này.
+Bản mới nhất là v7.0.1 (24/12/2026): vá lỗ hổng trả đồ mua lầm. Bản v6.8 (24/12/2026): sửa nhà trong ngoài, đặt tên nhà. Bản v6.7.1 (24/12/2026): bảng tỉ lệ không mất lượt khi deploy. Bản v6.7 (24/12/2026): tiến lên miền Nam. Bản v6.6 (24/12/2026): kiểu nhà và nút nhảy. Bản v6.5 (24/12/2026): cô Năm hàng xén ở chợ quê. Bản v6.4.1 (24/12/2026): sửa hai lỗi người chơi góp ý. Bản v6.4 (24/12/2026): công cụ quản lý, bảng tỉ lệ, lưu chat, heo đất ngủ khi treo máy. Bản v6.3.2 (24/12/2026): bắn cá chạm là bắn ngay. Bản v6.3.1 (24/12/2026): vá an toàn. Bản v6.3 (24/12/2026): khung chat chung, máy quay hết xoay vòng. Bản v6.2 (23/12/2026): thêm sạp bắn cá ông Cường, góc nhìn theo nhân vật, giao diện mới. Bản v6.1 (23/12/2026): thêm sự kiện Noel. Bản v5.0 (22/12/2026): chợ chuyển sang 3D, bỏ hết trò bịp, cân bằng lại mọi trò cược, thêm lô tô, cây lì xì, oẳn tù tì, 4 sự kiện cả chợ. Độ mượt trên máy và điện thoại thật chưa đo; chưa có buổi chơi thật nào với bản này.
 
 ### Nhật ký phiên bản
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 24/12/2026 | v7.0.1 | **Vá trả đồ mua lầm:** đồ đã phát tác dụng (heo đất đã đẻ tiền, đã ăn thêm 5%, đã nhận Ông Địa x2…) thì chỉ bán lại nửa giá; mua đi trả lại cùng một món chỉ báo cả chợ một lần. Thêm ca test CG9 |
 | 24/12/2026 | v7.0 | **Xe cộ** (góp ý quocbao, hild): mua ở Shop xe máy 5tr (2 chỗ, nhanh gấp 1,4) hoặc xe hơi mui trần xanh rêu 15tr (4 chỗ, nhanh gấp 1,7). Phím G hoặc nút 🚗 để lái; bạn đứng gần bấm “Lên xe”. Vào khu vui chơi thì xe tự gửi; ngồi xe không nhặt được lộc rơi, nên xe không giúp kiếm tiền (`games/xe.js`). **Camera “Luôn ở sau lưng”** trong Cài đặt (góp ý hild). **Mua lầm trả lại trong 3 phút nhận đủ tiền**, trừ đồ hiếm (góp ý quocbao). Thêm ca test XE1–XE3 |
 | 24/12/2026 | v6.9 | **Công bằng, chống gian.** Sòng bài: giữ cọc lúc chia bài nên cược tất tay hết lời hơn (trước đó xì dách +5,1%, cào +1,1% mỗi ván; giờ đều âm nhẹ như bình thường). Ông Địa phát đủ 5 lần đầu mỗi ngày, sau đó 50k mỗi 3 phút. Heo đất tối đa 1tr/ngày. Tài khoản mới (dưới 1 ngày hoặc chưa đủ 20 lượt chơi) chỉ chuyển cho người khác 200k/ngày. Câu đố của Bà Tám khi câu cá, đốn củi quá lâu hoặc giật cần đều như máy (`lib/guard.js`). Chặn đi xuyên tường. Chat dồn dập tự khoá 1 phút. **Quản lý:** /gopy, /xem, /so, /phat, /datlai; sổ chuyển tiền ở collection `logs`, giữ 30 ngày. **Nhẹ mạng:** state chỉ gửi phần thay đổi, 235 → 21 MB/giờ/người (6 người); file tĩnh nén sẵn, có ETag. Thêm ca test CG1–CG8 |
 | 24/12/2026 | v6.3 | **Khung chat chung** có lịch sử, tab Tin chợ, số tin chưa đọc; bong bóng chat hiện 8 giây. Giữ A/D không còn làm máy quay xoay vòng. Thêm ca test Z1 |

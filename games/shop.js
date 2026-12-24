@@ -2,7 +2,7 @@
 // SHOP ĐỒ TẾT + ÔNG ĐỊA. v4: đồ hiếm bán theo đợt mỗi ngày (số lượng có hạn cả server), đồ giới hạn dịp Tết.
 const core = require('../lib/core');
 const P = require('../lib/progress');
-const { S, now, toast, toastAll, inZone, wearing, pay, fmt, short, playing } = core;
+const { S, now, toast, toastAll, inZone, perk, pay, fmt, short, playing } = core;
 
 const RARE_POOL = Object.keys(S.ITEMS).filter((id) => S.ITEMS[id].rare);
 const market = { day: '', items: [], sold: {} }; // đợt đồ hiếm hôm nay
@@ -44,6 +44,9 @@ function buy(p, id) {
   p.owned.push(id);
   if (!it.rare) (p.fresh = p.fresh || {})[id] = { at: now(), paid: price }; // để trả lại khi mua lầm
   p.equip[it.slot] = id;
+  // mua, trả, mua lại cùng một món thì không báo cả chợ lần nữa (trả lại không mất tiền nên từng spam được)
+  const again = (p.shown = p.shown || new Set()).has(id); p.shown.add(id);
+  if (again && !it.rare) return;
   if (it.rare) {
     market.sold[id] = (market.sold[id] || 0) + 1; saveMarket();
     toastAll(`💎 ${p.name} vừa tậu đồ hiếm ${it.name} (${fmt(it.price)})! Còn ${stockLeft(id)} cái.`, 'big');
@@ -77,7 +80,7 @@ function beg(p) {
   const d = P.ensureDay(p), full = d.beg < S.BEG_FULL, cd = full ? S.BEG_COOLDOWN : S.BEG_LESS_CD;
   if (t - p.lastBeg < cd) return toast(p, `👴 Ông Địa: "Từ từ, ${Math.ceil((cd - (t - p.lastBeg)) / 1000)} giây nữa quay lại."`);
   const lk = P.luck(p), bonus = lk === 'daicat' ? 1.2 : lk === 'cat' ? 1.1 : lk === 'hung' ? 0.9 : 1;
-  const amt = Math.round((full ? S.BEG_AMOUNT : S.BEG_LESS) * (full && wearing(p, 'ao_dai_do') ? 2 : 1) * bonus);
+  const amt = Math.round((full ? S.BEG_AMOUNT : S.BEG_LESS) * (full && perk(p, 'ao_dai_do') ? 2 : 1) * bonus);
   p.money += amt; p.lastBeg = t; d.beg++;
   if (d.beg === S.BEG_FULL) toast(p, `👴 Ông Địa: "Hôm nay ông phát nhiều rồi, từ giờ mỗi lần ${fmt(S.BEG_LESS)} thôi nghen!"`);
   toastAll(`🧧 Ông Địa lì xì ${p.name} ${fmt(amt)}${bonus !== 1 ? ` (quẻ ${S.QUE[lk].name} ${bonus > 1 ? '+' : ''}${Math.round((bonus - 1) * 100)}%)` : ''}. Năm mới phát tài!`);

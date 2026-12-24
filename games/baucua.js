@@ -4,7 +4,7 @@ const core = require('../lib/core');
 const P = require('../lib/progress');
 const board = require('../lib/board');
 const { underMax, betSummary } = require('./common');
-const { S, players, now, toast, toastAll, inZone, wearing, pay, fmt, playing } = core;
+const { S, players, now, toast, toastAll, inZone, perk, pay, fmt, playing } = core;
 
 const BC_BET = 15000, BC_ROLL = 2500, BC_RES = 6000;
 const G = { bc: null };
@@ -58,8 +58,8 @@ function bcPayout() {
       if (!amt) return;
       total += amt;
       const c = counts[f];
-      if (c > 0) ret += amt + amt * c * (wearing(p, 'mu_than_tai') ? 1 + S.PERK : 1);
-      else if (wearing(p, 'ao_dai_vang')) ret += amt * S.PERK;
+      if (c > 0) ret += amt + amt * c * (perk(p, 'mu_than_tai') ? 1 + S.PERK : 1);
+      else if (perk(p, 'ao_dai_vang')) ret += amt * S.PERK;
     });
     ret = Math.round(ret);
     p.money += ret;

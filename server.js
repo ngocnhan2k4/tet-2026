@@ -498,7 +498,7 @@ function gameTick(t, dt) {
     for (const p of players.values()) if (p.ws && wearing(p, 'heo_dat')) {
       const idle = t - p.lastAct > S.PIG_IDLE;
       const d = P.ensureDay(p), full = d.pig >= S.PIG_DAY;
-      if (!idle && !full) { p.money += S.PIG_INCOME; d.pig += S.PIG_INCOME; if (d.pig >= S.PIG_DAY) toast(p, `🐷 Heo đất hôm nay đẻ đủ ${fmt(S.PIG_DAY)} rồi, mai lại tiếp!`); } else if (idle && !full && !p.pigNap) toast(p, '🐷 Heo đất ngủ rồi vì bạn đứng yên lâu quá. Đi vài bước là nó dậy!');
+      if (!idle && !full) { core.perk(p, 'heo_dat'); p.money += S.PIG_INCOME; d.pig += S.PIG_INCOME; if (d.pig >= S.PIG_DAY) toast(p, `🐷 Heo đất hôm nay đẻ đủ ${fmt(S.PIG_DAY)} rồi, mai lại tiếp!`); } else if (idle && !full && !p.pigNap) toast(p, '🐷 Heo đất ngủ rồi vì bạn đứng yên lâu quá. Đi vài bước là nó dậy!');
       p.pigNap = idle;
     }
   }

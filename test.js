@@ -990,6 +990,13 @@ test('XE3', 'Ngồi xe không nhặt lộc rơi; mua lầm trả trong 3 phút n
   const b = await acc('mua_lam', 'shop'); G.events.start('sale'); G.buy(b, 'mu_than_tai'); G.events.open(); G.sell(b, 'mu_than_tai'); eq(b.money, 1000 * K, 'nhận đúng giá đã trả, không lời'); G.buy(b, 'mu_than_tai'); b.fresh.mu_than_tai.at -= S.REFUND; G.sell(b, 'mu_than_tai'); eq(b.money, 750 * K);
 });
 
+test('CG9', 'Mua lầm: đồ đã phát tác dụng thì không trả nguyên giá; mua đi trả lại không spam cả chợ', async () => {
+  const a = await acc('spam_1', 'shop'), b = await acc('spam_2', 'shop'); a.money = 1000 * K; const heard = () => b.msgs.filter((x) => x.t === 'toast' && /vừa sắm/.test(x.text)).length;
+  for (let i = 0; i < 5; i++) { G.buy(a, 'non_la'); G.sell(a, 'non_la'); } eq(a.money, 1000 * K); eq(heard(), 1, 'chỉ báo một lần');
+  G.buy(a, 'mu_than_tai'); ok(G.core.perk(a, 'mu_than_tai')); G.sell(a, 'mu_than_tai'); eq(a.money, 750 * K, 'dùng rồi chỉ được nửa giá');
+  G.buy(a, 'heo_dat'); const t = Date.now() + 1e9, m = a.money; a.lastAct = t; G.gameTick(t, 0.05); eq(a.money, m + S.PIG_INCOME); G.sell(a, 'heo_dat'); eq(a.money, m + S.PIG_INCOME + 200 * K);
+});
+
 // ---------- chạy & kết quả ----------
 (async () => {
   const [part, of] = (process.argv[2] || '0/1').split('/').map(Number); // node test.js 0/4 … 3/4: chia ra chạy song song cho nhanh
