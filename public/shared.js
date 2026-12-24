@@ -14,7 +14,8 @@
     BIG_WIN: 1000000, // lãi từ mức này thì cả chợ thấy
     PERK: 0.05, // tác dụng đồ mặc ở các khu cược: cộng 5%, không bao giờ biến ván cược thành có lời
     ITEM_COST: 10000, // pháo / lì xì trong đua
-    ITEM_PER_RACE: 3, ITEM_PER_RACER: 4, // mỗi người 3 món mỗi lượt, mỗi con dính tối đa 4 lần
+    ITEM_PER_RACE: 3, ITEM_PER_RACER: 4, ITEM_STOP: 0.75, // có con chạy quá 75% đường thì thôi ném, để tác dụng kịp bù trừ hết
+    // mỗi người 3 món mỗi lượt, mỗi con dính tối đa 4 lần
     BEG_AMOUNT: 150000,
     BEG_LIMIT: 200000,
     BEG_COOLDOWN: 60000,
@@ -279,8 +280,8 @@
   fill(24, 45, 1, 1, 'Y');           // gốc cây lì xì
   fill(32, 43, 10, 7, 'w'); fill(36, 43, 2, 7, 'b'); // ao sen + cầu gỗ
   fill(38, 44, 4, 2, 'G'); fill(38, 46, 4, 4, 'b'); // sạp bắn cá ông Cường + sàn gỗ trên ao
-  [[4, 42], [15, 42], [19, 42], [29, 42], [4, 50], [15, 50], [19, 50], [29, 50], [31, 42], [42, 42]].forEach(([x, y]) => { grid[y][x] = 'l'; });
-  [[2, 43, 'm'], [2, 48, 'd'], [17, 44, 'm'], [17, 49, 'd'], [30, 46, 'm'], [31, 51, 'd'], [42, 50, 'm'], [2, 37, 'd'], [24, 51, 'd']].forEach(([x, y, ch]) => { grid[y][x] = ch; });
+  [[4, 42], [14, 42], [19, 42], [29, 42], [4, 50], [14, 50], [19, 50], [29, 50], [31, 42], [42, 42]].forEach(([x, y]) => { grid[y][x] = 'l'; });
+  [[2, 43, 'm'], [2, 48, 'd'], [18, 44, 'm'], [10, 51, 'd'], [30, 46, 'm'], [31, 51, 'd'], [42, 50, 'm'], [2, 37, 'd'], [24, 51, 'd']].forEach(([x, y, ch]) => { grid[y][x] = ch; });
   const SOLID = new Set(['#', 'T', 'F', '=', 'S', 'A', 'w', 'm', 'd', 'l', 'K', 'X', 'C', 'f', 'B', 'H', 'P', 'N', 'Q', 'L', 'Y', 'G']);
   S.GRID = grid;
   S.solidAt = (px, py) => { const x = Math.floor(px / T), y = Math.floor(py / T); return x < 0 || y < 0 || x >= MW || y >= MH || SOLID.has(grid[y][x]); };

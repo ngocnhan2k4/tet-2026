@@ -11,7 +11,6 @@ const { S, players, now, rnd, pick, clamp, toast, toastAll, toastZone, inZone, w
 const R_BET = 15000, R_RES = 7000, R_MAX = 45000;
 const EDGE = 0.92; // trả lại trung bình 92% tiền cược
 const MAX_ODDS = 25, SIMS = 900;
-const ITEM_STOP = 0.75; // có con chạy quá 75% đường thì thôi ném, để tác dụng kịp bù trừ hết
 const EVENTS = [
   { txt: 'Bị hỏi bao giờ cưới 😩', type: 'back', d: 1500 },
   { txt: 'Mẹ gọi về ăn cơm 🍚', type: 'stun', d: 2000 },
@@ -78,12 +77,13 @@ function raceItem(p, m) {
   const race = G.race;
   if (!playing() || !race || race.phase !== 'run' || !inZone(p, 'race')) return;
   const t = now(), ri = m.racer | 0;
-  if (t - p.lastItem < 1200 || ri < 0 || ri > 5 || !['phao', 'lixi'].includes(m.kind)) return;
+  if (ri < 0 || ri > 5 || !['phao', 'lixi'].includes(m.kind)) return;
+  if (t - p.lastItem < 1200) return toast(p, 'Từ từ, đợi một giây rồi ném tiếp!');
   const used = race.used.get(p.token) || 0, r = race.racers[ri];
   if (used >= S.ITEM_PER_RACE) return toast(p, `Mỗi lượt đua chỉ được ném ${S.ITEM_PER_RACE} món thôi!`);
   if (r.hits >= S.ITEM_PER_RACER) return toast(p, `${S.RACERS[ri].name} bị ném nhiều quá rồi, tha cho nó đi!`);
-  if (r.st || r.next) return; // đang dính chuyện khác, chờ chút
-  if (race.racers.some((x) => x.pos > ITEM_STOP)) return toast(p, 'Sắp tới đích rồi, thôi ném!');
+  if (r.st || r.next) return toast(p, `${S.RACERS[ri].name} đang bận, chờ chút hoặc ném con khác!`);
+  if (race.racers.some((x) => x.pos > S.ITEM_STOP)) return toast(p, 'Sắp tới đích rồi, thôi ném!');
   if (!pay(p, S.ITEM_COST)) return toast(p, 'Không đủ tiền!');
   p.lastItem = t; race.used.set(p.token, used + 1); r.hits++;
   const d = m.kind === 'phao' ? 1300 : 800, up = Math.random() < 0.5;

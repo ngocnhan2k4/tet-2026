@@ -647,6 +647,10 @@ function sideRace(side) {
   }
   $('#rPh').textContent = { bet: '💰 Đặt cược!', run: '🏁 ĐANG ĐUA!', result: `🏆 ${S.RACERS[r.winner] ? S.RACERS[r.winner].name : ''} thắng!` }[r.phase];
   const ru = $('#rUsed'); if (ru) ru.textContent = `${Math.max(0, S.ITEM_PER_RACE - (ME.raceUsed || 0))}/${S.ITEM_PER_RACE}`;
+  if (r.phase === 'run') { // hết lượt ném hoặc sắp tới đích thì nút mờ đi, khỏi bấm hụt
+    const end = r.racers.some((x) => x.pos > S.ITEM_STOP), out = (ME.raceUsed || 0) >= S.ITEM_PER_RACE; for (const b of side.querySelectorAll('[data-act=phao],[data-act=lixi]')) b.disabled = end || out;
+    if (end) $('#rPh').textContent = '🏁 SẮP TỚI ĐÍCH, thôi ném!';
+  }
   $('#rLeft').textContent = r.phase === 'run' ? '' : Math.ceil(r.left / 1000) + 's';
   for (let i = 0; i < 6; i++) {
     const my = ME.raceBets ? ME.raceBets[i] : 0, t = r.totals[i];
