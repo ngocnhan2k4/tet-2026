@@ -117,11 +117,14 @@ const Vil = (() => {
     else if (c === 'hx') {
       const d = V.hxDeal(now()), f = V.FURN[d], pr = f.v * V.HX_DEAL, got = my().deal, buy = (id, n) => B('Mua ' + n, { t: 'v_hx', id, n }, n > 1 ? 'green' : '', ME.money < V.hxPrice(id) * n);
       h += `<p class="note12">Cô Năm lúc nào cũng có hàng, thiếu gì mua nấy. Tự trồng, tự làm thì rẻ hơn nhiều.</p><h4>🏷️ Hàng hời hôm nay</h4>` + row(`<b>${nm(d)}</b> <span class="price"><s>${sh(f.v * V.FURN_MARKUP)}</s> ${sh(pr)}</span>`, got ? '<small>Đã mua</small>' : B('Mua', { t: 'v_hx', id: d }, 'green', ME.money < pr), `${f.out ? 'Bày ngoài sân' : 'Bày trong nhà'} · mỗi người một cái, mai đổi món`) +
-        '<h4>Nguyên liệu, quà biếu</h4>' + Object.keys(V.HX).map((id) => row(`<b>${nm(id)}</b> <span class="price">${sh(V.hxPrice(id))}</span>`, buy(id, 1) + buy(id, 5), `Trong túi: ${bagN(id)}`)).join('');
+        '<h4>Nguyên liệu, quà biếu</h4>' + Object.keys(V.HX).map((id) => row(`<b>${nm(id)}</b> <span class="price">${sh(V.hxPrice(id))}</span>`, buy(id, 1) + buy(id, 5), `Trong túi: ${bagN(id)} · hôm nay còn mua được ${V.HX_DAY - ((my().hx || {})[id] || 0)}`)).join('');
     }
     else if (c === 'mua') { const o = Object.entries(ST).filter(([k]) => k !== myId); h += o.length ? o.map(([k, s]) => `<h4>⛱️ Sạp của ${esc(s.n)}</h4>` + s.g.map((g) => row(`<b>${nm(g.id)}</b> ×${g.n} <span class="price">${sh(g.price)}</span>`, B('Mua 1', { t: 'v_shop', who: k, id: g.id, n: 1, price: g.price }, '', ME.money < g.price) + (g.n > 1 ? B(`Mua ${Math.min(5, g.n)}`, { t: 'v_shop', who: k, id: g.id, n: Math.min(5, g.n), price: g.price }, '', ME.money < g.price * Math.min(5, g.n)) : ''))).join('')).join('') : '<p>Chưa ai mở sạp. Bạn mở hàng đi, hoặc ghé 🛒 Cô Năm.</p>'; }
     else {
       h += `<p class="note12">Bày hàng rồi đi chơi, sạp vẫn bán khi bạn vắng nhà. Chợ thu phí ${V.STALL_FEE * 100}%. Khách quen hay mua món giá dưới ${Math.round(V.NPC_BAND * 100)}% giá thương lái.</p>`;
+      const of = my().offer;
+      if (of) h += `<div class="vbox">🗣️ <b>${esc(of.who)}</b> trả <span class="price">${sh(of.each)}</span> một ${nm(of.id)}, mua ${of.n} (bạn để ${sh(of.price)}). Còn ${left(of.until)}<div class="vbtns">${B(`Bán, được ${sh(of.each * of.n)}`, { t: 'v_haggle', ok: 1 }, 'green')}${B('Giữ giá', { t: 'v_haggle', ok: 0 })}</div></div>`;
+      else if (sp) h += '<p class="note12">🗣️ Đứng ở Chợ quê trông sạp thì thỉnh thoảng có khách tới mặc cả.</p>';
       if (sp) h += `<h4>Đang bày ${sp.g.length}/${V.STALL_SLOTS}</h4>` + sp.g.map((g) => row(`<b>${nm(g.id)}</b> ×${g.n} <span class="price">${sh(g.price)}</span>`, B('Cất', { t: 'v_unstock', id: g.id }, 'red'))).join('');
       h += '<h4>Hàng trong túi</h4>' + (bag.length ? bag.map((id) => row(`<b>${nm(id)}</b> ×${bagN(id)}`, U('Bày bán', { ask: 'stock', id }, 'green'))).join('') : '<p>Túi trống.</p>');
     }

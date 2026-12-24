@@ -97,10 +97,11 @@
     ong: { n: 'Tổ ong', i: '🐝', price: 3000 * K, feed: {}, ms: 60 * MIN, out: { mat: 4 } },
   };
   V.QUAN = { price: 3000 * K, cap: 40, markup: 1.3, tip: 0.1, wage: 100 * K, wageMs: 60 * MIN, here: [40, 70], away: [60, 90], sells: ['banh', 'mut', 'nem', 'ca_kho', 'long_den', 'cau_doi', 'non_la', 'hop_qua'] };
+  V.HAGGLE = { every: [90, 180], wait: 30, over: 1.8, cut: [0.8, 0.95], max: 1.3, qty: 3, keep: 0.4 }; // khách mặc cả ở sạp
   V.ORDER = { count: 6, ms: 15 * MIN, perHour: 3, markup: 1.4, pool: ['banh', 'nem', 'ca_kho', 'long_den', 'cau_doi', 'non_la', 'trung', 'trung_vit', 'thit', 'ca_tra', 'mat', 'dua'] };
   V.EXTRA_CAP = 5000 * K; V.EXTRA_OVER = 0.2; // quán + đơn hàng + thưởng khéo tay: quá 5 triệu một ngày chỉ còn 20%
   V.SCORE = { level: 30, kind: 10, item: 1, style: 8, heart: 2, heartMax: 30, perDay: 5, min: 60, prize: [2000 * K, 1000 * K, 500 * K] };
-  V.HX_MAX = 20; V.HX_DEAL = 1.5; // mỗi lần mua tối đa 20 cái; hàng hời: mỗi ngày một món bày nhà, xưởng bán gấp 2 thì cô bán gấp 1,5, mỗi người một cái
+  V.HX_MAX = 20; V.HX_DAY = 60; /* mỗi người mỗi ngày mua của cô tối đa 60 cái mỗi thứ, để không ai mua đi bán lại kiếm lời mãi */ V.HX_DEAL = 1.5; // mỗi lần mua tối đa 20 cái; hàng hời: mỗi ngày một món bày nhà, xưởng bán gấp 2 thì cô bán gấp 1,5, mỗi người một cái
   V.hxPrice = (id) => Math.ceil(V.item(id).v * V.HX[id] / 1000) * 1000;
   V.hxDeal = (t) => { const ids = Object.keys(V.FURN); return ids[Math.floor(Date.parse(S.vnDay(t)) / 86400000) * 5 % ids.length]; }; // 5 không chia hết số món nên lần lượt đủ mọi món
   // ---- lô đất: 2 bên chợ, mỗi bên 3 cột × 5 hàng; cột sát chợ (4 hàng trên) là mặt tiền ----

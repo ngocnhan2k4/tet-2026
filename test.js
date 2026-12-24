@@ -1076,6 +1076,26 @@ test('CL2', 'Trang chủ chỉ nạp file có thật; hình con đua và gà ch�
   ok(html.indexOf('con-art.js') < html.indexOf('game.js'), 'con-art.js nạp trước game.js'); ok(!/class="px"/.test(fs.readFileSync(path.join(dir, 'game.js'), 'utf8')), 'còn ảnh pixel');
 });
 
+test('NG8', 'Cô Năm bán có mức mỗi ngày; bán nhà thì quán đóng; tài khoản mới không nhận giải nhà đẹp', async () => {
+  const a = await acc('mua_nhieu', 'choque'); a.money = 100000 * K; setNow('2027-03-01T10:00:00');
+  for (let i = 0; i < 5; i++) vh.v_hx(a, { id: 'nep', n: 20 }); eq(a.bag.nep, V.HX_DAY); setNow('2027-03-02T10:00:00'); vh.v_hx(a, { id: 'nep', n: 1 }); eq(a.bag.nep, V.HX_DAY + 1);
+  const b = await nhaCo('mat_nha'); vh.v_quan(b); b.bag.banh = 3; vh.v_quanput(b, { id: 'banh', n: 3 }); vh.v_staff(b); VL.lots[LO].owner = null; const m = b.money; NG.serve(1e6); NG.serve(2e6); eq(b.money, m, 'không còn nhà');
+  const c = await nhaCo('acc_phu', 3); c.born = G.core.time(); NG.week = '2027-02-22'; const m2 = c.money; NG.weekly(); eq(c.money, m2, 'acc mới');
+});
+test('NG9', 'Quán: bán lúc chủ vắng thì cộng dồn, vào lại được báo một lần', async () => {
+  const a = await nhaCo('quan_vang'); setNow('2027-03-01T10:00:00'); vh.v_quan(a); a.bag.banh = 2; vh.v_quanput(a, { id: 'banh', n: 2 }); vh.v_staff(a);
+  const ws = a.ws; a.ws = null; NG.serve(1e6); NG.serve(2e6); eq(a.quan.away.n, 1); ok(a.quan.away.got > 0, 'có tiền'); eq(VL.cleanPlayer({ village: JSON.parse(JSON.stringify(VL.snap(a))) }).quan.away.n, 1, 'lưu lại');
+  a.ws = ws; a.msgs = []; VL.welcome(a); ok(said(a, /quán bán được 1 món/), 'báo'); ok(!a.quan.away, 'xoá sau khi báo');
+});
+test('MC1', 'Khách mặc cả: chỉ tới khi chủ đứng ở chợ quê; bán theo giá khách trả, không quá 1,3 lần giá thương lái; hét giá thì không ai hỏi', async () => {
+  const a = await acc('mac_ca', 'choque'); a.money = 0; setNow('2027-03-01T10:00:00'); a.bag.banh = 10; const v = V.item('banh').v;
+  vh.v_stock(a, { id: 'banh', n: 10, price: v * 2 }); VL.slow(1e6); VL.slow(2e6); ok(!a.offer, 'hét giá');
+  a.stall.goods[0].price = Math.round(v * 1.6); a.haggleNext = 0; VL.slow(3e6); VL.slow(4e6); const o = a.offer; ok(o && o.each <= v * V.HAGGLE.max && o.n <= V.HAGGLE.qty, 'có khách');
+  const left = a.stall.goods[0].n; a.money = 0; vh.v_haggle(a, { ok: 1 }); eq(a.money, o.each * o.n); eq(a.stall.goods[0].n, left - o.n); vh.v_haggle(a, { ok: 1 }); eq(a.money, o.each * o.n, 'một lần');
+  a.haggleNext = 0; VL.slow(5e6); VL.slow(6e6); ok(a.offer, 'khách nữa'); const m = a.money; vh.v_haggle(a, { ok: 0 }); eq(a.money, m, 'giá trên 1,3 lần thì giữ giá là khách đi');
+  at(a, 'ben'); a.haggleNext = 0; VL.slow(7e6); VL.slow(8e6); ok(!a.offer, 'không ở chợ quê');
+});
+
 // ---------- chạy & kết quả ----------
 (async () => {
   const [part, of] = (process.argv[2] || '0/1').split('/').map(Number); // node test.js 0/4 … 3/4: chia ra chạy song song cho nhanh

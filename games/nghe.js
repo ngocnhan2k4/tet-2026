@@ -92,7 +92,7 @@ module.exports = (vil) => { // vil: { time, today, has, give, take, itemName, te
   function quanBuy(p, m) { // bạn bè ghé mua mang về
     const q = players.get(m.who);
     if (!q || q === p || !q.quan || !own(q.quan.goods, m.id) || !core.playing()) return;
-    const l = lots()[p.inside !== null && p.inside !== undefined ? p.inside : V.lotAt(p.x, p.y)]; if (!l || l.owner !== q.token) return toast(p, 'Tới tận quán mới mua được');
+    const l = lots()[p.inside !== null && p.inside !== undefined ? p.inside : V.lotAt(p.x, p.y)]; if (!l || l.owner !== q.token || !l.lv) return toast(p, 'Tới tận quán mới mua được');
     const price = dishPrice(m.id), over = price - V.item(m.id).v;
     if (!guard.canGive(p, over)) return;
     if (!pay(p, price)) return toast(p, '💸 Không đủ tiền');
@@ -104,7 +104,7 @@ module.exports = (vil) => { // vil: { time, today, has, give, take, itemName, te
   function serve(t) { // khách máy: chủ đứng ở nhà thì đông và có tiền boa, vắng thì phải có phụ quán
     for (const p of players.values()) {
       const q = p.quan; if (!q) continue;
-      const here = !!p.ws && !!homeLv(p), ids = Object.keys(q.goods);
+      const here = !!p.ws && !!homeLv(p), ids = core.houseOf(p) ? Object.keys(q.goods) : []; // bán nhà rồi thì quán đóng
       if (!ids.length || (!here && q.staff <= time())) { p.quanNext = 0; continue; }
       const wait = () => t + rnd(...(here ? V.QUAN.here : V.QUAN.away)) * 1000;
       if (!p.quanNext) { p.quanNext = wait(); continue; }
@@ -114,6 +114,8 @@ module.exports = (vil) => { // vil: { time, today, has, give, take, itemName, te
       if (!--q.goods[id]) delete q.goods[id];
       const paid = earn(p, price); p.stats.sales++; touch(p);
       if (here) toast(p, `🍜 Khách ăn ${itemName(id)}: +${fmt(paid)}`, 'win');
+      else { const a = q.away || { n: 0, got: 0 }; q.away = { n: a.n + 1, got: a.got + paid }; }
+      if (p.ws && !here && q.away) { q.away = null; toast(p, `🍜 Phụ quán bán ${itemName(id)}: +${fmt(paid)}`, 'win'); } // đang chơi thì báo luôn
     }
   }
 
@@ -156,7 +158,7 @@ module.exports = (vil) => { // vil: { time, today, has, give, take, itemName, te
   function weekly() { // sang tuần mới: 3 nhà điểm cao nhất nhận thưởng, tim đếm lại
     const wk = S.vnWeek(time()); if (!week || week === wk) return;
     week = wk; dirtyWeek = true;
-    const top = V.LOTS.map((_, i) => ({ i, s: score(i), o: lots()[i].owner })).filter((x) => x.s >= V.SCORE.min).sort((a, b) => b.s - a.s);
+    const top = V.LOTS.map((_, i) => ({ i, s: score(i), o: lots()[i].owner })).filter((x) => x.s >= V.SCORE.min && players.get(x.o) && !guard.young(players.get(x.o))).sort((a, b) => b.s - a.s);
     const best = top.filter((x, k) => top.findIndex((y) => y.o === x.o) === k).slice(0, V.SCORE.prize.length); // mỗi người một giải
     best.forEach((x, k) => { const p = players.get(x.o); if (!p) return; p.money += V.SCORE.prize[k]; tell(p, `🏅 Nhà bạn đẹp thứ ${k + 1} tuần này: +${fmt(V.SCORE.prize[k])}`, 'big'); });
     if (best.length) toastAll(`🏅 Nhà đẹp tuần này: ${best.map((x, k) => `${k + 1}. ${players.get(x.o).name} (${x.s} điểm)`).join(' · ')}`, 'big');

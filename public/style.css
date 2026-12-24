@@ -476,3 +476,5 @@ body.mobile #carBtn { right: auto; left: calc(290px + env(safe-area-inset-left))
 .joinbox .logo { display: block; margin: 0 auto -4px; border-radius: 18px; }
 /* cửa sổ máy tính hẹp: thu khung chat và tin báo lại để không đè lên bảng bên phải */
 @media (max-width: 780px) { body:not(.mobile) #talk, body:not(.mobile) #feed { width: max(180px, calc(100vw - 424px)); } body:not(.mobile) #side { width: min(388px, calc(100vw - 216px)); } }
+/* cửa sổ máy tính thấp: nút bên trái gọn lại và chỉ hiện 2 tin mới nhất, để không chồng lên nhau */
+@media (max-height: 760px) { body:not(.mobile) #menuBar { gap: 3px; } body:not(.mobile) #menuBar button { padding-top: 4px; padding-bottom: 4px; min-height: 0; } body:not(.mobile) #feed div:nth-last-child(n+3) { display: none; } }
