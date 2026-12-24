@@ -809,11 +809,12 @@ function sideCards(side, kind) {
 /* ---- LÔ TÔ ---- */
 function sideLoto(side) {
   const m = st.loto; if (!m) return; const tk = ME.loto || [], C = S.LOTO, on = new Set(m.called), last = m.called[m.called.length - 1];
+  const wait = new Set(m.phase === 'call' ? tk.flat().map((r) => r.filter((n) => !on.has(n))).filter((r) => r.length === 1).flat() : []); // số mình đang chờ để kinh
   let h = `<h3>🎤 LÔ TÔ — Ván ${m.round}</h3><div class="phaseline"><span>${{ bet: '🎟️ Mua vé đi bà con!', call: '📣 Đang kêu số', result: '🎉 KINH!' }[m.phase]}</span><b id="ltLeft"></b></div>`;
-  h += `<div class="lotoTop">${m.phase === 'bet' ? '' : `<div class="ball">${last || '?'}</div>`}<div>💰 Hũ <b>${sh(m.pot)}</b><br><small>${m.phase === 'bet' ? `${m.n} vé đã bán` : m.phase === 'call' ? (m.near ? `😱 ${m.near} vé đang chờ 1 số!` : `Đã kêu ${m.called.length}/${C.balls} số`) : `Trúng: ${esc(m.winners.join(', '))}`}</small></div></div>`;
+  h += `<div class="lotoTop">${m.phase === 'bet' ? '' : `<div class="ball">${last || '?'}</div>`}<div>💰 Hũ <b>${sh(m.pot)}</b><br><small>${m.phase === 'bet' ? `${m.n} vé đã bán` : m.phase === 'call' ? (wait.size ? `😱 Bạn đang chờ số <b>${[...wait].join(', ')}</b>!` : m.near ? `😱 ${m.near} vé đang chờ 1 số!` : `Đã kêu ${m.called.length}/${C.balls} số`) : `Trúng: ${esc(m.winners.join(', '))}`}</small></div></div>`;
   if (m.phase === 'bet') h += `<button class="btn green" data-act="ltbuy" ${tk.length >= C.max ? 'disabled' : ''}>🎟️ Mua vé ${sh(C.price)} (${tk.length}/${C.max})</button> ${tk.length ? '<button class="btn sm" data-act="ltundo">↩ Trả vé</button>' : ''}<div style="height:8px"></div>`;
   else if (!tk.length) h += '<p style="opacity:.8">Ván này bạn không có vé, chờ ván sau nhé.</p>';
-  h += tk.map((rows) => `<div class="ticket">${rows.map((r) => `<div class="trow ${m.phase !== 'bet' && r.every((n) => on.has(n)) ? 'full' : ''}">${r.map((n) => `<span class="${on.has(n) ? 'on' : ''} ${n === last ? 'last' : ''}">${n}</span>`).join('')}</div>`).join('')}</div>`).join('');
+  h += tk.map((rows) => `<div class="ticket">${rows.map((r) => `<div class="trow ${m.phase !== 'bet' && r.every((n) => on.has(n)) ? 'full' : ''}">${r.map((n) => `<span class="${on.has(n) ? 'on' : ''} ${n === last ? 'last' : ''} ${wait.has(n) ? 'wait' : ''}">${n}</span>`).join('')}</div>`).join('')}</div>`).join('');
   if (m.phase !== 'bet') h += `<div class="called">${m.called.slice(-15).map((n) => `<i>${n}</i>`).join('')}</div>`;
   if (m.who.length) h += `<p class="note12">👥 ${m.who.map((w) => `${esc(w.name)} (${w.n})`).join(' · ')}</p>`;
   h += `<p class="note12">Mỗi vé 3 hàng, mỗi hàng 5 số. Số kêu tới đâu tự dò tới đó, ai đủ một hàng trước thì ăn hũ (${C.back * 100}% tiền vé). Luôn có ít nhất ${C.minTickets} vé: thiếu thì khách chợ mua thêm.</p>`;
