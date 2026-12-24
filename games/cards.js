@@ -87,6 +87,12 @@ function cdUndo(p, m) {
   const tb = cdTable(p, m, true); if (!tb || tb.phase !== 'bet') return;
   p.money += tb.seats.get(p.token).bet; tb.seats.delete(p.token);
 }
+// Ăn x2/x3 thì thua cũng x2/x3, nên lúc chia bài giữ cọc phần có thể thua thêm, hết ván trả lại.
+// Không đủ cọc (cược tất tay) thì phần ăn thêm cũng chỉ tới mức cọc: trước đây tất tay chỉ có thể lời thêm chứ không thua thêm.
+function holdStake(tb) {
+  const more = tb.kind === 'xidach' ? 1 : 2;
+  for (const [tk, s] of tb.seats) if (s.hold === undefined) { const p = players.get(tk); s.hold = p ? Math.min(p.money, s.bet * more) : 0; if (p) p.money -= s.hold; }
+}
 function cdDeal(tb, t) {
   if (!tb.seats.size) { tb.until = t + CD_BET; tb.round++; return; } // chưa ai cược thì chờ tiếp
   tb.deck = newDeck();
@@ -94,7 +100,7 @@ function cdDeal(tb, t) {
   for (const s of tb.seats.values()) for (let i = 0; i < n; i++) s.hand.push(drawCard(tb));
   for (let i = 0; i < n; i++) tb.dealer.push(drawCard(tb));
   if (tb.kind === 'xidach') for (const s of tb.seats.values()) if (xdEval(s.hand).rank >= 4) s.done = true;
-  tb.phase = 'play'; tb.until = t + (tb.kind === 'xidach' ? XD_PLAY : CAO_PLAY);
+  holdStake(tb); tb.phase = 'play'; tb.until = t + (tb.kind === 'xidach' ? XD_PLAY : CAO_PLAY);
 }
 function cdHit(p, m) {
   const tb = cdTable(p, m, true); if (!tb || tb.kind !== 'xidach' || tb.phase !== 'play') return;
@@ -111,7 +117,7 @@ function cdStand(p, m) {
   s.done = true;
 }
 function cdShowdown(tb, t) {
-  const xd = tb.kind === 'xidach';
+  const xd = tb.kind === 'xidach'; holdStake(tb);
   if (xd) {
     for (const s of tb.seats.values()) while (xdTotal(s.hand) < 16 && s.hand.length < 5) s.hand.push(drawCard(tb));
     const d = tb.dealer;
@@ -130,12 +136,9 @@ function cdShowdown(tb, t) {
     s.ev = xd ? xdEval(s.hand) : caoEval(s.hand);
     const k = xd ? xdCompare(s.ev, dEv) : caoCompare(s.ev, dEv);
     let delta;
-    if (k > 0) { delta = s.bet * k; p.money += s.bet + delta; }
-    else if (k === 0) { delta = 0; p.money += s.bet; }
-    else {
-      delta = -s.bet;
-      if (k < -1) { const extra = Math.min(p.money, s.bet * (-k - 1)); p.money -= extra; delta -= extra; }
-    }
+    const extra = Math.min(s.hold, s.bet * (Math.abs(k) - 1)); // phần nhân thêm, hai chiều như nhau
+    if (k > 0) delta = s.bet + extra; else if (k === 0) delta = 0; else delta = -s.bet - extra;
+    p.money += s.bet + s.hold + delta;
     s.out = delta;
     const name = xd ? 'Xì dách' : 'Cào';
     toast(p, `🃏 ${name}: ${s.ev.label} vs nhà cái ${dEv.label} → ${delta > 0 ? '+' : ''}${fmt(delta)}`, delta > 0 ? 'win' : delta < 0 ? 'lose' : '');
@@ -169,7 +172,7 @@ function tblMe(tb, p) {
   const s = tb.seats.get(p.token);
   if (!s) return null;
   const ev = tb.kind === 'xidach' ? xdEval(s.hand) : caoEval(s.hand);
-  return { bet: s.bet, hand: s.hand, label: s.hand.length ? ev.label : '', total: tb.kind === 'xidach' ? xdTotal(s.hand) : ev.t, done: s.done };
+  return { bet: s.bet, hand: s.hand, label: s.hand.length ? ev.label : '', total: tb.kind === 'xidach' ? xdTotal(s.hand) : ev.t, done: s.done, hold: tb.paid ? 0 : s.hold || 0 };
 }
 const kindOk = (fn) => (p, m) => { if (KINDS.includes(m.kind)) fn(p, m); };
 
@@ -183,7 +186,7 @@ module.exports = {
   handlers: {
     cd_bet: kindOk(cdBet), cd_undo: kindOk(cdUndo), cd_hit: kindOk(cdHit), cd_stand: kindOk(cdStand),
   },
-  pending(token) { let sum = 0; for (const k of KINDS) { const tb = tables[k]; if (tb && !tb.paid) { const s = tb.seats.get(token); if (s) sum += s.bet; } } return sum; },
+  pending(token) { let sum = 0; for (const k of KINDS) { const tb = tables[k]; if (tb && !tb.paid) { const s = tb.seats.get(token); if (s) sum += s.bet + (s.hold || 0); } } return sum; },
   pub(t) { return { xidach: tblPub(tables.xidach, t), cao: tblPub(tables.cao, t) }; },
   me(p) { return { cards: { xidach: tblMe(tables.xidach, p), cao: tblMe(tables.cao, p) } }; },
 };

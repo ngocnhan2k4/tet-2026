@@ -34,6 +34,7 @@ const events = require('./games/events');
 const noel = require('./games/noel');
 const board = require('./lib/board');
 const admin = require('./lib/admin');
+const guard = require('./lib/guard');
 const GAMES = [baucua, race, cards, tienlen, shop, thaydo, daga, loto, bocGame, banca, rps, events, noel, village];
 
 const PORT = Number(process.env.PORT) || 3979;
@@ -54,14 +55,30 @@ const server = http.createServer((req, res) => {
   if (p.includes('\0')) { res.writeHead(400); return res.end(); } // fs.readFile ném lỗi ngay với ký tự này, từng làm sập server
   const fp = path.normalize(path.join(PUB, p));
   if (!fp.startsWith(PUB + path.sep)) { res.writeHead(403); return res.end(); }
-  fs.readFile(fp, (err, data) => {
+  loadFile(fp, (err, f) => {
     if (err) { res.writeHead(404); return res.end('404'); }
-    const type = MIME[path.extname(fp)] || 'application/octet-stream';
-    const head = { 'Content-Type': type, 'Cache-Control': p.startsWith('/vendor/') ? 'public, max-age=604800' : 'no-cache' }; // thư viện 3D ít đổi: máy khách giữ 1 tuần
-    if (!/gzip/.test(req.headers['accept-encoding'] || '') || !/text|script|json|svg/.test(type)) { res.writeHead(200, head); return res.end(data); }
-    zlib.gzip(data, (e2, z) => { if (!e2) head['Content-Encoding'] = 'gzip'; head.Vary = 'Accept-Encoding'; res.writeHead(200, head); res.end(e2 ? data : z); });
+    const { data, type } = f;
+    const head = { 'Content-Type': type, 'Cache-Control': p.startsWith('/vendor/') ? 'public, max-age=604800' : 'no-cache', ETag: f.tag }; // thư viện 3D ít đổi: máy khách giữ 1 tuần
+    if (req.headers['if-none-match'] === f.tag) { res.writeHead(304, head); return res.end(); } // máy khách đã có bản này
+    if (f.gz) head.Vary = 'Accept-Encoding';
+    if (!f.gz || !/gzip/.test(req.headers['accept-encoding'] || '')) { res.writeHead(200, head); return res.end(data); }
+    head['Content-Encoding'] = 'gzip'; res.writeHead(200, head); res.end(f.gz);
   });
 });
+const files = new Map(); // đường dẫn -> { mtime, data, gz, tag, type }: nén một lần rồi giữ lại, máy chủ free yếu nên không nén mỗi lượt tải
+function loadFile(fp, cb) {
+  fs.stat(fp, (e, s) => {
+    if (e || !s.isFile()) return cb(e || new Error('không phải file'));
+    const old = files.get(fp); if (old && old.mtime === s.mtimeMs) return cb(null, old);
+    fs.readFile(fp, (e2, data) => {
+      if (e2) return cb(e2);
+      const f = { mtime: s.mtimeMs, data, gz: null, type: MIME[path.extname(fp)] || 'application/octet-stream', tag: '"' + crypto.createHash('sha1').update(data).digest('base64url').slice(0, 16) + '"' };
+      const done = () => { files.set(fp, f); cb(null, f); };
+      if (!/text|script|json|svg/.test(f.type)) return done();
+      zlib.gzip(data, { level: 9 }, (e3, z) => { if (!e3) f.gz = z; done(); });
+    });
+  });
+}
 function sendJson(res, code, obj) {
   res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
   res.end(JSON.stringify(obj));
@@ -101,7 +118,7 @@ function cleanDaily(d) {
   const o = P.blankDaily();
   if (!d || typeof d !== 'object') return o;
   if (typeof d.day === 'string') o.day = d.day;
-  o.claimed = !!d.claimed; o.fb = clamp(num(d.fb) | 0, 0, 99);
+  o.claimed = !!d.claimed; o.fb = clamp(num(d.fb) | 0, 0, 99); o.beg = clamp(num(d.beg) | 0, 0, 999); o.pig = clamp(num(d.pig) | 0, 0, S.PIG_DAY);
   o.streak = clamp(num(d.streak) | 0, 0, 7); if (typeof d.streakDay === 'string') o.streakDay = d.streakDay;
   if (Array.isArray(d.quests)) o.quests = d.quests.filter((q) => q && S.QUESTS[q.id]).slice(0, S.QUESTS_PER_DAY).map((q) => ({ id: q.id, n: clamp(num(q.n) | 0, 0, S.QUESTS[q.id].goal), done: !!q.done }));
   if (typeof d.gift === 'string') o.gift = d.gift;
@@ -124,7 +141,7 @@ function playerFromDoc(d) {
   p.money = isNum(d.money) ? Math.max(0, Math.round(d.money)) : S.START_MONEY;
   p.owned = Array.isArray(d.owned) ? [...new Set(d.owned.filter((id) => S.ITEMS[id]))] : [];
   for (const slot of S.SLOTS) { const id = d.equip && d.equip[slot]; p.equip[slot] = id && p.owned.includes(id) && S.ITEMS[id].slot === slot ? id : null; }
-  p.lastSeen = d.lastSeen || 0;
+  p.lastSeen = d.lastSeen || 0; p.born = d.createdAt ? +new Date(d.createdAt) || 0 : 0;
   p.daily = cleanDaily(d.daily);
   if (d.stats && typeof d.stats === 'object') for (const k of Object.keys(p.stats)) p.stats[k] = Math.max(0, num(d.stats[k]));
   p.ach = Array.isArray(d.ach) ? [...new Set(d.ach.filter((id) => S.ACHIEVEMENTS[id]))] : [];
@@ -300,11 +317,12 @@ function snapshot(p) {
 }
 function markSaved(p) { p._saved = JSON.stringify(snapshot(p)); }
 const writeQ = new Map(); // id -> { busy, next }: mỗi người một hàng đợi, luôn ghi bản mới nhất, đúng thứ tự
-function syncDirty() {
+let syncAt = 0;
+function syncDirty(quick) { // quick: gọi từ vòng lặp 50 ms, người đang vắng thì chỉ xem lại mỗi giây cho nhẹ máy chủ
   if (!store) return;
-  village.save();
+  village.save(); const t = now(), all = quick !== true || t - syncAt >= 1000; if (all) syncAt = t;
   for (const p of players.values()) {
-    if (!p.username) continue;
+    if (!p.username || (!all && !p.ws)) continue;
     const snap = snapshot(p), j = JSON.stringify(snap);
     if (j === p._saved) continue;
     p._saved = j;
@@ -342,7 +360,14 @@ function topList(n = 10) {
 
 // ---------- WebSocket ----------
 const MOVE_SPEED = 130, MOVE_CAP = 420;
+const crosses = (p, x, y, d) => { const n = Math.ceil(d / 8); let hit = 0; for (let i = 1; i < n; i++) if (S.solidAt(p.x + (x - p.x) * i / n, p.y + (y - p.y) * i / n)) hit++; return hit > 2; }; // cắt góc một chút vì mạng chậm thì bỏ qua
 const CHAT = {
+  async resetPassword(q) { // cấp mật khẩu tạm, đăng xuất mọi máy
+    const pw = 'tet' + crypto.randomInt(1e7, 1e8);
+    await store.setPassword(q.id, await hashPassword(pw)); await store.deleteSessions(q.id);
+    if (q.ws) { try { q.ws.send(JSON.stringify({ t: 'auth_fail' })); q.ws.close(4001, 'reset'); } catch { } }
+    return pw;
+  },
   log: chatLog, changed() { misc.chat = true; },
   say(p, s) {
     const line = { i: p.id, n: p.name, s, at: now() }; if (admin.isAdmin(p)) line.a = 1; // a: quản lý thật, máy khách vẽ huy hiệu
@@ -361,6 +386,8 @@ const CORE_HANDLERS = {
     // chống dịch chuyển: đi bộ 80 px/giây, cho dư để bù mạng chậm
     p.walk = Math.min(MOVE_CAP, (p.walk === undefined ? MOVE_CAP : p.walk) + (t - (p.walkAt || t)) / 1000 * MOVE_SPEED); p.walkAt = t;
     if (d > p.walk) { if (t - (p.lastTp || 0) > 300) { p.lastTp = t; send(p, { t: 'tp', x: p.x, y: p.y }); } return; }
+    // chống đi xuyên tường: máy khách dùng cùng bản đồ va chạm nên đi bình thường không bao giờ chạm vào đây
+    if (p.inside === null && d > 0.5 && !S.solidAt(p.x, p.y) && (S.solidAt(x, y) || (d > 16 && crosses(p, x, y, d)))) { if (t - (p.lastTp || 0) > 300) { p.lastTp = t; send(p, { t: 'tp', x: p.x, y: p.y }); } return; }
     p.walk -= d; p.x = x; p.y = y; if (d > 1) p.lastAct = t;
     if (['up', 'down', 'left', 'right'].includes(m.dir)) p.dir = m.dir;
     p.moving = !!m.moving;
@@ -369,6 +396,8 @@ const CORE_HANDLERS = {
     if (admin.isAdmin(p) && typeof m.text === 'string' && m.text.trim()[0] === '/') return admin.command(p, m.text.trim(), CHAT);
     const s = cleanText(m.text, 80); if (!s || now() - (p.lastChat || 0) < 700) return;
     p.lastChat = now();
+    const low = s.toLowerCase(); p.talks = (p.talks || []).filter((x) => now() - x.at < 20000); // nói dồn hoặc lặp lại một câu thì tự khoá 1 phút
+    if (!admin.isAdmin(p) && p.mute <= now()) { p.talks.push({ at: now(), s: low }); if (p.talks.length > 10 || p.talks.filter((x) => x.s === low).length > 3) { p.mute = now() + 60000; p.talks = []; return toast(p, '🔇 Từ từ thôi! Bạn nói dồn dập quá nên bị khoá chat 1 phút', 'lose'); } }
     if (p.mute > now()) return toast(p, `🔇 Bạn đang bị khoá chat, còn ${admin.left(p.mute)} phút`, 'lose');
     p.chat = s; p.chatUntil = now() + 8000; CHAT.say(p, s);
     if (now() - p.lastChatQ > 4000) { p.lastChatQ = now(); P.track(p, 'chat'); } // nhiệm vụ chúc Tết: tính tối đa 1 câu mỗi 4 giây
@@ -467,7 +496,8 @@ function gameTick(t, dt) {
     lastPig = t;
     for (const p of players.values()) if (p.ws && wearing(p, 'heo_dat')) {
       const idle = t - p.lastAct > S.PIG_IDLE;
-      if (!idle) p.money += S.PIG_INCOME; else if (!p.pigNap) toast(p, '🐷 Heo đất ngủ rồi vì bạn đứng yên lâu quá. Đi vài bước là nó dậy!');
+      const d = P.ensureDay(p), full = d.pig >= S.PIG_DAY;
+      if (!idle && !full) { p.money += S.PIG_INCOME; d.pig += S.PIG_INCOME; if (d.pig >= S.PIG_DAY) toast(p, `🐷 Heo đất hôm nay đẻ đủ ${fmt(S.PIG_DAY)} rồi, mai lại tiếp!`); } else if (idle && !full && !p.pigNap) toast(p, '🐷 Heo đất ngủ rồi vì bạn đứng yên lâu quá. Đi vài bước là nó dậy!');
       p.pigNap = idle;
     }
   }
@@ -479,21 +509,33 @@ function broadcast(t) {
     phase: core.state.phase, top: cacheTop, week: { key: S.vnWeek(core.time()), top: cacheWeek, last: P.season.last },
     players: online().map((p) => ({
       id: p.id, name: p.name, x: Math.round(p.x), y: Math.round(p.y), dir: p.dir, moving: p.moving, title: p.title,
-      look: p.look, equip: p.equip, money: p.money, nw: netWorth(p), chat: p.chatUntil > t ? p.chat : '', emote: p.emoteUntil > t ? p.emote : -1, act: p.fish ? 1 : p.chop ? 2 : 0,
+      chat: p.chatUntil > t ? p.chat : '', emote: p.emoteUntil > t ? p.emote : -1, act: p.fish ? 1 : p.chop ? 2 : 0,
     })),
+    who: Object.fromEntries(online().map((p) => [p.id, { look: p.look, equip: p.equip, money: p.money, nw: netWorth(p) }])), // phần ít đổi của từng người, máy khách ghép vào players
     bc: baucua.pub(t), race: race.pub(t), cards: cards.pub(t), daga: daga.pub(t), shop: shop.pub(t), loto: loto.pub(t), banca: banca.pub(), ev: events.pub(t), noel: noel.pub(),
   };
-  const pubStr = JSON.stringify(pub);
+  const pubStr = Object.entries(pub).map(([k, v]) => [k, JSON.stringify(v === undefined ? null : v)]);
   for (const p of online()) {
     const me = Object.assign({ money: p.money, owned: p.owned, equip: p.equip, rank: cacheRank.get(p.id) || 0, prog: P.pubFor(p) }, ...GAMES.map((g) => g.me(p)));
-    send(p, '{"t":"state","s":' + pubStr + ',"me":' + JSON.stringify(me) + '}');
+    if (p.sentWs !== p.ws) { p.sentWs = p.ws; p.sent = { s: {}, me: {}, at: {} }; } // kết nối mới: gửi trọn bộ
+    const old = p.sent, s = [], mine = [];
+    for (const [k, j] of pubStr) {
+      if (old.s[k] === j) continue;
+      if (k in old.s && FAR[k] && t - (old.at[k] || 0) < 1000 && !FAR[k].some((z) => nearZone(p, z))) continue; // khu ở xa: mỗi giây cập nhật một lần là đủ
+      old.s[k] = j; old.at[k] = t; s.push(JSON.stringify(k) + ':' + j);
+    }
+    for (const k of Object.keys(me)) { const j = JSON.stringify(me[k] === undefined ? null : me[k]); if (old.me[k] !== j) { old.me[k] = j; mine.push(JSON.stringify(k) + ':' + j); } }
+    send(p, '{"t":"state","s":{' + s.join() + '},"me":{' + mine.join() + '}}');
   }
 }
+// Chỉ gửi phần thay đổi so với lần trước của từng người (máy khách ghép lại). FAR: phần nào thuộc khu nào.
+const FAR = { bc: ['baucua'], race: ['race'], cards: ['xidach', 'cao'], daga: ['daga'], loto: ['loto'], shop: ['shop', 'thaydo'], noel: [] };
+const nearZone = (p, z) => { const r = S.ZONES[z], m = 160; return p.x > r.x - m && p.x < r.x + r.w + m && p.y > r.y - m && p.y < r.y + r.h + m; };
 function startLoops() {
   timers.push(setInterval(() => {
     const t = now(), dt = Math.min(0.2, (t - lastTick) / 1000); lastTick = t;
     gameTick(t, dt);
-    syncDirty(); if (store) saveMisc(t);
+    syncDirty(true); if (store) saveMisc(t);
   }, 50));
   timers.push(setInterval(() => broadcast(now()), 66));
 }
@@ -585,7 +627,7 @@ module.exports = {
   ...pick(race, ['raceNew', 'raceBet', 'raceItem', 'raceTick', 'racePayout']),
   ...pick(cards, ['tables', 'KINDS', 'xdTotal', 'xdEval', 'xdCompare', 'caoEval', 'caoCompare', 'tblNew', 'cdBet', 'cdUndo', 'cdDeal', 'cdHit', 'cdStand', 'cdShowdown', 'cdTick']),
   buy: shop.buy, sell: shop.sell, equip: shop.equip, beg: shop.beg, shop, thaydo, daga, loto, boc: bocGame, banca, rps, events, noel, village, changePassword,
-  openMarket, pendingFor, topList, short, fmt, feedback, HANDLERS, tienlen, chatLog, board, admin, safeName, syncOnce, loadChat, broadcast, gameTick,
+  openMarket, pendingFor, topList, short, fmt, feedback, HANDLERS, tienlen, chatLog, board, admin, safeName, syncOnce, loadChat, broadcast, gameTick, guard,
   useStore, signup, login, logout, userFromSession, playerFromDoc, snapshot, syncDirty, flushWrites, verifyPassword, server, startLoops, stopLoops, clientConfig,
   get phase() { return core.state.phase; }, set phase(v) { core.state.phase = v; },
   get bc() { return baucua.bc; }, get race() { return race.race; },

@@ -223,14 +223,16 @@ function connect() {
     }
     if (m.t === 'error') { addFeed(m.text); if (!joined) { $('#joinBtn').disabled = false; $('#joinBtn').textContent = 'VÀO CHỢ ▶'; } return; }
     if (m.t === 'welcome') {
-      myId = m.id;
+      myId = m.id; st = ME = null; // kết nối mới thì server gửi lại trọn bộ
       if (m.admin) { chatEl.maxLength = 200; chatEl.placeholder = 'Chat, hoặc gõ /lenh để quản lý'; }
       if (user) { user.displayName = myName; user.look = { ...look }; store.set('chotet_user', JSON.stringify(user)); }
       if (!everWelcomed) { me.x = m.x; me.y = m.y; everWelcomed = true; if (m.tutorial && W3) tut = { step: 0, x: m.x, y: m.y, yaw: W3.turned }; }
       if (!joined) { joined = true; document.body.classList.add('joined'); $('#join').classList.add('hidden'); $('#hud').classList.remove('hidden'); Analytics.setUser(myId); Analytics.log('join_market', { device: IS_MOBILE ? 'mobile' : 'desktop' }); }
       Talk.load(m.chats || []); // sau khi HUD hiện thì mới cuộn xuống câu cuối được
     } else if (m.t === 'state') {
-      st = m.s; ME = m.me; onState();
+      st = Object.assign({}, st, m.s); ME = Object.assign({}, ME, m.me); // server chỉ gửi phần thay đổi
+      if (st.who) { if (m.s.players || m.s.who) st.players = (m.s.players || st.players).map((p) => Object.assign({}, p, st.who[p.id])); }
+      onState();
     } else if (m.t === 'tp') { me.x = m.x; me.y = m.y; // server kéo về chỗ cũ
     } else if (m.t === 'vil') { Vil.onMsg(m);
     } else if (m.t === 'bn') { Banca.onMsg(m);
@@ -238,6 +240,8 @@ function connect() {
     } else if (m.t === 'chat') { Talk.add(m.c);
     } else if (m.t === 'chats') { Talk.load(m.chats);
     } else if (m.t === 'board') { BOARD = m.d; if (modalKind === 'quest' && questTab === 'fair') { modalKey = ''; renderQuestModal(); }
+    } else if (m.t === 'adm') { // kết quả lệnh quản lý
+      openModal('adm'); $('#modalBody').innerHTML = `<h2>${esc(m.title)}</h2><div class="mscroll">${m.lines.map((x) => `<div class="row admrow">${esc(x)}</div>`).join('')}</div>`;
     } else if (m.t === 'toast') {
       addFeed(m.text, m.kind);
       Sound.play({ win: 'coin', lose: 'lose', big: 'notify', ach: 'ach', secret: 'secret' }[m.kind] || 'click', 150);
@@ -780,10 +784,12 @@ function sideCards(side, kind) {
   h += `</div></div>`;
   // bài của tôi
   if (seated) {
+    const max = xd ? 2 : 3, short = tb.phase === 'play' && my.hold < my.bet * (max - 1);
     h += `<div class="cdrow mine"><div class="cdlbl">🫵 Bài của bạn · cược ${sh(my.bet)}${my.label ? ` · <b>${my.label}</b>` : ''}</div><div class="hand">`;
     if (tb.phase === 'bet') h += '<span style="opacity:.7">Chờ chia bài...</span>';
     else h += my.hand.map((c) => cardHTML(c)).join('');
     h += `</div>`;
+    if (tb.phase === 'play') h += `<div class="cdlbl note">🔒 Giữ cọc ${sh(my.hold)}, hết ván trả lại${short ? `. Bạn không đủ cọc nên bài đẹp chỉ ăn thêm tới ${sh(my.hold)}` : ''}</div>`;
     if (tb.phase === 'play' && xd) {
       h += `<div class="cdacts">` + (my.done ? '<span>✋ Đã dằn, chờ lật bài...</span>' :
         `<button class="btn green" data-act="cdhit" data-k="${kind}">🃏 Rút</button><button class="btn" data-act="cdstand" data-k="${kind}" ${my.total < 16 ? 'disabled title="Dưới 16 điểm phải rút"' : ''}>✋ Dằn</button>`) + `</div>`;

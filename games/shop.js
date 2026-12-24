@@ -71,10 +71,12 @@ function beg(p) {
   if (!playing() || !inZone(p, 'ongdia')) return;
   const t = now();
   if (p.money >= S.BEG_LIMIT) return toast(p, `👴 Ông Địa: "Còn ${fmt(p.money)} mà xin gì nữa con!" (chỉ phát khi dưới ${fmt(S.BEG_LIMIT)})`);
-  if (t - p.lastBeg < S.BEG_COOLDOWN) return toast(p, `👴 Ông Địa: "Từ từ, ${Math.ceil((S.BEG_COOLDOWN - (t - p.lastBeg)) / 1000)} giây nữa quay lại."`);
+  const d = P.ensureDay(p), full = d.beg < S.BEG_FULL, cd = full ? S.BEG_COOLDOWN : S.BEG_LESS_CD;
+  if (t - p.lastBeg < cd) return toast(p, `👴 Ông Địa: "Từ từ, ${Math.ceil((cd - (t - p.lastBeg)) / 1000)} giây nữa quay lại."`);
   const lk = P.luck(p), bonus = lk === 'daicat' ? 1.2 : lk === 'cat' ? 1.1 : lk === 'hung' ? 0.9 : 1;
-  const amt = Math.round(S.BEG_AMOUNT * (wearing(p, 'ao_dai_do') ? 2 : 1) * bonus);
-  p.money += amt; p.lastBeg = t;
+  const amt = Math.round((full ? S.BEG_AMOUNT : S.BEG_LESS) * (full && wearing(p, 'ao_dai_do') ? 2 : 1) * bonus);
+  p.money += amt; p.lastBeg = t; d.beg++;
+  if (d.beg === S.BEG_FULL) toast(p, `👴 Ông Địa: "Hôm nay ông phát nhiều rồi, từ giờ mỗi lần ${fmt(S.BEG_LESS)} thôi nghen!"`);
   toastAll(`🧧 Ông Địa lì xì ${p.name} ${fmt(amt)}${bonus !== 1 ? ` (quẻ ${S.QUE[lk].name} ${bonus > 1 ? '+' : ''}${Math.round((bonus - 1) * 100)}%)` : ''}. Năm mới phát tài!`);
   P.track(p, 'beg');
 }

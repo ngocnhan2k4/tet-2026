@@ -1,4 +1,4 @@
-CHỢ TẾT v6.8 - game 3D nhiều người, có tài khoản, lưu tiền ở MongoDB
+CHỢ TẾT v6.9 - game 3D nhiều người, có tài khoản, lưu tiền ở MongoDB
 Tiền trong game là tiền ảo để vui: không nạp, không rút, không đổi thưởng.
 Mọi trò đều hên xui thật, không ai bịp được.
 
@@ -62,4 +62,8 @@ QUẢN LÝ CHỢ (tài khoản "admin", gõ ngay trong khung chat)
   /duoi tên 10       đuổi khỏi chợ 10 phút
   /xoachat tên       xoá hết câu chat của người đó
   /ds                xem ai đang ở trong chợ
+  /gopy 1            xem góp ý (số là trang)
+  /xem tên           tiền, tài sản, hoạt động      /so tên   sổ chuyển tiền
+  /phat tên 500000 lý do   phạt tiền
+  /datlai tên        cấp mật khẩu tạm cho người quên
   Muốn thêm quản lý: đặt biến ADMIN_USERS, ví dụ: admin,nhantn

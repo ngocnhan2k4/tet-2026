@@ -3,6 +3,7 @@
 // Không tính vào BXH tuần (tránh hai tài khoản tự dồn tiền cho nhau để leo hạng).
 const core = require('../lib/core');
 const P = require('../lib/progress');
+const guard = require('../lib/guard');
 const { S, players, now, toast, toastAll, near, fmt, playing } = core;
 
 const INVITE = 15000, PICK = 9000, SHOW = 3500, MAX_TIE = 3;
@@ -20,6 +21,7 @@ function invite(p, m) {
   if (now() - (p.lastInvite || 0) < 2000) return toast(p, 'Từ từ, vài giây nữa hãy thách tiếp'); // chống bấm liên tục làm phiền người khác
   if (p.money < amt) return toast(p, '💸 Không đủ tiền cược!');
   if (q.money < amt) return toast(p, `${q.name} không đủ ${fmt(amt)}, cược nhỏ hơn đi!`);
+  if (!guard.canGive(p, amt)) return; if (guard.young(q) && !guard.canGive(q, amt)) return toast(p, `${q.name} là tài khoản mới, cược nhỏ hơn nhé`);
   p.lastInvite = now();
   const d = { a: p.token, b: q.token, amt, phase: 'invite', until: now() + INVITE, picks: {}, tie: 0, win: null, paid: true };
   duels.set(d.a, d); duels.set(d.b, d);
@@ -29,6 +31,7 @@ function answer(p, m) {
   const d = duels.get(p.token); if (!d || d.phase !== 'invite') return;
   const a = players.get(d.a), b = players.get(d.b);
   if (!m.ok || p.token !== d.b) { close(d); toast(a, p === a ? 'Đã huỷ lời thách đấu' : `🙅 ${p.name} không chơi, sợ rồi!`); if (p === a) toast(b, `${a.name} rút lời thách đấu`); return; }
+  if (![a, b].every((x) => guard.canGive(x, d.amt))) return close(d);
   if (a.money < d.amt || b.money < d.amt) { close(d); for (const x of [a, b]) toast(x, 'Có người không đủ tiền, huỷ trận'); return; }
   a.money -= d.amt; b.money -= d.amt; d.paid = false;
   d.phase = 'pick'; d.until = now() + PICK;
@@ -48,7 +51,7 @@ function reveal(d, t) {
     return;
   }
   const w = players.get(d.win), l = players.get(other(d, d.win));
-  w.money += d.amt * 2; d.paid = true;
+  w.money += d.amt * 2; d.paid = true; guard.gave(l, w, d.amt, 'oẳn tù tì');
   toast(w, `🏆 Thắng ${l.name}: +${fmt(d.amt)}`, 'win'); toast(l, `😵 Thua ${w.name}: -${fmt(d.amt)}`, 'lose');
   if (d.amt >= 500000) toastAll(`✊ ${w.name} hạ ${l.name} oẳn tù tì, ăn ${fmt(d.amt)}!`);
   P.track(w, 'rps_play'); P.track(l, 'rps_play'); P.track(w, 'rps_win');

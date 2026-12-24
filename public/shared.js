@@ -20,6 +20,8 @@
     BEG_LIMIT: 200000,
     BEG_COOLDOWN: 60000,
     PIG_INCOME: 3000, // heo đất, mỗi 10 giây
+    BEG_FULL: 5, BEG_LESS: 50000, BEG_LESS_CD: 3 * 60000, // mỗi ngày 5 lần đầu phát đủ, sau đó phát 50k mỗi 3 phút: vẫn cứu người cháy túi nhưng không thành nghề
+    PIG_DAY: 1000000, // heo đất ra tối đa 1tr mỗi ngày
     PIG_IDLE: 5 * 60000, // đứng yên không làm gì quá 5 phút thì heo ngủ, không ra tiền
     ZONES: {
       baucua: tz(5, 4, 11, 10, 'BẦU CUA'),
@@ -70,7 +72,7 @@
       quat: { name: 'Quạt giấy', slot: 'acc', price: 40000, perk: '' },
       canh_mai: { name: 'Cành mai', slot: 'acc', price: 100000, perk: '' },
       kinh_ram: { name: 'Kính râm', slot: 'acc', price: 220000, perk: 'Nhặt lì xì rơi được thêm 20%' },
-      heo_dat: { name: 'Heo đất', slot: 'acc', price: 400000, perk: '+3k mỗi 10 giây khi đang chơi (treo máy 5 phút là heo ngủ)' },
+      heo_dat: { name: 'Heo đất', slot: 'acc', price: 400000, perk: '+3k mỗi 10 giây khi đang chơi (tối đa 1tr mỗi ngày, treo máy 5 phút là heo ngủ)' },
       // đồ hiếm
       non_quai_thao: { name: 'Nón quai thao', slot: 'hat', price: 8000 * K, perk: '', rare: true },
       vuong_mien: { name: 'Vương miện vàng', slot: 'hat', price: 30000 * K, perk: '', rare: true },
@@ -199,6 +201,8 @@
     SALE_OFF: 0.2,
     EVENT_NAMES: { lixi: '🧧 Ông Địa rải lộc', nien: '👹 Niên thú tới', congan: '👮 Công an kiểm tra', sale: '🏷️ Phiên chợ giảm giá', santa: '🎅 Ông già Noel rải quà', snow: '⛄ Đại chiến ném tuyết' },
     NIEN_RANGE: 120,
+    // chống gian (lib/guard.js): tài khoản dưới 1 ngày hoặc chơi chưa đủ 20 lượt thì chỉ chuyển cho người khác tối đa 200k mỗi ngày
+    GUARD: { NEW_MS: 24 * 3600e3, NEW_ACT: 20, NEW_OUT: 200 * K, LOG_MIN: 100 * K, WORK: [60, 90], REACT_N: 12, REACT_SPREAD: 60, REST_MS: 10 * 60000 },
     CHAT_KEEP: 60, // số câu giữ lại trong khung chat chung
     FEEDBACK_LIMIT: 5, // góp ý mỗi người mỗi ngày
     LOOKS: {

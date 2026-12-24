@@ -5,6 +5,7 @@
 const S = require('../public/village-data.js');
 const core = require('../lib/core');
 const P = require('../lib/progress');
+const guard = require('../lib/guard');
 const { players, toast, toastAll, inZone, pay, fmt, online, near, playing, clamp, rnd } = core;
 const V = S.V, T = S.TILE;
 for (const t of [V.GOODS, V.FURN, V.CROPS, V.CRAFT]) Object.setPrototypeOf(t, null); // xem ghi chú ở lib/core.js
@@ -119,8 +120,9 @@ function buyListed(p, m) {
   if (!l.sale || !old || old === p) return;
   if (m.price !== l.sale) return toast(p, 'Chủ nhà vừa đổi giá, xem lại nhé');
   if (!canOwn(p, i)) return toast(p, ownLimit(i));
+  const over = l.sale - value(i); if (!guard.canGive(p, over) ) return; if (!guard.canGive(old, -over)) return toast(p, 'Chủ đất là tài khoản mới, chưa bán rẻ hơn giá trị được'); // giá cao hơn giá trị là người mua cho người bán, thấp hơn thì ngược lại
   if (!pay(p, l.sale)) return toast(p, '💸 Không đủ tiền');
-  const amt = l.sale; old.money += amt; tell(old, `🏡 ${p.name} mua ${V.LOTS[i].name} của bạn: +${fmt(amt)}`, 'win');
+  const amt = l.sale; if (over > 0) guard.gave(p, old, over, 'mua đất giá cao'); else guard.gave(old, p, -over, 'bán đất giá rẻ'); old.money += amt; tell(old, `🏡 ${p.name} mua ${V.LOTS[i].name} của bạn: +${fmt(amt)}`, 'win');
   handOver(i, p); toastAll(`🏡 ${p.name} mua lại ${V.LOTS[i].name} giá ${fmt(amt)}!`); P.checkAch(p);
 }
 function setRent(p, m) { // cho thuê vườn: người thuê trồng trọt 24 giờ, nhà vẫn của chủ
@@ -135,9 +137,10 @@ function rentIn(p, m) {
   if (!l.rent || !own || own === p || rented(l)) return;
   if (m.price !== l.rent.price) return toast(p, 'Chủ đất vừa đổi giá, xem lại nhé');
   if (L.some((x) => rented(x) && x.rent.tenant === p.token)) return toast(p, 'Mỗi lúc chỉ thuê được một mảnh vườn');
+  if (!guard.canGive(p, l.rent.price)) return;
   if (!pay(p, l.rent.price)) return toast(p, '💸 Không đủ tiền');
   clearPlots(i); takeEggs(l, own);
-  own.money += l.rent.price; l.rent.tenant = p.token; l.rent.until = time() + V.RENT_MS; mark(i);
+  own.money += l.rent.price; guard.gave(p, own, l.rent.price, 'thuê vườn'); l.rent.tenant = p.token; l.rent.until = time() + V.RENT_MS; mark(i);
   tell(own, `🔑 ${p.name} thuê vườn ${V.LOTS[i].name} một ngày: +${fmt(l.rent.price)}`, 'win'); toast(p, `🔑 Đã thuê vườn ${V.LOTS[i].name} trong 24 giờ`, 'win');
 }
 function build(p, m) {
@@ -245,7 +248,7 @@ function turn(p) { const i = homeOf(p); if (i < 0 || L[i].owner !== p.token) ret
 function cast(p) {
   if (!playing()) return;
   if (!inZone(p, 'ben')) return toast(p, 'Ra bến sông mới câu được');
-  if (p.fish) return;
+  if (p.fish || guard.blocked(p)) return;
   if (!pay(p, V.BAIT)) return toast(p, '💸 Hết tiền mua mồi');
   const at = core.now() + rnd(...V.BITE); p.fish = { at, end: at + V.BITE_WIN };
 }
@@ -253,6 +256,7 @@ function pull(p) {
   const f = p.fish, t = core.now(); if (!f) return; p.fish = null;
   if (t < f.at) return toast(p, 'Giật sớm quá, cá sợ chạy mất!', 'lose');
   if (t > f.end + 250) return toast(p, 'Chậm tay rồi, cá ăn hết mồi!', 'lose');
+  guard.busyWork(p, t - f.at);
   let r = Math.random(), id = V.FISH[0][0]; for (const [k, w] of V.FISH) { if (r < w) { id = k; break; } r -= w; }
   give(p, id); p.stats.fish++; if (id === 'ca_vang') { p.stats.goldfish++; toastAll(`✨ ${p.name} câu được cá chép vàng!`, 'big'); }
   toast(p, `🎣 Câu được ${itemName(id)}`, 'win'); P.track(p, 'fish');
@@ -260,7 +264,7 @@ function pull(p) {
 function chop(p) {
   if (!playing()) return;
   if (!inZone(p, 'rung')) return toast(p, 'Vào rừng tre mới kiếm củi được');
-  if (p.chop) return; p.chop = core.now() + V.CHOP_MS;
+  if (p.chop || guard.blocked(p)) return; p.chop = core.now() + V.CHOP_MS;
 }
 
 /* ---------- làm nghề ---------- */
@@ -328,13 +332,15 @@ function shopAt(p, m) { // mua ở sạp người khác, chủ vắng nhà vẫn
   if (!inZone(p, 'choque')) return;
   const g = q.stall.goods.find((x) => x.id === m.id); if (!g || g.n < n) return toast(p, 'Hết hàng mất rồi');
   if (g.price !== m.price) return toast(p, 'Chủ sạp vừa đổi giá, xem lại nhé');
+  const over = (g.price - V.item(m.id).v) * n; if (!guard.canGive(p, over)) return; if (!guard.canGive(q, -over)) return toast(p, 'Sạp của tài khoản mới, hôm nay chưa bán rẻ thêm được');
   if (!pay(p, g.price * n)) return toast(p, '💸 Không đủ tiền');
+  if (over > 0) guard.gave(p, q, over, 'mua sạp giá cao'); else guard.gave(q, p, -over, 'bán sạp giá rẻ');
   give(p, m.id, n); toast(p, `🧺 Mua ${itemName(m.id, n)} của ${q.name}: -${fmt(g.price * n)}`); sold(q, g, n, p.name);
 }
 function gift(p, m) {
   const q = players.get(m.to); if (!q || q === p || !q.ws || !V.item(m.id) || !near(p, q, 80)) return;
-  if (!take(p, m.id)) return;
-  give(q, m.id); let bonus = '';
+  if (!guard.canGive(p, V.item(m.id).v) || !take(p, m.id)) return;
+  give(q, m.id); guard.gave(p, q, V.item(m.id).v, 'tặng ' + V.item(m.id).n); let bonus = '';
   if (p.username && q.username && !(p.vday.day === day() && (p.vday.pals || []).includes(q.token)) && daily(p, 'gift', V.GIFT_DAY)) { (p.vday.pals = p.vday.pals || []).push(q.token); p.money += V.GIFT; q.money += V.GIFT; bonus = `, cả hai được ${fmt(V.GIFT)}`; }
   toast(p, `🎁 Tặng ${q.name} ${itemName(m.id)}${bonus}`, 'win'); toast(q, `🎁 ${p.name} tặng bạn ${itemName(m.id)}${bonus}`, 'win');
 }
@@ -359,7 +365,7 @@ function tick(t) {
     if (p.fish && (t > p.fish.end + 400 || !inZone(p, 'ben'))) { if (t > p.fish.end + 400) toast(p, 'Chậm tay rồi, cá ăn hết mồi!', 'lose'); p.fish = null; }
     if (p.chop) {
       if (!inZone(p, 'rung') || p.moving) { p.chop = 0; toast(p, 'Đi chỗ khác nên bỏ dở'); }
-      else if (t >= p.chop) { p.chop = 0; const leaf = Math.random() < 0.45; give(p, 'go'); if (leaf) give(p, 'la', 2); toast(p, `🪓 +1 gỗ${leaf ? ', +2 lá dong' : ''}`, 'win'); P.track(p, 'chop'); }
+      else if (t >= p.chop) { p.chop = 0; const leaf = Math.random() < 0.45; give(p, 'go'); if (leaf) give(p, 'la', 2); toast(p, `🪓 +1 gỗ${leaf ? ', +2 lá dong' : ''}`, 'win'); P.track(p, 'chop'); guard.busyWork(p); }
     }
   }
   if (t - lastSec >= 1000) { lastSec = t; slow(t); }
@@ -449,7 +455,7 @@ function cleanPlayer(d) { // đọc phần của làng trong bản ghi người 
   if (v.jobs) for (const st of Object.keys(V.STATIONS)) { const j = v.jobs[st]; if (j && V.CRAFT[j.id] && int(j.n)) o.jobs[st] = { id: j.id, n: Math.min(V.CRAFT_MAX, int(j.n)), at: int(j.at) }; }
   if (v.stall && Array.isArray(v.stall.goods)) { const g = v.stall.goods.filter((x) => x && V.item(x.id) && int(x.n) && int(x.price)).map((x) => ({ id: x.id, n: int(x.n), price: int(x.price) })); if (g.length && V.SPOTS[v.stall.spot]) o.stall = { spot: v.stall.spot, goods: g }; }
   if (Array.isArray(v.mail)) o.mail = v.mail.filter((x) => typeof x === 'string').slice(-20);
-  if (v.vday && typeof v.vday.day === 'string') o.vday = { day: v.vday.day, help: int(v.vday.help), gift: int(v.vday.gift), xong: int(v.vday.xong), deal: int(v.vday.deal), pals: Array.isArray(v.vday.pals) ? v.vday.pals.filter((x) => typeof x === 'string') : [] };
+  if (v.vday && typeof v.vday.day === 'string') o.vday = { day: v.vday.day, help: int(v.vday.help), gift: int(v.vday.gift), xong: int(v.vday.xong), deal: int(v.vday.deal), out: int(v.vday.out), pals: Array.isArray(v.vday.pals) ? v.vday.pals.filter((x) => typeof x === 'string') : [] };
   return o;
 }
 const snap = (p) => ({ bag: p.bag, jobs: p.jobs, stall: p.stall, mail: p.mail, vday: p.vday });
@@ -468,11 +474,11 @@ module.exports = {
   blank, reset, load, save, busy, welcome, push, slow, tick, blankPlayer, cleanPlayer, snap, eggs, minBid, value, farmer, give, take, dirty, cleanLot, lotPub, leave,
   open() { },
   pending() { return 0; }, pub() { return null; },
-  me(p) { const t = core.now(); return { vil: { bag: p.bag, jobs: p.jobs, inside: p.inside, deal: p.vday.day === day() && p.vday.deal ? 1 : 0, fish: p.fish ? (t >= p.fish.at ? 2 : 1) : 0, chop: p.chop ? Math.max(1, p.chop - t) : 0 } }; },
+  me(p) { const t = core.now(); return { vil: { bag: p.bag, jobs: p.jobs, inside: p.inside, deal: p.vday.day === day() && p.vday.deal ? 1 : 0, fish: p.fish ? (t >= p.fish.at ? 2 : 1) : 0, chop: p.chop ? Math.max(1, p.chop - t) : 0, quiz: guard.quizPub(p) } }; },
   handlers: {
     v_land: buyLand, v_bid: bid, v_sell: sellLand, v_list: listLand, v_buy: buyListed, v_rent: setRent, v_rentin: rentIn, v_build: build, v_roof: roof, v_style: style, v_name: rename,
     v_plant: plant, v_water: water, v_harvest: harvest, v_hen: hen, v_egg: egg, v_enter: enter, v_exit: leave, v_place: place, v_pick: pickUp, v_turn: turn,
-    v_cast: cast, v_pull: pull, v_chop: chop, v_craft: craft, v_collect: collect, v_furn: buyFurn,
+    v_quiz: guard.answer, v_cast: cast, v_pull: pull, v_chop: chop, v_craft: craft, v_collect: collect, v_furn: buyFurn,
     v_trade: trade, v_hx: hangXen, v_stock: stock, v_unstock: unstock, v_shop: shopAt, v_gift: gift, v_go: travel,
   },
 };

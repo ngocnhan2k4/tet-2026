@@ -153,7 +153,14 @@ const Vil = (() => {
   function doAct() { const a = joined && ME && action(); if (!a || !a[1]) return false;  if (a[1].t === 'v_cast') { me.dir = 'down'; me.face = 0; } sendMsg(a[1]); Sound.play('click'); return true; }
   $('#vact').addEventListener('click', () => { doAct(); $('#vact').blur(); });
   addEventListener('keydown', (e) => { if (e.code === 'Space' && !e.repeat && joined && !modalKind && document.activeElement !== chatEl) { e.preventDefault(); if (!doAct()) jump(); } });
+  let quizKey = '';
+  function quiz() { // câu đố nhỏ của Bà Tám khi làm việc lặp lại quá lâu
+    const q = my().quiz, k = q ? q.q + q.o.join('') : ''; if (k === quizKey) return; quizKey = k; const el = $('#quiz');
+    el.classList.toggle('hidden', !q); if (!q) return; Sound.play('notify');
+    el.innerHTML = `<b>🍵 Bà Tám hỏi thăm</b><p>Làm hăng quá! Chỉ giúp bà <b>${esc(q.q)}</b> nào:</p><div class="vbtns">${q.o.map((x, i) => `<button class="btn" data-msg='${js({ t: 'v_quiz', i })}'>${x}</button>`).join('')}</div>`;
+  }
   function onState() { // gọi mỗi lần có trạng thái mới
+    quiz();
     flush(); const el = $('#vact'), a = !(IS_MOBILE && mobOpen) && !modalKind && !(ME.rps) && action(), k = a ? a[0] + (a[2] || '') : '';
     if (k !== actKey) { actKey = k; el.className = a ? a[2] || '' : 'hidden'; el.innerHTML = a ? a[0] + (IS_MOBILE || !a[1] ? '' : ' <kbd>Space</kbd>') : ''; }
     const bite = my().fish === 2; if (bite && !wasBite) { Sound.play('notify'); if (navigator.vibrate) navigator.vibrate(120); } wasBite = bite;
