@@ -2,6 +2,7 @@
 // CÂY LÌ XÌ: trả tiền, bốc 1 trong 9 bao. Cả 9 bao được rút ngẫu nhiên trước khi mở, bốc xong lật hết cho xem.
 const core = require('../lib/core');
 const P = require('../lib/progress');
+const board = require('../lib/board');
 const { S, now, toast, toastAll, inZone, pay, fmt, playing } = core;
 
 function draw() {
@@ -21,7 +22,7 @@ function boc(p, m) {
   p.boc = { i, vals, at: t };
   toast(p, v === 0 ? '👻 Bao toàn tiền âm phủ! Mất ' + fmt(S.BOC_COST) : `🧧 Bốc được ${fmt(v)}!`, net > 0 ? 'win' : 'lose');
   if (v >= 1e6) { P.track(p, 'boc_jackpot'); toastAll(`🎊 ${p.name} bốc trúng bao độc đắc ${fmt(v)} ở Cây lì xì!`, 'big'); } else if (v >= 250000) toastAll(`🧧 ${p.name} bốc trúng bao ${fmt(v)}!`);
-  P.track(p, 'boc'); P.seasonNet(p, net);
+  board.add('boc', S.BOC_COST, v); board.result('boc', core.short(v)); P.track(p, 'boc'); P.seasonNet(p, net);
 }
 module.exports = {
   zone: 'boc', draw, boc,

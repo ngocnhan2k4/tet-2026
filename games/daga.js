@@ -3,6 +3,7 @@
 // Hai gà luôn được ghép cân sức, tỉ lệ trả theo xác suất thắng thật.
 const core = require('../lib/core');
 const P = require('../lib/progress');
+const board = require('../lib/board');
 const { underMax, betSummary } = require('./common');
 const { S, players, now, rnd, pick, clamp, toast, toastAll, toastZone, inZone, wearing, pay, fmt, playing } = core;
 
@@ -103,6 +104,7 @@ function dgTick(t) {
 }
 function dgPayout() {
   const d = G.m, w = d.winner, odds = d.cocks[w].odds;
+  board.result('daga', `${SIDES[w]} ×${odds}`);
   toastZone('daga', `🏆 ${d.cocks[w].name} (${SIDES[w]}) thắng trận! (x${odds})`, 'big');
   for (const [tk, b] of d.bets) {
     const p = players.get(tk); if (!p) continue;
@@ -111,7 +113,7 @@ function dgPayout() {
     const net = ret - total;
     toast(p, `🐓 Đá gà: ${net >= 0 ? '+' : ''}${fmt(net)}`, net > 0 ? 'win' : 'lose');
     if (net >= S.BIG_WIN) toastAll(`🔥 ${p.name} ăn đậm ${fmt(net)} ở sới gà!`);
-    P.round(p, 'daga', net);
+    board.add('daga', total, ret); P.round(p, 'daga', net);
   }
   d.paid = true;
 }

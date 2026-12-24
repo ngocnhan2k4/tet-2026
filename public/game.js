@@ -217,9 +217,14 @@ function connect() {
       return;
     }
     if (m.t === 'kicked') { kicked = true; $('#conn').classList.add('hidden'); $('#kicked').classList.remove('hidden'); return; }
+    if (m.t === 'banned') { // ban quản lý mời ra ngoài
+      kicked = true; $('#kickedH').textContent = '🚫 Bạn đang bị mời ra khỏi chợ'; $('#kickedP').textContent = m.text; $('#rejoinBtn').textContent = 'THỬ VÀO LẠI';
+      $('#conn').classList.add('hidden'); $('#join').classList.add('hidden'); $('#kicked').classList.remove('hidden'); joined = true; return;
+    }
     if (m.t === 'error') { addFeed(m.text); if (!joined) { $('#joinBtn').disabled = false; $('#joinBtn').textContent = 'VÀO CHỢ ▶'; } return; }
     if (m.t === 'welcome') {
       myId = m.id;
+      if (m.admin) { chatEl.maxLength = 200; chatEl.placeholder = 'Chat, hoặc gõ /lenh để quản lý'; }
       if (user) { user.displayName = myName; user.look = { ...look }; store.set('chotet_user', JSON.stringify(user)); }
       if (!everWelcomed) { me.x = m.x; me.y = m.y; everWelcomed = true; if (m.tutorial && W3) tut = { step: 0, x: m.x, y: m.y, yaw: W3.turned }; }
       if (!joined) { joined = true; document.body.classList.add('joined'); $('#join').classList.add('hidden'); $('#hud').classList.remove('hidden'); Analytics.setUser(myId); Analytics.log('join_market', { device: IS_MOBILE ? 'mobile' : 'desktop' }); }
@@ -231,6 +236,8 @@ function connect() {
     } else if (m.t === 'bn') { Banca.onMsg(m);
     } else if (m.t === 'fx') { onFx(m);
     } else if (m.t === 'chat') { Talk.add(m.c);
+    } else if (m.t === 'chats') { Talk.load(m.chats);
+    } else if (m.t === 'board') { BOARD = m.d; if (modalKind === 'quest' && questTab === 'fair') { modalKey = ''; renderQuestModal(); }
     } else if (m.t === 'toast') {
       addFeed(m.text, m.kind);
       Sound.play({ win: 'coin', lose: 'lose', big: 'notify', ach: 'ach', secret: 'secret' }[m.kind] || 'click', 150);
@@ -289,7 +296,7 @@ const Talk = (() => {
   }
   function line(c) {
     const el = document.createElement('div'), t = document.createElement('small'), n = document.createElement('b'); t.textContent = hm(c.at); n.textContent = c.n + ':';
-    n.style.color = c.i === myId ? '#ffd75e' : `hsl(${[...String(c.i)].reduce((a, x) => (a * 31 + x.charCodeAt(0)) % 360, 7)} 85% 76%)`; el.append(t, n, ' ' + c.s); return el;
+    n.style.color = c.i === myId ? '#ffd75e' : `hsl(${[...String(c.i)].reduce((a, x) => (a * 31 + x.charCodeAt(0)) % 360, 7)} 85% 76%)`; if (c.a) { const g = document.createElement('em'); g.textContent = 'QUẢN LÝ'; el.className = 'adm'; el.append(t, g, n, ' ' + c.s); } else el.append(t, n, ' ' + c.s); return el;
   }
   const set = (v) => { open = v; if (!IS_MOBILE) { settings.talk = v; saveSettings(); } if (!v && document.activeElement === chatEl) chatEl.blur(); paint(); if (v) toEnd(L[tab]); };
   box.addEventListener('click', (e) => { const b = e.target.closest('[data-tk]'); if (b) { tab = b.dataset.tk; if (!open) set(true); paint(); toEnd(L[tab]); } });
@@ -915,7 +922,7 @@ document.addEventListener('click', (e) => {
     case 'que': sendMsg({ t: 'que' }); Analytics.log('xin_que'); break;
     // cửa sổ nhiệm vụ / cài đặt / góp ý
     case 'mclose': closeModal(); break;
-    case 'qtab': questTab = b.dataset.tab; modalKey = ''; renderQuestModal(); break;
+    case 'qtab': questTab = b.dataset.tab; modalKey = ''; if (questTab === 'fair') sendMsg({ t: 'board' }); renderQuestModal(); break;
     case 'claimlixi': sendMsg({ t: 'lixi' }); Analytics.log('lixi_claim', { streak: (ME.prog && ME.prog.streak) + 1 }); break;
     case 'settitle': sendMsg({ t: 'title', title: b.dataset.title }); break;
     case 'fbkind': fbKind = b.dataset.k; document.querySelectorAll('[data-act=fbkind]').forEach((x) => x.classList.toggle('on', x === b)); break;
@@ -934,7 +941,7 @@ document.addEventListener('click', (e) => {
 });
 
 /* =================== CỬA SỔ: NHIỆM VỤ · CÀI ĐẶT · GÓP Ý =================== */
-let modalKind = null, modalKey = '', questTab = 'today', fbKind = 'idea';
+let modalKind = null, modalKey = '', questTab = 'today', fbKind = 'idea', BOARD = null;
 function openModal(kind) {
   modalKind = kind; modalKey = '';
   $('#modal').classList.remove('hidden');
@@ -952,7 +959,7 @@ function renderQuestModal() {
   const key = questTab + JSON.stringify(pr) + JSON.stringify(st.week);
   if (key === modalKey) return; modalKey = key;
   const achs = Object.entries(S.ACHIEVEMENTS).filter(([id, a]) => !a.old || pr.ach.includes(id)); // thành tựu thời trò bịp: chỉ ai có mới thấy
-  const tabs = [['today', '📜 Hôm nay'], ['ach', `🏅 Thành tựu ${pr.ach.length}/${achs.length}`], ['title', '🎖️ Danh hiệu'], ['week', '🔥 BXH tuần']];
+  const tabs = [['today', '📜 Hôm nay'], ['ach', `🏅 Thành tựu ${pr.ach.length}/${achs.length}`], ['title', '🎖️ Danh hiệu'], ['week', '🔥 BXH tuần'], ['fair', '📊 Tỉ lệ']];
   let h = `<h2>📜 NHIỆM VỤ & THÀNH TỰU</h2><div class="tabs mtabs">${tabs.map(([k, l]) => `<button class="tab ${questTab === k ? 'on' : ''}" data-act="qtab" data-tab="${k}">${l}</button>`).join('')}</div><div class="mscroll">`;
   if (questTab === 'today') {
     const cur = pr.claimed ? pr.streak : pr.streak + 1; // ngày sẽ nhận / đã nhận
@@ -976,6 +983,14 @@ function renderQuestModal() {
       <p>Lãi của bạn tuần này: <b class="${pr.profit >= 0 ? 'pos' : 'neg'}">${pr.profit >= 0 ? '+' : ''}${fmt(pr.profit)}</b></p>`;
     h += `<div class="wkList">` + (wk.top.length ? wk.top.map((p, i) => `<div class="row ${p.id === myId ? 'you' : ''}"><span>${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1 + '.'} ${esc(p.name)}${p.on ? ' <i class="dot"></i>' : ''}</span><span class="${p.profit >= 0 ? 'pos' : 'neg'}">${p.profit >= 0 ? '+' : ''}${fmt(p.profit)}</span></div>`).join('') : '<p class="sub3">Chưa ai có lãi tuần này.</p>') + `</div>`;
     if (wk.last && wk.last.top && wk.last.top.length) h += `<h4>Tuần trước (${esc(S.weekLabel(wk.last._id))})</h4>` + wk.last.top.slice(0, 3).map((p) => `<div class="row"><span>${['🥇', '🥈', '🥉'][p.rank - 1]} ${esc(p.name)}</span><span class="pos">+${fmt(p.profit)}</span></div>`).join('');
+  }
+  else if (questTab === 'fair') {
+    h += `<p>Mọi trò đều <b>quay ngẫu nhiên trên máy chủ</b>, nhà cái không xem trước và không chỉnh được. Chơi càng lâu, tiền trả lại càng gần tỉ lệ bên dưới; chơi vài ván thì hên xui.</p>`;
+    h += '<div class="fair">' + Object.entries(S.FAIR).map(([k, [name, r]]) => {
+      const g = BOARD && BOARD.g[k], real = g && g.n >= 30 && g.bet ? g.ret / g.bet : null, pc = (v) => (Math.round(v * 1000) / 10 + '%').replace('.', ',');
+      return `<div class="fr"><div><b>${name}</b><span>Theo luật <b>${pc(r)}</b></span><span>${real === null ? `Thật: chờ đủ 30 lượt (${g ? g.n : 0})` : `Thật <b class="${real >= 1 ? 'pos' : ''}">${pc(real)}</b> · ${g.n.toLocaleString('vi-VN')} lượt`}</span></div>${g && g.h.length ? `<small>Gần đây: ${g.h.slice(0, 8).map(esc).join(' · ')}</small>` : ''}</div>`;
+    }).join('') + '</div>';
+    if (BOARD && BOARD.since) h += `<p class="sub3 center">Số liệu thật của cả chợ, tính từ ${new Date(BOARD.since).toLocaleDateString('vi-VN')}. Oẳn tù tì là cược tay đôi, nhà cái không ăn đồng nào.</p>`;
   }
   h += `</div>`;
   $('#modalBody').innerHTML = h;

@@ -3,6 +3,7 @@
 // Luôn có đủ vé tối thiểu: thiếu thì khách chợ (máy) mua thêm, nên chơi một mình vẫn được và mọi vé có cơ hội như nhau.
 const core = require('../lib/core');
 const P = require('../lib/progress');
+const board = require('../lib/board');
 const { S, players, now, toast, toastAll, toastZone, inZone, pay, fmt, playing } = core;
 
 const L = S.LOTO, BET = 18000, CALL = 1300, RES = 8000;
@@ -59,12 +60,13 @@ function ltPayout() {
   for (const w of m.winners) if (w.token) { const p = players.get(w.token); if (p) p.money += share; got.set(w.token, got.get(w.token) + share); }
   m.paid = true;
   const names = [...new Set(m.winners.map((w) => w.name))].join(', ');
+  board.result('loto', `${m.called.length} số`);
   toastZone('loto', `🎉 KINH! ${names} ăn hũ lô tô ${fmt(m.pot)}!`, 'big');
   for (const [tk, net] of got) {
     const p = players.get(tk); if (!p) continue;
     toast(p, `🎱 Lô tô: ${net >= 0 ? '+' : ''}${fmt(net)}`, net > 0 ? 'win' : 'lose');
     if (net >= S.BIG_WIN) toastAll(`🔥 ${p.name} ẵm hũ lô tô ${fmt(net)}!`);
-    P.round(p, 'loto', net);
+    const paid = m.tickets.filter((x) => x.token === tk).length * L.price; board.add('loto', paid, paid + net); P.round(p, 'loto', net);
   }
 }
 

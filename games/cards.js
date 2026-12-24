@@ -2,6 +2,7 @@
 // SÒNG BÀI: XÌ DÁCH + CÀO 3 LÁ, đấu nhà cái máy. Bài xào ngẫu nhiên, không ai xem trước được.
 const core = require('../lib/core');
 const P = require('../lib/progress');
+const board = require('../lib/board');
 const { underMax } = require('./common');
 const { S, players, now, toast, toastAll, inZone, pay, fmt, playing } = core;
 
@@ -123,7 +124,7 @@ function cdShowdown(tb, t) {
     }
   }
   const dEv = xd ? xdEval(tb.dealer) : caoEval(tb.dealer);
-  tb.dealerEv = dEv;
+  tb.dealerEv = dEv; board.result(tb.kind, dEv.label);
   for (const [tk, s] of tb.seats) {
     const p = players.get(tk); if (!p) continue;
     s.ev = xd ? xdEval(s.hand) : caoEval(s.hand);
@@ -139,7 +140,7 @@ function cdShowdown(tb, t) {
     const name = xd ? 'Xì dách' : 'Cào';
     toast(p, `🃏 ${name}: ${s.ev.label} vs nhà cái ${dEv.label} → ${delta > 0 ? '+' : ''}${fmt(delta)}`, delta > 0 ? 'win' : delta < 0 ? 'lose' : '');
     if (delta >= S.BIG_WIN) toastAll(`🔥 ${p.name} ăn ${fmt(delta)} của ${S.DEALERS[tb.kind]}!`);
-    P.round(p, 'cd', delta);
+    board.add(tb.kind, s.bet, s.bet + delta); P.round(p, 'cd', delta);
   }
   tb.paid = true; tb.phase = 'result'; tb.until = t + CD_RES;
 }

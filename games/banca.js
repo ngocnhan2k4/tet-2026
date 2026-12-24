@@ -4,6 +4,7 @@
 // Con nào cũng hoàn vốn trung bình như nhau nên có báo gian "trúng" cũng không lợi hơn. Đạn chưa trúng ai thì được trả lại.
 const core = require('../lib/core');
 const P = require('../lib/progress');
+const board = require('../lib/board');
 const { S, now, toast, toastAll, toastZone, inZone, pay, fmt, playing, send, players } = core;
 const C = S.BANCA;
 
@@ -70,10 +71,10 @@ function hit(p, m, t = now()) {
   const f = fish.get(m.f);
   if (!f || t < f.b || t > f.b + f.d + 500) { p.money += b.bet; return; } // cá vừa bị người khác hạ: trả lại đạn
   const K = C.FISH[f.k];
-  if (Math.random() >= C.RTP / K.x) return P.seasonNet(p, -b.bet);
+  if (Math.random() >= C.RTP / K.x) { board.add('banca', b.bet, 0); return P.seasonNet(p, -b.bet); }
   const x = K.xs ? core.pick(K.xs) : K.x, win = b.bet * x, net = win - b.bet;
-  fish.delete(f.i); p.money += win; P.seasonNet(p, net);
-  say({ die: f.i, by: i, win, x });
+  board.add('banca', b.bet, win); fish.delete(f.i); p.money += win; P.seasonNet(p, net);
+  say({ die: f.i, by: i, win, x }); if (x >= 8) board.result('banca', `${K.name} ×${x}`);
   if (net > p.stats.bestWin) p.stats.bestWin = net;
   P.track(p, 'ban_ca'); if (net >= 300000) P.track(p, 'big_win');
   if (net >= S.BIG_WIN) toastAll(`🐟 ${p.name} hạ ${K.name} ở sạp ông Cường, ăn ${fmt(win)}!`, 'big');

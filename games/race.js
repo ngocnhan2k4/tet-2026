@@ -4,6 +4,7 @@
 // tổng quãng đường không đổi nên không ai mua được chiến thắng.
 const core = require('../lib/core');
 const P = require('../lib/progress');
+const board = require('../lib/board');
 const { underMax, betSummary } = require('./common');
 const { S, players, now, rnd, pick, clamp, toast, toastAll, toastZone, inZone, wearing, pay, fmt, playing } = core;
 
@@ -119,6 +120,7 @@ function raceTick(t, dt) {
 function racePayout() {
   const race = G.race;
   const w = race.winner, odds = race.racers[w].odds;
+  board.result('race', `${S.RACERS[w].name} ×${odds}`);
   toastZone('race', `🏆 ${S.RACERS[w].name} về nhất! (x${odds})`, 'big');
   for (const [token, b] of race.bets) {
     const p = players.get(token); if (!p) continue;
@@ -128,7 +130,7 @@ function racePayout() {
     const net = ret - total;
     toast(p, `🏇 Đua: ${net >= 0 ? '+' : ''}${fmt(net)}`, net > 0 ? 'win' : 'lose');
     if (net >= S.BIG_WIN) toastAll(`🔥 ${p.name} trúng đậm ${fmt(net)} ở trường đua!`);
-    P.round(p, 'race', net);
+    board.add('race', total, ret); P.round(p, 'race', net);
   }
   race.paid = true;
 }

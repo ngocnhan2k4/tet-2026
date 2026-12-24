@@ -35,7 +35,8 @@ function daily(p, key, max) {
 const blank = (roof = 0) => ({ owner: null, lv: 0, roof, plots: [], hens: 0, eggAt: 0, decor: [], sale: 0, rent: null, auc: null, xong: '' });
 let L = V.LOTS.map(() => blank());
 const dirty = new Set(), unsent = new Set(); // cần ghi DB / cần gửi cho người chơi
-const mark = (i) => { dirty.add(i); unsent.add('l' + i); V.levels[i] = L[i].lv; };
+let ver = 0; // tăng mỗi lần đất đổi
+const mark = (i) => { ver++; dirty.add(i); unsent.add('l' + i); V.levels[i] = L[i].lv; };
 const markStall = (p) => unsent.add('s' + p.token);
 const lotsOf = (p) => L.map((l, i) => i).filter((i) => L[i].owner === p.token);
 const lotNo = (m) => (Number.isInteger(m.lot) && L[m.lot] ? m.lot : -1);
@@ -412,7 +413,11 @@ function cleanLot(i, d) {
   if (d.rent && int(d.rent.price)) l.rent = { price: int(d.rent.price), tenant: who(d.rent.tenant), until: int(d.rent.until) };
   return l;
 }
-async function load(st) { const docs = await Promise.all(V.LOTS.map((_, i) => st.getMeta('lot:' + i))); docs.forEach((d, i) => { L[i] = cleanLot(i, d); V.levels[i] = L[i].lv; }); }
+async function load(st) {
+  const was = ver, docs = await Promise.all(V.LOTS.map((_, i) => st.getMeta('lot:' + i)));
+  if (was !== ver || busy()) return; // đang đọc mà đất vừa đổi thì thôi, giữ bản đang có
+  docs.forEach((d, i) => { L[i] = cleanLot(i, d); V.levels[i] = L[i].lv; });
+}
 function reset() { L = V.LOTS.map(() => blank()); V.levels.fill(0); dirty.clear(); unsent.clear(); }
 
 const blankPlayer = () => ({ bag: {}, jobs: {}, stall: null, mail: [], vday: { day: '' }, inside: null, fish: null, chop: 0 });

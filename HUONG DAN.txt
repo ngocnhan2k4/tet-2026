@@ -1,4 +1,4 @@
-CHỢ TẾT v6.3.2 - game 3D nhiều người, có tài khoản, lưu tiền ở MongoDB
+CHỢ TẾT v6.4 - game 3D nhiều người, có tài khoản, lưu tiền ở MongoDB
 Tiền trong game là tiền ảo để vui: không nạp, không rút, không đổi thưởng.
 Mọi trò đều hên xui thật, không ai bịp được.
 
@@ -55,3 +55,11 @@ Giới hạn gói Free:
 - Tiền không mất khi server ngủ hay deploy lại, vì đã lưu ở MongoDB.
 
 Dev: npm ci → tạo .env → npm start. Đổi phần three.js dùng tới: sửa tools/three-entry.js rồi npm run build:three. Tài liệu thiết kế ở DESIGN.md.
+
+QUẢN LÝ CHỢ (tài khoản "admin", gõ ngay trong khung chat)
+  /tb nội dung       thông báo cả chợ
+  /khoa tên 10       khoá chat 10 phút      /mokhoa tên   mở khoá
+  /duoi tên 10       đuổi khỏi chợ 10 phút
+  /xoachat tên       xoá hết câu chat của người đó
+  /ds                xem ai đang ở trong chợ
+  Muốn thêm quản lý: đặt biến ADMIN_USERS, ví dụ: admin,nhantn

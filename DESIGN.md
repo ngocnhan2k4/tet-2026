@@ -1,6 +1,6 @@
 # Chợ Tết — Game Bible
 
-Cập nhật: 24/12/2026 (v6.3.2) · Bản online: https://claude.ai/artifact/7sFAidZjCFcNacoDkQmyPL
+Cập nhật: 24/12/2026 (v6.4) · Bản online: https://claude.ai/artifact/7sFAidZjCFcNacoDkQmyPL
 
 > File này và doc online phải có cùng nội dung. Mỗi lần thêm tính năng: chạy `node test.js`, rồi cập nhật cả hai. Từ v5.0 tới v6.3 mới chỉ cập nhật ở file này, doc online vẫn là v4.0.
 
@@ -234,7 +234,7 @@ Tiền tính bằng đồng Việt Nam: khởi đầu 1.000.000đ, chip 10k / 50
 | Tác dụng đồ ở khu cược | +5% | shared.js `PERK` | Thấp hơn lợi thế nhà cái ở mọi trò |
 | Pháo / lì xì ở trường đua | 10k, 3 món/người/lượt | shared.js `ITEM_COST`, `ITEM_PER_RACE`, `ITEM_PER_RACER` | Vọt và khựng bù nhau |
 | Ông Địa | 150k mỗi lần, chỉ khi dưới 200k, 1 lần/phút | shared.js `BEG_*` | x2 nếu mặc Áo dài đỏ |
-| Heo đất | +3k mỗi 10 giây khi đang online | shared.js `PIG_INCOME` |  |
+| Heo đất | +3k mỗi 10 giây khi đang chơi; đứng yên quá 5 phút thì ngừng | shared.js `PIG_INCOME`, `PIG_IDLE` |  |
 | Tỉ lệ cược trường đua | 0,92 ÷ xác suất thắng, tối đa x25 | games/race.js `EDGE`, `MAX_ODDS`, `SIMS` | 900 cuộc chạy thử mỗi lượt |
 | Tỉ lệ ăn ở sòng bài | Thắng thường x1; xì bàn, xì dách, ngũ linh x2; ba tiên x3 | games/cards.js `xdCompare`, `caoCompare` |  |
 | Lưu dữ liệu | Ghi ngay mỗi lần đổi vào MongoDB | server.js `syncDirty` | Tiền ghi vào DB cộng cả tiền đang cược ở ván chưa trả |
@@ -286,7 +286,7 @@ Mức lời / lỗ trung bình của người chơi trên mỗi đồng cược,
 | --- | --- | --- | --- | --- |
 | Mũ Thần Tài | Mũ | 500k | 250k | Lãi bầu cua +5% |
 | Vest kim tuyến | Áo | 450k | 225k | Lãi đá gà +5% |
-| Heo đất | Phụ kiện | 400k | 200k | +3k mỗi 10 giây |
+| Heo đất | Phụ kiện | 400k | 200k | +3k mỗi 10 giây khi đang chơi |
 | Áo dài vàng | Áo | 300k | 150k | Thua bầu cua được hoàn 5% |
 | Khăn đóng | Mũ | 250k | 125k | Lãi trường đua +5% |
 | Kính râm | Phụ kiện | 220k | 110k | Nhặt lì xì rơi được thêm 20% |
@@ -385,6 +385,7 @@ Quy tắc: thêm hoặc sửa luật thì phải thêm hoặc sửa ca tương �
 |  | V10–V13 | Sạp có sàn và trần giá, thuê vườn, bán nhà, tặng quà |
 |  | V14–V17 | Lưu và nạp lại, dữ liệu hỏng, mọi nơi trong làng đi tới được, không tính BXH tuần, bấm loạn 4000 lệnh |
 | An toàn | AN1–AN3 | Mã món lạ không mua được, tiền không thành NaN; đường dẫn lạ, gói quá lớn, lệnh lỗi, spam không sập server; một mạng tạo tối đa 20 tài khoản mỗi giờ |
+| Quản lý, tỉ lệ | Q1–Q5 | Lệnh quản lý, chống giả danh, đuổi khỏi chợ; bảng tỉ lệ cộng đúng; chat và bảng lưu lại được; heo đất ngủ khi treo máy; deploy không làm mất phần chơi ở server cũ |
 | Z. Chat | Z1 | Ai cũng nhận, chặn câu trống và gửi dồn, giữ 60 câu |
 | Y. Bắn cá | Y1–Y5 | Trừ và trả tiền đạn, chặn lệnh sai, 6 ghế, hoàn vốn 94%, nhiệm vụ, đường tới sạp |
 | X. Noel | X1–X5 | Tự mở và tự tắt theo ngày, quà mỗi ngày 1 hộp, ông già Noel rơi quà, đại chiến ném tuyết, giờ hẹn tối 24 |
@@ -450,7 +451,7 @@ Muốn biết tiền ai tăng hay giảm, đọc `games/` (từng khu) và `lib/
 | `public/vendor/three.min.js` | Thư viện three.js đã cắt gọn (548 KB, gửi đi khoảng 140 KB sau nén). Tạo lại bằng `npm run build:three` từ `tools/three-entry.js` |
 | `public/game.js` | Màn đăng nhập/đăng ký, mạng, di chuyển (WASD theo hướng máy quay, hoặc joystick), lớp chữ 2D phủ lên trên (tên, chat, bảng hiệu), HUD, các bảng chơi, hướng dẫn |
 | `public/index.html`, `style.css` | Khung trang và giao diện. Phần cho điện thoại nằm dưới các quy tắc `body.mobile` |
-| `test.js` | 127 ca kiểm tra, xem mục Checklist logic |
+| `test.js` | 132 ca kiểm tra, xem mục Checklist logic |
 | `start.bat`, `chay-test.bat` | Chạy server (kiểm tra `.env`, tự `npm ci` lần đầu), chạy test trên Windows |
 | `render.yaml`, `.gitattributes` | Deploy lên Render; cố định kiểu xuống dòng (code LF, `.bat` CRLF) |
 
@@ -520,7 +521,7 @@ Dữ liệu nằm ở MongoDB nên đông người không còn vấn đề ghi f
 
 ## Nhật ký, backlog và phản hồi
 
-Bản mới nhất là v6.3.2 (24/12/2026): bắn cá chạm là bắn ngay. Bản v6.3.1 (24/12/2026): vá an toàn. Bản v6.3 (24/12/2026): khung chat chung, máy quay hết xoay vòng. Bản v6.2 (23/12/2026): thêm sạp bắn cá ông Cường, góc nhìn theo nhân vật, giao diện mới. Bản v6.1 (23/12/2026): thêm sự kiện Noel. Bản v5.0 (22/12/2026): chợ chuyển sang 3D, bỏ hết trò bịp, cân bằng lại mọi trò cược, thêm lô tô, cây lì xì, oẳn tù tì, 4 sự kiện cả chợ. Độ mượt trên máy và điện thoại thật chưa đo; chưa có buổi chơi thật nào với bản này.
+Bản mới nhất là v6.4 (24/12/2026): công cụ quản lý, bảng tỉ lệ, lưu chat, heo đất ngủ khi treo máy. Bản v6.3.2 (24/12/2026): bắn cá chạm là bắn ngay. Bản v6.3.1 (24/12/2026): vá an toàn. Bản v6.3 (24/12/2026): khung chat chung, máy quay hết xoay vòng. Bản v6.2 (23/12/2026): thêm sạp bắn cá ông Cường, góc nhìn theo nhân vật, giao diện mới. Bản v6.1 (23/12/2026): thêm sự kiện Noel. Bản v5.0 (22/12/2026): chợ chuyển sang 3D, bỏ hết trò bịp, cân bằng lại mọi trò cược, thêm lô tô, cây lì xì, oẳn tù tì, 4 sự kiện cả chợ. Độ mượt trên máy và điện thoại thật chưa đo; chưa có buổi chơi thật nào với bản này.
 
 ### Nhật ký phiên bản
 
@@ -529,6 +530,7 @@ Bản mới nhất là v6.3.2 (24/12/2026): bắn cá chạm là bắn ngay. B�
 | 24/12/2026 | v6.3 | **Khung chat chung** có lịch sử, tab Tin chợ, số tin chưa đọc; bong bóng chat hiện 8 giây. Giữ A/D không còn làm máy quay xoay vòng. Thêm ca test Z1 |
 | 24/12/2026 | v6.3.1 | **Vá an toàn**: chặn các gói tin và đường dẫn lạ làm sập server; mã món lạ không còn làm hỏng tiền; giới hạn 60 gói/giây mỗi kết nối, 40 kết nối và 20 tài khoản mới mỗi giờ mỗi IP; lấy IP thật từ Cloudflare; một kết nối chỉ vào một tài khoản; bớt thông báo vào/ra, rao bán, thách đấu dồn dập. Thêm ca test AN1–AN3 |
 | 24/12/2026 | v6.3.2 | Sạp bắn cá: chạm hoặc bấm nhanh là bắn ngay, máy yếu không còn mất phát bắn |
+| 24/12/2026 | v6.4 | **Quản lý chợ** (`lib/admin.js`): tài khoản trong biến `ADMIN_USERS` (mặc định `admin`) gõ /tb, /khoa, /mokhoa, /duoi, /xoachat, /ds trong khung chat; có huy hiệu, người khác không đặt được tên nghe giống quản lý. **Bảng Tỉ lệ** (`lib/board.js`) trong Nhiệm vụ: tỉ lệ theo luật, tỉ lệ thật của cả chợ, kết quả gần đây. **Chat** lưu ở meta `chat`, khởi động lại vẫn còn. **Heo đất** ngủ khi treo máy 5 phút. Người chơi vào server mới lần đầu thì đọc lại từ DB, deploy không đè mất tiền. Thêm ca test Q1–Q5 |
 | 23/12/2026 | v6.2 | **Sạp bắn cá ông Cường** (`games/banca.js`, `public/banca.js`), góc nhìn theo nhân vật, vật che nhân vật tự khoét thưa, làm lại giao diện sơn mài đỏ vàng, sáu hình bầu cua vẽ lại như bàn giấy (`public/baucua-art.js`). Thêm 5 ca test nhóm Y |
 | 23/12/2026 | v6.1 | **Noel ghé chợ** (23–25/12): cảnh tuyết, cây thông mở quà mỗi ngày, 4 món đồ Noel, ông già Noel rải quà, ném tuyết, đại hội tối 24. File mới `games/noel.js`. Thêm 5 ca test nhóm X |
 | 22/12/2026 | v6.0 | **Làng quanh chợ:** bản đồ rộng gấp 3,5 lần, 30 lô đất, nhà 3 cấp vào được bên trong, vườn, gà, câu cá, rừng tre, xưởng nghề, chợ quê, đấu giá, thuê vườn, xông đất, tặng quà. Thêm 3 nhiệm vụ, 8 thành tựu, bản đồ đi nhanh và túi đồ |

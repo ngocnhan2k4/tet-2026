@@ -431,3 +431,13 @@ body.fishing #feed, body.fishing.talkopen #feed { bottom: auto; } body.fishing #
 body.mobile #talk { left: calc(6px + env(safe-area-inset-left)); top: calc(50px + env(safe-area-inset-top)); bottom: auto; width: 44vw; height: calc(100vh - 200px); min-height: 150px; z-index: 23; } body.mobile #talk.min { display: none; } body.mobile .tkList { font-size: 13px; padding: 4px 8px; } body.mobile #talk #chat { font-size: 16px; padding: 5px 9px; } body.mobile .tkHead button { min-height: 34px; }
 body.mobile #feed, body.mobile.talkopen #feed { width: 36vw; bottom: auto; } body.mobile.talkopen:not(.fishing) #feed { display: none; } body.mobile.joined #chatBtn { overflow: visible; } #chatBtn i { position: absolute; top: -5px; right: -5px; margin: 0; line-height: 18px; }
 @media (max-height: 780px) { body:not(.mobile):not(.fishing) #feed div:nth-last-child(n+3) { display: none; } }
+
+/* ---- v6.4: huy hiệu quản lý, bảng tỉ lệ ---- */
+.tkList .adm{background:rgba(255,215,94,.13);border-radius:6px;padding:1px 4px}
+.tkList .adm em{font-size:9px;line-height:1;font-weight:800;font-style:normal;background:#ffd75e;color:#5a0f12;border-radius:4px;padding:2px 4px;margin-right:5px;vertical-align:1px}
+.fair{display:grid;gap:6px}
+.fair .fr{background:rgba(0,0,0,.24);border-radius:10px;padding:8px 11px}
+.fair .fr>div{display:grid;grid-template-columns:1.1fr 1fr 1.6fr;gap:8px;align-items:baseline;font-size:13.5px}
+.fair .fr>div>b{color:#ffd75e}
+.fair small{display:block;margin-top:3px;opacity:.75;overflow-wrap:anywhere}
+@media (max-width:560px){.fair .fr>div{grid-template-columns:1fr 1fr}.fair .fr>div>b{grid-column:1/-1}}

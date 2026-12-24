@@ -2,6 +2,7 @@
 // BẦU CUA: cả chợ cược 6 mặt, 3 viên xúc xắc hoàn toàn ngẫu nhiên.
 const core = require('../lib/core');
 const P = require('../lib/progress');
+const board = require('../lib/board');
 const { underMax, betSummary } = require('./common');
 const { S, players, now, toast, toastAll, inZone, wearing, pay, fmt, playing } = core;
 
@@ -49,6 +50,7 @@ function bcPayout() {
   for (const d of bc.dice) counts[d]++;
   bc.hist = [...bc.hist, bc.dice].slice(-8);
   const diceTxt = bc.dice.map((d) => S.FACES[d].name).join(' – ');
+  board.result('bc', diceTxt);
   for (const [token, b] of bc.bets) {
     const p = players.get(token); if (!p) continue;
     let ret = 0, total = 0;
@@ -64,7 +66,7 @@ function bcPayout() {
     const net = ret - total;
     toast(p, `🎲 Bầu cua ra ${diceTxt}: ${net >= 0 ? '+' : ''}${fmt(net)}`, net > 0 ? 'win' : 'lose');
     if (net >= S.BIG_WIN) toastAll(`🔥 ${p.name} vừa ăn đậm ${fmt(net)} ở bàn bầu cua!`);
-    P.round(p, 'bc', net);
+    board.add('bc', total, ret); P.round(p, 'bc', net);
   }
   bc.paid = true;
 }

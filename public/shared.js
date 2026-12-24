@@ -19,6 +19,7 @@
     BEG_LIMIT: 200000,
     BEG_COOLDOWN: 60000,
     PIG_INCOME: 3000, // heo đất, mỗi 10 giây
+    PIG_IDLE: 5 * 60000, // đứng yên không làm gì quá 5 phút thì heo ngủ, không ra tiền
     ZONES: {
       baucua: tz(5, 4, 11, 10, 'BẦU CUA'),
       race: tz(21, 2, 22, 13, 'TRƯỜNG ĐUA CON GIÁP'),
@@ -67,7 +68,7 @@
       quat: { name: 'Quạt giấy', slot: 'acc', price: 40000, perk: '' },
       canh_mai: { name: 'Cành mai', slot: 'acc', price: 100000, perk: '' },
       kinh_ram: { name: 'Kính râm', slot: 'acc', price: 220000, perk: 'Nhặt lì xì rơi được thêm 20%' },
-      heo_dat: { name: 'Heo đất', slot: 'acc', price: 400000, perk: '+3k mỗi 10 giây' },
+      heo_dat: { name: 'Heo đất', slot: 'acc', price: 400000, perk: '+3k mỗi 10 giây khi đang chơi (treo máy 5 phút là heo ngủ)' },
       // đồ hiếm
       non_quai_thao: { name: 'Nón quai thao', slot: 'hat', price: 8000 * K, perk: '', rare: true },
       vuong_mien: { name: 'Vương miện vàng', slot: 'hat', price: 30000 * K, perk: '', rare: true },
@@ -167,6 +168,8 @@
     },
     // ---- v5: lô tô, bốc lì xì, oẳn tù tì, sự kiện chợ ----
     LOTO: { price: 50000, max: 3, balls: 45, rows: 3, cols: 5, minTickets: 8, back: 0.95 },
+    // Trung bình trả lại bao nhiêu phần tiền cược (tính từ luật chơi hoặc mô phỏng), hiện ở bảng Tỉ lệ
+    FAIR: { bc: ['Bầu cua', 0.92], race: ['Đua con giáp', 0.91], daga: ['Đá gà', 0.93], xidach: ['Xì dách', 0.96], cao: ['Cào 3 lá', 0.99], loto: ['Lô tô', 0.95], boc: ['Cây lì xì', 0.925], banca: ['Bắn cá', 0.94] },
     BOC_COST: 50000,
     BOC: [[0, 0.367], [25 * K, 0.3], [50 * K, 0.17], [100 * K, 0.11], [250 * K, 0.045], [1000 * K, 0.008]], // [tiền trong bao, xác suất]
     // ---- sạp bắn cá ông Cường ---- x: hệ số ăn (xs: rút ngẫu nhiên, trung bình bằng x) · r: bán kính trúng · d: số giây bơi qua bể · w: độ hay gặp · y: tầng nước
