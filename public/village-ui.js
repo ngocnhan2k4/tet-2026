@@ -94,9 +94,14 @@ const Vil = (() => {
 
   /* ---- chợ quê ---- */
   function sideChoQue() {
-    const [c, t] = tabs('cho', [['ban', '💰 Bán'], ['mua', '🧺 Dạo sạp'], ['sap', '⛱️ Sạp tôi']]); let h = '<h3>🧺 CHỢ QUÊ</h3>' + t; const bag = Object.keys(my().bag), sp = ST[myId];
+    const [c, t] = tabs('cho', [['ban', '💰 Bán'], ['hx', '🛒 Cô Năm'], ['mua', '🧺 Dạo sạp'], ['sap', '⛱️ Sạp tôi']]); let h = '<h3>🧺 CHỢ QUÊ</h3>' + t; const bag = Object.keys(my().bag), sp = ST[myId];
     if (c === 'ban') h += '<p class="note12">Thương lái mua ngay mọi thứ theo giá cố định.</p>' + (bag.length ? bag.map((id) => row(`<b>${nm(id)}</b> ×${bagN(id)} <span class="price">${sh(it(id).v)}</span>`, B('Bán 1', { t: 'v_trade', id, n: 1 }) + B('Bán hết', { t: 'v_trade', id, n: bagN(id) }, 'green'))).join('') : '<p>Túi trống. Trồng cây, câu cá hoặc đốn củi để có hàng bán.</p>');
-    else if (c === 'mua') { const o = Object.entries(ST).filter(([k]) => k !== myId); h += o.length ? o.map(([k, s]) => `<h4>⛱️ Sạp của ${esc(s.n)}</h4>` + s.g.map((g) => row(`<b>${nm(g.id)}</b> ×${g.n} <span class="price">${sh(g.price)}</span>`, B('Mua 1', { t: 'v_shop', who: k, id: g.id, n: 1, price: g.price }, '', ME.money < g.price) + (g.n > 1 ? B(`Mua ${Math.min(5, g.n)}`, { t: 'v_shop', who: k, id: g.id, n: Math.min(5, g.n), price: g.price }, '', ME.money < g.price * Math.min(5, g.n)) : ''))).join('')).join('') : '<p>Chưa ai mở sạp. Bạn mở hàng đi!</p>'; }
+    else if (c === 'hx') {
+      const d = V.hxDeal(now()), f = V.FURN[d], pr = f.v * V.HX_DEAL, got = my().deal, buy = (id, n) => B('Mua ' + n, { t: 'v_hx', id, n }, n > 1 ? 'green' : '', ME.money < V.hxPrice(id) * n);
+      h += `<p class="note12">Cô Năm lúc nào cũng có hàng, thiếu gì mua nấy. Tự trồng, tự làm thì rẻ hơn nhiều.</p><h4>🏷️ Hàng hời hôm nay</h4>` + row(`<b>${nm(d)}</b> <span class="price"><s>${sh(f.v * V.FURN_MARKUP)}</s> ${sh(pr)}</span>`, got ? '<small>Đã mua</small>' : B('Mua', { t: 'v_hx', id: d }, 'green', ME.money < pr), `${f.out ? 'Bày ngoài sân' : 'Bày trong nhà'} · mỗi người một cái, mai đổi món`) +
+        '<h4>Nguyên liệu, quà biếu</h4>' + Object.keys(V.HX).map((id) => row(`<b>${nm(id)}</b> <span class="price">${sh(V.hxPrice(id))}</span>`, buy(id, 1) + buy(id, 5), `Trong túi: ${bagN(id)}`)).join('');
+    }
+    else if (c === 'mua') { const o = Object.entries(ST).filter(([k]) => k !== myId); h += o.length ? o.map(([k, s]) => `<h4>⛱️ Sạp của ${esc(s.n)}</h4>` + s.g.map((g) => row(`<b>${nm(g.id)}</b> ×${g.n} <span class="price">${sh(g.price)}</span>`, B('Mua 1', { t: 'v_shop', who: k, id: g.id, n: 1, price: g.price }, '', ME.money < g.price) + (g.n > 1 ? B(`Mua ${Math.min(5, g.n)}`, { t: 'v_shop', who: k, id: g.id, n: Math.min(5, g.n), price: g.price }, '', ME.money < g.price * Math.min(5, g.n)) : ''))).join('')).join('') : '<p>Chưa ai mở sạp. Bạn mở hàng đi, hoặc ghé 🛒 Cô Năm.</p>'; }
     else {
       h += `<p class="note12">Bày hàng rồi đi chơi, sạp vẫn bán khi bạn vắng nhà. Chợ thu phí ${V.STALL_FEE * 100}%. Khách quen hay mua món giá dưới ${Math.round(V.NPC_BAND * 100)}% giá thương lái.</p>`;
       if (sp) h += `<h4>Đang bày ${sp.g.length}/${V.STALL_SLOTS}</h4>` + sp.g.map((g) => row(`<b>${nm(g.id)}</b> ×${g.n} <span class="price">${sh(g.price)}</span>`, B('Cất', { t: 'v_unstock', id: g.id }, 'red'))).join('');
@@ -191,7 +196,7 @@ const Vil = (() => {
 
   /* ---- chữ trên cảnh ---- */
   const SG = [['🧺 CHỢ QUÊ', 14.5, 59.4, 3.2], ['🏛️ NHÀ LÀNG', 35, 58, 4.7], ['🔨 XƯỞNG NGHỀ', 54.5, 58, 4], ['🎋 RỪNG TRE', -16, 60, 4], ['🎣 BẾN SÔNG', 22, 66, 2.6], ['🏡 RA LÀNG', 16.5, 52.5, 4], ['🏡 RA LÀNG', .5, 28, 3.6], ['🏡 RA LÀNG', 43.5, 28, 3.6]];
-  const NPC = [['Bác trưởng làng', 35, 60], ['Chú Tư thợ mộc', 56.4, 59.4], ['Cô thương lái', 24.4, 59.4]];
+  const NPC = [['Bác trưởng làng', 35, 60], ['Chú Tư thợ mộc', 56.4, 59.4], ['Cô thương lái', 24.4, 59.4], ['Cô Năm hàng xén', 3.9, 59.4]];
   function overlay(P, base) {
     if (me.y > V.ROOM_Y * T - 40) return;
     for (const [i, o] of V.LOTS.entries()) { const l = L[i]; if (!l) continue; const p = P((o.x + 3.5) * T, (o.y + (l.lv ? 4 : 5)) * T, l.lv ? [0, 2.5, 3.1, 4.4][l.lv] : 1.5); if (!p.vis || p.d > 17) continue; ctx.globalAlpha = clamp((17 - p.d) / 4, 0, 1);

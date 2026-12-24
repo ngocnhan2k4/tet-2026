@@ -144,6 +144,7 @@ function build(env) {
   // chợ quê: bàn trống, cổng chào
   for (const p of V.SPOTS) { const g = G(p.x, p.y); g.box(p.x, 0, p.y, 2.8, .62, .8, '#a8743a'); g.box(p.x, .62, p.y, 2.95, .07, .95, '#c08a4e'); for (let k = 0; k < 6; k++) g.box(p.x - 1.2 + k * .48, .1, p.y + .41, .05, .42, .02, DARK); }
   { const g = G(26, 59); g.box(25.4, 0, 59.4, 1, .55, 2, '#7a4a24'); for (let k = 0; k < 6; k++) g.sph(25.2 + (k % 2) * .4, .68, 58.7 + Math.floor(k / 2) * .6, .2, ['#e9c48a', '#5cb84a', '#ff8a3a'][k % 3], { sy: .7 }); }
+  { const g = G(3, 59); g.box(2.8, 0, 59.4, 1, .55, 2, '#7a4a24'); g.box(2.8, .55, 59.4, 1.1, .05, 2.1, '#c1272d'); for (let k = 0; k < 8; k++) g.sph(2.6 + (k % 2) * .4, .7, 58.6 + Math.floor(k / 2) * .53, .17, ['#5cb84a', '#f6e2c8', '#d9a45a', '#4c9443', '#ff8a3a'][k % 5], { sy: .7 }); } // sạp cô Năm hàng xén
   for (const g of chunks.values()) scene.add(g.build());
   lots = V.LOTS.map(() => ({ d: null, dirty: false, roomDirty: false, plantKey: '' }));
 }

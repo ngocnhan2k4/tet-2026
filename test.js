@@ -846,6 +846,20 @@ test('GY2', 'Góp ý: ném pháo ở đường đua mà không được thì lu�
   G.raceItem(a, { kind: 'phao', racer: 2 }); eq(said1(), n0 + 1, 'ném nhanh quá'); a.lastItem = 0; G.raceItem(a, { kind: 'lixi', racer: 1 }); eq(said1(), n0 + 2, 'con đang bận'); eq(a.money, m0);
 });
 
+test('CN1', 'Cô Năm hàng xén: trừ đúng tiền, chỉ bán ở chợ quê, hàng hời mỗi ngày một cái và lưu lại được', async () => {
+  const p = await acc('co_nam_1', 'choque'); p.bag = {}; p.money = 10000 * K; vh.v_hx(p, { id: 'nep', n: 5 }); eq(p.bag.nep, 5); eq(p.money, 10000 * K - 5 * V.hxPrice('nep')); vh.v_hx(p, { id: 'nep', n: 999 }); eq(p.bag.nep, 5 + V.HX_MAX);
+  const m0 = p.money; for (const m of [{ id: 'nep', n: 0 }, { id: 'nep', n: -3 }, { id: 'nep', n: 1.5 }, { id: 'nep' }, { id: 'ca_vang', n: 1 }, { id: '__proto__', n: 1 }, { id: 'constructor', n: 1 }, { id: { a: 1 }, n: 1 }, {}]) vh.v_hx(p, m); eq(p.money, m0);
+  const d = V.hxDeal(G.core.time()), other = Object.keys(V.FURN).find((x) => x !== d); vh.v_hx(p, { id: other }); eq(p.money, m0, 'hàng hời hôm qua'); vh.v_hx(p, { id: d }); vh.v_hx(p, { id: d }); eq(p.bag[d], 1); eq(VL.me(p).vil.deal, 1); eq(p.money, m0 - V.FURN[d].v * V.HX_DEAL);
+  eq(VL.cleanPlayer({ village: VL.snap(p) }).vday.deal, 1, 'khởi động lại không mua thêm được'); p.vday.day = '2000-01-01'; vh.v_hx(p, { id: d }); eq(p.bag[d], 2, 'ngày khác mua được');
+  const q = await acc('co_nam_2', 'shop'); q.bag = {}; vh.v_hx(q, { id: 'nep', n: 1 }); eq(q.bag.nep, undefined, 'đứng xa'); at(q, 'choque'); q.money = 100; vh.v_hx(q, { id: 'nep', n: 1 }); eq(q.bag.nep, undefined, 'thiếu tiền'); eq(q.money, 100); vh.v_hx(q, { id: d }); q.money = 1e7; vh.v_hx(q, { id: d }); eq(q.bag[d], 1, 'thiếu tiền không mất lượt');
+});
+test('CN2', 'Không có vòng lời: mua của cô Năm rồi bán lại, nấu hay đóng đồ đem bán cho máy đều lỗ', () => {
+  const best = (id) => V.item(id).v * Math.max(1, V.NPC_BAND * (1 - V.STALL_FEE)); // giá cao nhất mà máy chịu mua
+  for (const id in V.HX) ok(V.hxPrice(id) > best(id), 'bán lại ' + id); ok(V.HX_DEAL > best('ghe') / V.item('ghe').v, 'hàng hời');
+  for (const [id, c] of Object.entries(V.CRAFT)) { const need = Object.entries(c.need); ok(need.every(([k]) => V.HX[k]), 'đủ nguyên liệu ' + id); ok(need.reduce((s, [k, q]) => s + V.hxPrice(k) * q, 0) > best(id), 'làm ' + id); }
+  const seen = new Set(); for (let i = 0; i < Object.keys(V.FURN).length; i++) seen.add(V.hxDeal(Date.UTC(2026, 11, 24 + i, 5))); eq(seen.size, Object.keys(V.FURN).length, 'lần lượt đủ mọi món'); eq(V.hxDeal(Date.UTC(2026, 11, 24, 16, 59)), V.hxDeal(Date.UTC(2026, 11, 24, 1))); ok(V.hxDeal(Date.UTC(2026, 11, 24, 17)) !== V.hxDeal(Date.UTC(2026, 11, 24, 16)), 'đổi lúc 0h giờ VN');
+});
+
 // ---------- chạy & kết quả ----------
 (async () => {
   for (const t of queue) {

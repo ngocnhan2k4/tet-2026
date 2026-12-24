@@ -60,6 +60,12 @@
   };
   for (const [id, f] of Object.entries(V.FURN)) if (f.go) V.CRAFT[id] = { st: 'moc', need: { go: f.go }, ms: Math.round(f.go / 8) * MIN };
 
+  // ---- cô Năm hàng xén ở chợ quê ----
+  // Nguyên liệu đắt gấp 2,5 lần giá thương lái: mua về làm bánh, đóng đồ rồi bán lại cho máy luôn lỗ (test CN2 canh chỗ này).
+  V.HX = { rau: 2.5, nep: 2.5, gung: 2.5, trung: 2.5, ca_chep: 2.5, la: 2.5, go: 2.5, banh: 1.5, mut: 1.5 };
+  V.HX_MAX = 20; V.HX_DEAL = 1.5; // mỗi lần mua tối đa 20 cái; hàng hời: mỗi ngày một món bày nhà, xưởng bán gấp 2 thì cô bán gấp 1,5, mỗi người một cái
+  V.hxPrice = (id) => Math.ceil(V.item(id).v * V.HX[id] / 1000) * 1000;
+  V.hxDeal = (t) => { const ids = Object.keys(V.FURN); return ids[Math.floor(Date.parse(S.vnDay(t)) / 86400000) * 5 % ids.length]; }; // 5 không chia hết số món nên lần lượt đủ mọi món
   // ---- lô đất: 2 bên chợ, mỗi bên 3 cột × 5 hàng; cột sát chợ (4 hàng trên) là mặt tiền ----
   V.LOTS = [];
   for (let r = 0; r < 5; r++) for (const [c, x] of [-29, -20, -11, 46, 55, 64].entries()) V.LOTS.push({ x, y: 1 + r * 11, front: (c === 2 || c === 3) && r < 4 });
