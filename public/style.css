@@ -461,3 +461,9 @@ body.mobile #jumpBtn { right: auto; left: calc(290px + env(safe-area-inset-left)
 #quiz { position: fixed; left: 50%; top: 30%; transform: translateX(-50%); z-index: 30; width: min(340px, 86vw); padding: 14px 16px; text-align: center; color: #fff3d6; background: rgba(90, 12, 16, .96); border: 2px solid #f5c542; border-radius: 14px; pointer-events: auto; }
 #quiz p { margin: 6px 0 10px; } #quiz .btn { font-size: 24px; min-width: 48px; min-height: 48px; }
 .admrow { display: block; text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+
+/* xe */
+#carBtn { position: fixed; z-index: 11; right: 94px; bottom: 8px; width: 34px; height: 34px; font-size: 18px; line-height: 1; border-radius: 50%; border: 1.5px solid #f5c542; background: rgba(88,9,14,.9); cursor: pointer; }
+#carBtn.on { background: #2f7d4a; }
+body.mobile #carBtn { right: auto; left: calc(290px + env(safe-area-inset-left)); bottom: calc(92px + env(safe-area-inset-bottom)); width: 52px; height: 52px; font-size: 26px; }
+#camFollow { width: 100%; padding: 8px; font: inherit; border-radius: 8px; }

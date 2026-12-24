@@ -3,6 +3,7 @@
 // Mỗi lô đất là một bản ghi "lot:<số>" trong collection meta. Túi đồ, mẻ đang làm, sạp hàng nằm trong bản ghi người chơi.
 // Thời gian cây lớn, mẻ chín, thuê nhà, đấu giá đều tính bằng mốc giờ, nên server ngủ hay tắt thì mọi thứ vẫn chạy tiếp.
 const S = require('../public/village-data.js');
+const xe = require('./xe');
 const core = require('../lib/core');
 const P = require('../lib/progress');
 const guard = require('../lib/guard');
@@ -210,7 +211,7 @@ function egg(p, m) {
 }
 
 /* ---------- vào nhà, bày đồ ---------- */
-function put(p, spot) { p.x = spot.x * T; p.y = spot.y * T; p.walk = undefined; p.moving = false; core.send(p, { t: 'tp', x: p.x, y: p.y }); }
+function put(p, spot) { xe.park(p); p.ride = null; p.x = spot.x * T; p.y = spot.y * T; p.walk = undefined; p.moving = false; core.send(p, { t: 'tp', x: p.x, y: p.y }); }
 function leave(p) { const i = p.inside; p.inside = null; if (i !== null && i !== undefined) put(p, V.door(i)); }
 function enter(p, m) {
   const i = lotNo(m); if (i < 0 || !L[i].lv) return; const l = L[i], d = V.door(i), own = players.get(l.owner);

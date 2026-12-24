@@ -278,6 +278,7 @@ addEventListener('keydown', (e) => {
   if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault();
   if (e.repeat) return;
   if (/^Digit[1-6]$/.test(e.code)) sendMsg({ t: 'emote', k: +e.code[5] - 1 });
+  if (e.code === 'KeyG' && !e.repeat) sendMsg({ t: 'xe' });
   if (e.code === 'KeyF' && st) { const b = $('#near [data-act=prank]'); if (st.ev && st.ev.kind === 'nien') throwAtNien(); else if (st.noel && b) b.click(); }
 });
 addEventListener('keyup', (e) => { keys[e.code] = false; });
@@ -368,8 +369,14 @@ const joy = { active: false, id: null, cx: 0, cy: 0, x: 0, y: 0 };
   document.addEventListener('gesturestart', (e) => e.preventDefault());
 })();
 
+const mySelf = () => (st && st.players.find((p) => p.id === myId)) || {};
 function updateMe(dt) {
   let vx = 0, vy = 0;
+  const self = mySelf(); me.ride = self.ride || 0;
+  if (me.ride) { // ngồi nhờ xe: đi theo xe
+    const o = (W3 && W3.basePos(me.ride)) || st.players.find((p) => p.id === me.ride); if (o) { me.x = o.x; me.y = o.y; } const a = W3 && W3.faceOf(me.ride); if (a !== null && a !== undefined) me.face = a;
+    me.moving = false; me.turn = me.side = 0; if (W3 && keys.KeyQ) W3.rotate(300 * dt, 0); if (W3 && keys.KeyE) W3.rotate(-300 * dt, 0); return;
+  }
   if (document.activeElement !== chatEl && !modalKind) {
     if (keys.KeyA || keys.ArrowLeft) vx -= 1;
     if (keys.KeyD || keys.ArrowRight) vx += 1;
@@ -384,11 +391,11 @@ function updateMe(dt) {
     if (jm > 0.15) { vx = joy.x; vy = joy.y; mag = Math.min(1, 0.35 + jm); }
   }
   if ((stuns[myId] || 0) > performance.now()) vx = vy = 0; // đang giật mình vì pháo
-  { const l = Math.hypot(vx, vy); me.turn = l && vy < 0 ? (vx * vy) / (l * l) : 0; } // đi chéo tới trước mới xoay máy quay; đi ngang (A/D) hay lùi thì không
+  { const l = Math.hypot(vx, vy); me.turn = l && vy < 0 ? (vx * vy) / (l * l) : 0; me.side = l && vy <= 0.3 * l ? -vx / l : 0; } // đi chéo tới trước mới xoay máy quay; đi ngang (A/D) hay lùi thì không
   if (vx || vy) { const a = W3 ? W3.yaw : 0, c = Math.cos(a), s = Math.sin(a); [vx, vy] = [vx * c + vy * s, vy * c - vx * s]; } // đi theo hướng máy quay
   me.moving = !!(vx || vy);
   if (me.moving) {
-    const l = Math.hypot(vx, vy), sp = 80 * dt * mag;
+    const l = Math.hypot(vx, vy), sp = 80 * (self.xe && S.XE[self.xe] ? S.XE[self.xe].v : 1) * dt * mag;
     const nx = me.x + (vx / l) * sp, ny = me.y + (vy / l) * sp;
     const free = (x, y) => !S.solidAt(x - 4, y - 3) && !S.solidAt(x + 4, y - 3) && !S.solidAt(x - 4, y) && !S.solidAt(x + 4, y);
     if (free(nx, me.y)) me.x = nx;
@@ -399,6 +406,7 @@ function updateMe(dt) {
 }
 let lastSend = 0, lastSent = '';
 function netSend(t) {
+  if (me.ride) return;
   if (t - lastSend < 66) return;
   const k = `${Math.round(me.x)},${Math.round(me.y)},${me.dir},${me.moving}`;
   if (k === lastSent && t - lastSend < 1000) return;
@@ -427,7 +435,7 @@ function render(time, dt) {
   W3.board(cd ? `${cd.d} ngày ${cd.hh}:${cd.mm}:${cd.ss}` : 'CHÚC MỪNG NĂM MỚI', cd ? 'ĐẾM NGƯỢC GIAO THỪA ĐINH MÙI' : 'XUÂN ĐINH MÙI 2027');
   W3.frame({
     time, dt, joined, myId, st, celebrate, players: plist, sky: skyAt(d.getHours() + d.getMinutes() / 60), petals: !settings.low, sideW,
-    me: { x: me.x, y: me.y, face: me.face, moving: me.moving, turn: me.turn, look, equip: (ME && ME.equip) || {}, emote: mine ? mine.emote : -1, act: mine ? mine.act : 0, bite: !!(ME && ME.vil && ME.vil.fish === 2) },
+    me: { x: me.x, y: me.y, face: me.face, moving: me.moving, turn: me.turn, side: me.side, ride: me.ride, look, equip: (ME && ME.equip) || {}, emote: mine ? mine.emote : -1, act: mine ? mine.act : 0, bite: !!(ME && ME.vil && ME.vil.fish === 2) },
     stunned: (id) => (stuns[id] || 0) > performance.now(), onPop: () => Sound.play('pop', 120),
   });
   drawOverlay(time, dt, plist, mine);
@@ -484,7 +492,7 @@ function drawOverlay(time, dt, plist, mine) {
     if (dg.phase === 'fight' && dg.hit && !dg.hit.miss) { const o = W3.cockPos(dg.hit.by ? 0 : 1), p = P(o.x, o.y, 1.6); if (p.vis && p.d < 16) text((dg.hit.crit ? 'CỰA! ' : '') + '-' + dg.hit.dmg, p.x, p.y, base + 3, dg.hit.crit ? '#ffd23f' : '#fff', '#000'); }
   }
   // tên, danh hiệu, chữ thư pháp, lời nói
-  const list = plist.filter((p) => p.id !== myId).map((p) => ({ p, o: W3.posOf(p.id) || p })); list.push({ p: { ...(mine || {}), name: myName, equip: (ME && ME.equip) || {}, me: true }, o: me });
+  const list = plist.filter((p) => p.id !== myId).map((p) => ({ p, o: W3.posOf(p.id) || p })); list.push({ p: { ...(mine || {}), name: myName, equip: (ME && ME.equip) || {}, me: true }, o: (mine && (mine.xe || mine.ride) && W3.posOf('me')) || me });
   for (const { p, o } of list) {
     const eq = p.equip || {}, q = P(o.x, o.y, 1.48 + (HAT_H[eq.hat] || 0)); if (!q.vis || q.d > 24) continue;
     let y = q.y; const ns = base;
@@ -674,15 +682,15 @@ function itemRow(id, it, { canBuy = true, note = '' } = {}) {
   const own = ME.owned.includes(id), on = ME.equip[it.slot] === id;
   return `<div class="item ${it.rare ? 'rare' : it.tet || it.noel ? 'tet' : ''}"><div><div><b>${it.name}</b> <span class="price">${onSale(it) ? `<s>${sh(it.price)}</s> ` : ''}${sh(priceNow(it))}</span>${on ? ' · <span style="color:#9fe6a0">đang dùng</span>' : ''}</div>${it.perk ? `<div class="perk">✨ ${it.perk}</div>` : ''}${note ? `<div class="perk note">${note}</div>` : ''}</div><div class="acts">` +
     (!own ? (canBuy ? `<button class="btn sm" data-act="buy" data-id="${id}" ${priceNow(it) >= 1e6 ? `data-sure="Chắc chưa? -${sh(priceNow(it))}"` : ''}>Mua</button>` : '')
-      : (on ? `<button class="btn sm" data-act="unequip" data-slot="${it.slot}">Tháo</button>` : `<button class="btn sm green" data-act="equip" data-id="${id}">Dùng</button>`) + `<button class="btn sm red" data-act="sell" data-id="${id}" data-sure="Bán thật? +${sh(Math.floor(it.price / 2))}">Bán</button>`) +
+      : (on ? `<button class="btn sm" data-act="unequip" data-slot="${it.slot}">Tháo</button>` : `<button class="btn sm green" data-act="equip" data-id="${id}">Dùng</button>`) + `<button class="btn sm red" data-act="sell" data-id="${id}" data-sure="${ME.refund && ME.refund[id] ? `Trả lại? +${sh(ME.refund[id])}` : `Bán thật? +${sh(Math.floor(it.price / 2))}`}">${ME.refund && ME.refund[id] ? 'Trả lại' : 'Bán'}</button>`) +
     `</div></div>`;
 }
 function sideShop(side) {
   const sp = st.shop || { rare: [], tetOpen: false };
-  const key = `shop|${ME.owned.join()}|${S.SLOTS.map((k) => ME.equip[k]).join()}|${JSON.stringify([sp.rare, sp.tetOpen, sp.sale > 0, !!st.noel])}`;
+  const key = `shop|${ME.owned.join()}|${S.SLOTS.map((k) => ME.equip[k]).join()}|${JSON.stringify([ME.refund, sp.rare, sp.tetOpen, sp.sale > 0, !!st.noel])}`;
   if (key === sideKey) return;
   sideKey = key;
-  const groups = { hat: '🎩 Mũ', shirt: '👘 Áo', acc: '✨ Phụ kiện' };
+  const groups = { hat: '🎩 Mũ', shirt: '👘 Áo', acc: '✨ Phụ kiện', xe: '🚗 Xe cộ (phím G để lái)' };
   let h = `<h3>🛍️ SHOP ĐỒ TẾT</h3>${sp.sale > 0 ? `<div class="saleTag">🏷️ ĐANG GIẢM ${S.SALE_OFF * 100}% đồ thường!</div>` : ''}<p style="font-size:12px;margin:0 0 8px">Mua xong mặc luôn. Món có ✨ chỉ có tác dụng khi đang mặc. Tài sản = tiền + nửa giá đồ đang có (bán lại được nửa giá).</p>`;
   // đồ Noel
   const noelIds = Object.keys(S.ITEMS).filter((id) => S.ITEMS[id].noel && (st.noel || ME.owned.includes(id)));
@@ -841,8 +849,9 @@ const setHTML = (el, h) => { if (el._h !== h) { el._h = h; el.innerHTML = h; } e
 function renderSocial() {
   // người gần nhất
   let q = null, bd = S.PRANK_RANGE; for (const p of st.players) if (p.id !== myId) { const d = Math.hypot(p.x - me.x, p.y - me.y); if (d < bd) { bd = d; q = p; } }
-  const rp = ME.rps, ev = st.ev;
-  setHTML($('#near'), q && !rp && !(IS_MOBILE && mobOpen) ? `<b>${esc(q.name)}</b><button class="btn sm" data-act="rpsamt" title="Đổi mức cược">${sh(selChip)} ⇅</button><button class="btn sm green" data-act="rpsinv" data-id="${q.id}" ${bd > S.RPS_RANGE ? 'disabled title="Lại gần hơn"' : ''}>✊ Oẳn tù tì</button><button class="btn sm red" data-act="prank" data-id="${q.id}">${st.noel ? '⛄ Ném tuyết' + (IS_MOBILE ? '' : ' (F)') : '🧨 Trêu'}</button><button class="btn sm" data-ui='{"gift":"${q.id}"}' title="Tặng quà">🎁</button>` : '');
+  const rp = ME.rps, ev = st.ev, mp = mySelf(), cb = $('#carBtn'), xeQ = q && !mp.ride && !mp.xe && S.XE[q.xe] && bd <= S.XE_REACH && st.players.filter((p) => p.ride === q.id).length < S.XE[q.xe].seats - 1;
+  cb.classList.toggle('hidden', !ME.equip.xe && !mp.ride); cb.classList.toggle('on', !!(mp.xe || mp.ride)); cb.title = mp.ride ? 'Xuống xe (G)' : mp.xe ? 'Cất xe (G)' : 'Lái xe (G)'; cb.textContent = ME.equip.xe === 'xe_may' && !mp.ride ? '🛵' : '🚗';
+  setHTML($('#near'), q && !rp && !(IS_MOBILE && mobOpen) ? `<b>${esc(q.name)}</b>${xeQ ? `<button class="btn sm green" data-act="xeride" data-id="${q.id}">🚗 Lên xe</button>` : ''}<button class="btn sm" data-act="rpsamt" title="Đổi mức cược">${sh(selChip)} ⇅</button><button class="btn sm green" data-act="rpsinv" data-id="${q.id}" ${bd > S.RPS_RANGE ? 'disabled title="Lại gần hơn"' : ''}>✊ Oẳn tù tì</button><button class="btn sm red" data-act="prank" data-id="${q.id}">${st.noel ? '⛄ Ném tuyết' + (IS_MOBILE ? '' : ' (F)') : '🧨 Trêu'}</button><button class="btn sm" data-ui='{"gift":"${q.id}"}' title="Tặng quà">🎁</button>` : '');
   // oẳn tù tì
   let h = '';
   if (rp) {
@@ -869,8 +878,9 @@ let rpsPh = '', evKind = null, splash = null;
 const throwAtNien = () => sendMsg({ t: 'ev_hit' });
 let jumpAt = 0;
 function jump() { // nhảy tại chỗ hoặc khi đang chạy: chỉ là hình ảnh, tường rào vẫn chắn
-  const t = performance.now(); if (!joined || !W3 || t - jumpAt < 650) return; jumpAt = t; W3.jump('me'); sendMsg({ t: 'jump' }); Sound.play('pop', 90);
+  const t = performance.now(); if (!joined || !W3 || t - jumpAt < 650 || mySelf().xe || me.ride) return; jumpAt = t; W3.jump('me'); sendMsg({ t: 'jump' }); Sound.play('pop', 90);
 }
+$('#carBtn').addEventListener('click', (e) => { sendMsg({ t: 'xe' }); e.currentTarget.blur(); });
 $('#jumpBtn').addEventListener('click', (e) => { jump(); e.currentTarget.blur(); });
 function onFx(m) { // pháo ném trêu người, pháo ném Niên thú
   const id = (v) => (v === myId ? 'me' : v); if (!W3) return;
@@ -939,6 +949,7 @@ document.addEventListener('click', (e) => {
     case 'rpsok': sendMsg({ t: 'rps_answer', ok: true }); break;
     case 'rpsno': sendMsg({ t: 'rps_answer', ok: false }); break;
     case 'rpspick': sendMsg({ t: 'rps_pick', v: i }); break;
+    case 'xeride': sendMsg({ t: 'xe_ride', id: b.dataset.id }); break;
     case 'prank': sendMsg({ t: 'prank', to: b.dataset.id }); break;
     case 'evhit': throwAtNien(); break;
     case 'noelgift': sendMsg({ t: 'noel_gift' }); Analytics.log('noel_gift'); break;
@@ -1026,7 +1037,7 @@ function renderSettings() {
   $('#modalBody').innerHTML = `<h2>⚙ CÀI ĐẶT</h2><p class="sub3 center">Lưu riêng trên máy này.</p>
     <label for="volMusic">🎵 Nhạc nền <span id="vmV"></span></label><input type="range" id="volMusic" min="0" max="100" value="${Math.round(settings.music * 100)}">
     <label for="volSfx">🔔 Hiệu ứng âm thanh <span id="vsV"></span></label><input type="range" id="volSfx" min="0" max="100" value="${Math.round(settings.sfx * 100)}">
-    <label class="chk"><input type="checkbox" id="camFollow" ${settings.follow ? 'checked' : ''}> 🎥 Góc nhìn theo nhân vật <small>(máy quay ở sau lưng, chỉ xoay nhẹ khi đi chéo; tắt là đứng yên hẳn)</small></label>
+    <label for="camFollow">🎥 Góc nhìn</label><select id="camFollow">${[['off', 'Đứng yên, tự xoay'], ['soft', 'Theo nhẹ khi đi chéo'], ['lock', 'Luôn ở sau lưng']].map(([k, n]) => `<option value="${k}" ${k === (settings.follow === 'lock' ? 'lock' : settings.follow ? 'soft' : 'off') ? 'selected' : ''}>${n}</option>`).join('')}</select>
     <label class="chk"><input type="checkbox" id="lowFx" ${settings.low ? 'checked' : ''}> 🐢 Chế độ máy yếu <small>(tắt bóng đổ, hoa rơi và đèn ban đêm cho mượt hơn)</small></label>
     <details class="pwbox"><summary>🔑 Đổi mật khẩu</summary><form id="pwForm"><input type="text" autocomplete="username" value="${esc(user ? user.username : '')}" hidden>
       <label for="pwOld">Mật khẩu hiện tại</label><input id="pwOld" type="password" maxlength="100" autocomplete="current-password">
@@ -1048,7 +1059,7 @@ function renderSettings() {
   $('#volMusic').addEventListener('input', (e) => { settings.music = e.target.value / 100; Sound.setVolume('music', settings.music); saveSettings(); upd(); });
   $('#volSfx').addEventListener('input', (e) => { settings.sfx = e.target.value / 100; Sound.setVolume('sfx', settings.sfx); saveSettings(); upd(); });
   $('#volSfx').addEventListener('change', () => Sound.play('coin'));
-  $('#camFollow').addEventListener('change', (e) => { settings.follow = e.target.checked; saveSettings(); if (W3) W3.setFollow(settings.follow); });
+  $('#camFollow').addEventListener('change', (e) => { settings.follow = { off: false, soft: true, lock: 'lock' }[e.target.value]; saveSettings(); if (W3) W3.setFollow(settings.follow); });
   $('#lowFx').addEventListener('change', (e) => { settings.low = e.target.checked; settings.autoDone = true; saveSettings(); if (W3) W3.setLow(settings.low); });
 }
 function renderFeedback() {

@@ -35,7 +35,8 @@ const noel = require('./games/noel');
 const board = require('./lib/board');
 const admin = require('./lib/admin');
 const guard = require('./lib/guard');
-const GAMES = [baucua, race, cards, tienlen, shop, thaydo, daga, loto, bocGame, banca, rps, events, noel, village];
+const xe = require('./games/xe');
+const GAMES = [baucua, race, cards, tienlen, shop, thaydo, daga, loto, bocGame, banca, rps, events, noel, village, xe];
 
 const PORT = Number(process.env.PORT) || 3979;
 const IS_MAIN = require.main === module; // false khi test.js require file này
@@ -377,14 +378,14 @@ const CHAT = {
 };
 const CORE_HANDLERS = {
   pos(p, m) {
-    if (!isNum(m.x) || !isNum(m.y)) return;
+    if (!isNum(m.x) || !isNum(m.y) || p.ride) return; // ngồi nhờ xe thì đi theo xe
     // vừa ra hay vào nhà mà máy người chơi còn báo chỗ cũ thì kéo về đúng chỗ
     if ((p.inside !== null) !== (m.y >= (S.V.ROOM_Y - 2) * S.TILE)) { if (now() - (p.lastTp || 0) > 300) { p.lastTp = now(); send(p, { t: 'tp', x: p.x, y: p.y }); } return; }
     let x = clamp(m.x, S.V.X0 * S.TILE, S.V.X1 * S.TILE), y = clamp(m.y, S.V.Y0 * S.TILE, S.V.Y1 * S.TILE);
     if (p.inside !== null) { const lv = village.lots[p.inside].lv; if (!lv) return; const r = S.V.room(p.inside, lv); x = clamp(m.x, r.x * S.TILE, (r.x + r.w) * S.TILE); y = clamp(m.y, r.y * S.TILE, (r.y + r.h) * S.TILE); }
     const t = now(), d = Math.hypot(x - p.x, y - p.y);
     // chống dịch chuyển: đi bộ 80 px/giây, cho dư để bù mạng chậm
-    p.walk = Math.min(MOVE_CAP, (p.walk === undefined ? MOVE_CAP : p.walk) + (t - (p.walkAt || t)) / 1000 * MOVE_SPEED); p.walkAt = t;
+    p.walk = Math.min(MOVE_CAP, (p.walk === undefined ? MOVE_CAP : p.walk) + (t - (p.walkAt || t)) / 1000 * MOVE_SPEED * (xe.kind(p) ? xe.kind(p).v : 1)); p.walkAt = t;
     if (d > p.walk) { if (t - (p.lastTp || 0) > 300) { p.lastTp = t; send(p, { t: 'tp', x: p.x, y: p.y }); } return; }
     // chống đi xuyên tường: máy khách dùng cùng bản đồ va chạm nên đi bình thường không bao giờ chạm vào đây
     if (p.inside === null && d > 0.5 && !S.solidAt(p.x, p.y) && (S.solidAt(x, y) || (d > 16 && crosses(p, x, y, d)))) { if (t - (p.lastTp || 0) > 300) { p.lastTp = t; send(p, { t: 'tp', x: p.x, y: p.y }); } return; }
@@ -509,7 +510,7 @@ function broadcast(t) {
     phase: core.state.phase, top: cacheTop, week: { key: S.vnWeek(core.time()), top: cacheWeek, last: P.season.last },
     players: online().map((p) => ({
       id: p.id, name: p.name, x: Math.round(p.x), y: Math.round(p.y), dir: p.dir, moving: p.moving, title: p.title,
-      chat: p.chatUntil > t ? p.chat : '', emote: p.emoteUntil > t ? p.emote : -1, act: p.fish ? 1 : p.chop ? 2 : 0,
+      chat: p.chatUntil > t ? p.chat : '', emote: p.emoteUntil > t ? p.emote : -1, act: p.fish ? 1 : p.chop ? 2 : 0, xe: p.drive ? p.equip.xe : 0, ride: p.ride ? p.ride.id : 0,
     })),
     who: Object.fromEntries(online().map((p) => [p.id, { look: p.look, equip: p.equip, money: p.money, nw: netWorth(p) }])), // phần ít đổi của từng người, máy khách ghép vào players
     bc: baucua.pub(t), race: race.pub(t), cards: cards.pub(t), daga: daga.pub(t), shop: shop.pub(t), loto: loto.pub(t), banca: banca.pub(), ev: events.pub(t), noel: noel.pub(),
@@ -627,7 +628,7 @@ module.exports = {
   ...pick(race, ['raceNew', 'raceBet', 'raceItem', 'raceTick', 'racePayout']),
   ...pick(cards, ['tables', 'KINDS', 'xdTotal', 'xdEval', 'xdCompare', 'caoEval', 'caoCompare', 'tblNew', 'cdBet', 'cdUndo', 'cdDeal', 'cdHit', 'cdStand', 'cdShowdown', 'cdTick']),
   buy: shop.buy, sell: shop.sell, equip: shop.equip, beg: shop.beg, shop, thaydo, daga, loto, boc: bocGame, banca, rps, events, noel, village, changePassword,
-  openMarket, pendingFor, topList, short, fmt, feedback, HANDLERS, tienlen, chatLog, board, admin, safeName, syncOnce, loadChat, broadcast, gameTick, guard,
+  openMarket, pendingFor, topList, short, fmt, feedback, HANDLERS, tienlen, chatLog, board, admin, safeName, syncOnce, loadChat, broadcast, gameTick, guard, xe,
   useStore, signup, login, logout, userFromSession, playerFromDoc, snapshot, syncDirty, flushWrites, verifyPassword, server, startLoops, stopLoops, clientConfig,
   get phase() { return core.state.phase; }, set phase(v) { core.state.phase = v; },
   get bc() { return baucua.bc; }, get race() { return race.race; },

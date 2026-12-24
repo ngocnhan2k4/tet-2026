@@ -274,7 +274,7 @@ const plane = (tex, w, h, x, y, z, flat = true) => { const m = new THREE.Mesh(ne
 
 /* ================= DỰNG CHỢ ================= */
 let renderer, scene, camera, sun, hemi, ground, water, stars, glowPts, lights = [], lanternPos = [], faders = [], D = {}, charCache = new Map(), W = 1, H = 1, ready = false;
-let yaw = 0, pitch = .74, dist = 13.5, camT = new THREE.Vector3(), dark = 0, pitchTo = null, watchK = 0, watchX = 0, low = false, mobile = false, visW = 0, orbit = 0, follow = true, handAt = -9, turned = 0, faceNow = Math.PI, turnV = 0;
+let yaw = 0, pitch = .74, dist = 13.5, camT = new THREE.Vector3(), dark = 0, pitchTo = null, watchK = 0, watchX = 0, low = false, mobile = false, visW = 0, orbit = 0, follow = true, handAt = -9, turned = 0, stillAt = 0, faceNow = Math.PI, turnV = 0;
 const lantern = (g, gl, x, y, z, s = 1) => { gl.sph(x, y, z, .2 * s, '#ff3b2a', { sy: 1.05, seg: 12 }); g.cyl(x, y + .17 * s, z, .1 * s, .1 * s, .05 * s, '#ffd23f', { seg: 8 }); g.cyl(x, y - .23 * s, z, .1 * s, .1 * s, .05 * s, '#ffd23f', { seg: 8 }); g.cone(x, y - .45 * s, z, .05 * s, .24 * s, '#ffd23f', { seg: 6 }); lanternPos.push([x, y, z, s]); };
 function fader(mesh, x0, z0, x1, z1) { mesh.material = cutter(mesh.material.clone()); mesh.material.transparent = true; scene.add(mesh); faders.push({ mesh, x0, z0, x1, z1, k: 1 }); }
 
@@ -466,9 +466,40 @@ function throwCracker(from, to, onHit, snow) { flying.push({ from: from.clone(),
 
 /* ================= VẼ MỖI KHUNG HÌNH ================= */
 const DAY = new THREE.Color('#a9dcf2'), DUSK = new THREE.Color('#f2a27a'), NIGHT = new THREE.Color('#141a3e'), TMP = new THREE.Color(), V = new THREE.Vector3();
+// ---- xe ---- mũi xe hướng +Z
+const SEATS = { xe_may: [[0, .2, .02], [0, .24, -.42]], xe_hoi: [[-.31, .06, .1], [.31, .06, .1], [-.31, .1, -.62], [.31, .1, -.62]] };
+function makeXe(id) {
+  const g = new Geo(), wheel = (x, z, r, w) => { g.cyl(x, r - w / 2, z, r, r, w, '#1c1c1f', { rz: Math.PI / 2, seg: 18 }); g.cyl(x, r - w / 2 - .01, z, r * .55, r * .55, w + .02, '#d5dade', { rz: Math.PI / 2, seg: 12 }); };
+  if (id === 'xe_may') {
+    const c = '#c1121f'; wheel(0, .62, .24, .11); wheel(0, -.62, .24, .11); g.box(0, .28, -.1, .22, .16, .8, c); g.box(0, .44, -.22, .26, .1, .8, '#26211f'); g.box(0, .3, .42, .3, .42, .08, c, { rx: -.25 });
+    g.bar(0, .3, .62, 0, .92, .42, .035, '#d5dade'); g.bar(-.28, .92, .4, .28, .92, .4, .025, '#26211f'); g.sph(0, .82, .5, .09, '#fff3c4', { seg: 10 }); g.box(0, .5, -.68, .16, .07, .06, '#ff5a4a');
+  } else {
+    const c = '#55683f', d = '#3f4e2f'; for (const x of [-.62, .62]) for (const z of [-.82, .84]) wheel(x, z, .25, .16);
+    g.box(0, .2, 0, 1.3, .16, 2.6, d); g.box(0, .34, .95, 1.22, .24, .72, c); g.box(0, .34, -1.12, 1.22, .26, .4, c); for (const s of [-1, 1]) g.box(s * .6, .34, -.15, .08, .26, 1.6, c);
+    g.box(0, .36, .52, 1.16, .26, .16, '#2a211c'); g.box(0, .58, .56, 1.16, .32, .03, '#cfe8f2', { rx: -.4 }); g.tor(-.31, .66, .4, .11, .018, '#1c1c1f', { rx: -.3 });
+    for (const z of [-.22, -.9]) for (const x of [-.31, .31]) { g.box(x, .34, z + .1, .46, .08, .4, '#c9a06a'); g.box(x, .36, z - .1, .46, .42, .08, '#c9a06a', { rx: -.12 }); }
+    for (const s of [-1, 1]) { g.sph(s * .44, .45, 1.31, .09, '#fff3c4', { sz: .4, seg: 10 }); g.box(s * .44, .42, -1.32, .2, .08, .03, '#ff4a3a'); } g.box(0, .38, 1.31, .5, .1, .03, '#d5dade');
+  }
+  return g.build();
+}
+function dropXe(e) { if (e.v) { scene.remove(e.v); e.v.geometry.dispose(); e.v = null; } }
+function sit(c, id, i, x, z, ry) { // đặt nhân vật vào ghế thứ i của xe
+  const s = SEATS[id][i], u = c.userData; u.ry = ry; c.rotation.y = ry; c.position.set(x + s[0] * Math.cos(ry) + s[2] * Math.sin(ry), s[1], z - s[0] * Math.sin(ry) + s[2] * Math.cos(ry));
+  u.legL.rotation.x = u.legR.rotation.x = -1.35; if (!i) { u.armL.rotation.set(-1.15, 0, .12); u.armR.rotation.set(-1.15, 0, -.12); }
+}
+function vehicles(f, dt, time) {
+  const mine = f.players.find((p) => p.id === f.myId), all = f.players.map((p) => ({ p, e: charCache.get(p.id === f.myId ? 'me' : p.id) })).filter((o) => o.e), used = {};
+  for (const { p, e } of all) {
+    if (e.v && e.vk !== p.xe) dropXe(e); if (!p.xe || !SEATS[p.xe]) continue;
+    const me = p === mine, x = me ? f.me.x / T : e.x, z = me ? f.me.y / T : e.z, go = me ? f.me.moving : p.moving;
+    if (!e.v) { e.v = makeXe(p.xe); e.vk = p.xe; scene.add(e.v); burst(x, .4, z, 16, 2, ['#e9dfc8', '#cfc4a8'], .5); }
+    const ry = e.c.userData.ry; e.v.position.set(x, go ? Math.abs(Math.sin(time * 16)) * .015 : 0, z); e.v.rotation.y = ry; sit(e.c, p.xe, 0, x, z, ry); used[p.id] = { n: 1, k: p.xe, x, z, ry };
+  }
+  for (const { p, e } of all) { const c = p.ride && used[p.ride]; if (c && c.n < SEATS[c.k].length) sit(e.c, c.k, c.n++, c.x, c.z, c.ry); }
+}
 function getChar(id, look, eq) {
   const k = JSON.stringify([look, eq && [eq.hat, eq.shirt, eq.acc]]); let e = charCache.get(id);
-  if (!e || e.k !== k) { const pos = e && e.c.position.clone(), ry = e ? e.c.userData.ry : 0; if (e) drop(e.c); const c = makeChar(look, eq || {}); scene.add(c); if (pos) c.position.copy(pos); c.userData.ry = ry; e = { k, c, x: pos ? pos.x : null, z: pos ? pos.z : null }; charCache.set(id, e); }
+  if (!e || e.k !== k) { const pos = e && e.c.position.clone(), ry = e ? e.c.userData.ry : 0; if (e) { drop(e.c); dropXe(e); } const c = makeChar(look, eq || {}); scene.add(c); if (pos) c.position.copy(pos); c.userData.ry = ry; e = { k, c, x: pos ? pos.x : null, z: pos ? pos.z : null }; charCache.set(id, e); }
   e.seen = true; return e;
 }
 // đang câu cá (1) hay đốn củi (2): cầm cần câu hoặc rìu
@@ -496,7 +527,8 @@ function frame(f) { // f: { time, dt, me, players, myId, st, sky:{dark,a,c}, cel
     const dx = p.x / T - e.x, dz = p.y / T - e.z; animChar(e.c, dt, { moving: p.moving, face: p.moving && Math.hypot(dx, dz) > .06 ? Math.atan2(dx, dz) : DIR[p.dir], emote: p.emote, stun: f.stunned(p.id) }); if (e.jump) { const k = (performance.now() - e.jump) / 550; if (k < 1) hop(e.c, k); else e.jump = 0; } work(e.c, p.act, time);
   }
   if (f.joined) { const e = getChar('me', f.me.look, f.me.equip); e.c.position.set(mx, 0, mz); animChar(e.c, dt, { moving: f.me.moving, face: f.me.face, emote: f.me.emote, stun: f.stunned(f.myId) }); if (e.jump) { const k = (performance.now() - e.jump) / 550; if (k < 1) hop(e.c, k); else e.jump = 0; } work(e.c, f.me.act, time, f.me.bite); }
-  for (const [id, e] of charCache) if (!e.seen) { drop(e.c); charCache.delete(id); }
+  for (const [id, e] of charCache) if (!e.seen) { drop(e.c); dropXe(e); charCache.delete(id); }
+  vehicles(f, dt, time);
   // ---- khách chợ ----
   for (const w of WALKERS) { const [a, b] = w.p, l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (w.wait > 0) w.wait -= dt; else { w.u += w.to * w.v * dt / l; if (w.u > 1 || w.u < 0) { w.u = clamp(w.u, 0, 1); w.to *= -1; w.wait = 2; } } w.c.position.set(lerp(a[0], b[0], w.u), 0, lerp(a[1], b[1], w.u)); animChar(w.c, dt, { moving: w.wait <= 0, face: Math.atan2((b[0] - a[0]) * w.to, (b[1] - a[1]) * w.to), emote: w.wait > 0 ? 0 : -1 }); w.next -= dt; w.sayT -= dt; if (w.next < 0) { w.next = 14 + R() * 20; w.say = LINES[Math.floor(R() * LINES.length)]; w.sayT = 4; w.wait = 2.4; } }
   D.npc.forEach((c, i) => { const y = i === 4 ? .42 : i === 9 ? .12 : 0; animChar(c, dt, { emote: i === 4 && st && st.loto && st.loto.phase === 'call' ? 0 : (i === 2 || i === 9) && (time + i) % 9 < 2 ? 0 : -1, face: 0 }); c.position.y += y; }); if (D.npc[3]) D.npc[3].userData.armR.rotation.x = -1.1 + Math.sin(time * 3) * .25;
@@ -517,7 +549,12 @@ function frame(f) { // f: { time, dt, me, players, myId, st, sky:{dark,a,c}, cel
   if (f.celebrate && !D.celeb) { D.celeb = true; pitchTo = .22; } // giao thừa: máy quay tự ngước lên xem pháo hoa
   if (pitchTo !== null) { pitch = lerp(pitch, pitchTo, Math.min(1, dt * 1.5)); if (Math.abs(pitch - pitchTo) < .01) pitchTo = null; }
   // bám sau lưng: chỉ xoay nhẹ (tối đa khoảng 26 độ/giây) khi đi chéo tới trước. Đi ngang hoặc lùi thì không xoay, nếu không giữ A/D là quay vòng tròn; vừa tự xoay tay thì chờ 1,5 giây
-  if (f.joined) { faceNow = f.me.face; const go = follow && f.me.moving && !watch && time - handAt > 1.5; turnV = lerp(turnV, go ? (f.me.turn || 0) * .9 : 0, Math.min(1, dt * 4)); yaw += turnV * dt; }
+  // mức 'lock' (góp ý của hild): luôn ở sau lưng, rẽ ngang cũng xoay theo, đứng lại thì máy quay từ từ về sau lưng
+  if (f.joined) {
+    faceNow = f.me.face; const lock = follow === 'lock', go = follow && f.me.moving && !watch && time - handAt > 1.5; if (f.me.moving || time - handAt < 1.5) stillAt = time;
+    turnV = lerp(turnV, go ? (lock ? (f.me.side || 0) * 1.8 : (f.me.turn || 0) * .9) : 0, Math.min(1, dt * 4)); yaw += turnV * dt;
+    if (lock && !watch && (f.me.ride || time - stillAt > .5) && time - handAt > 1.5) { const d = faceNow + Math.PI - yaw; yaw += Math.atan2(Math.sin(d), Math.cos(d)) * Math.min(1, dt * 3); }
+  }
   const Y = f.joined ? yaw : orbit * .6, P2 = f.joined ? pitch : .6, d2 = f.joined ? (inside ? Math.min(dist, 11) : dist) * (1 + watchK * .12) : 17;
   camera.position.set(camT.x + Math.sin(Y) * Math.cos(P2) * d2, Math.sin(P2) * d2, camT.z + Math.cos(Y) * Math.cos(P2) * d2); camera.lookAt(camT.x, .7 + Math.max(0, .5 - P2) * 9, camT.z); // góc càng thấp càng nhìn lên trời
   visW = lerp(visW, f.sideW || 0, Math.min(1, dt * 10)); if (Math.abs(visW) > 1) camera.setViewOffset(W, H, visW / 2, 0, W, H); else camera.clearViewOffset(); camera.updateMatrixWorld();
@@ -580,6 +617,8 @@ const World3D = window.World3D = {
   board(a, b) { if (!ready || D.boardTxt === a) return; D.boardTxt = a; const x = D.boardCv.getContext('2d'); x.clearRect(0, 0, 1024, 176); x.textAlign = 'center'; x.fillStyle = '#ffcf9e'; x.font = '800 40px "Segoe UI",sans-serif'; x.fillText(b, 512, 48); x.fillStyle = '#ffd23f'; x.font = '900 96px "Segoe UI",sans-serif'; x.fillText(a, 512, 146, 1000); D.boardTex.needsUpdate = true; },
   // điểm trên bản đồ (px game, cao h đơn vị) → toạ độ màn hình
   project(x, y, h = 0) { V.set(x / T, h, y / T).project(camera); return { x: (V.x + 1) / 2 * W, y: (1 - V.y) / 2 * H, vis: V.z < 1 && Math.abs(V.x) < 1.15 && Math.abs(V.y) < 1.2, d: Math.hypot(x / T - camT.x, y / T - camT.z) }; },
+  faceOf(id) { const e = charCache.get(id); return e ? e.c.userData.ry : null; },
+  basePos(id) { const e = charCache.get(id); return e && e.x !== null ? { x: e.x * T, y: e.z * T } : null; }, // vị trí xe, không tính lệch ghế
   posOf(id) { const e = charCache.get(id); return e ? { x: e.c.position.x * T, y: e.c.position.z * T } : null; },
   walkers: () => WALKERS.filter((w) => w.sayT > 0).map((w) => ({ x: w.c.position.x * T, y: w.c.position.z * T, say: w.say })),
   racerPos: (i) => ({ x: D.racers[i].position.x * T, y: D.racers[i].position.z * T }), cockPos: (i) => ({ x: D.cocks[i].position.x * T, y: 34 * T }),

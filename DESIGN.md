@@ -1,6 +1,6 @@
 # Chợ Tết — Game Bible
 
-Cập nhật: 24/12/2026 (v6.9) · Bản online: https://claude.ai/artifact/7sFAidZjCFcNacoDkQmyPL
+Cập nhật: 24/12/2026 (v7.0) · Bản online: https://claude.ai/artifact/7sFAidZjCFcNacoDkQmyPL
 
 > File này và doc online phải có cùng nội dung. Mỗi lần thêm tính năng: chạy `node test.js`, rồi cập nhật cả hai. Từ v5.0 tới v6.3 mới chỉ cập nhật ở file này, doc online vẫn là v4.0.
 
@@ -476,7 +476,8 @@ Muốn biết tiền ai tăng hay giảm, đọc `games/` (từng khu) và `lib/
 | `public/game.js` | Màn đăng nhập/đăng ký, mạng, di chuyển (WASD theo hướng máy quay, hoặc joystick), lớp chữ 2D phủ lên trên (tên, chat, bảng hiệu), HUD, các bảng chơi, hướng dẫn |
 | `public/index.html`, `style.css` | Khung trang và giao diện. Phần cho điện thoại nằm dưới các quy tắc `body.mobile` |
 | `lib/guard.js` | Chống gian: giới hạn tài khoản mới, câu đố chống bot, sổ chuyển tiền |
-| `test.js` | 158 ca kiểm tra, xem mục Checklist logic |
+| `games/xe.js` | Xe cộ: lái, chở bạn, tự gửi xe |
+| `test.js` | 161 ca kiểm tra, xem mục Checklist logic |
 | `start.bat`, `chay-test.bat` | Chạy server (kiểm tra `.env`, tự `npm ci` lần đầu), chạy test trên Windows |
 | `render.yaml`, `.gitattributes` | Deploy lên Render; cố định kiểu xuống dòng (code LF, `.bat` CRLF) |
 
@@ -552,6 +553,7 @@ Bản mới nhất là v6.8 (24/12/2026): sửa nhà trong ngoài, đặt tên n
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 24/12/2026 | v7.0 | **Xe cộ** (góp ý quocbao, hild): mua ở Shop xe máy 5tr (2 chỗ, nhanh gấp 1,4) hoặc xe hơi mui trần xanh rêu 15tr (4 chỗ, nhanh gấp 1,7). Phím G hoặc nút 🚗 để lái; bạn đứng gần bấm “Lên xe”. Vào khu vui chơi thì xe tự gửi; ngồi xe không nhặt được lộc rơi, nên xe không giúp kiếm tiền (`games/xe.js`). **Camera “Luôn ở sau lưng”** trong Cài đặt (góp ý hild). **Mua lầm trả lại trong 3 phút nhận đủ tiền**, trừ đồ hiếm (góp ý quocbao). Thêm ca test XE1–XE3 |
 | 24/12/2026 | v6.9 | **Công bằng, chống gian.** Sòng bài: giữ cọc lúc chia bài nên cược tất tay hết lời hơn (trước đó xì dách +5,1%, cào +1,1% mỗi ván; giờ đều âm nhẹ như bình thường). Ông Địa phát đủ 5 lần đầu mỗi ngày, sau đó 50k mỗi 3 phút. Heo đất tối đa 1tr/ngày. Tài khoản mới (dưới 1 ngày hoặc chưa đủ 20 lượt chơi) chỉ chuyển cho người khác 200k/ngày. Câu đố của Bà Tám khi câu cá, đốn củi quá lâu hoặc giật cần đều như máy (`lib/guard.js`). Chặn đi xuyên tường. Chat dồn dập tự khoá 1 phút. **Quản lý:** /gopy, /xem, /so, /phat, /datlai; sổ chuyển tiền ở collection `logs`, giữ 30 ngày. **Nhẹ mạng:** state chỉ gửi phần thay đổi, 235 → 21 MB/giờ/người (6 người); file tĩnh nén sẵn, có ETag. Thêm ca test CG1–CG8 |
 | 24/12/2026 | v6.3 | **Khung chat chung** có lịch sử, tab Tin chợ, số tin chưa đọc; bong bóng chat hiện 8 giây. Giữ A/D không còn làm máy quay xoay vòng. Thêm ca test Z1 |
 | 24/12/2026 | v6.3.1 | **Vá an toàn**: chặn các gói tin và đường dẫn lạ làm sập server; mã món lạ không còn làm hỏng tiền; giới hạn 60 gói/giây mỗi kết nối, 40 kết nối và 20 tài khoản mới mỗi giờ mỗi IP; lấy IP thật từ Cloudflare; một kết nối chỉ vào một tài khoản; bớt thông báo vào/ra, rao bán, thách đấu dồn dập. Thêm ca test AN1–AN3 |

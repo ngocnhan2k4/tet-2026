@@ -73,6 +73,9 @@
       canh_mai: { name: 'Cành mai', slot: 'acc', price: 100000, perk: '' },
       kinh_ram: { name: 'Kính râm', slot: 'acc', price: 220000, perk: 'Nhặt lì xì rơi được thêm 20%' },
       heo_dat: { name: 'Heo đất', slot: 'acc', price: 400000, perk: '+3k mỗi 10 giây khi đang chơi (tối đa 1tr mỗi ngày, treo máy 5 phút là heo ngủ)' },
+      // xe: chỉ để đi nhanh và chở bạn, không thêm tiền
+      xe_may: { name: 'Xe máy', slot: 'xe', price: 5000 * K, perk: 'Đi nhanh hơn, chở thêm 1 người' },
+      xe_hoi: { name: 'Xe hơi mui trần xanh rêu', slot: 'xe', price: 15000 * K, perk: 'Đi nhanh nhất, 4 chỗ ngồi' },
       // đồ hiếm
       non_quai_thao: { name: 'Nón quai thao', slot: 'hat', price: 8000 * K, perk: '', rare: true },
       vuong_mien: { name: 'Vương miện vàng', slot: 'hat', price: 30000 * K, perk: '', rare: true },
@@ -99,7 +102,9 @@
       chu_tai: { name: 'Chữ Tài', slot: 'chu', price: 168000, perk: '', glyph: 'Tài' },
       chu_phat: { name: 'Chữ Phát', slot: 'chu', price: 168000, perk: '', glyph: 'Phát' },
     },
-    SLOTS: ['hat', 'shirt', 'acc', 'chu'],
+    SLOTS: ['hat', 'shirt', 'acc', 'chu', 'xe'],
+    XE: { xe_may: { v: 1.4, seats: 2 }, xe_hoi: { v: 1.7, seats: 4 } }, XE_REACH: 60, // v: nhanh gấp mấy lần đi bộ
+    REFUND: 3 * 60000, // mua lầm (đồ thường) trả lại trong 3 phút thì nhận đủ tiền
     RARE_PER_DAY: 3, // số món hiếm bày bán mỗi ngày
     RARE_STOCK: 3, // mỗi món hiếm chỉ có 3 cái cho cả server mỗi đợt
     TET_SALE: { from: '2027-01-31', to: '2027-02-10' }, // 23 tháng Chạp → mùng 5 Tết (giờ VN)

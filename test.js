@@ -183,7 +183,7 @@ test('F1', 'Mua đồ: trừ tiền, mặc luôn, tài sản tính nửa giá', 
   eq(a.money, 500 * K); eq(a.equip.hat, 'mu_than_tai'); eq(G.netWorth(a), 750 * K);
 });
 test('F2', 'Bán đồ được nửa giá và tự tháo ra', () => {
-  const a = mkP('A', 'shop'); G.buy(a, 'mu_than_tai'); G.sell(a, 'mu_than_tai');
+  const a = mkP('A', 'shop'); G.buy(a, 'mu_than_tai'); a.fresh = {}; G.sell(a, 'mu_than_tai');
   eq(a.money, 750 * K); eq(a.equip.hat, null); eq(a.owned.length, 0);
 });
 test('F3', 'Không mua trùng, không mua khi thiếu tiền', () => {
@@ -535,7 +535,7 @@ test('Q8', 'Công an: còn đứng ở khu cược bị phạt 50k, chạy kịp
 });
 test('Q9', 'Giảm giá: đồ thường −20%, đồ hiếm giữ giá, hết giờ về giá cũ; mua đi bán lại không lời', () => {
   const a = mkP('A', 'shop'); G.events.start('sale'); G.buy(a, 'mu_than_tai'); eq(a.money, 600 * K); eq(G.shop.priceOf(S.ITEMS.vuong_mien), 30000 * K);
-  G.sell(a, 'mu_than_tai'); eq(a.money, 850 * K); G.events.open(); eq(G.shop.priceOf(S.ITEMS.mu_than_tai), 500 * K);
+  a.fresh = {}; G.sell(a, 'mu_than_tai'); eq(a.money, 850 * K); G.events.open(); eq(G.shop.priceOf(S.ITEMS.mu_than_tai), 500 * K);
 });
 test('Q10', 'Ném pháo trêu: phải gần, người bị ném có 5 giây miễn nhiễm; không dịch chuyển tức thời được', () => {
   const a = mkP('A', 'shop'), b = mkP('B', 'shop'); G.HANDLERS.prank(a, { to: b.id }); ok(b.msgs.some((m) => m.t === 'fx'), 'b thấy pháo'); eq(a.stats.pranks, 1);
@@ -971,6 +971,23 @@ test('CG7', 'Lệnh quản lý mới: xem góp ý, xem người, sổ, phạt, c
 });
 test('CG8', 'Chat dồn dập hoặc lặp một câu thì tự khoá 1 phút', async () => {
   const a = await acc('noi_nhieu'); G.chatLog.length = 0; for (let i = 0; i < 4; i++) { a.lastChat = 0; G.HANDLERS.chat(a, { text: 'mua đi' }); } eq(G.chatLog.length, 3); ok(a.mute > Date.now());
+});
+
+// ---------- XE. Xe cộ, trả lại đồ mua lầm (v7.0) ----------
+const xeAt = async (n, id) => { const p = await acc(n); Object.assign(p, S.V ? { x: S.SPAWN.x, y: 27.5 * 16 } : {}); if (id) { p.owned.push(id); p.equip.xe = id; } return p; };
+test('XE1', 'Lái xe: phải có xe, ở ngoài khu chơi; vào khu thì gửi xe; xe chỉ nhanh đúng mức', async () => {
+  const a = await xeAt('lai_a'); ok(!Object.values(S.ZONES).some((r) => a.x >= r.x && a.x < r.x + r.w && a.y >= r.y && a.y < r.y + r.h)); G.HANDLERS.xe(a, {}); ok(!a.drive, 'chưa có xe');
+  a.owned.push('xe_hoi'); a.equip.xe = 'xe_hoi'; G.HANDLERS.xe(a, {}); ok(a.drive); a.walk = 0; a.walkAt = Date.now() - 100; const x = a.x; G.HANDLERS.pos(a, { x: x + 20, y: a.y, dir: 'right' }); eq(a.x, x + 20, 'nhanh hơn đi bộ'); a.walk = 0; a.walkAt = Date.now() - 100; G.HANDLERS.pos(a, { x: x + 60, y: a.y, dir: 'right' }); eq(a.x, x + 20, 'không nhanh quá');
+  at(a, 'shop'); G.xe.tick(); ok(!a.drive); G.HANDLERS.xe(a, {}); ok(!a.drive, 'trong khu thì không lái'); at(a, 'nhalang'); G.HANDLERS.xe(a, {}); G.xe.tick(); ok(a.drive, 'trong làng lái được');
+});
+test('XE2', 'Chở bạn: đủ ghế thì thôi, người ngồi đi theo xe, dừng xe thì xuống, tháo xe hay rớt mạng cũng vậy', async () => {
+  const a = await xeAt('lai_b', 'xe_may'), b = await xeAt('khach_b'), c = await xeAt('khach_c'); G.HANDLERS.xe_ride(b, { id: a.id }); ok(!b.ride, 'xe chưa nổ máy'); G.HANDLERS.xe(a, {}); G.HANDLERS.xe_ride(b, { id: a.id }); G.HANDLERS.xe_ride(c, { id: a.id }); ok(b.ride === a); ok(!c.ride, 'hết chỗ');
+  a.x += 30; G.xe.tick(); eq(b.x, a.x); G.HANDLERS.pos(b, { x: b.x + 5, y: b.y }); eq(b.x, a.x, 'tự đi thì bỏ qua'); G.HANDLERS.xe(b, {}); ok(!b.ride); ok(b.msgs.some((m) => m.t === 'tp'));
+  G.HANDLERS.xe_ride(c, { id: a.id }); G.equip(a, null, 'xe'); G.xe.tick(); ok(!a.drive && !c.ride); G.equip(a, 'xe_may'); G.HANDLERS.xe(a, {}); G.HANDLERS.xe_ride(c, { id: a.id }); a.ws = null; G.xe.tick(); ok(!c.ride);
+});
+test('XE3', 'Ngồi xe không nhặt lộc rơi; mua lầm trả trong 3 phút nhận đủ đúng số đã trả, quá giờ hay đồ hiếm thì nửa giá', async () => {
+  const a = await xeAt('lai_d', 'xe_may'); G.HANDLERS.xe(a, {}); G.events.start('lixi'); const ev = G.events.state.ev; ev.drops = [{ id: 1, x: a.x, y: a.y, v: 10 * K }, { id: 2, x: 1, y: 1, v: 1 }]; const m = a.money; G.events.tick(Date.now()); eq(a.money, m); a.drive = false; G.events.tick(Date.now()); eq(a.money, m + 10 * K, 'xuống xe thì nhặt được'); G.events.open();
+  const b = await acc('mua_lam', 'shop'); G.events.start('sale'); G.buy(b, 'mu_than_tai'); G.events.open(); G.sell(b, 'mu_than_tai'); eq(b.money, 1000 * K, 'nhận đúng giá đã trả, không lời'); G.buy(b, 'mu_than_tai'); b.fresh.mu_than_tai.at -= S.REFUND; G.sell(b, 'mu_than_tai'); eq(b.money, 750 * K);
 });
 
 // ---------- chạy & kết quả ----------

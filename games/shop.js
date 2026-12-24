@@ -42,6 +42,7 @@ function buy(p, id) {
   const price = priceOf(it);
   if (!pay(p, price)) return toast(p, '💸 Không đủ tiền mua ' + it.name);
   p.owned.push(id);
+  if (!it.rare) (p.fresh = p.fresh || {})[id] = { at: now(), paid: price }; // để trả lại khi mua lầm
   p.equip[it.slot] = id;
   if (it.rare) {
     market.sold[id] = (market.sold[id] || 0) + 1; saveMarket();
@@ -54,14 +55,16 @@ function buy(p, id) {
   else toastAll(`🛍️ ${p.name} vừa sắm ${it.name}`);
   P.checkAch(p);
 }
+const refund = (p, id) => { const f = p.fresh && p.fresh[id]; return f && now() - f.at < S.REFUND ? f.paid : 0; };
 function sell(p, id) {
   const it = S.ITEMS[id];
   if (!it || !p.owned.includes(id)) return;
   if (!inZone(p, 'shop') && !inZone(p, 'thaydo')) return;
   p.owned = p.owned.filter((x) => x !== id);
   if (p.equip[it.slot] === id) p.equip[it.slot] = null;
-  p.money += Math.floor(it.price / 2);
-  toast(p, `Đã bán ${it.name}, nhận ${fmt(Math.floor(it.price / 2))}`);
+  const back = refund(p, id), get = back || Math.floor(it.price / 2); if (p.fresh) delete p.fresh[id];
+  p.money += get;
+  toast(p, back ? `↩️ Đã trả lại ${it.name}, nhận đủ ${fmt(get)}` : `Đã bán ${it.name}, nhận ${fmt(get)}`);
 }
 function equip(p, id, slot) {
   if (id && S.ITEMS[id] && p.owned.includes(id)) p.equip[S.ITEMS[id].slot] = id;
@@ -93,6 +96,6 @@ module.exports = {
     ensureMarket();
     return { day: market.day, rare: market.items.map((id) => ({ id, left: stockLeft(id) })), tetOpen: S.tetSaleOpen(core.time()), sale: Math.max(0, sale.until - t) };
   },
-  me() { return {}; },
+  me(p) { const o = {}; for (const id of Object.keys(p.fresh || {})) { const v = refund(p, id); if (v) o[id] = v; else delete p.fresh[id]; } return { refund: o }; },
   short,
 };

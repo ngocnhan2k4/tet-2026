@@ -129,7 +129,7 @@ function tick(t, dt = 0.05) {
     }
   }
   if (ev.drops) {
-    for (const p of online()) for (let i = ev.drops.length - 1; i >= 0; i--) {
+    for (const p of online()) if (!p.drive && !p.ride) for (let i = ev.drops.length - 1; i >= 0; i--) {
       const d = ev.drops[i]; if (!near(p, d, 13)) continue;
       ev.drops.splice(i, 1);
       const amt = Math.round(d.v * (1 + (wearing(p, 'kinh_ram') ? 0.2 : 0) + (P.luck(p) === 'daicat' ? 0.2 : 0)));
