@@ -1070,6 +1070,12 @@ test('NG7', 'Nghề, chuồng, quán và sổ bán trong ngày được lưu l�
   const o = VL.cleanPlayer({ village: JSON.parse(JSON.stringify(VL.snap(a))) }); eq(o.home.bep, 1); eq(o.pens.heo.at, 5); eq(o.quan.goods.banh, 2); eq(o.quan.staff, 7); eq(o.jobs.bep.g.a, 20); eq(o.vday.sold.rau, 4); eq(o.vday.extra, 100); eq(o.vday.hearts, 1);
 });
 
+test('CL2', 'Trang chủ chỉ nạp file có thật; hình con đua và gà chọi vẽ nét mượt, không còn ảnh pixel', () => {
+  const fs = require('fs'), path = require('path'), dir = path.join(__dirname, 'public'), html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
+  for (const [, f] of html.matchAll(/<script[^>]* src="([^":]+)"/g)) ok(fs.existsSync(path.join(dir, f)), 'thiếu ' + f);
+  ok(html.indexOf('con-art.js') < html.indexOf('game.js'), 'con-art.js nạp trước game.js'); ok(!/class="px"/.test(fs.readFileSync(path.join(dir, 'game.js'), 'utf8')), 'còn ảnh pixel');
+});
+
 // ---------- chạy & kết quả ----------
 (async () => {
   const [part, of] = (process.argv[2] || '0/1').split('/').map(Number); // node test.js 0/4 … 3/4: chia ra chạy song song cho nhanh

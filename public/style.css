@@ -66,7 +66,7 @@ input:focus { border-color: #f5c542; }
 .racer { display: grid; grid-template-columns: 38px 1fr auto; gap: 6px; align-items: center; background: rgba(0,0,0,.25);
   padding: 4px 6px; margin-bottom: 4px; border-left: 4px solid transparent; }
 .racer.win { border-left-color: #ffd75e; background: rgba(255,215,94,.25); }
-.racer img { width: 36px; height: 24px; }
+.racer img { width: 44px; height: 44px; }
 .racer .nm { font-weight: 800; } .racer .odds { color: #ffd75e; font-weight: 800; }
 .racer .sub2 { font-size: 11px; opacity: .8; }
 .racer .bar { height: 5px; background: rgba(255,255,255,.15); margin-top: 3px; }
@@ -155,7 +155,7 @@ body.mobile .face .who { display: none; }
 body.mobile .chips { margin: 4px 0; gap: 4px; flex-wrap: wrap; }
 body.mobile .dicebox { min-height: 40px; margin: 2px 0; } body.mobile .dicebox img { width: 36px; height: 36px; }
 body.mobile .racer { grid-template-columns: 28px 1fr auto; padding: 2px 4px; margin-bottom: 3px; }
-body.mobile .racer img { width: 26px; height: 18px; }
+body.mobile .racer img { width: 30px; height: 30px; }
 body.mobile .racer .acts .btn { min-width: 34px; }
 body.mobile .card { width: 30px; height: 42px; font-size: 13px; } body.mobile .card i { font-size: 14px; }
 body.mobile .card.mini { width: 20px; height: 27px; font-size: 9px; } body.mobile .card.mini i { font-size: 10px; }
@@ -278,7 +278,7 @@ textarea#fbText:focus { border-color: #f5c542; }
 .cock.blue { border-top-color: #4f9fd8; }
 .cock.win { background: rgba(255,215,94,.22); outline: 2px solid #ffd75e; }
 .cock .ctop { display: flex; gap: 6px; align-items: center; margin-bottom: 4px; }
-.cock .ctop img { width: 34px; height: 34px; }
+.cock .ctop img { width: 60px; height: 60px; }
 .cock .odds { color: #ffd75e; font-weight: 800; }
 .cock .stat { font-size: 11px; display: grid; grid-template-columns: 30px 1fr 40px; align-items: center; gap: 4px; }
 .cock .stat .sbar { min-width: 0; margin: 0; }
@@ -305,7 +305,7 @@ body.mobile .modalbox { padding: 10px 12px; max-height: 94vh; }
 body.mobile .lx { font-size: 9px; } body.mobile .lx b { font-size: 11px; }
 body.mobile .achGrid { grid-template-columns: 1fr 1fr; } body.mobile .ach b { font-size: 11px; }
 body.mobile .bigcd b { font-size: 22px; }
-body.mobile .cock .ctop img { width: 26px; height: 26px; }
+body.mobile .cock .ctop img { width: 40px; height: 40px; }
 
 /* ================= v5: chợ 3D ================= */
 #join.overlay { background: radial-gradient(circle at 50% 40%, rgba(90,8,12,.25), rgba(30,4,8,.78)); }

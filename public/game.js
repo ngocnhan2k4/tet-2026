@@ -11,52 +11,9 @@ const store = {
 };
 
 /* =================== PIXEL ART =================== */
-function rect(c, x, y, w, h, col) { c.fillStyle = col; c.fillRect(x, y, w, h); }
 // sáu hình bầu cua nằm ở baucua-art.js (drawFace)
 
-function drawAnimal(c, x, y, i, f) {
-  const R = S.RACERS[i], b = R.c, d = R.d;
-  const leg = f % 2;
-  const r = (dx, dy, w, h, col) => rect(c, x + dx, y + dy, w, h, col);
-  const legC = i === 2 || i === 3 ? '#7a4a1f' : d;
-  // đuôi
-  if (i === 0) { r(0, 5, 1, 1, '#e8a0a8'); r(1, 4, 2, 1, '#e8a0a8'); }
-  else if (i === 3) { r(1, 1, 1, 3, b); }
-  else if (i === 4) { r(0, 3, 3, 2, b); r(0, 2, 1, 1, d); }
-  else r(1, 3, 2, 1, d);
-  // thân
-  const bl = i === 4 ? 9 : 8;
-  r(2, 3, bl, 4, b);
-  r(2, 6, bl, 1, 'rgba(0,0,0,.18)');
-  // chân
-  r(3, 7, 1, 2 - leg, legC); r(5, 7, 1, 1 + leg, legC); r(bl - 1, 7, 1, 2 - leg, legC); r(bl + 1, 7, 1, 1 + leg, legC);
-  // đầu
-  const hx = bl + 1;
-  r(hx, 1, 4, 4, b); r(hx + 2, 2, 1, 1, '#111'); r(hx + 4, 3, 1, 1, i === 1 ? '#888' : '#e59aa0');
-  switch (i) {
-    case 0: r(hx, 0, 2, 1, '#e8a0a8'); break;
-    case 1: r(hx - 1, 0, 1, 1, '#eee'); r(hx - 1, -1, 1, 1, '#eee'); r(hx + 3, 0, 1, 1, '#eee'); r(hx + 3, -1, 1, 1, '#eee'); break;
-    case 2: r(4, 3, 1, 3, d); r(6, 3, 1, 3, d); r(8, 3, 1, 3, d); r(hx + 1, 1, 1, 1, d); r(hx, 0, 1, 1, b); r(hx + 3, 0, 1, 1, b); break;
-    case 3: r(hx, 0, 1, 1, d); r(hx + 3, 0, 1, 1, d); break;
-    case 4: r(3, 2, 1, 1, d); r(5, 2, 1, 1, d); r(7, 2, 1, 1, d); r(9, 2, 1, 1, d); r(hx + 1, 0, 1, 1, '#ffd23f'); r(hx + 3, 0, 1, 1, '#ffd23f'); r(hx + 4, 4, 2, 1, '#ffd23f'); break;
-    case 5: r(hx, 0, 3, 1, d); r(hx - 1, 1, 1, 1, d); r(hx + 3, 5, 1, 2, '#d8d8d8'); break;
-  }
-}
-
-// Gà chọi: side 0 = Đỏ (lông đỏ cam), 1 = Xanh (lông xanh đen). face: 1 nhìn phải, -1 nhìn trái
-function drawRooster(c, x, y, side, face, t, lunge) {
-  x = Math.round(x + lunge * face); y = Math.round(y);
-  const body = side ? '#2c4a5e' : '#c0392b', wing = side ? '#1b2f3d' : '#8e2a1e', neck = side ? '#4f7a94' : '#f39c12', tail = side ? '#173a2a' : '#1d1a1a';
-  const r = (dx, dy, w, h, col) => rect(c, x + (face > 0 ? dx : -dx - w), y + dy, w, h, col);
-  c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(x - 6, y - 1, 12, 2);
-  const step = Math.floor(t * 6) % 2;
-  r(-2, -3, 1, 3, '#e0a020'); r(1, -3 + step, 1, 3 - step, '#e0a020'); r(-3, 0, 3, 1, '#e0a020'); r(1, 0, 3, 1, '#e0a020');
-  r(-7, -12, 3, 2, tail); r(-8, -10, 3, 3, tail); r(-7, -14, 2, 2, side ? '#2f6b4a' : '#2f7a3a'); r(-9, -8, 2, 2, tail);
-  r(-5, -9, 9, 6, body); r(-4, -10, 7, 1, body); r(-3, -8, 5, 3, wing); r(-4, -4, 7, 1, 'rgba(0,0,0,.2)');
-  r(2, -13, 3, 5, neck); r(3, -15, 3, 3, neck);
-  r(4, -17, 2, 2, '#e23b3b'); r(3, -16, 1, 1, '#e23b3b'); r(5, -12, 1, 2, '#e23b3b'); // mào, yếm
-  r(6, -14, 2, 1, '#f1c40f'); r(4, -14, 1, 1, '#111'); // mỏ, mắt
-}
+// hình con đua và gà chọi nằm ở con-art.js (drawRacer, drawCock)
 
 /* ========== icon dataURL cho bảng ========== */
 const iconCache = {};
@@ -64,8 +21,7 @@ function iconURL(kind, i) {
   const k = kind + i; if (iconCache[k]) return iconCache[k];
   const cv = document.createElement('canvas');
   if (kind === 'face') { cv.width = cv.height = 176; drawFace(cv.getContext('2d'), i, 4, 4, 21); }
-  else if (kind === 'cock') { cv.width = 20; cv.height = 20; drawRooster(cv.getContext('2d'), 10, 19, i, i ? -1 : 1, 0, 0); }
-  else { cv.width = 16; cv.height = 11; drawAnimal(cv.getContext('2d'), 0, 2, i, 0); }
+  else { cv.width = cv.height = 176; (kind === 'cock' ? drawCock : drawRacer)(cv.getContext('2d'), i, 176); }
   return (iconCache[k] = cv.toDataURL());
 }
 
@@ -654,7 +610,7 @@ function sideRace(side) {
     let h = `<h3>🏇 ĐUA CON GIÁP — Lượt ${r.round}</h3><div class="phaseline"><span id="rPh"></span><b id="rLeft"></b></div>`;
     if (r.phase === 'bet') h += chipsHTML();
     if (r.phase === 'run') h += `<p class="note12" style="margin-top:0">🧨 🧧 ${sh(S.ITEM_COST)} mỗi món, còn <b id="rUsed"></b>. Con bị ném vọt lên rồi khựng lại, hoặc khựng rồi chạy bù: hên xui, chỉ để cuộc đua gay cấn hơn.</p>`;
-    h += S.RACERS.map((rc, i) => `<div class="racer" id="rc${i}"><img class="px" src="${iconURL('racer', i)}"><div><div><span class="nm">${rc.name}</span> <span class="odds">x${r.racers[i].odds}</span> <span class="sub2" id="rcB${i}"></span></div><div class="sub2" id="rcE${i}"></div><div class="bar"><i id="rcP${i}"></i></div></div><div class="acts">` +
+    h += S.RACERS.map((rc, i) => `<div class="racer" id="rc${i}"><img src="${iconURL('racer', i)}" alt=""><div><div><span class="nm">${rc.name}</span> <span class="odds">x${r.racers[i].odds}</span> <span class="sub2" id="rcB${i}"></span></div><div class="sub2" id="rcE${i}"></div><div class="bar"><i id="rcP${i}"></i></div></div><div class="acts">` +
       (r.phase === 'bet' ? `<button class="btn sm" data-act="rbet" data-i="${i}">Cược</button>` : r.phase === 'run' ? `<button class="btn sm red" data-act="phao" data-i="${i}" title="Ném pháo">🧨</button><button class="btn sm" data-act="lixi" data-i="${i}" title="Lì xì">🧧</button>` : '') +
       `</div></div>`).join('');
     if (r.phase === 'bet') h += `<button class="btn sm" data-act="rundo">↩ Huỷ cược lượt này</button><p style="font-size:12px;opacity:.8;margin:6px 0 0">Tỉ lệ thấp = con đó đang sung, dễ về nhất hơn. Sự kiện dọc đường có thể lật kèo bất cứ lúc nào! Tối đa ${sh(S.MAX_BET)} mỗi lượt.</p>`;
@@ -728,7 +684,7 @@ function sideDaga(side) {
   const bar = (v, max, col) => `<span class="sbar"><i style="width:${Math.round(Math.max(0, v) / max * 100)}%;background:${col}"></i></span>`;
   let h = `<h3>🐓 SỚI ĐÁ GÀ — Trận ${d.round}</h3><div class="phaseline"><span>${{ bet: '💰 Đặt cược!', fight: `⚔️ Hiệp ${d.hiep}/12`, result: `🏆 ${SIDE[d.winner] || ''} thắng!` }[d.phase]}</span><b id="dgLeft"></b></div>`;
   h += `<div class="cocks">` + d.cocks.map((c, i) => `<div class="cock ${i ? 'blue' : 'red'} ${d.phase === 'result' && d.winner === i ? 'win' : ''}">
-    <div class="ctop"><img class="px" src="${iconURL('cock', i)}"><div><b>${esc(c.name)}</b><div class="sub3">Gà ${SIDE[i]} · <span class="odds">x${c.odds}</span></div></div></div>
+    <div class="ctop"><img src="${iconURL('cock', i)}" alt=""><div><b>${esc(c.name)}</b><div class="sub3">Gà ${SIDE[i]} · <span class="odds">x${c.odds}</span></div></div></div>
     <div class="stat">Máu ${bar(c.hp, c.maxHp, i ? '#4f9fd8' : '#e63946')} <small>${c.hp}/${c.maxHp}</small></div>
     <div class="stat">Sức ${bar(c.pow, 10, '#ffd75e')} <small>${c.pow}</small></div><div class="stat">Tốc ${bar(c.spd, 10, '#9fe6a0')} <small>${c.spd}</small></div>
     <div class="sub3">${d.totals[i].sum ? 'Tổng cược ' + sh(d.totals[i].sum) : 'Chưa ai cược'}${myB[i] ? ` · <b>bạn ${sh(myB[i])}</b>` : ''}</div>
