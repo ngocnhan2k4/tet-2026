@@ -21,6 +21,7 @@ const chatLog = []; // các câu chat gần nhất, lưu cả ở meta "chat" n�
 const baucua = require('./games/baucua');
 const race = require('./games/race');
 const cards = require('./games/cards');
+const tienlen = require('./games/tienlen');
 const shop = require('./games/shop');
 const thaydo = require('./games/thaydo');
 const daga = require('./games/daga');
@@ -33,7 +34,7 @@ const events = require('./games/events');
 const noel = require('./games/noel');
 const board = require('./lib/board');
 const admin = require('./lib/admin');
-const GAMES = [baucua, race, cards, shop, thaydo, daga, loto, bocGame, banca, rps, events, noel, village];
+const GAMES = [baucua, race, cards, tienlen, shop, thaydo, daga, loto, bocGame, banca, rps, events, noel, village];
 
 const PORT = Number(process.env.PORT) || 3979;
 const IS_MAIN = require.main === module; // false khi test.js require file này
@@ -580,7 +581,7 @@ module.exports = {
   ...pick(race, ['raceNew', 'raceBet', 'raceItem', 'raceTick', 'racePayout']),
   ...pick(cards, ['tables', 'KINDS', 'xdTotal', 'xdEval', 'xdCompare', 'caoEval', 'caoCompare', 'tblNew', 'cdBet', 'cdUndo', 'cdDeal', 'cdHit', 'cdStand', 'cdShowdown', 'cdTick']),
   buy: shop.buy, sell: shop.sell, equip: shop.equip, beg: shop.beg, shop, thaydo, daga, loto, boc: bocGame, banca, rps, events, noel, village, changePassword,
-  openMarket, pendingFor, topList, short, fmt, feedback, HANDLERS, chatLog, board, admin, safeName, syncOnce, loadChat, broadcast, gameTick,
+  openMarket, pendingFor, topList, short, fmt, feedback, HANDLERS, tienlen, chatLog, board, admin, safeName, syncOnce, loadChat, broadcast, gameTick,
   useStore, signup, login, logout, userFromSession, playerFromDoc, snapshot, syncDirty, flushWrites, verifyPassword, server, startLoops, stopLoops, clientConfig,
   get phase() { return core.state.phase; }, set phase(v) { core.state.phase = v; },
   get bc() { return baucua.bc; }, get race() { return race.race; },

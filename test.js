@@ -818,7 +818,7 @@ test('QL2', 'Không ai giả danh quản lý bằng tên; bị đuổi thì khô
   let code = 0; b.ws.close = (x) => { code = x; }; G.HANDLERS.chat(a, { text: '/duoi dat_t 5' }); eq(code, 4001); ok(b.ban > Date.now() + 4 * 60000); ok(b.msgs.some((m) => m.t === 'banned' && /phút/.test(m.text)));
 });
 test('QL3', 'Bảng tỉ lệ cộng đúng tiền cược và tiền trả; lưu rồi nạp lại còn nguyên cùng lịch sử chat', async () => {
-  G.board.load(null); const p = await acc('bang_1', 'boc'); p.money = 1000 * K; for (let i = 0; i < 5; i++) { p.lastBoc = 0; G.boc.boc(p, { i: 1 }); } const g = G.board.data.g; eq(g.boc.n, 5); eq(g.boc.bet, 5 * S.BOC_COST); eq(p.money, 1000 * K - g.boc.bet + g.boc.ret); eq(g.boc.h.length, 5);
+  G.board.load(null); const p = await acc('bang_1', 'boc'); G.P.ensureDay(p).quests = []; p.money = 1000 * K; for (let i = 0; i < 5; i++) { p.lastBoc = 0; G.boc.boc(p, { i: 1 }); } const g = G.board.data.g; eq(g.boc.n, 5); eq(g.boc.bet, 5 * S.BOC_COST); eq(p.money, 1000 * K - g.boc.bet + g.boc.ret); eq(g.boc.h.length, 5);
   at(p, 'baucua'); G.openMarket(); const m0 = p.money; G.bcBet(p, { face: 1, amount: 10 * K }); G.bc.dice = [1, 1, 2]; G.bcPayout(); eq(g.bc.bet, 10 * K); eq(p.money - m0, g.bc.ret - g.bc.bet); ok(/ – /.test(g.bc.h[0]));
   const tb = seatTable('cao', [[Object.assign(p, { x: S.ZONES.cao.x + 8, y: S.ZONES.cao.y + 8 }), 10 * K, [9, 10, 13]]]); const m1 = p.money; tb.dealer = [C(13), C(12), C(11)]; G.cdShowdown(tb, Date.now()); eq(p.money - m1, g.cao.ret, 'thua phải đền thêm vẫn cộng đúng');
   G.chatLog.length = 0; G.HANDLERS.chat(p, { text: 'còn nhớ không' }); ok(await G.flushWrites()); G.chatLog.length = 0; await G.loadChat(); await G.loadChat(); eq(G.chatLog.length, 1); eq(G.chatLog[0].s, 'còn nhớ không');
@@ -871,6 +871,37 @@ test('NH1', 'Kiểu nhà: chủ đất đổi được tường, cổng, rào; t
 test('NH2', 'Nhảy: người đứng gần thấy, người ở xa không nhận, bấm liên tục cũng chỉ tính một cú, không dịch chuyển', async () => {
   const a = await acc('nhay_a', 'shop'), b = await acc('nhay_b', 'shop'), c = await acc('nhay_c', 'ben'); const n = (p) => p.msgs.filter((m) => m.t === 'fx' && m.k === 'jump' && m.from === a.id).length, x = a.x;
   for (let i = 0; i < 5; i++) G.HANDLERS.jump(a, {}); eq(n(b), 1); eq(n(c), 0); eq(n(a), 0); eq(a.x, x);
+});
+
+const TL = require('./public/tienlen'), TX = G.tienlen, th = TX.handlers;
+const kd = (s) => s.split(' ').map((x) => ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'].indexOf(x.slice(0, -1)) + 13 * 'bcrh'.indexOf(x.slice(-1))); // '3b 10h' → mã lá: bích, chuồn, rô, cơ (h)
+test('TL1', 'Tiến lên: nhận đúng bộ bài; heo không nằm trong sảnh', () => {
+  const t = (s) => { const x = TL.type(kd(s)); return x && x.t; }; eq(t('3b'), 'rac'); eq(t('3b 3h'), 'doi'); eq(t('3b 4b'), null); eq(t('5b 5c 5h'), 'sam'); eq(t('9b 9c 9r 9h'), 'tuquy'); eq(t('3b 4h 5c'), 'sanh'); eq(t('Qb Kh Ac'), 'sanh'); eq(t('Kb Ah 2c'), null); eq(t('Ab 2b 3b'), null); eq(t('3b 3c 4b 4c 5b 5c'), 'thong'); eq(t('3b 3c 4b 4c'), null); eq(t('Kb Kc Ab Ac 2b 2c'), null); eq(t('3b 3c 4b 4c 6b 6c'), null); eq(TL.type([]), null);
+});
+test('TL2', 'Tiến lên: đè và chặt đúng luật', () => {
+  const b = (x, y) => TL.beats(TL.type(kd(x)), TL.type(kd(y))); ok(b('3h', '3b')); ok(!b('3b', '3h')); ok(b('2b', 'Ah')); ok(b('4b 4c', '3r 3h')); ok(!b('4b 4c', '3b')); ok(b('4b 5b 6h', '4c 5c 6r')); ok(!b('4b 5b 6b 7b', '3b 4c 5c'), 'khác số lá');
+  const t3 = '3b 3c 4b 4c 5b 5c', t4 = t3 + ' 6b 6c', q = '9b 9c 9r 9h'; ok(b(t3, '2h')); ok(!b(t3, '2r 2h')); ok(!b(t3, 'Ah')); ok(b(q, '2h')); ok(b(q, '2r 2h')); ok(b(q, t3)); ok(!b(q, t4)); ok(b(t4, q)); ok(b(t4, '2r 2h')); ok(b(t4, t3)); ok(!b(q, 'Kh'));
+});
+test('TL3', 'Tiến lên: NPC đánh 200 ván không sai luật, không kẹt, đủ 4 thứ hạng', () => {
+  for (let k = 0; k < 200; k++) { const tb = TX.blank(0); TX.deal(tb, 0); eq(new Set(tb.seats.flatMap((s) => s.hand)).size, 52); let n = 0; while (tb.phase === 'play' && n++ < 500) eq(TX.act(tb, tb.turn, TX.botMove(tb, tb.turn), 0), ''); eq(tb.phase, 'result'); eq([...tb.rank].sort().join(), '0,1,2,3'); }
+});
+const tlDeal = (...ps) => { G.openMarket(); ps.forEach((p) => { at(p, 'tienlen'); p.money = 1000 * K; th.tl_join(p, { b: 0 }); }); const tb = TX.tables()[0]; ps.forEach((p) => th.tl_go(p, {})); return tb; };
+test('TL4', 'Tiến lên: đặt tiền, trả thưởng đúng hạng, làng thu 5% tiền lời; đang đánh mà server tắt thì được trả lại', async () => {
+  const a = await acc('tl_a'), b = await acc('tl_b'), bet = S.TIENLEN.BETS[0], tb = tlDeal(a, b); eq(tb.phase, 'play'); eq(tb.seats.filter((s) => !s.tk).length, 2); eq(a.money, 1000 * K - bet); eq(G.pendingFor(a.token), bet); th.tl_join(a, { b: 1 }); eq(a.money, 1000 * K - bet, 'không ngồi hai chiếu');
+  let n = 0; while (tb.phase === 'play' && n++ < 500) TX.act(tb, tb.turn, TX.botMove(tb, tb.turn), 0); for (const p of [a, b]) { const r = tb.rank.indexOf(tb.seats.findIndex((s) => s.tk === p.token)); eq(p.money, 1000 * K - bet + [19500, 14750, 5000, 0][r]); eq(G.pendingFor(p.token), 0); }
+  ok(S.TIENLEN.PAY.reduce((x, y) => x + y) < 4, 'làng không lỗ'); eq(a.season.profit, 0, 'không tính BXH tuần');
+});
+test('TL5', 'Tiến lên: không thấy bài người khác, không đánh lá không có, sai lượt hay dữ liệu bậy đều bị chặn', async () => {
+  const a = await acc('tl_c'), b = await acc('tl_d'), tb = tlDeal(a, b), ia = tb.seats.findIndex((s) => s.tk === a.token), me = TX.me(a).tl[0]; eq(me.hand.length, 13); ok(me.s.every((s) => s.h === null)); ok(!JSON.stringify(TX.me(b).tl).includes(JSON.stringify(me.hand)), 'b không thấy bài a');
+  const far = await acc('tl_xa', 'shop'); eq(TX.me(far).tl, null); th.tl_join(far, { b: 1 }); eq(TX.tables()[1].seats.length, 0, 'đứng xa'); tb.turn = ia; tb.first = false; tb.last = null; const other = tb.seats[(ia + 1) % 4].hand[0], h = tb.seats[ia].hand;
+  for (const c of [[other], [h[0], h[0]], [99], ['x'], 5, {}, [], [-1], [1.5], null, undefined]) { th.tl_play(a, { c }); eq(tb.seats[ia].hand.length, 13, JSON.stringify(c)); eq(tb.turn, ia); }
+  th.tl_play(b, { c: [tb.seats.find((s) => s.tk === b.token).hand[0]] }); eq(tb.turn, ia, 'chưa tới lượt b'); th.tl_play(a, { c: [h[0]] }); eq(tb.seats[ia].hand.length, 12); for (const x of [{ b: -1 }, { b: 9 }, { b: '0' }, {}]) th.tl_join(far, x);
+});
+test('TL6', 'Tiến lên: rời chiếu lúc chờ thì trả tiền, lúc đang đánh thì máy đánh giúp; hết giờ hai lần cũng vậy và giành lại được', async () => {
+  const a = await acc('tl_e', 'tienlen'); G.openMarket(); a.money = 1000 * K; th.tl_join(a, { b: 0 }); a.x = 0; G.gameTick(Date.now(), 0); eq(a.money, 1000 * K); eq(TX.tables()[0].seats.length, 0); at(a, 'tienlen'); th.tl_join(a, { b: 0 }); th.tl_leave(a); eq(a.money, 1000 * K);
+  th.tl_join(a, { b: 2 }); th.tl_go(a); eq(TX.tables()[2].phase, 'wait', 'chiếu lớn cần 2 người'); let t = Date.now(); for (let i = 0; i < 5; i++) TX.tickTable(TX.tables()[2], t += 20000); eq(TX.tables()[2].phase, 'wait'); th.tl_leave(a);
+  const tb = tlDeal(a), i = tb.seats.findIndex((s) => s.tk === a.token), s = tb.seats[i]; tb.first = false; for (let k = 0; k < 2; k++) { tb.turn = i; tb.last = null; TX.tickTable(tb, t += 60000); } eq(s.auto, true); eq(s.hand.length, 11); th.tl_back(a); eq(s.auto, false); a.ws = null; TX.tickTable(tb, t); eq(s.auto, true);
+  let n = 0; while (tb.phase === 'play' && n++ < 600) TX.tickTable(tb, t += 60000); eq(tb.phase, 'result', 'rớt mạng vẫn đánh hết ván'); TX.tickTable(tb, t += 60000); eq(TX.tables()[0].phase, 'wait');
 });
 
 // ---------- chạy & kết quả ----------

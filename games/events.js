@@ -9,7 +9,7 @@ const shop = require('./shop');
 const { S, now, rnd, pick, online, toast, toastAll, near, wearing, fmt, playing } = core;
 
 const KINDS = ['lixi', 'nien', 'congan', 'sale'];
-const BET_ZONES = ['baucua', 'race', 'xidach', 'cao', 'daga', 'loto'];
+const BET_ZONES = ['baucua', 'race', 'xidach', 'cao', 'tienlen', 'daga', 'loto'];
 const LEN = { lixi: 45000, nien: 80000, congan: 12000, sale: 120000, santa: 65000, snow: 180000 };
 const ROUTE = [[3, 16], [41, 16], [15.9, 16], [15.9, 28], [41, 28], [3, 28], [15.9, 28], [15.9, 16]].map(([x, y]) => ({ x: x * S.TILE, y: y * S.TILE }));
 const G = { ev: null, next: 0, last: '', bag: [], war: false, party: false };

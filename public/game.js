@@ -446,8 +446,8 @@ const HAT_H = { non_la: .16, sung_de: .15, mu_than_tai: .2, vuong_mien: .2, mao_
 const NOEL = S.noelOpen(Date.now());
 const FONT = '"Segoe UI", Tahoma, sans-serif';
 const SIGNS = [['🎲 BẦU CUA', 10, 5.4, 3.3], ['🏇 TRƯỜNG ĐUA CON GIÁP', 31.5, 3.2, 3.5], ['🛍️ SHOP ĐỒ TẾT', 8.5, 20.4, 4.1], ['🧧 ÔNG ĐỊA', 22, 19.2, 4.1], ['🃏 SÒNG BÀI TẾT', 35, 17.5, 3.9],
-  ['🐓 SỚI ĐÁ GÀ', 9, 31, 2.4], ['🖌️ THẦY ĐỒ', 21.5, 30.5, 2.9], ['🎤 LÔ TÔ', 10, 42.4, 4.3], ['🌳 CÂY LÌ XÌ', 24.5, 45.5, 5], ['🎆 SÂN KHẤU', 35.5, 30.2, 5], ['🐟 BẮN CÁ ÔNG CƯỜNG', 40, 45, 5.2], ...(NOEL ? [['🎄 CÂY THÔNG NOEL', 18.5, 17.5, 5.6]] : [])];
-const NPC_TAGS = [[S.DEALERS.xidach + ' · Xì dách', 31, 19.55], [S.DEALERS.cao + ' · Cào 3 lá', 38, 19.55], ['Cô chủ shop', 8.5, 21.3], ['Ông đồ', 21.5, 32.6], ['Bà Tám hô lô tô', 11.6, 42.5, .42], ['Dì Bảy lắc bầu cua', 10, 6.55], ['Ông Cường', 40, 45, .15]];
+  ['🐓 SỚI ĐÁ GÀ', 9, 31, 2.4], ['🖌️ THẦY ĐỒ', 21.5, 30.5, 2.9], ['🎤 LÔ TÔ', 10, 42.4, 4.3], ['🌳 CÂY LÌ XÌ', 24.5, 45.5, 5], ['🎆 SÂN KHẤU', 35.5, 30.2, 5], ['🃏 TIẾN LÊN', 37.5, 35.6, 2.1], ['🐟 BẮN CÁ ÔNG CƯỜNG', 40, 45, 5.2], ...(NOEL ? [['🎄 CÂY THÔNG NOEL', 18.5, 17.5, 5.6]] : [])];
+const NPC_TAGS = [[S.DEALERS.xidach + ' · Xì dách', 31, 19.55], [S.DEALERS.cao + ' · Cào 3 lá', 38, 19.55], ['Cô chủ shop', 8.5, 21.3], ['Ông đồ', 21.5, 32.6], ['Bà Tám hô lô tô', 11.6, 42.5, .42], ['Dì Bảy lắc bầu cua', 10, 6.55], ['Ông Cường', 40, 45, .15], ['Chú Bảy tiến lên', 39.6, 34.75]];
 const LOTO_CALL = ['Gió xuân đưa đẩy, lộc tới tận tay, con số {n} đây!', 'Mai vàng trước ngõ, bánh tét trên bàn, ra con {n}!', 'Dò cho kỹ nha bà con, con {n}!', 'Pháo nổ đì đùng, cả nhà cùng vui, số {n}!', 'Ai chờ con này thì la lên, con {n}!', 'Mứt dừa mứt bí, hạt dưa đỏ môi, con số {n}!'];
 function text(txt, x, y, size, col, stroke = '#1c0508', w = 900, sw = 4) { ctx.font = `${w} ${size}px ${FONT}`; ctx.lineJoin = 'round'; ctx.lineWidth = sw; ctx.strokeStyle = stroke; ctx.strokeText(txt, x, y); ctx.fillStyle = col; ctx.fillText(txt, x, y); }
 function pill(txt, x, y, size, col, bg, border) { ctx.font = `900 ${size}px ${FONT}`; const w = ctx.measureText(txt).width + size * 1.2, h = size * 1.7; ctx.fillStyle = bg; ctx.beginPath(); ctx.roundRect(x - w / 2, y - h, w, h, h / 2); ctx.fill(); if (border) { ctx.lineWidth = 2; ctx.strokeStyle = border; ctx.stroke(); } ctx.fillStyle = col; ctx.textBaseline = 'middle'; ctx.fillText(txt, x, y - h / 2 + 1); ctx.textBaseline = 'bottom'; return h; }
@@ -569,6 +569,7 @@ function renderSide() {
   else if (z === 'shop') sideShop(side);
   else if (z === 'ongdia') sideOngDia(side);
   else if (z === 'xidach' || z === 'cao') sideCards(side, z);
+  else if (z === 'tienlen') TienLen.side(side);
   else if (z === 'daga') sideDaga(side);
   else if (z === 'thaydo') sideThayDo(side);
   else if (z === 'countdown') sideCountdown(side);
@@ -585,6 +586,7 @@ function zoneBtnLabel(z) {
   if (z === 'race' && st.race) return `🏇 Đua · ${st.race.phase === 'run' ? 'đang đua!' : st.race.phase === 'bet' ? 'cược ' + sec(st.race.left) : 'kết quả'}`;
   if ((z === 'xidach' || z === 'cao') && st.cards[z]) { const tb = st.cards[z]; return `🃏 ${z === 'xidach' ? 'Xì dách' : 'Cào 3 lá'} · ${{ bet: 'cược', play: 'chơi', result: 'lật bài' }[tb.phase]} ${sec(tb.left)}`; }
   if (z === 'daga' && st.daga) return `🐓 Đá gà · ${st.daga.phase === 'fight' ? 'hiệp ' + st.daga.hiep : st.daga.phase === 'bet' ? 'cược ' + sec(st.daga.left) : 'kết quả'}`;
+  if (z === 'tienlen') return TienLen.label();
   if (z === 'thaydo') return '🖌️ Xin quẻ · xin chữ';
   if (z === 'countdown') { const cd = countdownParts(); return cd ? `🎆 Còn ${cd.d} ngày tới Tết` : '🎆 Chúc mừng năm mới'; }
   if (z === 'loto' && st.loto) return `🎤 Lô tô · ${{ bet: 'bán vé ' + sec(st.loto.left), call: 'kêu số', result: 'KINH!' }[st.loto.phase]}`;
@@ -595,6 +597,7 @@ function zoneBtnLabel(z) {
   return Vil.label(z) || S.ZONES[z].label;
 }
 function zoneAlert(z) { // có việc cần làm
+  if (z === 'tienlen') return TienLen.myTurn();
   if (z === 'thaydo') return !!(ME.prog && !ME.prog.que);
   if (z === 'xidach') { const my = ME.cards && ME.cards[z], tb = st.cards[z]; return !!(my && my.hand && tb && tb.phase === 'play' && !my.done); }
   return false;
@@ -847,7 +850,7 @@ function renderSocial() {
   // sự kiện cả chợ
   const kind = ev ? ev.kind : '';
   if (kind !== evKind) { if (kind && evKind !== null) { Sound.play('ach'); splash = { txt: S.EVENT_NAMES[kind], t: performance.now() }; Analytics.log('market_event', { kind }); } evKind = kind; }
-  const inBet = ['baucua', 'race', 'xidach', 'cao', 'daga', 'loto'].includes(currentZone());
+  const inBet = ['baucua', 'race', 'xidach', 'cao', 'tienlen', 'daga', 'loto'].includes(currentZone());
   setHTML($('#event'), !ev ? '' : `<div class="evt"><b>${S.EVENT_NAMES[kind]}</b><span>${mmss(ev.left)}</span></div>` + ({
     santa: `<small>Đuổi theo ông già Noel, đi ngang hộp quà là nhặt. Còn ${ev.drops ? ev.drops.length : 0} hộp.</small>`,
     snow: `<small>Lại gần người khác rồi bấm ⛄ Ném tuyết${IS_MOBILE ? '' : ' (phím F)'}. Bạn trúng: <b>${ME.snow || 0}</b></small>` + (ev.top && ev.top.length ? `<div><small>${ev.top.slice(0, 3).map((x, i) => ['🥇', '🥈', '🥉'][i] + ' ' + esc(x.name) + ' ' + x.n).join(' · ')}</small></div>` : ''),
@@ -1053,6 +1056,7 @@ function stateSounds() {
   const ph = (k, v) => { const changed = prevPh[k] !== undefined && prevPh[k] !== v; prevPh[k] = v; return changed; };
   if (st.bc && ph('bc', st.bc.phase) && st.bc.phase === 'roll' && near('baucua')) Sound.play('dice');
   if (st.race && ph('race', st.race.phase) && st.race.phase === 'run' && (near('race') || z === null)) Sound.play('phao');
+  TienLen.sound();
   for (const k of ['xidach', 'cao']) { const tb = st.cards[k]; if (tb && ph(k, tb.phase) && tb.phase === 'play' && ME.cards[k] && ME.cards[k].hand) Sound.play('deal'); }
   const lo = st.loto;
   if (lo && near('loto')) { if (ph('ltn', lo.called.length) && lo.phase === 'call') Sound.play('notify'); if (ph('lt', lo.phase) && lo.phase === 'result') Sound.play((ME.loto || []).length && lo.winners.includes(myName) ? 'win' : 'ach'); }

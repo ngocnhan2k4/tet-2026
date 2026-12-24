@@ -30,6 +30,7 @@
       cao: tz(35, 18, 8, 9, 'CÀO 3 LÁ'),
       daga: tz(3, 29, 12, 10, 'ĐÁ GÀ'),
       thaydo: tz(17, 29, 9, 10, 'THẦY ĐỒ'),
+      tienlen: tz(33, 34, 9, 5, 'TIẾN LÊN'), // nằm trong khu sân khấu nên phải đứng trước countdown
       countdown: tz(28, 29, 15, 10, 'SÂN KHẤU GIAO THỪA'),
       loto: tz(3, 41, 14, 10, 'LÔ TÔ'),
       boc: tz(19, 41, 11, 10, 'CÂY LÌ XÌ'),
@@ -171,6 +172,8 @@
     LOTO: { price: 50000, max: 3, balls: 45, rows: 3, cols: 5, minTickets: 8, back: 0.95 },
     // Trung bình trả lại bao nhiêu phần tiền cược (tính từ luật chơi hoặc mô phỏng), hiện ở bảng Tỉ lệ
     FAIR: { bc: ['Bầu cua', 0.92], race: ['Đua con giáp', 0.91], daga: ['Đá gà', 0.93], xidach: ['Xì dách', 0.96], cao: ['Cào 3 lá', 0.99], loto: ['Lô tô', 0.95], boc: ['Cây lì xì', 0.925], banca: ['Bắn cá', 0.94] },
+    // Tiến lên: 3 chiếu theo mức đặt; MIN = số người thật ít nhất; PAY = nhận lại bao nhiêu phần khi về nhất, nhì, ba, bét
+    TIENLEN: { BETS: [10000, 50000, 200000], MIN: [1, 1, 2], PAY: [1.95, 1.475, 0.5, 0], WAIT: 15000, TURN: 20000, RESULT: 12000 },
     BOC_COST: 50000,
     BOC: [[0, 0.367], [25 * K, 0.3], [50 * K, 0.17], [100 * K, 0.11], [250 * K, 0.045], [1000 * K, 0.008]], // [tiền trong bao, xác suất]
     // ---- sạp bắn cá ông Cường ---- x: hệ số ăn (xs: rút ngẫu nhiên, trung bình bằng x) · r: bán kính trúng · d: số giây bơi qua bể · w: độ hay gặp · y: tầng nước
