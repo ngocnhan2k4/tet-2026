@@ -188,6 +188,8 @@
     an_cu: { name: 'An cư lạc nghiệp', desc: 'Xây được căn nhà đầu tiên' }, phu_ong: { name: 'Phú ông', desc: 'Có một căn biệt phủ' },
     nong_dan: { name: 'Lão nông', desc: 'Thu hoạch 200 nông sản' }, can_thu: { name: 'Cần thủ', desc: 'Câu 100 con cá' },
     ca_than: { name: 'Cá chép hoá rồng', desc: 'Câu được cá chép vàng' }, nghe_nhan: { name: 'Nghệ nhân', desc: 'Làm 50 món ở xưởng' },
+    chu_trai: { name: 'Chủ trại', desc: 'Thu chuồng 30 lần' }, chu_quan: { name: 'Chủ quán', desc: 'Mở quán trước nhà' }, dau_bep: { name: 'Đôi tay vàng', desc: 'Làm khéo 10 mẻ' },
+    giao_hang: { name: 'Mối ruột', desc: 'Giao 20 đơn đặt hàng' }, gop_co: { name: 'Tấm lòng làng', desc: 'Góp 50 món vào mâm cỗ' }, gia_nhanh: { name: 'Tay đấu giá', desc: 'Thắng 5 phiên đấu giá đồ' },
     tieu_thuong: { name: 'Tiểu thương', desc: 'Bán 50 món ở sạp' }, hang_xom: { name: 'Hàng xóm tốt', desc: 'Tưới cây hộ 30 lần' },
   });
   if (typeof module !== 'undefined' && module.exports) module.exports = S;

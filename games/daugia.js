@@ -3,6 +3,7 @@
 const S = require('../public/village-data.js');
 const core = require('../lib/core');
 const guard = require('../lib/guard');
+const { checkAch } = require('../lib/progress');
 const { players, toast, toastAll, inZone, pay, fmt } = core;
 const V = S.V;
 
@@ -58,7 +59,7 @@ module.exports = (vil) => { // vil: { time, has, give, take, itemName, tell }
     for (const a of done) {
       const seller = players.get(a.seller), buyer = a.by && players.get(a.by);
       if (!buyer) { if (seller) { give(seller, a.item, a.n); tell(seller, `📦 Không ai trả giá, ${itemName(a.item, a.n)} đã về túi bạn`); } continue; }
-      give(buyer, a.item, a.n); tell(buyer, `📦 Bạn thắng đấu giá ${itemName(a.item, a.n)} với ${fmt(a.amt)}`, 'win');
+      give(buyer, a.item, a.n); if (seller) { buyer.stats.wins++; checkAch(buyer); } tell(buyer, `📦 Bạn thắng đấu giá ${itemName(a.item, a.n)} với ${fmt(a.amt)}`, 'win');
       const net = Math.round(a.amt * (1 - V.AUCTION.fee)), over = a.amt - worth(a);
       if (!seller) continue;
       seller.money += net; seller.stats.sales += a.n; tell(seller, `📦 ${buyer.name} mua ${itemName(a.item, a.n)} của bạn: +${fmt(net)} (đã trừ phí chợ)`, 'win');

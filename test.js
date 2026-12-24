@@ -1187,6 +1187,15 @@ test('FZ1', 'Dữ liệu rác gửi vào mọi lệnh: không lệnh nào ném l
   ok(!bad.size, [...bad].map(([k, v]) => k + ': ' + v).join('\n        '));
 });
 
+test('NG16', 'Thành tựu nghề ở nhà và chợ: mở quán, thu chuồng, giao đơn, góp cỗ, thắng đấu giá; lưu lại được', async () => {
+  const a = await nhaCo('tt_nghe'); setNow('2027-03-01T10:00:00'); vh.v_quan(a); ok(a.ach.includes('chu_quan'), 'chủ quán');
+  a.stats.pens = 29; a.pens = { ong: { at: 1 } }; vh.v_pentake(a, { id: 'ong' }); ok(a.ach.includes('chu_trai'), 'chủ trại');
+  NG.refill(); const o = NG.orders[0]; a.stats.orders = 19; a.bag[o.item] = o.n; at(a, 'choque'); vh.v_order(a, { oid: o.id }); ok(a.ach.includes('giao_hang'), 'giao đơn');
+  const item = NG.feast(a).item; a.stats.feast = 49; a.bag[item] = 1; vh.v_feast(a, { n: 1 }); ok(a.ach.includes('gop_co'), 'góp cỗ');
+  const s = await acc('tt_ban', 'nhalang'), D = VL.D; s.bag.banh = 1; vh.v_consign(s, { id: 'banh', n: 1, price: V.item('banh').v }); at(a, 'nhalang'); a.stats.wins = 4; vh.v_abid(a, { aid: D.list[0].id, amt: D.list[0].start }); setNow('2027-03-01T11:00:00'); D.settle(); ok(a.ach.includes('gia_nhanh'), 'đấu giá');
+  eq(G.snapshot(a).stats.wins, 5); eq(G.snapshot(a).stats.pens, 30); for (const id of ['chu_trai', 'chu_quan', 'dau_bep', 'giao_hang', 'gop_co', 'gia_nhanh']) ok(S.ACHIEVEMENTS[id].name, id);
+});
+
 // ---------- chạy & kết quả ----------
 (async () => {
   const [part, of] = (process.argv[2] || '0/1').split('/').map(Number); // node test.js 0/4 … 3/4: chia ra chạy song song cho nhanh

@@ -4,6 +4,7 @@
 const S = require('../public/village-data.js');
 const core = require('../lib/core');
 const guard = require('../lib/guard');
+const { checkAch } = require('../lib/progress');
 const { players, toast, toastAll, inZone, pay, fmt, rnd } = core;
 const V = S.V;
 
@@ -39,7 +40,7 @@ module.exports = (vil) => { // vil: { time, today, has, give, take, itemName, te
     const j = own(p.jobs, m.st) ? p.jobs[m.st] : null; if (!j || !j.g || guard.blocked(p)) return;
     const g = j.g; delete j.g;
     const ok = g.k === 'lua' ? Number.isFinite(m.ans) && m.ans >= g.a && m.ans <= g.a + V.FIRE_WIN : Array.isArray(m.ans) && m.ans.length === g.seq.length && g.seq.every((x, i) => m.ans[i] === x);
-    if (ok) j.q = 1;
+    if (ok) { j.q = 1; p.stats.skill++; checkAch(p); }
     toast(p, ok ? `👏 Khéo tay! Mẻ này được thưởng thêm ${V.SKILL_BONUS * 100}%` : 'Hơi lỡ tay, mẻ này không có thưởng', ok ? 'win' : 'lose');
     guard.busyWork(p);
   }
@@ -63,7 +64,7 @@ module.exports = (vil) => { // vil: { time, today, has, give, take, itemName, te
     if (time() < x.at) return toast(p, 'Chưa tới giờ thu');
     if (guard.blocked(p)) return; // thu hoài như máy thì Bà Tám hỏi thăm
     x.at = 0; const got = Object.entries(d.out); for (const [k, q] of got) give(p, k, q);
-    toast(p, `🧺 Thu được ${got.map(([k, q]) => itemName(k, q)).join(', ')}`, 'win'); guard.busyWork(p);
+    toast(p, `🧺 Thu được ${got.map(([k, q]) => itemName(k, q)).join(', ')}`, 'win'); p.stats.pens++; checkAch(p); guard.busyWork(p);
   }
 
   function penAll(p) { // thu mọi chuồng tới giờ, rồi cho ăn những chuồng đủ đồ ăn
@@ -79,7 +80,7 @@ module.exports = (vil) => { // vil: { time, today, has, give, take, itemName, te
   function quanOpen(p) {
     if (!core.playing() || needHome(p) || p.quan) return;
     if (!pay(p, V.QUAN.price)) return toast(p, `💸 Mở quán cần ${fmt(V.QUAN.price)}`);
-    p.quan = { goods: {}, staff: 0 }; touch(p); toastAll(`🍜 ${p.name} vừa mở quán trước nhà!`);
+    p.quan = { goods: {}, staff: 0 }; touch(p); checkAch(p); toastAll(`🍜 ${p.name} vừa mở quán trước nhà!`);
   }
   function quanPut(p, m) {
     const q = p.quan; if (!q || !V.QUAN.sells.includes(m.id) || !Number.isInteger(m.n) || m.n <= 0 || needHome(p)) return;
@@ -146,7 +147,7 @@ module.exports = (vil) => { // vil: { time, today, has, give, take, itemName, te
     if (guard.blocked(p)) return;
     const o = orders[k]; if (!take(p, o.item, o.n)) return toast(p, `Cần đủ ${itemName(o.item, o.n)}`);
     orders.splice(k, 1); d.dl.push(time()); const paid = earn(p, o.pay); refill();
-    toast(p, `📋 Giao đơn cho ${o.who}: +${fmt(paid)}`, 'win'); guard.busyWork(p);
+    toast(p, `📋 Giao đơn cho ${o.who}: +${fmt(paid)}`, 'win'); p.stats.orders++; checkAch(p); guard.busyWork(p);
   }
 
   /* ---------- mâm cỗ làng: mỗi ngày một món, cả chợ cùng góp; đủ số thì ai góp từ V.FEAST.need món được lì xì ---------- */
@@ -166,7 +167,7 @@ module.exports = (vil) => { // vil: { time, today, has, give, take, itemName, te
     if (guard.blocked(p)) return;
     if (!take(p, item, n)) return toast(p, `Cần đủ ${itemName(item, n)}`);
     feast.by[p.token] = mine + n; feast.got += n; dirtyFeast = true;
-    const paid = earn(p, Math.round(V.item(item).v * F.markup) * n); guard.busyWork(p);
+    const paid = earn(p, Math.round(V.item(item).v * F.markup) * n); p.stats.feast += n; checkAch(p); guard.busyWork(p);
     toast(p, `🎋 Góp ${itemName(item, n)} vào mâm cỗ: +${fmt(paid)}`, 'win');
     if (feast.got < F.goal) return;
     feast.done = true;
