@@ -478,7 +478,7 @@ Muốn biết tiền ai tăng hay giảm, đọc `games/` (từng khu) và `lib/
 | `public/index.html`, `style.css` | Khung trang và giao diện. Phần cho điện thoại nằm dưới các quy tắc `body.mobile` |
 | `lib/guard.js` | Chống gian: giới hạn tài khoản mới, câu đố chống bot, sổ chuyển tiền |
 | `games/xe.js` | Xe cộ: lái, chở bạn, tự gửi xe |
-| `test.js` | 185 ca kiểm tra, xem mục Checklist logic |
+| `test.js` | 186 ca kiểm tra, xem mục Checklist logic |
 | `start.bat`, `chay-test.bat` | Chạy server (kiểm tra `.env`, tự `npm ci` lần đầu), chạy test trên Windows |
 | `render.yaml`, `.gitattributes` | Deploy lên Render; cố định kiểu xuống dòng (code LF, `.bat` CRLF) |
 
@@ -554,7 +554,7 @@ Bản mới nhất là v7.9.0 (25/12/2026): nhắc việc nhà. Bản v7.8.0 (25
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
-| 25/12/2026 | v7.9.0 | **Nhắc việc nhà** 🔔: có tin khi mẻ nấu/làm xong, chuồng tới giờ thu, quán hết hàng; mỗi việc báo một lần. Tab Hôm nay (nút 📜) cho biết món mâm cỗ và đã góp được bao nhiêu. Ca test NG15. |
+| 25/12/2026 | v7.9.0 | **Nhắc việc nhà** 🔔: có tin khi mẻ nấu/làm xong, chuồng tới giờ thu, quán hết hàng; mỗi việc báo một lần. Tab Hôm nay (nút 📜) cho biết món mâm cỗ và đã góp được bao nhiêu. Ca test NG15, FZ1 (bắn dữ liệu rác vào mọi lệnh: không lệnh nào ném lỗi, tiền và túi đồ không hỏng). |
 | 25/12/2026 | v7.8.0 | **Mâm cỗ làng** (Chợ quê, tab Đơn): mỗi ngày một món, cả chợ góp đủ 40; mỗi món trả hơn thương lái 20% (tính vào trần thu nhập ngày), mỗi người tối đa 15; đủ mâm thì ai góp từ 5 món được lì xì 200k (tài khoản mới không nhận lì xì). Một người chơi nhiều ngày vẫn góp được, không bắt buộc đủ. **Vá:** giới hạn 3 đơn một giờ bị đặt lại khi máy chủ khởi động. Ca test NG13, NG14. |
 | 25/12/2026 | v7.7.0 | **Đấu giá:** rút món về khi chưa ai trả, thêm nút trả **Giá khác**. **Vá:** tài khoản mới dẫn đầu nhiều phiên cùng lúc nay cộng dồn vào hạn mức chuyển tiền; máy chủ tắt (lúc cập nhật) chờ ghi xong phiên đấu giá và tuần nhà đẹp. **Chuồng:** nút Thu và chăm hết. Ca test DG3, NG12. |
 | 25/12/2026 | v7.6.0 | Nút 📜 có thêm tab **💰 Kiếm tiền**: mọi cách làm ra tiền và các mức giới hạn, số lấy từ luật game. Thu chuồng và giao đơn tính vào câu đố chống bot như câu cá, đốn củi. Ca test NG11. |

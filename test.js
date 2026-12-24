@@ -1154,6 +1154,39 @@ test('NG15', 'Nhắc việc nhà: mẻ xong, chuồng tới giờ, quán hết h
   eq(V.chores(o, 500).map((c) => c.key).join(), 'j:bep:100,p:ong:100,q'); o.quan.goods.banh = 1; eq(V.chores(o, 50).length, 0);
 });
 
+test('FZ1', 'Dữ liệu rác gửi vào mọi lệnh: không lệnh nào ném lỗi, tiền và túi đồ không hỏng', async () => {
+  let seed = 12345; const R = (n) => { seed = (seed + 0x6d2b79f5) | 0; let x = Math.imul(seed ^ (seed >>> 15), 1 | seed); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return Math.floor(((x ^ (x >>> 14)) >>> 0) / 4294967296 * n); }, pick = (a) => a[R(a.length)];
+  let now = setNow('2027-03-01T10:00:00');
+  const spots = ['choque', 'nhalang', 'xuong', 'shop', 'banca', 'daga', 'loto', 'baucua', 'race', 'xidach', 'cao', 'tienlen', 'boc', 'thaydo', 'ongdia', 'rung', 'bensong'].filter((z) => S.ZONES[z]);
+  const ps = [await nhaCo('rac_chu', 3, 1e9)]; for (let k = 0; k < 3; k++) { const p = await acc('rac_' + k, pick(spots)); p.money = 1e9; ps.push(p); }
+  const fill = () => { for (const p of ps) { for (const id of ['banh', 'nem', 'rau', 'trung', 'go', 'la', 'mai', 'nep', 'ca_chep', 'giay', 'mut']) p.bag[id] = 50; } };
+  const ids = ['banh', 'nem', 'rau', 'mai', 'go', 'bep', 'lo', 'nghe', 'moc', 'vit', 'heo', 'ca', 'ong', 'ghe', 'xemay', 'xedap', 'oto', 'phao', 'heodat'];
+  const junk = () => pick([undefined, null, 0, 1, 2, -1, 1e15, 0.5, NaN, Infinity, '', 'x', '__proto__', 'constructor', 'toString', 'hasOwnProperty', {}, [], [1], true, false, '1', 8, 9, 100, 1000, 50000, pick(ids), pick(spots), ps[R(4)].token, ps[R(4)].id, ps[R(4)].token]);
+  const keys = ['id', 'n', 'lot', 'i', 'k', 'to', 'who', 'aid', 'oid', 'st', 'price', 'amt', 'a', 'seq', 'x', 'y', 'dir', 'on', 'side', 'table', 't2', 'cell', 'cards', 'item', 'name', 'kind', 'title', 'text', 'seat', 'hours', 'slot', 'color', 'part', 'v', 'face', 'bet', 'mode', 'c', 'b', 'amount', 'racer', 'ok', 'ans', 'f', 'a', 'tickets', 'm', 'round'];
+  const done = new Set(), bad = new Map(), names = Object.keys(G.HANDLERS).filter((n) => n !== 'feedback'); fill();
+  for (let step = 0; step < 40000; step++) {
+    if (step % 40 === 0) { now += 7000; setNow(now); G.village.tick(now); G.village.slow(now); G.gameTick(now); G.phase = 'playing'; fill(); const p = pick(ps); if (R(2)) at(p, pick(spots)); else { p.inside = null; p.x = S.V.LOTS[LO].x * S.TILE + 50; p.y = S.V.LOTS[LO].y * S.TILE + 90; } for (const q of ps) { q.quiz = null; q.msgs.length = 0; if (q.money < 1e8) q.money = 1e9; } }
+    const name = pick(names), p = pick(ps), m = { t: name };
+    // đứng đúng chỗ phần lớn thời gian, thỉnh thoảng đứng lung tung hay giữ nguyên trong nhà
+    const where = R(6); if (where < 5) { p.inside = null; if (where === 3) spot(p, S.V.gate(pick([LO, LO, LO + 1]))); else at(p, where < 3 ? ['choque', 'nhalang', 'xuong'][where] : pick(spots)); }
+    for (let k = R(5); k >= 0; k--) m[pick(keys)] = junk();
+    if (R(4)) {
+      const lot = pick([LO, LO, LO + 1, R(S.V.LOTS.length)]), aid = (G.village.D.list[R(G.village.D.list.length || 1)] || {}).id, oid = (G.village.N.orders[R(6)] || {}).id;
+      Object.assign(m, { id: pick(ids), n: 1 + R(5), lot, i: R(6), c: pick(['rau', 'nep', 'mai', 'gung']), k: pick([0, 1, 'mau', 'cong']), v: R(4), to: pick(['home', 'choque', ps[R(4)].token]), who: pick(ps).token, aid, oid, st: pick(['bep', 'lo', 'nghe', 'moc', 'xemay', 'x']), price: pick([0, 1000, 50000, 1000000, 5000000]), amt: pick([1000, 50000, 200000, 1000000]), amount: pick([10000, 50000]), ok: R(2), name: 'nhà', face: R(6), racer: R(6), side: R(2), bet: pick([1000, 10000]), b: R(3), kind: pick(['xidach', 'cao', 'lixi', 'phao', 'idea']), one: R(2), ans: pick(['1,2', [0, 1, 2, 3], 'x']), slot: 'hat' });
+      if (R(4) === 0) m[pick(keys)] = junk();
+    }
+    const was = JSON.stringify([p.money, p.bag, p.pens, p.quan, p.jobs, p.home, p.stall, G.village.D.list.length]);
+    try { G.HANDLERS[name](p, m); } catch (e) { if (!bad.has(name)) bad.set(name, e.message + ' ← ' + JSON.stringify(m).slice(0, 160)); }
+    if (JSON.stringify([p.money, p.bag, p.pens, p.quan, p.jobs, p.home, p.stall, G.village.D.list.length]) !== was) done.add(name);
+    for (const q of ps) {
+      if (!Number.isFinite(q.money) || q.money < 0 || q.money % 1 !== 0) { if (!bad.has('tiền ' + name)) bad.set('tiền ' + name, q.money + ' ← ' + JSON.stringify(m).slice(0, 160)); q.money = 1e9; }
+      for (const [id, n] of Object.entries(q.bag)) if (!Number.isInteger(n) || n < 0 || !S.V.item(id)) { if (!bad.has('túi ' + name)) bad.set('túi ' + name, id + '=' + n + ' ← ' + JSON.stringify(m).slice(0, 160)); delete q.bag[id]; }
+    }
+  }
+  ok(done.size >= 25, 'phải chạm được nhiều lệnh, mới được ' + done.size + ': ' + [...done].join());
+  ok(!bad.size, [...bad].map(([k, v]) => k + ': ' + v).join('\n        '));
+});
+
 // ---------- chạy & kết quả ----------
 (async () => {
   const [part, of] = (process.argv[2] || '0/1').split('/').map(Number); // node test.js 0/4 … 3/4: chia ra chạy song song cho nhanh
