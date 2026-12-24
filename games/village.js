@@ -7,6 +7,7 @@ const core = require('../lib/core');
 const P = require('../lib/progress');
 const { players, toast, toastAll, inZone, pay, fmt, online, near, playing, clamp, rnd } = core;
 const V = S.V, T = S.TILE;
+for (const t of [V.GOODS, V.FURN, V.CROPS, V.CRAFT]) Object.setPrototypeOf(t, null); // xem ghi chú ở lib/core.js
 const time = () => core.time();
 const day = () => S.vnDay(time());
 
@@ -107,7 +108,9 @@ function listLand(p, m) { // rao bán cho người khác, giá 0 là thôi bán
   if (rented(l)) return toast(p, 'Đang có người thuê, chờ hết hạn đã');
   const [a, b] = V.PRICE_BAND.map((k) => Math.round(value(i) * k));
   if (!Number.isInteger(m.price) || m.price < a || m.price > b) return toast(p, `Giá bán phải từ ${fmt(a)} tới ${fmt(b)}`);
-  l.sale = m.price; l.rent = null; mark(i); toastAll(`📢 ${p.name} rao bán ${V.LOTS[i].name}${l.lv ? ' kèm ' + V.HOUSES[l.lv].name.toLowerCase() : ''}: ${fmt(m.price)}`);
+  l.sale = m.price; l.rent = null; mark(i);
+  if (core.now() - (p.lastAd || 0) < 30000) return; p.lastAd = core.now(); // đổi giá liên tục thì không rao ầm cả chợ
+  toastAll(`📢 ${p.name} rao bán ${V.LOTS[i].name}${l.lv ? ' kèm ' + V.HOUSES[l.lv].name.toLowerCase() : ''}: ${fmt(m.price)}`);
 }
 function buyListed(p, m) {
   const i = lotNo(m); if (i < 0 || !playing()) return; const l = L[i], old = players.get(l.owner);
@@ -145,7 +148,7 @@ function build(p, m) {
   for (const q of online()) if (atLot(q, i)) put(q, V.gate(i)); // không để ai kẹt trong tường
   P.checkAch(p);
 }
-function roof(p, m) { const i = lotNo(m); if (i < 0 || L[i].owner !== p.token || !V.ROOFS[m.c]) return; L[i].roof = m.c; mark(i); }
+function roof(p, m) { const i = lotNo(m); if (i < 0 || L[i].owner !== p.token || !Number.isInteger(m.c) || !V.ROOFS[m.c]) return; L[i].roof = m.c; mark(i); }
 
 /* ---------- vườn và gà ---------- */
 function plant(p, m) { // trồng kín các ô trống bằng một loại cây
@@ -400,7 +403,7 @@ const busy = () => !!saving || dirty.size > 0;
 function cleanLot(i, d) {
   const l = blank(); if (!d || typeof d !== 'object') return l;
   const who = (id) => (typeof id === 'string' && players.has(id) ? id : null);
-  l.owner = who(d.owner); l.roof = V.ROOFS[d.roof] ? d.roof : 0;
+  l.owner = who(d.owner); l.roof = Number.isInteger(d.roof) && V.ROOFS[d.roof] ? d.roof : 0;
   if (d.auc && who(d.auc.by) && !l.owner) l.auc = { by: d.auc.by, amt: int(d.auc.amt), until: int(d.auc.until) };
   if (!l.owner) return l; // chủ cũ không còn (đã reset chợ) thì đất về làng
   l.lv = clamp(int(d.lv), 0, 3); l.hens = clamp(int(d.hens), 0, 8); l.eggAt = int(d.eggAt); l.sale = int(d.sale); l.xong = typeof d.xong === 'string' ? d.xong : '';

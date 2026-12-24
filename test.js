@@ -778,6 +778,31 @@ test('V17', 'Bấm loạn 4000 lệnh: tiền không âm, tổng tài sản khô
   const sum = ps.reduce((s, p) => s + G.netWorth(p), 0); ok(sum < 115000 * K, 'tổng tài sản phình lên ' + sum);
 });
 
+// ---------- AN. An toàn ----------
+test('AN1', 'Mã món lạ (constructor, __proto__) không mua được, tiền không thành NaN', async () => {
+  const p = await acc('an_1', 'shop'); p.money = 1000; const n = p.owned.length;
+  for (const id of ['__proto__', 'constructor', 'toString', 'hasOwnProperty']) { G.HANDLERS.buy(p, { id }); G.HANDLERS.sell(p, { id }); G.HANDLERS.equip(p, { id }); G.HANDLERS.title(p, { title: id }); G.HANDLERS.feedback(p, { kind: id, text: 'abcdef' }); vh.v_trade(p, { id, n: 1 }); eq(p.money, 1000, id); }
+  eq(p.owned.length, n); for (const bad of [NaN, undefined, -5, Infinity]) ok(!G.core.pay(p, bad), 'pay phải từ chối ' + bad); eq(p.money, 1000);
+  p.money = NaN; ok(!G.core.pay(p, 10), 'tiền NaN không mua được gì'); eq(G.playerFromDoc({ _id: 'x', username: 'x', owned: ['constructor', '__proto__'] }).owned.length, 0);
+  const l = landlord(p); for (const c of ['length', 'constructor', '__proto__', 1.5]) { vh.v_roof(p, { lot: LO, c }); eq(l.roof, 0); } vh.v_roof(p, { lot: LO, c: 2 }); eq(l.roof, 2);
+});
+test('AN2', 'Đường dẫn lạ, gói quá lớn, lệnh lỗi, spam, vào hai tài khoản trên một kết nối đều không sập server', async () => {
+  const http = require('http'); if (!G.server.listening) await new Promise((r) => G.server.listen(0, '127.0.0.1', r)); const port = G.server.address().port;
+  const get = (path) => new Promise((r, j) => http.get({ host: '127.0.0.1', port, path }, (x) => { x.resume(); r(x.statusCode); }).on('error', j));
+  const open = () => new Promise((r) => { const w = new WebSocket('ws://127.0.0.1:' + port); w.got = []; w.on('message', (d) => w.got.push(JSON.parse(d))); w.on('error', () => { }); w.on('open', () => r(w)); });
+  const till = async (f, what) => { for (let i = 0; i < 150; i++) { if (f()) return; await new Promise((r) => setTimeout(r, 20)); } throw new Error('chờ mãi không thấy: ' + what); };
+  eq(await get('/%00'), 400); eq(await get('/%2e%2e%2fserver.js'), 403);
+  const big = await open(); let code = 0; big.on('close', (c) => { code = c; }); big.send('x'.repeat(20000)); await till(() => code === 1009, 'đóng gói quá lớn');
+  const a = await G.signup('an_a', 'matkhau1', ip()), b = await G.signup('an_b', 'matkhau1', ip()), A = G.players.get(a.user.id), B = G.players.get(b.user.id);
+  const w = await open(); w.send(JSON.stringify({ t: 'join', session: a.session })); await till(() => A.ws, 'a vào'); w.send(JSON.stringify({ t: 'join', session: b.session }));
+  let hits = 0; const old = G.HANDLERS.tutorial; G.HANDLERS.tutorial = () => { hits++; throw new Error('thử lỗi'); }; const err = console.error; console.error = () => { };
+  try { for (let i = 0; i < 400; i++) w.send('{"t":"tutorial"}'); await till(() => hits >= 170, 'lệnh chạy'); await new Promise((r) => setTimeout(r, 150)); ok(hits < 230, 'spam phải bị chặn, chạy ' + hits); } finally { G.HANDLERS.tutorial = old; console.error = err; }
+  ok(!B.ws, 'một kết nối chỉ một tài khoản'); eq(await get('/healthz'), 200); w.close(); await till(() => !A.ws, 'a ra');
+});
+test('AN3', 'Một mạng tạo tối đa 20 tài khoản mỗi giờ', async () => {
+  const real = Date.now; let t = real(), good = 0; const one = ip(); try { Date.now = () => t; for (let i = 0; i < 23; i++) { t += 10000; if ((await G.signup('dong_' + i, 'matkhau1', one)).ok) good++; } eq(good, 20); t += 3600e3; ok((await G.signup('dong_x', 'matkhau1', one)).ok, 'sau một tiếng tạo lại được'); } finally { Date.now = real; }
+});
+
 // ---------- chạy & kết quả ----------
 (async () => {
   for (const t of queue) {

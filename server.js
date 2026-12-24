@@ -48,8 +48,9 @@ const server = http.createServer((req, res) => {
   if (req.method === 'GET' && p === '/api/config') return sendJson(res, 200, clientConfig());
   if (req.method === 'POST' && p.startsWith('/api/')) return handleApi(req, res, p);
   if (p === '/') p = '/index.html';
+  if (p.includes('\0')) { res.writeHead(400); return res.end(); } // fs.readFile ném lỗi ngay với ký tự này, từng làm sập server
   const fp = path.normalize(path.join(PUB, p));
-  if (!fp.startsWith(PUB)) { res.writeHead(403); return res.end(); }
+  if (!fp.startsWith(PUB + path.sep)) { res.writeHead(403); return res.end(); }
   fs.readFile(fp, (err, data) => {
     if (err) { res.writeHead(404); return res.end('404'); }
     const type = MIME[path.extname(fp)] || 'application/octet-stream';
@@ -141,8 +142,16 @@ async function verifyPassword(pw, salt, hash) {
   const k = await scryptAsync(String(pw), salt), h = Buffer.from(hash, 'hex');
   return h.length === k.length && crypto.timingSafeEqual(h, k);
 }
+// IP thật của khách. Trên Render, Cloudflare tự ghi cf-connecting-ip; phần đầu x-forwarded-for thì ai cũng giả được để né giới hạn.
+function clientIp(req) {
+  const h = req.headers;
+  return String((process.env.RENDER && (h['cf-connecting-ip'] || String(h['x-forwarded-for'] || '').split(',').pop())) || req.socket.remoteAddress || '?').trim();
+}
+const SIGNUP_LIMIT = 20; // tài khoản mới mỗi giờ mỗi IP (cả nhóm bạn chung wifi vẫn đủ)
+const newAccs = new Map(); // ip -> các mốc tạo tài khoản
 const authHits = new Map(); // ip -> các mốc thời gian thử
 function rateLimited(ip, t = now()) {
+  if (authHits.size > 5000) for (const [k, a] of authHits) if (t - a[a.length - 1] > 60000) authHits.delete(k);
   const arr = (authHits.get(ip) || []).filter((x) => t - x < 60000); arr.push(t); authHits.set(ip, arr);
   return arr.length > AUTH_LIMIT;
 }
@@ -157,6 +166,8 @@ async function signup(username, password, ip = 'local') {
   username = normName(username);
   if (!USERNAME_RE.test(username)) return { ok: false, error: 'Tên đăng nhập 3–20 ký tự, chỉ gồm chữ thường không dấu, số và dấu _' };
   if (typeof password !== 'string' || password.length < 6 || password.length > 100) return { ok: false, error: 'Mật khẩu tối thiểu 6 ký tự' };
+  const made = (newAccs.get(ip) || []).filter((x) => now() - x < 3600e3);
+  if (made.length >= SIGNUP_LIMIT) return { ok: false, error: 'Mạng này vừa tạo nhiều tài khoản quá, một tiếng nữa thử lại nhé.' };
   const id = crypto.randomBytes(6).toString('hex');
   const doc = {
     _id: id, username, ...(await hashPassword(password)), displayName: username,
@@ -164,6 +175,7 @@ async function signup(username, password, ip = 'local') {
     createdAt: new Date(), lastSeen: Date.now(),
   };
   try { await store.createUser(doc); } catch (e) { if (e && e.code === 'dup') return { ok: false, error: 'Tên đăng nhập đã có người dùng' }; throw e; }
+  made.push(now()); newAccs.set(ip, made);
   const p = playerFromDoc(doc); players.set(id, p); markSaved(p);
   TG.notify(`🆕 Người chơi mới: <b>${TG.esc(username)}</b> · tổng ${[...players.values()].filter((x) => x.username).length} tài khoản`);
   return { ok: true, session: await newSession(id), user: publicUser(p) };
@@ -205,7 +217,7 @@ function readJson(req) {
   });
 }
 async function handleApi(req, res, p) {
-  const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress || '?';
+  const ip = clientIp(req);
   const body = await readJson(req);
   let out;
   try {
@@ -221,7 +233,7 @@ async function handleApi(req, res, p) {
 }
 
 // ---------- góp ý ----------
-const FB_KINDS = { bug: '🐞 Lỗi', idea: '💡 Ý tưởng', other: '💬 Khác' };
+const FB_KINDS = { __proto__: null, bug: '🐞 Lỗi', idea: '💡 Ý tưởng', other: '💬 Khác' };
 async function feedback(p, m) {
   const kind = FB_KINDS[m.kind] ? m.kind : 'other';
   const text = typeof m.text === 'string' ? m.text.replace(/[\u0000-\u0009\u000b-\u001f]/g, '').trim().slice(0, 500) : '';
@@ -334,14 +346,25 @@ const CORE_HANDLERS = {
 };
 const HANDLERS = Object.assign({}, CORE_HANDLERS, ...GAMES.map((g) => g.handlers));
 
+// Chống phá: mỗi kết nối tối đa 60 gói/giây (chơi bình thường chưa tới 30), mỗi IP tối đa 40 kết nối, 20 giây chưa đăng nhập thì ngắt
+const MSG_RATE = 60, MSG_BURST = 180, MSG_KICK = 600, IP_CONNS = 40, JOIN_MS = 20000;
+const conns = new Map(); // ip -> số kết nối đang mở
 const wss = new WebSocketServer({ server, maxPayload: 16 * 1024 });
-wss.on('connection', (ws) => {
-  let me = null, joining = false;
+wss.on('connection', (ws, req) => {
+  let me = null, joining = false, tok = MSG_BURST, tokAt = now(), dropped = 0;
+  ws.on('error', () => { }); // gói quá lớn hay sai chuẩn: ws tự đóng kết nối. Thiếu dòng này thì cả server sập
+  const ip = clientIp(req); conns.set(ip, (conns.get(ip) || 0) + 1);
+  const late = setTimeout(() => { if (!me) ws.terminate(); }, JOIN_MS);
+  ws.on('close', () => { clearTimeout(late); const n = conns.get(ip) - 1; if (n > 0) conns.set(ip, n); else conns.delete(ip); });
+  if (conns.get(ip) > IP_CONNS) return ws.close(1013, 'busy');
   ws.on('message', (raw) => {
+    const t = now(); tok = Math.min(MSG_BURST, tok + (t - tokAt) / 1000 * MSG_RATE); tokAt = t;
+    if (tok < 1) { if (++dropped > MSG_KICK) ws.terminate(); return; }
+    tok--;
     let m; try { m = JSON.parse(raw); } catch { return; }
     if (!m || typeof m.t !== 'string') return;
     if (m.t === 'join') {
-      if (joining) return; joining = true;
+      if (joining || me) return; joining = true; // mỗi kết nối chỉ vào một tài khoản, không thì tài khoản trước thành bóng ma treo trong chợ
       userFromSession(m.session).then((p) => {
         joining = false;
         if (ws.readyState !== 1) return;
@@ -354,7 +377,7 @@ wss.on('connection', (ws) => {
         if (m.look) me.look = cleanLook(m.look);
         P.ensureDay(me);
         send(me, { t: 'welcome', id: me.id, username: me.username, x: me.x, y: me.y, tutorial: !me.tutorial, chats: chatLog });
-        toastAll(`👋 ${me.name} đã tới chợ Tết`);
+        if (now() - (me.lastHello || 0) > 30000) { me.lastHello = now(); toastAll(`👋 ${me.name} đã tới chợ Tết`); } // vào ra liên tục thì không báo ầm lên
         if (!me.daily.claimed) toast(me, '🧧 Hôm nay bạn chưa điểm danh nhận lì xì! Bấm nút 📜 để nhận.', 'secret');
         village.welcome(me);
         P.checkAch(me);
@@ -362,15 +385,18 @@ wss.on('connection', (ws) => {
       }).catch((e) => { joining = false; console.error('[!] Lỗi vào chợ:', e.message); try { ws.send(JSON.stringify({ t: 'error', text: 'Lỗi máy chủ, thử lại sau' })); } catch { } });
       return;
     }
-    if (!me) return;
+    if (!me || me.ws !== ws) return; // chưa đăng nhập, hoặc đã bị máy khác thay
     const h = Object.prototype.hasOwnProperty.call(HANDLERS, m.t) ? HANDLERS[m.t] : null;
-    if (h) h(me, m);
-    syncDirty();
+    if (h) try { h(me, m); } catch (e) { // một lệnh lỗi không được kéo sập cả chợ
+      console.error('[!] Lỗi lệnh', m.t, e);
+      TG.notify(`⚠️ <b>Lỗi lệnh ${TG.esc(m.t)}</b> (${TG.where()})\n<code>${TG.esc((e && e.stack) || e).slice(0, 1200)}</code>`, { key: 'handler', everyMs: 60000 });
+    }
+    // không ghi DB ở đây: vòng lặp 50 ms đã lo, ghi theo từng gói thì ai spam cũng làm nghẽn server
   });
   ws.on('close', () => {
     if (me && me.ws === ws) {
       me.ws = null; me.lastSeen = Date.now();
-      toastAll(`🚪 ${me.name} đã rời chợ`);
+      if (now() - (me.lastBye || 0) > 30000) { me.lastBye = now(); toastAll(`🚪 ${me.name} đã rời chợ`); }
       syncDirty();
     }
   });

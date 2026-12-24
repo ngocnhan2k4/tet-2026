@@ -17,8 +17,10 @@ function invite(p, m) {
   if (!near(p, q, S.RPS_RANGE)) return toast(p, 'Lại gần hơn mới thách đấu được!');
   if (duels.has(p.token)) return toast(p, 'Bạn đang có một trận chưa xong!');
   if (duels.has(q.token)) return toast(p, `${q.name} đang bận oẳn tù tì với người khác`);
+  if (now() - (p.lastInvite || 0) < 2000) return toast(p, 'Từ từ, vài giây nữa hãy thách tiếp'); // chống bấm liên tục làm phiền người khác
   if (p.money < amt) return toast(p, '💸 Không đủ tiền cược!');
   if (q.money < amt) return toast(p, `${q.name} không đủ ${fmt(amt)}, cược nhỏ hơn đi!`);
+  p.lastInvite = now();
   const d = { a: p.token, b: q.token, amt, phase: 'invite', until: now() + INVITE, picks: {}, tie: 0, win: null, paid: true };
   duels.set(d.a, d); duels.set(d.b, d);
   toast(q, `✊ ${p.name} thách bạn oẳn tù tì ${fmt(amt)}!`, 'secret');
