@@ -953,12 +953,23 @@ $('#shareBtn').addEventListener('click', async () => { // điện thoại mở b
 });
 $('#modal').addEventListener('click', (e) => { if (e.target.id === 'modal') closeModal(); });
 
+// Mọi cách làm ra tiền, số lấy thẳng từ luật game nên đổi giá là bảng này đổi theo
+function moneyGuide() {
+  const V = S.V, li = (t, d) => `<div class="quest"><div><b>${t}</b><small style="display:block">${d}</small></div></div>`;
+  const lo = (id) => V.item(id).v, pens = Object.values(V.PENS).map((d) => `${d.n.toLowerCase()} ${sh(d.price)}`).join(', ');
+  return '<p class="center">Tiền ảo để vui. Làm việc thì chắc ăn, cờ bạc thì hên xui và về lâu dài thường lỗ.</p><h4>Chưa có vốn</h4>' +
+    li('🧧 Điểm danh và nhiệm vụ', 'Mỗi ngày ở tab Hôm nay.') + li('🎣 Câu cá, 🪓 kiếm củi', 'Ra Bến sông, Rừng tre rồi bán cho thương lái ở Chợ quê.') +
+    '<h4>Có vốn thì làm ăn</h4>' + li('🌱 Trồng trọt', `Mua đất ${sh(V.LAND)}. Rau cải bán ${sh(lo('rau'))}, chậu mai ${sh(lo('mai'))}.`) + li('🐖 Chuồng trại', `Xây nhà rồi dựng ${pens}.`) +
+    li('🍳 Bếp và thủ công', `Nấu ở Xưởng nghề hoặc sắm bếp ở nhà, làm khéo được thêm ${V.SKILL_BONUS * 100}%.`) + li('🍜 Quán trước nhà', `Mở ${sh(V.QUAN.price)}, bán giá cao hơn thương lái ${Math.round((V.QUAN.markup - 1) * 100)}%.`) +
+    li('📋 Đơn đặt hàng', `Ở Chợ quê, trả cao hơn thương lái ${Math.round((V.ORDER.markup - 1) * 100)}%, mỗi giờ ${V.ORDER.perHour} đơn.`) + li('⛱️ Sạp và 📦 đấu giá', 'Tự đặt giá bán cho bà con; đứng trông sạp thì có khách mặc cả.') + li('🏅 Nhà đẹp', `Top 3 mỗi tuần được ${V.SCORE.prize.map(sh).join(', ')}.`) +
+    `<h4>Để không ai làm giàu quá nhanh</h4><p class="sub3">Một món bán cho thương lái quá ${V.SELL_FULL} cái trong ngày thì rẻ dần, thấp nhất còn ${V.SELL_FLOOR * 100}%. Quán, đơn hàng và thưởng khéo tay quá ${sh(V.EXTRA_CAP)} một ngày chỉ còn ${V.EXTRA_OVER * 100}%. Cô Năm bán mỗi thứ tối đa ${V.HX_DAY} cái một ngày.</p>`;
+}
 function renderQuestModal() {
   const pr = ME && ME.prog; if (!pr) return;
   const key = questTab + JSON.stringify(pr) + JSON.stringify(st.week);
   if (key === modalKey) return; modalKey = key;
   const achs = Object.entries(S.ACHIEVEMENTS).filter(([id, a]) => !a.old || pr.ach.includes(id)); // thành tựu thời trò bịp: chỉ ai có mới thấy
-  const tabs = [['today', '📜 Hôm nay'], ['ach', `🏅 Thành tựu ${pr.ach.length}/${achs.length}`], ['title', '🎖️ Danh hiệu'], ['week', '🔥 BXH tuần'], ['fair', '📊 Tỉ lệ']];
+  const tabs = [['today', '📜 Hôm nay'], ['ach', `🏅 Thành tựu ${pr.ach.length}/${achs.length}`], ['title', '🎖️ Danh hiệu'], ['week', '🔥 BXH tuần'], ['money', '💰 Kiếm tiền'], ['fair', '📊 Tỉ lệ']];
   let h = `<h2>📜 NHIỆM VỤ & THÀNH TỰU</h2><div class="tabs mtabs">${tabs.map(([k, l]) => `<button class="tab ${questTab === k ? 'on' : ''}" data-act="qtab" data-tab="${k}">${l}</button>`).join('')}</div><div class="mscroll">`;
   if (questTab === 'today') {
     const cur = pr.claimed ? pr.streak : pr.streak + 1; // ngày sẽ nhận / đã nhận
@@ -983,6 +994,7 @@ function renderQuestModal() {
     h += `<div class="wkList">` + (wk.top.length ? wk.top.map((p, i) => `<div class="row ${p.id === myId ? 'you' : ''}"><span>${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1 + '.'} ${esc(p.name)}${p.on ? ' <i class="dot"></i>' : ''}</span><span class="${p.profit >= 0 ? 'pos' : 'neg'}">${p.profit >= 0 ? '+' : ''}${fmt(p.profit)}</span></div>`).join('') : '<p class="sub3">Chưa ai có lãi tuần này.</p>') + `</div>`;
     if (wk.last && wk.last.top && wk.last.top.length) h += `<h4>Tuần trước (${esc(S.weekLabel(wk.last._id))})</h4>` + wk.last.top.slice(0, 3).map((p) => `<div class="row"><span>${['🥇', '🥈', '🥉'][p.rank - 1]} ${esc(p.name)}</span><span class="pos">+${fmt(p.profit)}</span></div>`).join('');
   }
+  else if (questTab === 'money') h += moneyGuide();
   else if (questTab === 'fair') {
     h += `<p>Mọi trò đều <b>quay ngẫu nhiên trên máy chủ</b>, nhà cái không xem trước và không chỉnh được. Chơi càng lâu, tiền trả lại càng gần tỉ lệ bên dưới; chơi vài ván thì hên xui.</p>`;
     h += '<div class="fair">' + Object.entries(S.FAIR).map(([k, [name, r]]) => {

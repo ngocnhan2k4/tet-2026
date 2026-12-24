@@ -235,7 +235,9 @@ body.mobile #side .phaseline { padding-right: 42px; }
 .mclose { position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; background: #e63946; color: #fff; border: 2px solid #3a0508; font: 900 18px "Segoe UI", sans-serif; cursor: pointer; z-index: 2; }
 .mtabs { max-width: none; flex-wrap: wrap; }
 .mtabs .tab { font-size: 13px; padding: 7px 6px; }
-.mscroll { overflow-y: auto; padding-right: 4px; }
+.mscroll { overflow-y: auto; padding-right: 4px; min-height: 0; }
+#modalBody:has(.mscroll) { display: flex; flex-direction: column; min-height: 0; } /* bảng dài thì cuộn bên trong khung */
+#modalBody:has(.mscroll) > :not(.mscroll) { flex-shrink: 0; }
 .mscroll h4 { margin: 12px 0 6px; color: #ffd75e; }
 .center { text-align: center; }
 .sub3 { font-size: 11px; opacity: .8; font-weight: 400; text-transform: none; }

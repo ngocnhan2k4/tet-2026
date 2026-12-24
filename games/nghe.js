@@ -61,8 +61,9 @@ module.exports = (vil) => { // vil: { time, today, has, give, take, itemName, te
   function penTake(p, m) {
     const d = penOf(p, m), x = d && p.pens[m.id]; if (!x || !x.at) return;
     if (time() < x.at) return toast(p, 'Chưa tới giờ thu');
+    if (guard.blocked(p)) return; // thu hoài như máy thì Bà Tám hỏi thăm
     x.at = 0; const got = Object.entries(d.out); for (const [k, q] of got) give(p, k, q);
-    toast(p, `🧺 Thu được ${got.map(([k, q]) => itemName(k, q)).join(', ')}`, 'win');
+    toast(p, `🧺 Thu được ${got.map(([k, q]) => itemName(k, q)).join(', ')}`, 'win'); guard.busyWork(p);
   }
 
   /* ---------- quán trước nhà ---------- */
@@ -134,9 +135,10 @@ module.exports = (vil) => { // vil: { time, today, has, give, take, itemName, te
     if (!inZone(p, 'choque')) return toast(p, 'Ra Chợ quê mới giao đơn được');
     p.delivered = (p.delivered || []).filter((x) => time() - x < 3600e3);
     if (p.delivered.length >= V.ORDER.perHour) return toast(p, `Mỗi giờ giao tối đa ${V.ORDER.perHour} đơn, nhường bà con với`);
+    if (guard.blocked(p)) return;
     const o = orders[k]; if (!take(p, o.item, o.n)) return toast(p, `Cần đủ ${itemName(o.item, o.n)}`);
     orders.splice(k, 1); p.delivered.push(time()); const paid = earn(p, o.pay); refill();
-    toast(p, `📋 Giao đơn cho ${o.who}: +${fmt(paid)}`, 'win');
+    toast(p, `📋 Giao đơn cho ${o.who}: +${fmt(paid)}`, 'win'); guard.busyWork(p);
   }
 
   /* ---------- nhà đẹp: điểm chủ yếu theo đồ bày và kiểu nhà, tim cộng ít ---------- */

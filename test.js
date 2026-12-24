@@ -1115,6 +1115,12 @@ test('NG10', 'Chuồng và quán hiện ở căn nhà chính của chủ (cho c�
   eq(VL.lotPub(LO).pn.join(), 'heo'); eq(VL.lotPub(LO).sq, 1); VL.lots[LO].lv = 0; eq(VL.lotPub(LO).pn.length, 0, 'không còn nhà');
 });
 
+test('NG11', 'Chống bot: đang bị hỏi câu đố thì không thu chuồng, không giao đơn', async () => {
+  const a = await nhaCo('bot_thu'); setNow('2027-03-01T10:00:00'); a.pens = { ong: { at: 1 } }; a.quiz = { opts: ['🐟'], ans: 0, bad: 0 };
+  vh.v_pentake(a, { id: 'ong' }); ok(!a.bag.mat, 'chuồng'); NG.refill(); const o = NG.orders[0]; a.bag[o.item] = o.n; at(a, 'choque'); const m = a.money; vh.v_order(a, { oid: o.id }); eq(a.money, m, 'đơn');
+  a.quiz = null; vh.v_order(a, { oid: o.id }); ok(a.money > m, 'trả lời xong thì giao được'); ok(a.workLeft !== undefined, 'có đếm việc');
+});
+
 // ---------- chạy & kết quả ----------
 (async () => {
   const [part, of] = (process.argv[2] || '0/1').split('/').map(Number); // node test.js 0/4 … 3/4: chia ra chạy song song cho nhanh
