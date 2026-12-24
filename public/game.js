@@ -976,6 +976,7 @@ function renderQuestModal() {
     h += `<div class="lixiRow">${S.STREAK.map((v, i) => `<div class="lx ${i + 1 < cur || (pr.claimed && i + 1 === cur) ? 'got' : ''} ${i + 1 === cur ? 'cur' : ''}"><span>Ngày ${i + 1}</span><b>${sh(v)}</b></div>`).join('')}</div>`;
     h += pr.claimed ? `<p class="center">✅ Hôm nay đã điểm danh. Mai vào tiếp để nhận <b>${sh(S.STREAK[pr.streak % 7])}</b> (bỏ 1 ngày là về ngày 1).</p>`
       : `<button class="btn big" data-act="claimlixi">🧧 ĐIỂM DANH NHẬN ${sh(S.STREAK[cur - 1])}</button>`;
+    const fe = ME.vil && ME.vil.feast; if (fe) h += `<p class="center">🎋 Mâm cỗ làng hôm nay: <b>${S.V.item(fe.item).n}</b> ${fe.done ? 'đã đủ' : `${fe.got}/${S.V.FEAST.goal}, góp ở Chợ quê, tab Đơn`}.</p>`;
     h += `<h4>Nhiệm vụ hôm nay <small>· làm mới lúc 00:00</small></h4>` + pr.quests.map((q) => {
       const def = S.QUESTS[q.id];
       return `<div class="quest ${q.done ? 'done' : ''}"><div><b>${q.done ? '✅' : '▫️'} ${esc(S.questText(q.id))}</b><span class="qbar"><i style="width:${Math.round(q.n / def.goal * 100)}%"></i></span></div><div class="qr"><small>${q.n}/${def.goal}</small><b>+${sh(def.reward)}</b></div></div>`;

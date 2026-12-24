@@ -323,6 +323,13 @@ const Vil = (() => {
       if (ripe(l)) { const q = P((o.x + 7) * T, (o.y + 3) * T, 1.5); if (q.vis) pill('🧺 Chín rồi!', q.x, q.y, base - 2, '#5a080c', '#ffd23f'); } ctx.globalAlpha = 1; }
     for (const s of Object.values(ST)) { const q = V.SPOTS[s.spot], p = P(q.x * T, q.y * T, 2.5); if (p.vis && p.d < 14) pill('⛱️ ' + s.n, p.x, p.y, base - 2, '#fff3d6', 'rgba(20,90,90,.88)'); }
   }
+  // nhắc việc nhà: chỉ báo việc mới, việc đã báo thì thôi cho tới khi làm xong
+  let seen = new Set();
+  setInterval(() => {
+    if (!ME || !ME.vil) return;
+    const cur = V.chores(ME.vil, now()), fresh = cur.filter((c) => !seen.has(c.key)); seen = new Set(cur.map((c) => c.key));
+    if (fresh.length) addFeed(`🔔 ${fresh.map((c) => c.text).join(' · ')}`, 'secret');
+  }, 3000);
   return { onMsg, place, label, side, onState, overlay, modal, SG, NPC, zones: ['lot', 'room', 'choque', 'nhalang', 'xuong'] };
 })();
 SIGNS.push(...Vil.SG); NPC_TAGS.push(...Vil.NPC);

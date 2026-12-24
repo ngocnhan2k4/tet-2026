@@ -102,6 +102,14 @@
   V.ORDER = { count: 6, ms: 15 * MIN, perHour: 3, markup: 1.4, pool: ['banh', 'nem', 'ca_kho', 'long_den', 'cau_doi', 'non_la', 'trung', 'trung_vit', 'thit', 'ca_tra', 'mat', 'dua'] };
   V.EXTRA_CAP = 5000 * K; V.EXTRA_OVER = 0.2; // quán + đơn hàng + thưởng khéo tay: quá 5 triệu một ngày chỉ còn 20%
   V.FEAST = { pool: ['banh', 'nem', 'ca_kho', 'mut', 'trung', 'thit', 'ca_tra'], goal: 40, mine: 15, markup: 1.2, need: 5, bonus: 200 * K }; // mâm cỗ làng: cả chợ góp một món mỗi ngày
+  // việc nhà đang chờ: mẻ đã xong, chuồng tới giờ thu, quán hết hàng (o = phần làng của người chơi)
+  V.chores = (o, now) => {
+    const out = [];
+    for (const [st, j] of Object.entries(o.jobs || {})) if (j && j.at <= now) out.push({ key: `j:${st}:${j.at}`, text: `${V.item(j.id).n} đã làm xong` });
+    for (const [id, x] of Object.entries(o.pens || {})) if (V.PENS[id] && x.at && x.at <= now) out.push({ key: `p:${id}:${x.at}`, text: `${V.PENS[id].n} tới giờ thu` });
+    if (o.quan && !Object.values(o.quan.goods || {}).some((n) => n > 0)) out.push({ key: 'q', text: 'Quán hết hàng' });
+    return out;
+  };
   V.SCORE = { level: 30, kind: 10, item: 1, style: 8, heart: 2, heartMax: 30, perDay: 5, min: 60, prize: [2000 * K, 1000 * K, 500 * K] };
   V.HX_MAX = 20; V.HX_DAY = 60; /* mỗi người mỗi ngày mua của cô tối đa 60 cái mỗi thứ, để không ai mua đi bán lại kiếm lời mãi */ V.HX_DEAL = 1.5; // mỗi lần mua tối đa 20 cái; hàng hời: mỗi ngày một món bày nhà, xưởng bán gấp 2 thì cô bán gấp 1,5, mỗi người một cái
   V.hxPrice = (id) => Math.ceil(V.item(id).v * V.HX[id] / 1000) * 1000;

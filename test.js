@@ -1149,6 +1149,11 @@ test('NG14', 'Giới hạn giao đơn mỗi giờ còn nguyên sau khi lưu và 
   eq(VL.cleanPlayer(JSON.parse(JSON.stringify({ village: VL.snap(a) }))).vday.dl.length, 3);
 });
 
+test('NG15', 'Nhắc việc nhà: mẻ xong, chuồng tới giờ, quán hết hàng; chưa tới giờ thì không nhắc', async () => {
+  const o = { jobs: { bep: { id: 'banh', n: 1, at: 100 }, lo: { id: 'mut', n: 1, at: 900 } }, pens: { ong: { at: 100 }, vit: { at: 0 } }, quan: { goods: {} } };
+  eq(V.chores(o, 500).map((c) => c.key).join(), 'j:bep:100,p:ong:100,q'); o.quan.goods.banh = 1; eq(V.chores(o, 50).length, 0);
+});
+
 // ---------- chạy & kết quả ----------
 (async () => {
   const [part, of] = (process.argv[2] || '0/1').split('/').map(Number); // node test.js 0/4 … 3/4: chia ra chạy song song cho nhanh
