@@ -67,7 +67,7 @@
   <div id="board" class="panelbox"></div>
   <div id="side" class="panelbox hidden"></div>
   <div id="feed"></div>
-  <div id="help">WASD đi · Kéo chuột / Q E xoay · Lăn chuột phóng to · Enter chat · 1–6 biểu cảm</div>
+  <div id="help">WASD đi · Kéo chuột / Q E xoay nhìn · Lăn chuột phóng to · Enter chat · 1–6 biểu cảm</div>
   <div id="event" class="hidden"></div>
   <div id="rps" class="hidden"></div>
   <div id="near" class="hidden"></div>
@@ -83,7 +83,13 @@
     <button id="setBtn" title="Cài đặt">⚙<span>Cài đặt</span></button>
     <button id="fbBtn" title="Góp ý">📮<span>Góp ý</span></button>
   </div>
-  <form id="chatForm" autocomplete="off"><input id="chat" class="hidden" maxlength="80" placeholder="Nói gì đó rồi Enter..." enterkeyhint="send"></form>
+  <!-- khung chat chung: tab Chat (mọi người nói) và tab Tin chợ (thông báo đã trôi qua) -->
+  <section id="talk" aria-label="Chat chung">
+    <div class="tkHead"><button class="tkTab on" data-tk="chat">💬 Chat<i></i></button><button class="tkTab" data-tk="news">📢 Tin chợ</button><button id="tkMin" aria-label="Thu gọn hoặc mở khung chat">▾</button></div>
+    <div id="tkChat" class="tkList" role="log"></div><div id="tkNews" class="tkList hidden"></div>
+    <button id="tkNew" class="hidden">↓ Có tin mới</button>
+    <form id="chatForm" autocomplete="off"><input id="chat" maxlength="80" placeholder="Enter để chat với cả chợ..." enterkeyhint="send"><button aria-label="Gửi">➤</button></form>
+  </section>
   <!-- sạp bắn cá -->
   <div id="banca" class="hidden" role="dialog" aria-label="Bắn cá">
     <div class="bnTop"><b class="bnName">🐟 Bắn cá ông Cường</b><span id="bnMoney"></span><button id="bnHelp" aria-label="Bảng hệ số">📖 <span>Hệ số</span></button><button id="bnX" aria-label="Rời bàn">✕</button></div>
@@ -92,7 +98,7 @@
   </div>
   <!-- điều khiển cho điện thoại -->
   <div id="joyZone"><div id="joy"><div id="knob"></div></div></div>
-  <button id="chatBtn" aria-label="Chat">💬</button>
+  <button id="chatBtn" aria-label="Chat chung">💬<i></i></button>
   <button id="boardBtn">🏆 BXH</button>
   <button id="zoneBtn" class="hidden"></button>
   <button id="sideClose" aria-label="Đóng bảng">✕</button>

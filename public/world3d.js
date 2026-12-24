@@ -273,7 +273,7 @@ const plane = (tex, w, h, x, y, z, flat = true) => { const m = new THREE.Mesh(ne
 
 /* ================= DỰNG CHỢ ================= */
 let renderer, scene, camera, sun, hemi, ground, water, stars, glowPts, lights = [], lanternPos = [], faders = [], D = {}, charCache = new Map(), W = 1, H = 1, ready = false;
-let yaw = 0, pitch = .74, dist = 13.5, camT = new THREE.Vector3(), dark = 0, pitchTo = null, watchK = 0, watchX = 0, low = false, mobile = false, visW = 0, orbit = 0, follow = true, handAt = -9, turned = 0, faceNow = Math.PI;
+let yaw = 0, pitch = .74, dist = 13.5, camT = new THREE.Vector3(), dark = 0, pitchTo = null, watchK = 0, watchX = 0, low = false, mobile = false, visW = 0, orbit = 0, follow = true, handAt = -9, turned = 0, faceNow = Math.PI, turnV = 0;
 const lantern = (g, gl, x, y, z, s = 1) => { gl.sph(x, y, z, .2 * s, '#ff3b2a', { sy: 1.05, seg: 12 }); g.cyl(x, y + .17 * s, z, .1 * s, .1 * s, .05 * s, '#ffd23f', { seg: 8 }); g.cyl(x, y - .23 * s, z, .1 * s, .1 * s, .05 * s, '#ffd23f', { seg: 8 }); g.cone(x, y - .45 * s, z, .05 * s, .24 * s, '#ffd23f', { seg: 6 }); lanternPos.push([x, y, z, s]); };
 function fader(mesh, x0, z0, x1, z1) { mesh.material = cutter(mesh.material.clone()); mesh.material.transparent = true; scene.add(mesh); faders.push({ mesh, x0, z0, x1, z1, k: 1 }); }
 
@@ -507,8 +507,8 @@ function frame(f) { // f: { time, dt, me, players, myId, st, sky:{dark,a,c}, cel
   if (f.joined) { orbit = 0; V.set(mx + watchX * watchK, 0, mz - 2.2 * watchK); if (camT.distanceTo(V) > 12) camT.copy(V); camT.lerp(V, Math.min(1, dt * 7)); } else { orbit += dt * .05; camT.set(22 + Math.sin(orbit) * 9, 0, 20 + Math.cos(orbit * .8) * 8); }
   if (f.celebrate && !D.celeb) { D.celeb = true; pitchTo = .22; } // giao thừa: máy quay tự ngước lên xem pháo hoa
   if (pitchTo !== null) { pitch = lerp(pitch, pitchTo, Math.min(1, dt * 1.5)); if (Math.abs(pitch - pitchTo) < .01) pitchTo = null; }
-  // bám sau lưng: đi hướng nào máy quay từ từ xoay theo hướng đó. Đi lùi về phía máy quay thì không xoay; vừa tự xoay tay thì chờ 1,5 giây
-  if (f.joined) { faceNow = f.me.face; if (follow && f.me.moving && !watch && time - handAt > 1.5) yaw += Math.sin(faceNow + Math.PI - yaw) * Math.min(1, dt * 1.5); }
+  // bám sau lưng: chỉ xoay nhẹ (tối đa khoảng 26 độ/giây) khi đi chéo tới trước. Đi ngang hoặc lùi thì không xoay, nếu không giữ A/D là quay vòng tròn; vừa tự xoay tay thì chờ 1,5 giây
+  if (f.joined) { faceNow = f.me.face; const go = follow && f.me.moving && !watch && time - handAt > 1.5; turnV = lerp(turnV, go ? (f.me.turn || 0) * .9 : 0, Math.min(1, dt * 4)); yaw += turnV * dt; }
   const Y = f.joined ? yaw : orbit * .6, P2 = f.joined ? pitch : .6, d2 = f.joined ? (inside ? Math.min(dist, 11) : dist) * (1 + watchK * .12) : 17;
   camera.position.set(camT.x + Math.sin(Y) * Math.cos(P2) * d2, Math.sin(P2) * d2, camT.z + Math.cos(Y) * Math.cos(P2) * d2); camera.lookAt(camT.x, .7 + Math.max(0, .5 - P2) * 9, camT.z); // góc càng thấp càng nhìn lên trời
   visW = lerp(visW, f.sideW || 0, Math.min(1, dt * 10)); if (Math.abs(visW) > 1) camera.setViewOffset(W, H, visW / 2, 0, W, H); else camera.clearViewOffset(); camera.updateMatrixWorld();

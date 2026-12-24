@@ -192,6 +192,7 @@
     SALE_OFF: 0.2,
     EVENT_NAMES: { lixi: '🧧 Ông Địa rải lộc', nien: '👹 Niên thú tới', congan: '👮 Công an kiểm tra', sale: '🏷️ Phiên chợ giảm giá', santa: '🎅 Ông già Noel rải quà', snow: '⛄ Đại chiến ném tuyết' },
     NIEN_RANGE: 120,
+    CHAT_KEEP: 60, // số câu giữ lại trong khung chat chung
     FEEDBACK_LIMIT: 5, // góp ý mỗi người mỗi ngày
     LOOKS: {
       skin: ['#f6d2ab', '#e2ad7f', '#b97a4f'],

@@ -548,6 +548,14 @@ test('Q11', 'Đổi mật khẩu: phải đúng mật khẩu cũ; mật khẩu m
   eq(await G.userFromSession(r2.session), null, 'máy khác'); ok(await G.userFromSession(r.session), 'máy này vẫn vào');
 });
 
+// ---------- Z. Chat chung ----------
+test('Z1', 'Chat chung: ai trong chợ cũng nhận, có tên và giờ; chặn câu trống và gửi dồn; chỉ giữ số câu quy định', () => {
+  const a = mkP('An', 'shop'), b = mkP('Binh', 'daga'), of = (p) => p.msgs.filter((m) => m.t === 'chat').map((m) => m.c);
+  G.HANDLERS.chat(a, { text: 'Chào cả chợ' }); eq(of(b).length, 1); eq(of(b)[0].n, 'An'); eq(of(b)[0].s, 'Chào cả chợ'); eq(of(b)[0].i, a.id); ok(of(b)[0].at > 0); eq(of(a).length, 1, 'người nói cũng thấy');
+  G.HANDLERS.chat(a, { text: 'dồn' }); eq(of(b).length, 1, 'gửi dồn'); a.lastChat = 0; G.HANDLERS.chat(a, { text: '   ' }); eq(of(b).length, 1, 'câu trống');
+  for (let i = 0; i < S.CHAT_KEEP + 20; i++) { a.lastChat = 0; G.HANDLERS.chat(a, { text: 'câu ' + i }); } eq(G.chatLog.length, S.CHAT_KEEP); eq(G.chatLog[S.CHAT_KEEP - 1].s, 'câu ' + (S.CHAT_KEEP + 19)); eq(Object.keys(G.chatLog[0]).sort().join(), 'at,i,n,s', 'chỉ gửi mã công khai, tên, câu, giờ');
+});
+
 // ---------- Y. Sạp bắn cá ông Cường ----------
 const BC = G.banca, sitDown = (n, o = {}) => { const p = mkP(n, 'banca'); Object.assign(p, o); BC.sit(p); return p; };
 const target = (k) => { const t = Date.now(); BC.fish.clear(); return BC.add(k, t - 8000); };

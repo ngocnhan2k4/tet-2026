@@ -96,7 +96,7 @@ let myName = '';
 const stuns = {}; // id -> đứng khựng vì pháo tới lúc nào
 let selChip = 50000;
 // cài đặt riêng từng máy: âm lượng nhạc, hiệu ứng, chế độ máy yếu
-const settings = Object.assign({ music: 0.45, sfx: 0.7, low: false, autoDone: false, follow: true }, (() => { try { return JSON.parse(store.get('chotet_settings') || '{}'); } catch { return {}; } })());
+const settings = Object.assign({ music: 0.45, sfx: 0.7, low: false, autoDone: false, follow: true, talk: true }, (() => { try { return JSON.parse(store.get('chotet_settings') || '{}'); } catch { return {}; } })());
 const saveSettings = () => store.set('chotet_settings', JSON.stringify(settings));
 (function boot3D() {
   const fail = (e) => { console.error(e); $('#nogl').classList.remove('hidden'); };
@@ -223,12 +223,14 @@ function connect() {
       if (user) { user.displayName = myName; user.look = { ...look }; store.set('chotet_user', JSON.stringify(user)); }
       if (!everWelcomed) { me.x = m.x; me.y = m.y; everWelcomed = true; if (m.tutorial && W3) tut = { step: 0, x: m.x, y: m.y, yaw: W3.turned }; }
       if (!joined) { joined = true; document.body.classList.add('joined'); $('#join').classList.add('hidden'); $('#hud').classList.remove('hidden'); Analytics.setUser(myId); Analytics.log('join_market', { device: IS_MOBILE ? 'mobile' : 'desktop' }); }
+      Talk.load(m.chats || []); // sau khi HUD hiện thì mới cuộn xuống câu cuối được
     } else if (m.t === 'state') {
       st = m.s; ME = m.me; onState();
     } else if (m.t === 'tp') { me.x = m.x; me.y = m.y; // server kéo về chỗ cũ
     } else if (m.t === 'vil') { Vil.onMsg(m);
     } else if (m.t === 'bn') { Banca.onMsg(m);
     } else if (m.t === 'fx') { onFx(m);
+    } else if (m.t === 'chat') { Talk.add(m.c);
     } else if (m.t === 'toast') {
       addFeed(m.text, m.kind);
       Sound.play({ win: 'coin', lose: 'lose', big: 'notify', ach: 'ach', secret: 'secret' }[m.kind] || 'click', 150);
@@ -257,7 +259,7 @@ addEventListener('keydown', (e) => {
   if (!joined) return;
   if (modalKind) { if (e.key === 'Escape') closeModal(); return; } // đang mở cửa sổ: không đi, không chat
   if (document.activeElement === chatEl) {
-    if (e.key === 'Escape') { chatEl.classList.add('hidden'); chatEl.blur(); }
+    if (e.key === 'Escape') chatEl.blur();
     return;
   }
   if (e.key === 'Enter') { openChat(); e.preventDefault(); return; }
@@ -269,13 +271,47 @@ addEventListener('keydown', (e) => {
 });
 addEventListener('keyup', (e) => { keys[e.code] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
-function openChat() { chatEl.classList.remove('hidden'); chatEl.focus(); }
+/* ---- khung chat chung ---- */
+const Talk = (() => {
+  const box = $('#talk'), L = { chat: $('#tkChat'), news: $('#tkNews') }; let tab = 'chat', unread = 0, open = IS_MOBILE ? false : settings.talk;
+  const hm = (at) => { const d = new Date(at); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+  const seen = () => open && tab === 'chat' && !window.BANCA_ON; // đang nhìn thấy các câu chat
+  const atEnd = (l) => l.scrollHeight - l.scrollTop - l.clientHeight < 30, toEnd = (l) => { l.scrollTop = l.scrollHeight; $('#tkNew').classList.add('hidden'); };
+  function paint() {
+    box.classList.toggle('min', !open); document.body.classList.toggle('talkopen', open);
+    for (const k in L) { L[k].classList.toggle('hidden', k !== tab); $(`[data-tk=${k}]`).classList.toggle('on', k === tab); }
+    if (seen()) unread = 0; for (const el of [$('[data-tk=chat] i'), $('#chatBtn i')]) el.textContent = unread ? (unread > 99 ? '99+' : unread) : '';
+    $('#tkMin').textContent = IS_MOBILE ? '✕' : open ? '▾' : '▴';
+  }
+  function push(l, el, max, mine) { // đang kéo lên đọc tin cũ thì không giật xuống, chỉ báo có tin mới
+    const end = mine || atEnd(l); l.appendChild(el); while (l.children.length > max) l.removeChild(l.firstChild);
+    if (end) toEnd(l); else if (!l.classList.contains('hidden')) $('#tkNew').classList.remove('hidden');
+  }
+  function line(c) {
+    const el = document.createElement('div'), t = document.createElement('small'), n = document.createElement('b'); t.textContent = hm(c.at); n.textContent = c.n + ':';
+    n.style.color = c.i === myId ? '#ffd75e' : `hsl(${[...String(c.i)].reduce((a, x) => (a * 31 + x.charCodeAt(0)) % 360, 7)} 85% 76%)`; el.append(t, n, ' ' + c.s); return el;
+  }
+  const set = (v) => { open = v; if (!IS_MOBILE) { settings.talk = v; saveSettings(); } if (!v && document.activeElement === chatEl) chatEl.blur(); paint(); if (v) toEnd(L[tab]); };
+  box.addEventListener('click', (e) => { const b = e.target.closest('[data-tk]'); if (b) { tab = b.dataset.tk; if (!open) set(true); paint(); toEnd(L[tab]); } });
+  $('#tkMin').addEventListener('click', () => set(!open)); $('#tkNew').addEventListener('click', () => toEnd(L[tab]));
+  for (const k in L) L[k].addEventListener('scroll', () => { if (atEnd(L[k])) $('#tkNew').classList.add('hidden'); });
+  paint();
+  return {
+    load(list) { L.chat.innerHTML = ''; if (!list.length) L.chat.innerHTML = '<p>Chưa ai nói gì. Chào cả chợ một câu đi!</p>'; for (const c of list) L.chat.appendChild(line(c)); toEnd(L.chat); },
+    add(c) {
+      const p = L.chat.querySelector('p'); if (p) p.remove(); push(L.chat, line(c), S.CHAT_KEEP, c.i === myId);
+      if (!seen() && c.i !== myId) { unread++; addFeed(`💬 ${c.n}: ${c.s}`, 'say', true); } paint();
+    },
+    news(text, kind) { const el = document.createElement('div'), t = document.createElement('small'); t.textContent = hm(Date.now()); if (kind) el.className = kind; el.append(t, text); push(L.news, el, 80); },
+    show() { tab = 'chat'; set(true); }, toggle() { if (open) set(false); else this.show(); }, refresh: paint,
+  };
+})();
+function openChat() { Talk.show(); chatEl.focus(); }
 $('#chatForm').addEventListener('submit', (e) => {
   e.preventDefault();
   const s = chatEl.value.trim(); if (s) sendMsg({ t: 'chat', text: s });
-  chatEl.value = ''; chatEl.classList.add('hidden'); chatEl.blur();
+  chatEl.value = ''; chatEl.blur();
 });
-chatEl.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== chatEl) chatEl.classList.add('hidden'); }, 100));
 
 /* ---- xoay / phóng góc nhìn: kéo trên cảnh, lăn chuột, chụm hai ngón ---- */
 (function setupCam() {
@@ -313,11 +349,11 @@ const joy = { active: false, id: null, cx: 0, cy: 0, x: 0, y: 0 };
   zone.addEventListener('pointermove', (e) => { if (joy.active && e.pointerId === joy.id) move(e); });
   const end = (e) => { if (e.pointerId !== joy.id) return; joy.active = false; joy.x = joy.y = 0; knob.style.transform = ''; zone.classList.remove('active'); };
   zone.addEventListener('pointerup', end); zone.addEventListener('pointercancel', end);
-  $('#chatBtn').addEventListener('click', openChat);
+  $('#chatBtn').addEventListener('click', () => Talk.toggle());
   $('#boardBtn').addEventListener('click', () => $('#board').classList.toggle('open'));
   $('#board').addEventListener('click', () => $('#board').classList.remove('open'));
   // chặn kéo trang / zoom ngoài các vùng cuộn được
-  document.addEventListener('touchmove', (e) => { if (IS_MOBILE && !e.target.closest('#side, #board, .overlay, input')) e.preventDefault(); }, { passive: false });
+  document.addEventListener('touchmove', (e) => { if (IS_MOBILE && !e.target.closest('#side, #board, #talk, .overlay, input')) e.preventDefault(); }, { passive: false });
   document.addEventListener('gesturestart', (e) => e.preventDefault());
 })();
 
@@ -337,6 +373,7 @@ function updateMe(dt) {
     if (jm > 0.15) { vx = joy.x; vy = joy.y; mag = Math.min(1, 0.35 + jm); }
   }
   if ((stuns[myId] || 0) > performance.now()) vx = vy = 0; // đang giật mình vì pháo
+  { const l = Math.hypot(vx, vy); me.turn = l && vy < 0 ? (vx * vy) / (l * l) : 0; } // đi chéo tới trước mới xoay máy quay; đi ngang (A/D) hay lùi thì không
   if (vx || vy) { const a = W3 ? W3.yaw : 0, c = Math.cos(a), s = Math.sin(a); [vx, vy] = [vx * c + vy * s, vy * c - vx * s]; } // đi theo hướng máy quay
   me.moving = !!(vx || vy);
   if (me.moving) {
@@ -379,7 +416,7 @@ function render(time, dt) {
   W3.board(cd ? `${cd.d} ngày ${cd.hh}:${cd.mm}:${cd.ss}` : 'CHÚC MỪNG NĂM MỚI', cd ? 'ĐẾM NGƯỢC GIAO THỪA ĐINH MÙI' : 'XUÂN ĐINH MÙI 2027');
   W3.frame({
     time, dt, joined, myId, st, celebrate, players: plist, sky: skyAt(d.getHours() + d.getMinutes() / 60), petals: !settings.low, sideW,
-    me: { x: me.x, y: me.y, face: me.face, moving: me.moving, look, equip: (ME && ME.equip) || {}, emote: mine ? mine.emote : -1, act: mine ? mine.act : 0, bite: !!(ME && ME.vil && ME.vil.fish === 2) },
+    me: { x: me.x, y: me.y, face: me.face, moving: me.moving, turn: me.turn, look, equip: (ME && ME.equip) || {}, emote: mine ? mine.emote : -1, act: mine ? mine.act : 0, bite: !!(ME && ME.vil && ME.vil.fish === 2) },
     stunned: (id) => (stuns[id] || 0) > performance.now(), onPop: () => Sound.play('pop', 120),
   });
   drawOverlay(time, dt, plist, mine);
@@ -462,12 +499,13 @@ function countdownParts() { // null nếu đã qua giao thừa
 }
 
 /* =================== HUD =================== */
-function addFeed(text, kind) {
+function addFeed(text, kind, chat) { // chat: câu chat hiện tạm vì khung chat đang đóng
+  if (!chat) Talk.news(text, kind);
   const el = document.createElement('div');
   el.textContent = text; if (kind) el.className = kind;
   const f = $('#feed'); f.appendChild(el);
-  while (f.children.length > (IS_MOBILE ? 3 : 5)) f.removeChild(f.firstChild);
-  setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 700); }, kind === 'big' || kind === 'secret' ? 12000 : 8000);
+  while (f.children.length > (IS_MOBILE ? 3 : 4)) f.removeChild(f.firstChild);
+  setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 700); }, kind === 'big' || kind === 'secret' ? 14000 : 10000);
 }
 const mmss = (ms) => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 
@@ -946,7 +984,7 @@ function renderSettings() {
   $('#modalBody').innerHTML = `<h2>⚙ CÀI ĐẶT</h2><p class="sub3 center">Lưu riêng trên máy này.</p>
     <label for="volMusic">🎵 Nhạc nền <span id="vmV"></span></label><input type="range" id="volMusic" min="0" max="100" value="${Math.round(settings.music * 100)}">
     <label for="volSfx">🔔 Hiệu ứng âm thanh <span id="vsV"></span></label><input type="range" id="volSfx" min="0" max="100" value="${Math.round(settings.sfx * 100)}">
-    <label class="chk"><input type="checkbox" id="camFollow" ${settings.follow ? 'checked' : ''}> 🎥 Góc nhìn theo nhân vật <small>(máy quay ở sau lưng, tự xoay theo hướng đi)</small></label>
+    <label class="chk"><input type="checkbox" id="camFollow" ${settings.follow ? 'checked' : ''}> 🎥 Góc nhìn theo nhân vật <small>(máy quay ở sau lưng, chỉ xoay nhẹ khi đi chéo; tắt là đứng yên hẳn)</small></label>
     <label class="chk"><input type="checkbox" id="lowFx" ${settings.low ? 'checked' : ''}> 🐢 Chế độ máy yếu <small>(tắt bóng đổ, hoa rơi và đèn ban đêm cho mượt hơn)</small></label>
     <details class="pwbox"><summary>🔑 Đổi mật khẩu</summary><form id="pwForm"><input type="text" autocomplete="username" value="${esc(user ? user.username : '')}" hidden>
       <label for="pwOld">Mật khẩu hiện tại</label><input id="pwOld" type="password" maxlength="100" autocomplete="current-password">

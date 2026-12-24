@@ -16,6 +16,8 @@ const TG = require('./lib/telegram');
 const { MongoStore } = require('./lib/store');
 const { S, players, now, clamp, isNum, cleanText, fmt, short, online, send, toast, toastAll, netWorth, wearing, zoneOf, near } = core;
 
+const chatLog = []; // các câu chat gần nhất, chỉ giữ trong bộ nhớ: server khởi động lại là trống
+
 const baucua = require('./games/baucua');
 const race = require('./games/race');
 const cards = require('./games/cards');
@@ -305,10 +307,12 @@ const CORE_HANDLERS = {
     if (['up', 'down', 'left', 'right'].includes(m.dir)) p.dir = m.dir;
     p.moving = !!m.moving;
   },
-  chat(p, m) {
+  chat(p, m) { // vừa hiện bong bóng trên đầu, vừa vào khung chat chung của cả chợ
     const s = cleanText(m.text, 80); if (!s || now() - (p.lastChat || 0) < 700) return;
     p.lastChat = now();
-    p.chat = s; p.chatUntil = now() + 5000;
+    p.chat = s; p.chatUntil = now() + 8000;
+    const line = { i: p.id, n: p.name, s, at: now() }; chatLog.push(line); if (chatLog.length > S.CHAT_KEEP) chatLog.shift();
+    for (const q of online()) send(q, { t: 'chat', c: line });
     if (now() - p.lastChatQ > 4000) { p.lastChatQ = now(); P.track(p, 'chat'); } // nhiệm vụ chúc Tết: tính tối đa 1 câu mỗi 4 giây
   },
   emote(p, m) { const k = m.k | 0; if (k < 0 || k >= S.EMOTES.length || now() - p.emoteUntil < -2000) return; p.emote = k; p.emoteUntil = now() + 3000; },
@@ -349,7 +353,7 @@ wss.on('connection', (ws) => {
         const nm = cleanText(m.name, 16); if (nm) me.name = nm;
         if (m.look) me.look = cleanLook(m.look);
         P.ensureDay(me);
-        send(me, { t: 'welcome', id: me.id, username: me.username, x: me.x, y: me.y, tutorial: !me.tutorial });
+        send(me, { t: 'welcome', id: me.id, username: me.username, x: me.x, y: me.y, tutorial: !me.tutorial, chats: chatLog });
         toastAll(`👋 ${me.name} đã tới chợ Tết`);
         if (!me.daily.claimed) toast(me, '🧧 Hôm nay bạn chưa điểm danh nhận lì xì! Bấm nút 📜 để nhận.', 'secret');
         village.welcome(me);
@@ -497,7 +501,7 @@ module.exports = {
   ...pick(race, ['raceNew', 'raceBet', 'raceItem', 'raceTick', 'racePayout']),
   ...pick(cards, ['tables', 'KINDS', 'xdTotal', 'xdEval', 'xdCompare', 'caoEval', 'caoCompare', 'tblNew', 'cdBet', 'cdUndo', 'cdDeal', 'cdHit', 'cdStand', 'cdShowdown', 'cdTick']),
   buy: shop.buy, sell: shop.sell, equip: shop.equip, beg: shop.beg, shop, thaydo, daga, loto, boc: bocGame, banca, rps, events, noel, village, changePassword,
-  openMarket, pendingFor, topList, short, fmt, feedback, HANDLERS, broadcast, gameTick,
+  openMarket, pendingFor, topList, short, fmt, feedback, HANDLERS, chatLog, broadcast, gameTick,
   useStore, signup, login, logout, userFromSession, playerFromDoc, snapshot, syncDirty, flushWrites, verifyPassword, server, startLoops, stopLoops, clientConfig,
   get phase() { return core.state.phase; }, set phase(v) { core.state.phase = v; },
   get bc() { return baucua.bc; }, get race() { return race.race; },

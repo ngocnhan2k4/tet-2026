@@ -1,8 +1,8 @@
 # Chợ Tết — Game Bible
 
-Cập nhật: 23/12/2026 (v6.2) · Bản online: https://claude.ai/artifact/7sFAidZjCFcNacoDkQmyPL
+Cập nhật: 23/12/2026 (v6.3) · Bản online: https://claude.ai/artifact/7sFAidZjCFcNacoDkQmyPL
 
-> File này và doc online phải có cùng nội dung. Mỗi lần thêm tính năng: chạy `node test.js`, rồi cập nhật cả hai. Từ v5.0 tới v6.2 mới chỉ cập nhật ở file này, doc online vẫn là v4.0.
+> File này và doc online phải có cùng nội dung. Mỗi lần thêm tính năng: chạy `node test.js`, rồi cập nhật cả hai. Từ v5.0 tới v6.3 mới chỉ cập nhật ở file này, doc online vẫn là v4.0.
 
 ## Hướng đi
 
@@ -201,9 +201,13 @@ Nhà sàn trên ao sen (khu `banca`), 6 ghế bắn chung một bể. Số liệ
 - **Trả lại đạn** chưa trúng khi rời bàn, rớt mạng, quá 8 giây, hoặc cá vừa bị người khác hạ.
 - Lãi lỗ tính vào BXH tuần. Có nhiệm vụ ngày (hạ 10 con, 70k) và thành tựu “Sát thủ ao làng” (200 con).
 
+### Khung chat chung
+
+Góc trái dưới, hai tab: **Chat** (mọi người trong chợ nói) và **Tin chợ** (thông báo đã trôi qua). Kéo lên đọc tin cũ thì không bị giật xuống, có nút “Có tin mới”. Thu gọn được, có số tin chưa đọc. Điện thoại mở bằng nút 💬. Server giữ 60 câu gần nhất trong bộ nhớ, người mới vào thấy ngay; server khởi động lại thì trống.
+
 ### Góc nhìn theo nhân vật
 
-Máy quay ở sau lưng và tự xoay theo hướng đi, tắt được trong Cài đặt. Vật chắn giữa máy quay và nhân vật tự khoét thưa ra (`cutter` trong world3d.js).
+Máy quay ở sau lưng. Chỉ khi đi chéo tới trước mới tự xoay nhẹ (tối đa khoảng 26 độ/giây); đi ngang (A/D) hay lùi thì đứng yên. Tắt hẳn được trong Cài đặt. Vật chắn giữa máy quay và nhân vật tự khoét thưa ra (`cutter` trong world3d.js).
 
 ### Noel ghé chợ (23–25/12/2026)
 
@@ -380,6 +384,7 @@ Quy tắc: thêm hoặc sửa luật thì phải thêm hoặc sửa ca tương �
 |  | V7–V9 | Vào nhà, xông đất, bày đồ; câu cá; làm nghề |
 |  | V10–V13 | Sạp có sàn và trần giá, thuê vườn, bán nhà, tặng quà |
 |  | V14–V17 | Lưu và nạp lại, dữ liệu hỏng, mọi nơi trong làng đi tới được, không tính BXH tuần, bấm loạn 4000 lệnh |
+| Z. Chat | Z1 | Ai cũng nhận, chặn câu trống và gửi dồn, giữ 60 câu |
 | Y. Bắn cá | Y1–Y5 | Trừ và trả tiền đạn, chặn lệnh sai, 6 ghế, hoàn vốn 94%, nhiệm vụ, đường tới sạp |
 | X. Noel | X1–X5 | Tự mở và tự tắt theo ngày, quà mỗi ngày 1 hộp, ông già Noel rơi quà, đại chiến ném tuyết, giờ hẹn tối 24 |
 
@@ -462,6 +467,7 @@ Muốn biết tiền ai tăng hay giảm, đọc `games/` (từng khu) và `lib/
 | Client → server | `buy`, `sell`, `equip`, `beg` | Shop, Ông Địa, mua chữ (`buy` ở Thầy đồ) |
 | Client → server | `dg_bet`, `dg_undo` | Đá gà, kèm `side`: 0 Đỏ, 1 Xanh |
 | Client → server | `que`, `lixi`, `title`, `feedback` | Xin quẻ, điểm danh, chọn danh hiệu, gửi góp ý `{kind, text}` |
+| Server → client | `chat` | Một câu chat mới (`c`: `i` mã người, `n` tên, `s` câu, `at` giờ); `welcome` kèm `chats` là các câu gần nhất |
 | Client → server | `bn_sit`, `bn_leave`, `bn_shot`, `bn_hit` | Bắn cá: ngồi, rời, bắn (`b` mã đạn, `a` góc, `bet`), báo trúng (`b`, `f` mã cá) |
 | Server → client | `bn` | Bắn cá: ghế, cá mới, phát bắn của người khác, cá bị hạ |
 | Client → server | `lt_buy`, `lt_undo`, `boc` | Lô tô; bốc bao thứ `i` (0–8) |
@@ -513,12 +519,13 @@ Dữ liệu nằm ở MongoDB nên đông người không còn vấn đề ghi f
 
 ## Nhật ký, backlog và phản hồi
 
-Bản mới nhất là v6.2 (23/12/2026): thêm sạp bắn cá ông Cường, góc nhìn theo nhân vật, giao diện mới. Bản v6.1 (23/12/2026): thêm sự kiện Noel. Bản v5.0 (22/12/2026): chợ chuyển sang 3D, bỏ hết trò bịp, cân bằng lại mọi trò cược, thêm lô tô, cây lì xì, oẳn tù tì, 4 sự kiện cả chợ. Độ mượt trên máy và điện thoại thật chưa đo; chưa có buổi chơi thật nào với bản này.
+Bản mới nhất là v6.3 (24/12/2026): khung chat chung, máy quay hết xoay vòng. Bản v6.2 (23/12/2026): thêm sạp bắn cá ông Cường, góc nhìn theo nhân vật, giao diện mới. Bản v6.1 (23/12/2026): thêm sự kiện Noel. Bản v5.0 (22/12/2026): chợ chuyển sang 3D, bỏ hết trò bịp, cân bằng lại mọi trò cược, thêm lô tô, cây lì xì, oẳn tù tì, 4 sự kiện cả chợ. Độ mượt trên máy và điện thoại thật chưa đo; chưa có buổi chơi thật nào với bản này.
 
 ### Nhật ký phiên bản
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 24/12/2026 | v6.3 | **Khung chat chung** có lịch sử, tab Tin chợ, số tin chưa đọc; bong bóng chat hiện 8 giây. Giữ A/D không còn làm máy quay xoay vòng. Thêm ca test Z1 |
 | 23/12/2026 | v6.2 | **Sạp bắn cá ông Cường** (`games/banca.js`, `public/banca.js`), góc nhìn theo nhân vật, vật che nhân vật tự khoét thưa, làm lại giao diện sơn mài đỏ vàng, sáu hình bầu cua vẽ lại như bàn giấy (`public/baucua-art.js`). Thêm 5 ca test nhóm Y |
 | 23/12/2026 | v6.1 | **Noel ghé chợ** (23–25/12): cảnh tuyết, cây thông mở quà mỗi ngày, 4 món đồ Noel, ông già Noel rải quà, ném tuyết, đại hội tối 24. File mới `games/noel.js`. Thêm 5 ca test nhóm X |
 | 22/12/2026 | v6.0 | **Làng quanh chợ:** bản đồ rộng gấp 3,5 lần, 30 lô đất, nhà 3 cấp vào được bên trong, vườn, gà, câu cá, rừng tre, xưởng nghề, chợ quê, đấu giá, thuê vườn, xông đất, tặng quà. Thêm 3 nhiệm vụ, 8 thành tựu, bản đồ đi nhanh và túi đồ |
