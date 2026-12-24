@@ -1,6 +1,6 @@
 # Chợ Tết — Game Bible
 
-Cập nhật: 24/12/2026 (v6.7) · Bản online: https://claude.ai/artifact/7sFAidZjCFcNacoDkQmyPL
+Cập nhật: 24/12/2026 (v6.7.1) · Bản online: https://claude.ai/artifact/7sFAidZjCFcNacoDkQmyPL
 
 > File này và doc online phải có cùng nội dung. Mỗi lần thêm tính năng: chạy `node test.js`, rồi cập nhật cả hai. Từ v5.0 tới v6.3 mới chỉ cập nhật ở file này, doc online vẫn là v4.0.
 
@@ -397,7 +397,7 @@ Quy tắc: thêm hoặc sửa luật thì phải thêm hoặc sửa ca tương �
 |  | V10–V13 | Sạp có sàn và trần giá, thuê vườn, bán nhà, tặng quà |
 |  | V14–V17 | Lưu và nạp lại, dữ liệu hỏng, mọi nơi trong làng đi tới được, không tính BXH tuần, bấm loạn 4000 lệnh |
 | An toàn | AN1–AN3 | Mã món lạ không mua được, tiền không thành NaN; đường dẫn lạ, gói quá lớn, lệnh lỗi, spam không sập server; một mạng tạo tối đa 20 tài khoản mỗi giờ |
-| Quản lý, tỉ lệ | QL1–QL5 | Lệnh quản lý, chống giả danh, đuổi khỏi chợ; bảng tỉ lệ cộng đúng; chat và bảng lưu lại được; heo đất ngủ khi treo máy; deploy không làm mất phần chơi ở server cũ |
+| Quản lý, tỉ lệ | QL1–QL6 | Lệnh quản lý, chống giả danh, đuổi khỏi chợ; bảng tỉ lệ cộng đúng; chat và bảng lưu lại được; heo đất ngủ khi treo máy; deploy không làm mất phần chơi ở server cũ |
 | Góp ý người chơi | GY1–GY2 | Lối ra mọi cổng thông suốt; ném pháo không được thì luôn báo lý do và không mất tiền |
 | Cô Năm hàng xén | CN1–CN2 | Trừ đúng tiền, hàng hời mỗi ngày một cái và lưu lại được; không có vòng mua đi bán lại ăn lời |
 | Kiểu nhà, nhảy | NH1–NH2 | Chỉ chủ đất đổi được, trừ đúng tiền, lưu lại được; nhảy không dịch chuyển, bấm liên tục tính một cú |
@@ -467,7 +467,7 @@ Muốn biết tiền ai tăng hay giảm, đọc `games/` (từng khu) và `lib/
 | `public/vendor/three.min.js` | Thư viện three.js đã cắt gọn (548 KB, gửi đi khoảng 140 KB sau nén). Tạo lại bằng `npm run build:three` từ `tools/three-entry.js` |
 | `public/game.js` | Màn đăng nhập/đăng ký, mạng, di chuyển (WASD theo hướng máy quay, hoặc joystick), lớp chữ 2D phủ lên trên (tên, chat, bảng hiệu), HUD, các bảng chơi, hướng dẫn |
 | `public/index.html`, `style.css` | Khung trang và giao diện. Phần cho điện thoại nằm dưới các quy tắc `body.mobile` |
-| `test.js` | 144 ca kiểm tra, xem mục Checklist logic |
+| `test.js` | 145 ca kiểm tra, xem mục Checklist logic |
 | `start.bat`, `chay-test.bat` | Chạy server (kiểm tra `.env`, tự `npm ci` lần đầu), chạy test trên Windows |
 | `render.yaml`, `.gitattributes` | Deploy lên Render; cố định kiểu xuống dòng (code LF, `.bat` CRLF) |
 
@@ -537,7 +537,7 @@ Dữ liệu nằm ở MongoDB nên đông người không còn vấn đề ghi f
 
 ## Nhật ký, backlog và phản hồi
 
-Bản mới nhất là v6.7 (24/12/2026): tiến lên miền Nam. Bản v6.6 (24/12/2026): kiểu nhà và nút nhảy. Bản v6.5 (24/12/2026): cô Năm hàng xén ở chợ quê. Bản v6.4.1 (24/12/2026): sửa hai lỗi người chơi góp ý. Bản v6.4 (24/12/2026): công cụ quản lý, bảng tỉ lệ, lưu chat, heo đất ngủ khi treo máy. Bản v6.3.2 (24/12/2026): bắn cá chạm là bắn ngay. Bản v6.3.1 (24/12/2026): vá an toàn. Bản v6.3 (24/12/2026): khung chat chung, máy quay hết xoay vòng. Bản v6.2 (23/12/2026): thêm sạp bắn cá ông Cường, góc nhìn theo nhân vật, giao diện mới. Bản v6.1 (23/12/2026): thêm sự kiện Noel. Bản v5.0 (22/12/2026): chợ chuyển sang 3D, bỏ hết trò bịp, cân bằng lại mọi trò cược, thêm lô tô, cây lì xì, oẳn tù tì, 4 sự kiện cả chợ. Độ mượt trên máy và điện thoại thật chưa đo; chưa có buổi chơi thật nào với bản này.
+Bản mới nhất là v6.7.1 (24/12/2026): bảng tỉ lệ không mất lượt khi deploy. Bản v6.7 (24/12/2026): tiến lên miền Nam. Bản v6.6 (24/12/2026): kiểu nhà và nút nhảy. Bản v6.5 (24/12/2026): cô Năm hàng xén ở chợ quê. Bản v6.4.1 (24/12/2026): sửa hai lỗi người chơi góp ý. Bản v6.4 (24/12/2026): công cụ quản lý, bảng tỉ lệ, lưu chat, heo đất ngủ khi treo máy. Bản v6.3.2 (24/12/2026): bắn cá chạm là bắn ngay. Bản v6.3.1 (24/12/2026): vá an toàn. Bản v6.3 (24/12/2026): khung chat chung, máy quay hết xoay vòng. Bản v6.2 (23/12/2026): thêm sạp bắn cá ông Cường, góc nhìn theo nhân vật, giao diện mới. Bản v6.1 (23/12/2026): thêm sự kiện Noel. Bản v5.0 (22/12/2026): chợ chuyển sang 3D, bỏ hết trò bịp, cân bằng lại mọi trò cược, thêm lô tô, cây lì xì, oẳn tù tì, 4 sự kiện cả chợ. Độ mượt trên máy và điện thoại thật chưa đo; chưa có buổi chơi thật nào với bản này.
 
 ### Nhật ký phiên bản
 
@@ -551,6 +551,7 @@ Bản mới nhất là v6.7 (24/12/2026): tiến lên miền Nam. Bản v6.6 (24
 | 24/12/2026 | v6.5 | **Cô Năm hàng xén** ở chợ quê, theo góp ý của ntpt_: bán nguyên liệu, quà biếu và một món bày nhà giá hời đổi mỗi ngày. Thêm ca test CN1–CN2 |
 | 24/12/2026 | v6.6 | Theo góp ý của quocbao: **kiểu nhà** (màu tường, cổng, hàng rào) và **nút nhảy** 🦘. Thêm ca test NH1–NH2 |
 | 24/12/2026 | v6.7 | Theo góp ý của ntpt_: **tiến lên miền Nam** ở ba chiếu trước sân khấu, thiếu người thì NPC đánh cùng (`games/tienlen.js`, `public/tienlen.js`, `public/tienlen-ui.js`). Thêm ca test TL1–TL6 |
+| 24/12/2026 | v6.7.1 | Bảng Tỉ lệ: lúc deploy, server mới cộng dồn phần server cũ vừa ghi thay vì đè lên (`board.rebase`). Thêm ca test QL6 |
 | 23/12/2026 | v6.2 | **Sạp bắn cá ông Cường** (`games/banca.js`, `public/banca.js`), góc nhìn theo nhân vật, vật che nhân vật tự khoét thưa, làm lại giao diện sơn mài đỏ vàng, sáu hình bầu cua vẽ lại như bàn giấy (`public/baucua-art.js`). Thêm 5 ca test nhóm Y |
 | 23/12/2026 | v6.1 | **Noel ghé chợ** (23–25/12): cảnh tuyết, cây thông mở quà mỗi ngày, 4 món đồ Noel, ông già Noel rải quà, ném tuyết, đại hội tối 24. File mới `games/noel.js`. Thêm 5 ca test nhóm X |
 | 22/12/2026 | v6.0 | **Làng quanh chợ:** bản đồ rộng gấp 3,5 lần, 30 lô đất, nhà 3 cấp vào được bên trong, vườn, gà, câu cá, rừng tre, xưởng nghề, chợ quê, đấu giá, thuê vườn, xông đất, tặng quà. Thêm 3 nhiệm vụ, 8 thành tựu, bản đồ đi nhanh và túi đồ |

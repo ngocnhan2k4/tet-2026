@@ -824,6 +824,10 @@ test('QL3', 'Bảng tỉ lệ cộng đúng tiền cược và tiền trả; lư
   G.chatLog.length = 0; G.HANDLERS.chat(p, { text: 'còn nhớ không' }); ok(await G.flushWrites()); G.chatLog.length = 0; await G.loadChat(); await G.loadChat(); eq(G.chatLog.length, 1); eq(G.chatLog[0].s, 'còn nhớ không');
   const n = g.boc.ret; G.board.load(await mem.getMeta('board')); eq(G.board.data.g.boc.ret, n); for (const bad of [null, 5, {}, { g: { bc: 7 } }, { g: { bc: { n: 'x', h: 3 } } }]) G.board.load(bad); eq(G.board.data.g.bc.n, 0);
 });
+test('QL6', 'Bảng tỉ lệ: server cũ ghi thêm lúc deploy thì server mới cộng dồn, không mất lượt nào', () => {
+  const b = G.board, old = { since: 5, g: { bc: { n: 10, bet: 1000, ret: 900, h: ['cũ'] } } }; b.load(old); b.add('bc', 100, 0); b.add('race', 50, 75); b.rebase({ since: 5, g: { bc: { n: 13, bet: 1600, ret: 1300, h: ['cũ hơn'] } } });
+  const g = b.data.g; eq(g.bc.n, 14); eq(g.bc.bet, 1700); eq(g.bc.ret, 1300); eq(g.race.n, 1); eq(b.data.since, 5); eq(old.g.bc.n, 10); b.load(null); b.add('bc', 10, 5); b.rebase(null); eq(b.data.g.bc.n, 1); ok(b.data.since > 0); ok(b.dirty); b.load(null);
+});
 test('QL4', 'Heo đất chỉ ra tiền khi đang chơi; đứng yên quá 5 phút thì ngủ, nhắc một lần, đi lại là dậy', async () => {
   const p = await acc('heo_1', 'shop'); p.owned = ['heo_dat']; p.equip.acc = 'heo_dat'; G.openMarket(); let t = Date.now() + 20000; p.lastAct = t; const m0 = p.money; G.gameTick(t, 0); eq(p.money - m0, S.PIG_INCOME);
   t += S.PIG_IDLE + 10000; const m1 = p.money; G.gameTick(t, 0); G.gameTick(t += 10000, 0); eq(p.money, m1, 'treo máy'); eq(p.msgs.filter((m) => m.t === 'toast' && /Heo đất ngủ/.test(m.text)).length, 1);

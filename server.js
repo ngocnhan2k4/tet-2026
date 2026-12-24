@@ -235,6 +235,10 @@ const misc = { chat: false, chatAt: 0, boardAt: 0, jobs: 0 };
 function saveMisc(t, all) {
   const put = (id, doc, undo) => { misc.jobs++; store.setMeta(id, doc).catch((e) => { undo(); console.error('[!] Lỗi lưu ' + id + ':', e.message); }).finally(() => { misc.jobs--; }); };
   if (misc.chat && (all || t - misc.chatAt > 5000)) { misc.chat = false; misc.chatAt = t; put('chat', { list: chatLog.slice() }, () => { misc.chat = true; }); }
+  if (!misc.based && !all) { // lần ghi bảng đầu tiên: chờ server cũ tắt hẳn rồi cộng dồn, không đè lên phần nó vừa ghi
+    if (t - bootAt < 90000) return; misc.based = true; misc.boardAt = t; misc.jobs++;
+    store.getMeta('board').then((d) => board.rebase(d)).catch(() => { misc.based = false; }).finally(() => { misc.jobs--; }); return;
+  }
   if (board.dirty && (all || t - misc.boardAt > 60000)) { board.dirty = false; misc.boardAt = t; put('board', JSON.parse(JSON.stringify(board.data)), () => { board.dirty = true; }); }
 }
 async function loadChat() {
