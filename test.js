@@ -860,6 +860,19 @@ test('CN2', 'Không có vòng lời: mua của cô Năm rồi bán lại, nấu 
   const seen = new Set(); for (let i = 0; i < Object.keys(V.FURN).length; i++) seen.add(V.hxDeal(Date.UTC(2026, 11, 24 + i, 5))); eq(seen.size, Object.keys(V.FURN).length, 'lần lượt đủ mọi món'); eq(V.hxDeal(Date.UTC(2026, 11, 24, 16, 59)), V.hxDeal(Date.UTC(2026, 11, 24, 1))); ok(V.hxDeal(Date.UTC(2026, 11, 24, 17)) !== V.hxDeal(Date.UTC(2026, 11, 24, 16)), 'đổi lúc 0h giờ VN');
 });
 
+test('NH1', 'Kiểu nhà: chủ đất đổi được tường, cổng, rào; trừ đúng tiền, lưu lại được, còn nguyên khi nâng cấp nhà', async () => {
+  const a = await acc('kieu_a'), b = await acc('kieu_b'); landlord(a, LO, 0); a.money = 50000 * K; const l = () => VL.lots[LO], go = (p, k, v) => vh.v_style(p, { lot: LO, k, v });
+  go(a, 'wall', 1); eq(l().wall, 0, 'chưa có nhà'); go(a, 'fence', 2); go(a, 'gate', 3); eq(l().fence, 2); eq(l().gate, 3); eq(a.money, 50000 * K - V.STYLE.fence[2].p - V.STYLE.gate[3].p);
+  vh.v_build(a, { lot: LO }); go(a, 'wall', 4); vh.v_build(a, { lot: LO }); eq(l().lv, 2); eq(l().wall, 4); eq(l().gate, 3); const m0 = a.money;
+  go(a, 'wall', 4); for (const [k, v] of [['wall', 99], ['wall', -1], ['wall', 1.5], ['wall', '1'], ['owner', 1], ['__proto__', 0], ['constructor', 0], [null, 1]]) go(a, k, v); vh.v_style(a, { lot: 999, k: 'wall', v: 1 }); vh.v_style(a, {}); eq(a.money, m0); eq(l().owner, a.token);
+  go(b, 'wall', 2); eq(l().wall, 4, 'người khác không sơn được'); a.money = 1000; go(a, 'wall', 2); eq(l().wall, 4, 'thiếu tiền'); go(a, 'wall', 0); eq(l().wall, 0, 'về màu gốc miễn phí'); eq(a.money, 1000); go(a, 'gate', 0); go(a, 'gate', 1); eq(l().gate, 0);
+  const pub = VL.lotPub(LO); eq(pub.fn, 2); eq(pub.wl, 0); G.syncDirty(); await G.flushWrites(); VL.reset(); await VL.load(mem); eq(VL.lots[LO].fence, 2); const bad = VL.cleanLot(LO, { owner: a.token, lv: 1, wall: 99, gate: 'x', fence: -1 }); eq(bad.wall + bad.gate + bad.fence, 0);
+});
+test('NH2', 'Nhảy: người đứng gần thấy, người ở xa không nhận, bấm liên tục cũng chỉ tính một cú, không dịch chuyển', async () => {
+  const a = await acc('nhay_a', 'shop'), b = await acc('nhay_b', 'shop'), c = await acc('nhay_c', 'ben'); const n = (p) => p.msgs.filter((m) => m.t === 'fx' && m.k === 'jump' && m.from === a.id).length, x = a.x;
+  for (let i = 0; i < 5; i++) G.HANDLERS.jump(a, {}); eq(n(b), 1); eq(n(c), 0); eq(n(a), 0); eq(a.x, x);
+});
+
 // ---------- chạy & kết quả ----------
 (async () => {
   for (const t of queue) {

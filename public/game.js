@@ -858,8 +858,14 @@ function renderSocial() {
 }
 let rpsPh = '', evKind = null, splash = null;
 const throwAtNien = () => sendMsg({ t: 'ev_hit' });
+let jumpAt = 0;
+function jump() { // nhảy tại chỗ hoặc khi đang chạy: chỉ là hình ảnh, tường rào vẫn chắn
+  const t = performance.now(); if (!joined || !W3 || t - jumpAt < 650) return; jumpAt = t; W3.jump('me'); sendMsg({ t: 'jump' }); Sound.play('pop', 90);
+}
+$('#jumpBtn').addEventListener('click', (e) => { jump(); e.currentTarget.blur(); });
 function onFx(m) { // pháo ném trêu người, pháo ném Niên thú
   const id = (v) => (v === myId ? 'me' : v); if (!W3) return;
+  if (m.k === 'jump') return W3.jump(id(m.from));
   if (m.k === 'phao') W3.cracker(id(m.from), id(m.to), () => { stuns[m.to] = performance.now() + 700; const o = m.to === myId ? me : W3.posOf(m.to); if (o && Math.hypot(o.x - me.x, o.y - me.y) < 260) Sound.play('phao', 300); });
   else if (m.k === 'tuyet') W3.cracker(id(m.from), id(m.to), () => { stuns[m.to] = performance.now() + 500; const o = m.to === myId ? me : W3.posOf(m.to); if (!o) return; if (m.from === myId) floatText(o.x, o.y, 1.9, 'TRÚNG!', '#dff1ff'); if (Math.hypot(o.x - me.x, o.y - me.y) < 260) Sound.play('snow', 120); }, true);
   else if (m.k === 'nien') W3.cracker(id(m.from), 'nien', () => { Sound.play('pop', 90); const e = st && st.ev; if (e && e.kind === 'nien') floatText(e.x + (Math.random() - .5) * 20, e.y, 3, (m.crit ? 'BÙM! ' : '') + '-' + m.dmg, m.crit ? '#ffd23f' : '#fff'); });

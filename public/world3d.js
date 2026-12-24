@@ -160,6 +160,7 @@ function acc(b, id) { // cầm ở tay phải, bàn tay ở (0.02, -0.31, 0)
 }
 const blobTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 4, 32, 32, 32); g.addColorStop(0, 'rgba(0,0,0,.5)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
 const BLOB_G = new THREE.PlaneGeometry(.85, .7), BLOB_M = new THREE.MeshBasicMaterial({ map: blobTex, transparent: true, depthWrite: false });
+function hop(ch, k) { const u = ch.userData; ch.position.y += Math.sin(k * Math.PI) * .75; u.legL.rotation.x = -.7; u.legR.rotation.x = .5; u.armL.rotation.z = -1.7; u.armR.rotation.z = 1.7; } // k: 0 → 1 là một cú nhảy
 function animChar(ch, dt, { moving = false, face = null, emote = -1, stun = false } = {}) {
   const u = ch.userData; u.t += dt * (moving ? 11 : 2.2);
   if (face !== null) { let d = face - u.ry; d = Math.atan2(Math.sin(d), Math.cos(d)); u.ry += d * Math.min(1, dt * 14); }
@@ -485,9 +486,9 @@ function frame(f) { // f: { time, dt, me, players, myId, st, sky:{dark,a,c}, cel
     if (p.id === f.myId) continue;
     const e = getChar(p.id, p.look, p.equip); if (e.x === null || Math.hypot(e.x - p.x / T, e.z - p.y / T) > 8) { e.x = p.x / T; e.z = p.y / T; }
     e.x += (p.x / T - e.x) * Math.min(1, dt * 12); e.z += (p.y / T - e.z) * Math.min(1, dt * 12); e.c.position.set(e.x, 0, e.z);
-    const dx = p.x / T - e.x, dz = p.y / T - e.z; animChar(e.c, dt, { moving: p.moving, face: p.moving && Math.hypot(dx, dz) > .06 ? Math.atan2(dx, dz) : DIR[p.dir], emote: p.emote, stun: f.stunned(p.id) }); work(e.c, p.act, time);
+    const dx = p.x / T - e.x, dz = p.y / T - e.z; animChar(e.c, dt, { moving: p.moving, face: p.moving && Math.hypot(dx, dz) > .06 ? Math.atan2(dx, dz) : DIR[p.dir], emote: p.emote, stun: f.stunned(p.id) }); if (e.jump) { const k = (performance.now() - e.jump) / 550; if (k < 1) hop(e.c, k); else e.jump = 0; } work(e.c, p.act, time);
   }
-  if (f.joined) { const e = getChar('me', f.me.look, f.me.equip); e.c.position.set(mx, 0, mz); animChar(e.c, dt, { moving: f.me.moving, face: f.me.face, emote: f.me.emote, stun: f.stunned(f.myId) }); work(e.c, f.me.act, time, f.me.bite); }
+  if (f.joined) { const e = getChar('me', f.me.look, f.me.equip); e.c.position.set(mx, 0, mz); animChar(e.c, dt, { moving: f.me.moving, face: f.me.face, emote: f.me.emote, stun: f.stunned(f.myId) }); if (e.jump) { const k = (performance.now() - e.jump) / 550; if (k < 1) hop(e.c, k); else e.jump = 0; } work(e.c, f.me.act, time, f.me.bite); }
   for (const [id, e] of charCache) if (!e.seen) { drop(e.c); charCache.delete(id); }
   // ---- khách chợ ----
   for (const w of WALKERS) { const [a, b] = w.p, l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (w.wait > 0) w.wait -= dt; else { w.u += w.to * w.v * dt / l; if (w.u > 1 || w.u < 0) { w.u = clamp(w.u, 0, 1); w.to *= -1; w.wait = 2; } } w.c.position.set(lerp(a[0], b[0], w.u), 0, lerp(a[1], b[1], w.u)); animChar(w.c, dt, { moving: w.wait <= 0, face: Math.atan2((b[0] - a[0]) * w.to, (b[1] - a[1]) * w.to), emote: w.wait > 0 ? 0 : -1 }); w.next -= dt; w.sayT -= dt; if (w.next < 0) { w.next = 14 + R() * 20; w.say = LINES[Math.floor(R() * LINES.length)]; w.sayT = 4; w.wait = 2.4; } }
@@ -558,6 +559,7 @@ function games(f) {
 function charPos(id, h = .9) { const e = charCache.get(id); if (!e) return null; return new THREE.Vector3(e.c.position.x, h, e.c.position.z); }
 
 const World3D = window.World3D = {
+  jump(id) { const e = charCache.get(id); if (e) e.jump = performance.now(); },
   init(canvas, opt = {}) {
     mobile = !!opt.mobile;
     renderer = new THREE.WebGLRenderer({ canvas, antialias: !mobile, powerPreference: 'high-performance' }); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12; renderer.shadowMap.type = THREE.PCFShadowMap;

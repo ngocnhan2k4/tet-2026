@@ -41,35 +41,54 @@ function crop(g, c, x, z, st) {
 const stageOf = (pl) => { const f = (vilNow() - pl.at) / (V.readyAt(pl) - pl.at); return f >= 1 ? 3 : f > .66 ? 2 : f > .33 ? 1 : 0; };
 
 /* ---- nhà ngoài trời ---- */
-function house(g, gl, x, z, lv, roof) { // tâm thân nhà (x, z), bề ngang 5, sâu 3
+function house(g, gl, x, z, lv, roof, wall) { // tâm thân nhà (x, z), bề ngang 5, sâu 3
   const door = (w, h, c1, c2) => { g.box(x, 0, z + 1.5, w + .2, h + .12, .06, c1); g.box(x - w / 4, .04, z + 1.54, w / 2 - .03, h, .05, c2); g.box(x + w / 4, .04, z + 1.54, w / 2 - .03, h, .05, c2); for (const s of [-1, 1]) g.sph(x + s * .08, h * .5, z + 1.59, .035, '#ffd23f', { seg: 6 }); };
   const win = (dx, w = .7) => { g.box(x + dx, .6, z + 1.51, w + .14, .74, .05, '#5a2f17'); g.box(x + dx, .67, z + 1.53, w, .6, .05, '#ffe7a8'); for (let i = -1; i < 2; i++) g.box(x + dx + i * w * .28, .67, z + 1.56, .03, .6, .03, '#5a2f17'); };
   if (lv === 1) {
-    g.box(x, 0, z, 4.6, 1.5, 2.9, '#d9b676'); for (let i = 0; i < 9; i++) g.box(x - 2.2 + i * .55, 0, z + 1.46, .06, 1.5, .04, '#a8803f'); door(.9, 1.2, '#7a4a24', '#a8743a'); win(-1.45); win(1.45);
+    g.box(x, 0, z, 4.6, 1.5, 2.9, wall || '#d9b676'); for (let i = 0; i < 9; i++) g.box(x - 2.2 + i * .55, 0, z + 1.46, .06, 1.5, .04, '#a8803f'); door(.9, 1.2, '#7a4a24', '#a8743a'); win(-1.45); win(1.45);
     for (let k = 0; k < 6; k++) { const w = 1 - k * .17; g.box(x, 1.42 + k * .22, z, 5.5 - k * .32, .24, 4 * w, k % 2 ? '#c9a255' : '#b89045', { jit: .02 }); } g.bar(x - 2.05, 2.76, z, x + 2.05, 2.76, z, .1, '#9a7434'); return;
   }
   const c = V.ROOFS[roof] || V.ROOFS[0];
   if (lv === 2) {
-    g.box(x, 0, z, 5, .16, 3.1, '#b0a898'); g.box(x, .1, z, 4.8, 1.8, 2.9, '#fbe8c0'); g.box(x, .1, z + 1.46, 4.8, .3, .04, '#c98a50'); door(1, 1.35, '#6a2f17', '#a5432a'); win(-1.5); win(1.5);
+    g.box(x, 0, z, 5, .16, 3.1, '#b0a898'); g.box(x, .1, z, 4.8, 1.8, 2.9, wall || '#fbe8c0'); g.box(x, .1, z + 1.46, 4.8, .3, .04, '#c98a50'); door(1, 1.35, '#6a2f17', '#a5432a'); win(-1.5); win(1.5);
     for (const s of [-2.3, -.8, .8, 2.3]) g.cyl(x + s, .1, z + 1.75, .08, .1, 1.8, '#8a3a20', { seg: 8 }); g.roof(x, 1.95, z + .1, 5.9, 4.1, 1.5, c); return;
   }
-  g.box(x, 0, z, 5.2, .28, 3.3, '#cfc8ba'); for (const k of [0, 1]) g.box(x, 0, z + 1.75 + k * .2, 1.8, .2 - k * .1, .2, '#cfc8ba'); g.box(x, .28, z, 4.9, 1.7, 2.9, '#fff3d6'); door(1.2, 1.6, '#7a0f14', '#c1272d'); win(-1.6, .9); win(1.6, .9);
-  for (const s of [-2.4, -1, 1, 2.4]) { g.cyl(x + s, .28, z + 1.72, .11, .13, 1.75, '#c1121f'); g.sph(x + s, .36, z + 1.72, .16, '#ffd23f', { sy: .5 }); } g.roof(x, 2, z + .1, 6.3, 4.4, 1.2, c); g.box(x, 2.7, z, 3, 1, 1.7, '#fff3d6'); g.box(x, 2.95, z + .87, 2.2, .4, .04, '#7a0f14'); g.roof(x, 3.65, z, 4, 2.7, 1.2, c);
+  g.box(x, 0, z, 5.2, .28, 3.3, '#cfc8ba'); for (const k of [0, 1]) g.box(x, 0, z + 1.75 + k * .2, 1.8, .2 - k * .1, .2, '#cfc8ba'); g.box(x, .28, z, 4.9, 1.7, 2.9, wall || '#fff3d6'); door(1.2, 1.6, '#7a0f14', '#c1272d'); win(-1.6, .9); win(1.6, .9);
+  for (const s of [-2.4, -1, 1, 2.4]) { g.cyl(x + s, .28, z + 1.72, .11, .13, 1.75, '#c1121f'); g.sph(x + s, .36, z + 1.72, .16, '#ffd23f', { sy: .5 }); } g.roof(x, 2, z + .1, 6.3, 4.4, 1.2, c); g.box(x, 2.7, z, 3, 1, 1.7, wall || '#fff3d6'); g.box(x, 2.95, z + .87, 2.2, .4, .04, '#7a0f14'); g.roof(x, 3.65, z, 4, 2.7, 1.2, c);
   for (const s of [-1.7, 1.7]) { gl.sph(x + s, 1.6, z + 1.95, .17, '#ff3b2a'); g.cyl(x + s, 1.76, z + 1.95, .08, .08, .05, '#ffd23f'); g.cone(x + s, 1.3, z + 1.95, .04, .16, '#ffd23f', { seg: 6 }); }
 }
 
 function dispose(o) { if (!o) return; scene.remove(o); if (o.material !== E.MAT && o.material !== E.GLOW) o.material.dispose(); o.geometry.dispose(); const k = E.faders.findIndex((f) => f.mesh === o); if (k >= 0) E.faders.splice(k, 1); }
 const put = (g, on, mat, shadow) => { if (!g.p.length) return null; const m = g.build(mat, shadow); m.visible = on; scene.add(m); return m; };
+// hàng rào quanh lô, chừa lối vào ở giữa mặt trước; chỉ để đẹp, không chắn đường
+function fence(g, x, z, kind) {
+  const part = (px, pz, side) => { // một đoạn dài 1 ô
+    const b = (a, y, w, h, d, c) => (side ? g.box(px, y, pz + a, d, h, w, c) : g.box(px + a, y, pz, w, h, d, c));
+    if (kind === 1) { for (const a of [-.35, 0, .35]) b(a, 0, .07, .62, .07, '#b9a14a'); for (const y of [.2, .46]) b(0, y, 1, .05, .09, '#9a8436'); }
+    else if (kind === 2) { for (const a of [-.375, -.125, .125, .375]) b(a, 0, .15, .55, .05, '#fdf8ee'); for (const y of [.14, .36]) b(0, y, 1, .06, .08, '#e6ddcb'); }
+    else if (kind === 3) { b(0, .05, 1, .32, .3, '#3f8a45'); for (let n = 0; n < 4; n++) { const a = -.38 + n * .25, o = n % 2 ? .1 : -.1; g.sph(side ? px + o : px + a, .4, side ? pz + a : pz + o, .085, ['#ff8fb1', '#ffd23f', '#fff', '#e63946'][(n + Math.round(px + pz)) & 3], { seg: 6 }); } }
+    else { b(0, 0, 1, .5, .17, '#b5563c'); b(0, .17, 1, .02, .18, '#d99a82'); b(0, .34, 1, .02, .18, '#d99a82'); b(0, .5, 1.02, .07, .26, '#8e3f2c'); }
+  };
+  for (let k = 0; k < 9; k++) { part(x + k + .5, z + .16, 0); part(x + .16, z + k + .5, 1); part(x + 8.84, z + k + .5, 1); if (k < 2 || k > 4) part(x + k + .5, z + 8.84, 0); }
+}
+function gateway(g, gl, x, z, kind) { // cổng nhà, lối đi rộng 3 ô ở giữa
+  const S2 = [-1.5, 1.5];
+  if (kind === 1) { for (const s of S2) for (const o of [-.08, .08]) g.cyl(x + s + o, 0, z, .06, .07, 2, '#b9a14a', { seg: 7 }); for (const y of [1.65, 1.9]) g.box(x, y, z, 3.7, .09, .1, '#9a8436'); for (let n = -3; n < 4; n++) g.box(x + n * .4, 1.7, z, .05, .24, .05, '#b9a14a'); }
+  else if (kind === 2) { for (const s of S2) { g.box(x + s, 0, z, .36, 1.9, .36, '#fbe8c0'); g.box(x + s, 0, z, .44, .25, .44, '#8a3a20'); } g.box(x, 1.75, z, 3.5, .2, .3, '#7a3f1e'); g.roof(x, 1.95, z, 4.2, 1.1, .55, '#b5452c'); }
+  else if (kind === 3) { for (const s of S2) g.box(x + s, 0, z, .16, 1.7, .16, '#fdf8ee'); for (let n = 0; n <= 14; n++) { const a = Math.PI * n / 14, px = x - Math.cos(a) * 1.55, py = 1.55 + Math.sin(a) * .6; g.sph(px, py, z, .19, n % 3 ? '#3f8a45' : '#4f9b4a', { seg: 7 }); g.sph(px, py + .06, z + .15, .1, n % 2 ? '#e0408a' : '#ff8fb1', { seg: 6 }); } for (const s of S2) for (let n = 0; n < 4; n++) g.sph(x + s, .35 + n * .35, z + .1, .12, n % 2 ? '#e0408a' : '#3f8a45', { seg: 6 }); }
+  else { for (const s of S2) { g.box(x + s, 0, z, .5, .3, .5, '#8f8a80'); g.box(x + s, .3, z, .38, 1.6, .38, '#b8b2a6'); g.box(x + s, 1.9, z, .56, .12, .56, '#8f8a80'); g.sph(x + s, 2.14, z, .17, '#ffd23f'); gl.sph(x + s, 1.35, z + .36, .15, '#ff3b2a'); g.box(x + s, 1.55, z + .27, .05, .05, .24, '#5a3420'); } }
+}
 function buildLot(i) { // phần ít đổi: viền đất, biển, nhà, đồ ngoài sân
   const q = lots[i], l = q.d, L = V.LOTS[i], g = new E.Geo(), h = new E.Geo(), gl = new E.Geo(), edge = l.o ? (L.front ? '#d9a02a' : '#c9c0b0') : '#a89878';
   for (const m of [q.base, q.house, q.glow]) dispose(m);
   for (let k = 0; k < 9; k++) { g.box(L.x + k + .5, 0, L.y + .12, .92, .13, .16, edge); if (k < 2 || k > 4) g.box(L.x + k + .5, 0, L.y + 8.88, .92, .13, .16, edge); for (const s of [.12, 8.88]) g.box(L.x + s, 0, L.y + k + .5, .16, .13, .92, edge); }
-  for (const s of [2, 5]) l.o ? post(g, L.x + s, L.y + 8.85, l.lv > 2 ? 1.7 : 1.1, l.lv > 1 ? '#c1121f' : WOOD) : g.cyl(L.x + s, 0, L.y + 8.85, .06, .06, .5, WOOD, { seg: 6 });
+  if (l.fn) fence(g, L.x, L.y, l.fn); if (l.gt) gateway(g, gl, L.x + 3.5, L.y + 8.85, l.gt);
+  else for (const s of [2, 5]) l.o ? post(g, L.x + s, L.y + 8.85, l.lv > 2 ? 1.7 : 1.1, l.lv > 1 ? '#c1121f' : WOOD) : g.cyl(L.x + s, 0, L.y + 8.85, .06, .06, .5, WOOD, { seg: 6 });
   g.box(L.x + 3.5, .004, L.y + 6.6, 1.1, .015, 4.4, '#d6b082');
   if (!l.o || l.sale || l.rent) { const c = !l.o ? (L.front ? '#c1121f' : '#e9a020') : l.sale ? '#2f8f4a' : '#2a7fb8'; g.cyl(L.x + 5.6, 0, L.y + 8.3, .05, .05, 1.1, DARK, { seg: 6 }); g.box(L.x + 5.6, .75, L.y + 8.33, .95, .55, .06, c); g.box(L.x + 5.6, .82, L.y + 8.37, .8, .4, .02, '#fff6dc'); g.box(L.x + 5.6, 1.0, L.y + 8.385, .5, .07, .01, c); g.box(L.x + 5.6, .88, L.y + 8.385, .34, .05, .01, c); }
   for (const d of l.d) if (d.y < V.ROOM_Y && FURN[d.id]) { g.at(d.x, 0, d.y, d.r * Math.PI / 2); FURN[d.id](g); g.pop(); }
   if (l.h) { g.box(L.x + 7.6, 0, L.y + 6.4, 1.3, .7, .9, '#a8743a'); g.box(L.x + 7.6, .7, L.y + 6.4, 1.6, .1, 1.2, '#8e2a1e'); g.box(L.x + 7.6, .05, L.y + 6.86, .5, .45, .03, '#2a1a10'); }
-  if (l.lv) house(h, gl, L.x + 3.5, L.y + 2.5, l.lv, l.rf);
+  if (l.lv) house(h, gl, L.x + 3.5, L.y + 2.5, l.lv, l.rf, V.STYLE.wall[l.wl || 0].c);
   q.base = put(g, true); q.glow = put(gl, true, E.GLOW, false); q.house = h.p.length ? h.build() : null;
   if (q.house) E.fader(q.house, 0, 0, 0, 0);
   for (const m of q.hens || []) scene.remove(m); q.hens = []; for (let k = 0; k < l.h; k++) { const m = new E.THREE.Mesh(henMesh(), E.MAT); m.castShadow = true; m.userData = { u: k * 7.3, x: 0, z: 0 }; scene.add(m); q.hens.push(m); }
@@ -84,7 +103,7 @@ function buildPlants(i) {
 /* ---- trong nhà ---- */
 function buildRoom(i) {
   const l = lots[i].d; if (room) { for (const m of room.m) dispose(m); room = null; } if (!l || !l.lv) return;
-  const r = V.room(i, l.lv), g = new E.Geo(), wall = new E.Geo(), cx = r.x + r.w / 2, wc = ['', '#d9b676', '#fbe8c0', '#fff3d6'][l.lv], tr = ['', '#8a6030', '#8a3a20', '#a4161a'][l.lv], fl = ['', ['#b98f63', '#ad8458'], ['#c96f4a', '#bd6440'], ['#8a4a24', '#7d4120']][l.lv];
+  const r = V.room(i, l.lv), g = new E.Geo(), wall = new E.Geo(), cx = r.x + r.w / 2, wc = V.STYLE.wall[l.wl || 0].c || ['', '#d9b676', '#fbe8c0', '#fff3d6'][l.lv], tr = ['', '#8a6030', '#8a3a20', '#a4161a'][l.lv], fl = ['', ['#b98f63', '#ad8458'], ['#c96f4a', '#bd6440'], ['#8a4a24', '#7d4120']][l.lv];
   for (let a = 0; a < r.w; a++) for (let b = 0; b < r.h; b++) g.box(r.x + a + .5, -.1, r.y + b + .5, .98, .1, .98, fl[(a + b) % 2]); g.box(cx, -.14, r.y + r.h / 2, r.w, .05, r.h, '#4a2a18');
   for (const s of [r.x - .08, r.x + r.w + .08]) { g.box(s, -.1, r.y + r.h / 2, .16, 1.15, r.h + .3, wc); g.box(s, 1.05, r.y + r.h / 2, .22, .08, r.h + .3, tr); }
   for (const s of [-1, 1]) g.box(cx + s * (r.w / 4 + .35), -.1, r.y + r.h + .05, r.w / 2 - .7, .45, .14, wc); g.box(cx, 0, r.y + r.h - .45, 1.2, .02, .7, '#a4161a'); g.box(cx, .005, r.y + r.h - .45, 1, .02, .5, '#e0b040');

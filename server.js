@@ -369,6 +369,10 @@ const CORE_HANDLERS = {
     if (now() - p.lastChatQ > 4000) { p.lastChatQ = now(); P.track(p, 'chat'); } // nhiệm vụ chúc Tết: tính tối đa 1 câu mỗi 4 giây
   },
   emote(p, m) { const k = m.k | 0; if (k < 0 || k >= S.EMOTES.length || now() - p.emoteUntil < -2000) return; p.emote = k; p.emoteUntil = now() + 3000; },
+  jump(p) { // nhảy cho vui, chỉ là hình ảnh: không đi xuyên được gì
+    const t = now(); if (t - (p.lastJump || 0) < 600) return; p.lastJump = t;
+    for (const q of online()) if (q !== p && near(p, q, 420)) send(q, { t: 'fx', k: 'jump', from: p.id });
+  },
   prank(p, m) { // ném pháo trêu người khác: chỉ cho vui, người trúng giật mình đứng khựng một chút
     // dịp Noel thì ném tuyết; đang đại chiến thì ném nhanh hơn và tính điểm
     const q = players.get(m.to), t = now(), snow = S.noelOpen(core.time()), war = events.warOn();

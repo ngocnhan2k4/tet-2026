@@ -11,6 +11,12 @@
       { name: 'Nhà lá', price: 1000 * K, w: 7, h: 6, decor: 10, hens: 3 },
       { name: 'Nhà ngói', price: 5000 * K, w: 9, h: 7, decor: 20, hens: 5 },
       { name: 'Biệt phủ', price: 30000 * K, w: 12, h: 8, decor: 36, hens: 8 }],
+    // kiểu nhà: mục 0 là mặc định, đổi về lúc nào cũng miễn phí
+    STYLE: {
+      wall: [{ n: 'Màu gốc', p: 0 }, { n: 'Vàng Hội An', p: 200 * K, c: '#f2b632' }, { n: 'Xanh ngọc', p: 200 * K, c: '#7fd1c0' }, { n: 'Hồng đào', p: 200 * K, c: '#f7a9b8' }, { n: 'Xanh trời', p: 200 * K, c: '#8fbfe8' }, { n: 'Tím sim', p: 200 * K, c: '#b79ad9' }, { n: 'Đỏ son', p: 200 * K, c: '#c8473c' }],
+      gate: [{ n: 'Cọc đơn giản', p: 0 }, { n: 'Cổng tre', p: 150 * K }, { n: 'Cổng ngói', p: 400 * K }, { n: 'Cổng hoa giấy', p: 600 * K }, { n: 'Cổng đá đèn lồng', p: 1000 * K }],
+      fence: [{ n: 'Viền đá', p: 0 }, { n: 'Rào tre', p: 150 * K }, { n: 'Rào gỗ trắng', p: 300 * K }, { n: 'Bụi hoa', p: 500 * K }, { n: 'Tường gạch', p: 800 * K }],
+    },
     YARD_DECOR: 12,
     ROOFS: ['#b5452c', '#2f6f8f', '#3f7d4a', '#7a3f8f', '#d9a02a', '#3a3f4a'],
     PLOTS: 6, FRONT_PLOTS: 8,

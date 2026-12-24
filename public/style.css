@@ -441,3 +441,8 @@ body.mobile #feed, body.mobile.talkopen #feed { width: 36vw; bottom: auto; } bod
 .fair .fr>div>b{color:#ffd75e}
 .fair small{display:block;margin-top:3px;opacity:.75;overflow-wrap:anywhere}
 @media (max-width:560px){.fair .fr>div{grid-template-columns:1fr 1fr}.fair .fr>div>b{grid-column:1/-1}}
+
+/* ---- v6.6: nút nhảy ---- */
+#jumpBtn { position: fixed; z-index: 11; right: 54px; bottom: 8px; width: 34px; height: 34px; font-size: 18px; line-height: 1; border-radius: 50%; border: 1.5px solid #f5c542; background: rgba(88,9,14,.9); cursor: pointer; }
+body.mobile #jumpBtn { right: auto; left: calc(290px + env(safe-area-inset-left)); bottom: calc(30px + env(safe-area-inset-bottom)); width: 52px; height: 52px; font-size: 26px; }
+.vsw:disabled { opacity: .35; cursor: default; }
