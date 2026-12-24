@@ -1196,6 +1196,12 @@ test('NG16', 'Thành tựu nghề ở nhà và chợ: mở quán, thu chuồng, 
   eq(G.snapshot(a).stats.wins, 5); eq(G.snapshot(a).stats.pens, 30); for (const id of ['chu_trai', 'chu_quan', 'dau_bep', 'giao_hang', 'gop_co', 'gia_nhanh']) ok(S.ACHIEVEMENTS[id].name, id);
 });
 
+test('NG17', 'Cân bằng chuồng trại: hoàn vốn không dưới 1 giờ, không quá 6 giờ; dữ liệu riêng gửi xuống đứng yên khi không có gì đổi', async () => {
+  for (const id of Object.keys(V.PENS)) { const r = V.penRate(id); ok(r.payback >= 1 && r.payback <= 6, id + ' hoàn vốn ' + r.payback); }
+  eq(V.penRate('ong').hour, V.item('mat').v * 4);
+  const a = await nhaCo('dung_yen'); setNow('2027-03-01T10:00:00'); VL.N.refill(); const one = JSON.stringify(G.village.me(a)); setNow('2027-03-01T10:00:20'); eq(JSON.stringify(G.village.me(a)), one, 'không có trường đổi theo giây, kẻo gửi lại liên tục');
+});
+
 // ---------- chạy & kết quả ----------
 (async () => {
   const [part, of] = (process.argv[2] || '0/1').split('/').map(Number); // node test.js 0/4 … 3/4: chia ra chạy song song cho nhanh

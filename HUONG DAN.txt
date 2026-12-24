@@ -32,6 +32,9 @@ Mọi trò đều hên xui thật, không ai bịp được.
    Nút 📜 nhiệm vụ & lì xì, ⚙ cài đặt (âm lượng, chế độ máy yếu, đổi mật khẩu), 📮 góp ý.
    Ra làng: bấm 🗺️ để xem bản đồ và đi nhanh. Tới Nhà làng hoặc ra lô đất trống để mua đất, xây nhà, trồng cây.
    Ở nhà (mục Nghề trên lô đất): nấu bếp, làm thủ công, nuôi vịt heo cá ong, mở quán. Chợ quê có đơn đặt hàng.
+   Chợ quê, tab Đơn còn có 🎋 Mâm cỗ làng: cả chợ cùng góp một món mỗi ngày, đủ mâm thì có lì xì.
+   Nhà làng, mục 📦 Đấu giá đồ: gửi đồ trong túi, ai trả cao nhất khi hết giờ thì được.
+   Nút 📜, mục 💰 Kiếm tiền: mọi cách làm ra tiền và các mức giới hạn.
    Bấm 📤 Rủ bạn để gửi link chợ cho bạn bè.
    Nút vàng to giữa màn hình (hoặc phím Space) làm việc chính ở chỗ đang đứng: câu cá, thu hoạch, vào nhà... 🎒 là túi đồ.
    Dịp Noel (23-25/12): tới cây thông mở quà mỗi ngày, bấm F để ném tuyết. 20:30 tối 24 có đại hội Noel.

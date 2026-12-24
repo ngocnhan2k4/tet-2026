@@ -110,6 +110,11 @@
     if (o.quan && !Object.values(o.quan.goods || {}).some((n) => n > 0)) out.push({ key: 'q', text: 'Quán hết hàng' });
     return out;
   };
+  // lãi ước tính của một chuồng nếu thu đúng giờ, theo giá gốc (chưa kể giá lên xuống, bán nhiều thì rẻ)
+  V.penRate = (id) => {
+    const d = V.PENS[id], sum = (o) => Object.entries(o).reduce((a, [k, n]) => a + V.item(k).v * n, 0), hour = (sum(d.out) - sum(d.feed)) * 3600e3 / d.ms;
+    return { hour: Math.round(hour), payback: d.price / hour };
+  };
   V.SCORE = { level: 30, kind: 10, item: 1, style: 8, heart: 2, heartMax: 30, perDay: 5, min: 60, prize: [2000 * K, 1000 * K, 500 * K] };
   V.HX_MAX = 20; V.HX_DAY = 60; /* mỗi người mỗi ngày mua của cô tối đa 60 cái mỗi thứ, để không ai mua đi bán lại kiếm lời mãi */ V.HX_DEAL = 1.5; // mỗi lần mua tối đa 20 cái; hàng hời: mỗi ngày một món bày nhà, xưởng bán gấp 2 thì cô bán gấp 1,5, mỗi người một cái
   V.hxPrice = (id) => Math.ceil(V.item(id).v * V.HX[id] / 1000) * 1000;
