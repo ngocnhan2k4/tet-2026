@@ -990,6 +990,11 @@ function closeModal() { modalKind = null; $('#modal').classList.add('hidden'); $
 $('#questBtn').addEventListener('click', () => openModal('quest'));
 $('#setBtn').addEventListener('click', () => openModal('settings'));
 $('#fbBtn').addEventListener('click', () => openModal('feedback'));
+$('#shareBtn').addEventListener('click', async () => { // điện thoại mở bảng chia sẻ (Zalo, Messenger...), máy tính thì chép link
+  const data = { title: 'Chợ Tết', text: 'Vào chợ Tết chơi với tui nè!', url: location.origin + '/' };
+  try { if (navigator.share) await navigator.share(data); else { await navigator.clipboard.writeText(data.url); addFeed('📤 Đã chép link chợ, gửi cho bạn bè nhé', 'win'); } } catch (e) { if (e.name !== 'AbortError') addFeed('📤 Gửi bạn bè link này nhé: ' + data.url); }
+  Analytics.log('share', {});
+});
 $('#modal').addEventListener('click', (e) => { if (e.target.id === 'modal') closeModal(); });
 
 function renderQuestModal() {

@@ -6,6 +6,7 @@ const G = require('./server.js');
 const { MemoryStore } = require('./lib/store');
 const WebSocket = require('ws');
 const S = G.S;
+S.V.SWING = 0; // giá thương lái đổi theo ngày: tắt đi để số trong test không phụ thuộc ngày chạy
 const K = 1000; // tiền Việt: mọi con số trong test tính bằng nghìn đồng
 
 // ---------- công cụ ----------
@@ -1013,6 +1014,60 @@ test('CL1', 'Mọi file chạy trên trình duyệt đều đúng cú pháp (sai
     const src = fs.readFileSync(path.join(dir, f), 'utf8'), type = /^(import|export) /m.test(src) ? 'module' : 'commonjs';
     try { execFileSync(process.execPath, ['--input-type=' + type, '--check'], { input: src, stdio: ['pipe', 'pipe', 'pipe'] }); } catch (e) { throw new Error(f + ': ' + String(e.stderr).slice(0, 300)); }
   }
+});
+
+const NG = VL.N;
+async function nhaCo(name, lv = 1, money = 50000) { const p = await acc(name); p.money = money * K; landlord(p, LO, lv); return p; } // đứng ở cổng nhà mình
+test('NG1', 'Bán cho thương lái: 30 cái đầu đủ giá, sau đó giảm dần, thấp nhất 40%; qua ngày mới tính lại', async () => {
+  const a = await acc('gia_giam', 'choque'); a.money = 0; a.bag.rau = 200; setNow('2027-03-01T10:00:00');
+  vh.v_trade(a, { id: 'rau', n: 30 }); eq(a.money, 30 * 6 * K); vh.v_trade(a, { id: 'rau', n: 1 }); eq(a.money, 180 * K + 5880);
+  vh.v_trade(a, { id: 'rau', n: 69 }); const m = a.money; vh.v_trade(a, { id: 'rau', n: 1 }); eq(a.money - m, 2400, 'đáy 40%');
+  setNow('2027-03-02T10:00:00'); const m2 = a.money; vh.v_trade(a, { id: 'rau', n: 1 }); eq(a.money - m2, 6 * K);
+  const s0 = V.SWING; V.SWING = 0.2; const ks = new Set(); for (let i = 1; i <= 28; i++) ks.add(V.dayK('rau', '2027-03-' + i)); V.SWING = s0; ok(ks.size > 3 && Math.min(...ks) >= 0.8 && Math.max(...ks) <= 1.2, 'giá ngày lên xuống trong 20%');
+});
+test('NG2', 'Bếp ở nhà: mua bếp mới nấu được, nhà to nấu nhanh hơn, mini-game đúng thì có thưởng, mỗi mẻ một lần', async () => {
+  const a = await nhaCo('bep_nha', 2); const t0 = setNow('2027-03-01T10:00:00'); a.bag.nep = a.bag.la = 8;
+  vh.v_craft(a, { id: 'banh', n: 1 }); ok(!a.jobs.bep, 'chưa có bếp nhà');
+  const m = a.money; vh.v_station(a, { id: 'bep' }); eq(a.money, m - V.HOME_ST.bep);
+  vh.v_craft(a, { id: 'banh', n: 2 }); const j = a.jobs.bep; eq(j.at - t0, Math.round(V.CRAFT.banh.ms * 2 * V.HOME_SPEED[2])); eq(j.g.k, 'lua');
+  vh.v_cook(a, { st: 'bep', ans: j.g.a + 5 }); eq(j.q, 1); vh.v_cook(a, { st: 'bep', ans: 0 }); eq(j.q, 1, 'chỉ chơi một lần');
+  setNow(j.at + 1); const m1 = a.money; vh.v_collect(a, { st: 'bep' }); eq(a.bag.banh, 2); eq(a.money - m1, V.item('banh').v * 2 * V.SKILL_BONUS);
+  vh.v_craft(a, { id: 'banh', n: 1 }); vh.v_cook(a, { st: 'bep', ans: -50 }); ok(!a.jobs.bep.q, 'trật thì không thưởng');
+  vh.v_craft(a, { id: 'long_den', n: 1 }); ok(!a.jobs.nghe, 'chưa có bàn thủ công');
+});
+test('NG3', 'Chuồng trại: phải ở nhà mình, cho ăn đủ món, đúng giờ mới thu', async () => {
+  const a = await nhaCo('chan_nuoi'), b = await acc('khach_chuong'); b.money = 9000 * K; spot(b, V.gate(LO)); const t0 = setNow('2027-03-01T10:00:00');
+  vh.v_penbuy(b, { id: 'vit' }); ok(!b.pens.vit, 'đất người khác'); vh.v_penbuy(a, { id: 'vit' }); vh.v_penbuy(a, { id: '__proto__' });
+  vh.v_penfeed(a, { id: 'vit' }); eq(a.pens.vit.at, 0, 'thiếu thức ăn'); a.bag.rau = 3; vh.v_penfeed(a, { id: 'vit' }); ok(!a.bag.rau, 'trừ rau');
+  vh.v_pentake(a, { id: 'vit' }); ok(!a.bag.trung_vit, 'chưa tới giờ'); setNow(t0 + V.PENS.vit.ms); vh.v_pentake(a, { id: 'vit' }); eq(a.bag.trung_vit, 6); vh.v_pentake(a, { id: 'vit' }); eq(a.bag.trung_vit, 6, 'thu một lần');
+});
+test('NG4', 'Quán: có chủ ở nhà hoặc phụ quán mới bán; chủ đứng quán có boa; bạn bè mua được', async () => {
+  const a = await nhaCo('chu_quan'), b = await acc('an_quan'); b.money = 1000 * K; spot(b, V.gate(LO)); setNow('2027-03-01T10:00:00');
+  vh.v_quan(a); a.bag.banh = 10; vh.v_quanput(a, { id: 'banh', n: 10 }); eq(a.quan.goods.banh, 10); vh.v_quanput(a, { id: 'rau', n: 1 });
+  const price = Math.round(V.item('banh').v * V.QUAN.markup), sell = () => { const m = a.money; NG.serve(1e6); NG.serve(2e6); return a.money - m; };
+  eq(sell(), price + Math.round(price * V.QUAN.tip), 'chủ đứng quán');
+  a.x = a.y = 100; a.quanNext = 0; eq(sell(), 0, 'vắng nhà, không người làm');
+  vh.v_staff(a); a.quanNext = 0; eq(sell(), price, 'có phụ quán');
+  const am = a.money, left = a.quan.goods.banh; vh.v_quanbuy(b, { who: a.token, id: 'banh' }); eq(a.money - am, price); eq(b.bag.banh, 1); eq(a.quan.goods.banh, left - 1);
+});
+test('NG5', 'Đơn hàng: ai giao trước được trước, tối đa 3 đơn mỗi giờ; quá mức tiền ngày chỉ còn 20%', async () => {
+  const a = await acc('giao_a', 'choque'), b = await acc('giao_b', 'choque'); a.money = b.money = 0; setNow('2027-03-01T10:00:00'); NG.refill(); eq(NG.orders.length, V.ORDER.count);
+  const o = NG.orders[0]; a.bag[o.item] = b.bag[o.item] = o.n; vh.v_order(a, { oid: o.id }); eq(a.money, o.pay); vh.v_order(b, { oid: o.id }); eq(b.money, 0, 'đơn đã có người giao'); eq(NG.orders.length, V.ORDER.count, 'có đơn mới');
+  for (let i = 0; i < 5; i++) { const x = NG.orders[0]; a.bag[x.item] = x.n; vh.v_order(a, { oid: x.id }); } eq(a.delivered.length, V.ORDER.perHour);
+  b.money = 0; b.vday = { day: '2027-03-01', extra: V.EXTRA_CAP - 100 * K }; eq(NG.earn(b, 200 * K), 120 * K);
+  for (const id of V.ORDER.pool) ok(!V.HX[id] || V.hxPrice(id) > V.item(id).v * V.ORDER.markup * 0.99, 'mua cô Năm rồi giao đơn: ' + id);
+});
+test('NG6', 'Nhà đẹp: điểm theo đồ bày và kiểu nhà, tim cộng ít; tài khoản mới không thả được; sang tuần trao thưởng một lần', async () => {
+  const a = await nhaCo('nha_dep', 2), b = await acc('tha_tim'), c = await acc('acc_moi'); spot(b, V.gate(LO)); spot(c, V.gate(LO)); setNow('2027-03-01T10:00:00');
+  const l = VL.lots[LO]; l.decor = [{ id: 'ghe', x: 1, y: 1, r: 0 }, { id: 'ghe', x: 2, y: 1, r: 0 }, { id: 'ban', x: 3, y: 1, r: 0 }];
+  const base = NG.score(LO); eq(base, 2 * V.SCORE.level + 2 * V.SCORE.kind + 3 * V.SCORE.item);
+  c.born = G.core.time(); vh.v_heart(c, { lot: LO }); eq(l.hearts.length, 0, 'acc mới'); vh.v_heart(a, { lot: LO }); eq(l.hearts.length, 0, 'tự thả');
+  vh.v_heart(b, { lot: LO }); vh.v_heart(b, { lot: LO }); eq(l.hearts.length, 1); eq(NG.score(LO), base + V.SCORE.heart);
+  NG.week = S.vnWeek(G.core.time()); const m = a.money; NG.weekly(); eq(a.money, m, 'cùng tuần'); setNow('2027-03-08T00:00:01'); NG.weekly(); NG.weekly(); eq(a.money - m, V.SCORE.prize[0]); eq(l.hearts.length, 0);
+});
+test('NG7', 'Nghề, chuồng, quán và sổ bán trong ngày được lưu lại và nạp lại đúng', async () => {
+  const a = await nhaCo('luu_nghe'); a.home = { bep: 1 }; a.pens = { heo: { at: 5 } }; a.quan = { goods: { banh: 2 }, staff: 7 }; a.jobs = { bep: { id: 'banh', n: 1, at: 9, g: { k: 'lua', a: 20 } } }; a.vday = { day: '2027-03-01', sold: { rau: 4 }, extra: 100, hearts: 1 };
+  const o = VL.cleanPlayer({ village: JSON.parse(JSON.stringify(VL.snap(a))) }); eq(o.home.bep, 1); eq(o.pens.heo.at, 5); eq(o.quan.goods.banh, 2); eq(o.quan.staff, 7); eq(o.jobs.bep.g.a, 20); eq(o.vday.sold.rau, 4); eq(o.vday.extra, 100); eq(o.vday.hearts, 1);
 });
 
 // ---------- chạy & kết quả ----------

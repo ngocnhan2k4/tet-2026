@@ -8,7 +8,17 @@
 <meta name="theme-color" content="#7a0f14">
 <title>Chợ Tết</title>
 <link rel="stylesheet" href="style.css">
-<link rel="icon" href="data:,">
+<link rel="icon" href="logo.png">
+<link rel="apple-touch-icon" href="logo.png">
+<meta name="description" content="Đi chợ Tết 3D cùng bạn bè: bầu cua, đua con giáp, lô tô, mua đất xây nhà, mở quán. Tiền ảo để vui.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Chợ Tết · Đi chợ 3D cùng bạn bè">
+<meta property="og:description" content="Đi chợ Tết 3D cùng bạn bè: bầu cua, đua con giáp, lô tô, mua đất xây nhà, mở quán. Tiền ảo để vui.">
+<meta property="og:url" content="https://chotet.onrender.com/">
+<meta property="og:image" content="https://chotet.onrender.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
 <canvas id="world"></canvas>
@@ -18,7 +28,7 @@
 <!-- Màn hình vào game: bước 1 tài khoản, bước 2 ngoại hình -->
 <div id="join" class="overlay">
   <div class="box joinbox">
-    <h1>🧧 CHỢ TẾT 🧧</h1>
+    <img class="logo" src="logo.png" alt="" width="84" height="84"><h1>🧧 CHỢ TẾT 🧧</h1>
     <p class="sub">Xuân Đinh Mùi 2027 · Chợ mở cả ngày · Bầu cua · Đua con giáp · Sòng bài · Đá gà · Lô tô · Bắn cá · Mua đất xây nhà · Vốn khởi đầu 1.000.000đ</p>
     <p class="virtual">🎮 Tiền ảo để vui, không nạp, không rút, không đổi thưởng. Mọi trò đều hên xui thật.</p>
     <div id="authStep">
@@ -84,6 +94,7 @@
     <button id="bagBtn" title="Túi đồ">🎒<span>Túi đồ</span></button>
     <button id="setBtn" title="Cài đặt">⚙<span>Cài đặt</span></button>
     <button id="fbBtn" title="Góp ý">📮<span>Góp ý</span></button>
+    <button id="shareBtn" title="Rủ bạn bè">📤<span>Rủ bạn</span></button>
   </div>
   <div id="quiz" class="hidden" role="dialog" aria-label="Câu đố của Bà Tám"></div>
   <!-- khung chat chung: tab Chat (mọi người nói) và tab Tin chợ (thông báo đã trôi qua) -->

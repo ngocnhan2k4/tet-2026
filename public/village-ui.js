@@ -49,10 +49,10 @@ const Vil = (() => {
     const l = L[i], P = V.LOTS[i]; let h = `<h3>🏡 ${P.name.toUpperCase()}${P.front ? ' ⭐' : ''}</h3>`;
     if (!l.o) return h + (P.front ? aucBox(i) : `<p>Đất trống, đang chờ chủ. Có ${V.PLOTS} luống để trồng trọt, xây được nhà 3 cấp.</p>` + (myLots().some((k) => !V.LOTS[k].front) ? '<p class="note12">Bạn đã có một lô thường rồi. Mỗi người giữ một lô thường và một lô mặt tiền.</p>' : B(`🏡 Mua đất ${sh(V.LAND)}`, { t: 'v_land', lot: i }, 'green')));
     if (mine(i)) {
-      const [c, t] = tabs('lot', [['vuon', '🌱 Vườn'], ['nha', '🏠 Nhà'], ['kieu', '🎨 Sửa nhà'], ['dat', '📜 Đất']]); h += t;
-      return h + (c === 'vuon' ? (farmer(l) === myId ? garden(i, true) : `<p>🔑 ${esc(l.rent.tn)} đang thuê vườn, còn ${left(l.rent.until)}.</p>`) : c === 'nha' ? houseTab(i) : c === 'kieu' ? styleTab(i) : landTab(i));
+      const [c, t] = tabs('lot', [['vuon', '🌱 Vườn'], ['nha', '🏠 Nhà'], ['kieu', '🎨 Sửa nhà'], ['nghe', '💼 Nghề'], ['dat', '📜 Đất']]); h += t;
+      return h + (c === 'vuon' ? (farmer(l) === myId ? garden(i, true) : `<p>🔑 ${esc(l.rent.tn)} đang thuê vườn, còn ${left(l.rent.until)}.</p>`) : c === 'nha' ? houseTab(i) : c === 'kieu' ? styleTab(i) : c === 'nghe' ? ngheTab(i) : guestBox(i) + landTab(i));
     }
-    h += `${l.nm ? `<p class="center">🪧 <b>${esc(l.nm)}</b></p>` : ''}<p>Chủ nhà: <b>${esc(l.on)}</b> · ${l.lv ? V.HOUSES[l.lv].name : 'chưa xây nhà'}</p>`;
+    h += guestBox(i) + `${l.nm ? `<p class="center">🪧 <b>${esc(l.nm)}</b></p>` : ''}<p>Chủ nhà: <b>${esc(l.on)}</b> · ${l.lv ? V.HOUSES[l.lv].name : 'chưa xây nhà'}</p>`;
     if (farmer(l) === myId) h += `<p class="note12">🔑 Bạn đang thuê vườn này, còn ${left(l.rent.until)}</p>` + garden(i, false);
     else h += `<div class="vbtns">${l.lv ? B('🚪 Vào chơi', { t: 'v_enter', lot: i }, 'green') : ''}${dry(l) ? B(`💧 Tưới hộ (+${sh(V.HELP)})`, { t: 'v_water', lot: i }) : ''}</div>`;
     if (l.sale) h += row(`<b>Đang rao bán</b> <span class="price">${sh(l.sale)}</span>`, B('Mua', { t: 'v_buy', lot: i, price: l.sale }, 'green', false, l.sale), l.lv ? 'Bán kèm nhà và gà' : 'Đất chưa có nhà');
@@ -105,14 +105,15 @@ const Vil = (() => {
   }
   function sideRoom(i) {
     const l = L[i]; if (!l || !l.lv) return ''; const n = l.d.filter((d) => d.y >= V.ROOM_Y).length; let h = `<h3>🛋️ ${mine(i) ? 'NHÀ CỦA BẠN' : 'NHÀ ' + esc(l.on).toUpperCase()}</h3>`;
-    if (mine(i)) { const [c, t] = tabs('phong', [['do', '🛋️ Đồ đạc'], ['sua', '🎨 Tường, sàn']]); if (c === 'sua') return h + t + styleRows(i, 'paper', '🖼️ Tường trong nhà') + styleRows(i, 'floor', '🟫 Sàn nhà') + PAY1 + `<div class="vbtns">${B('🚪 Ra ngoài', { t: 'v_exit' }, 'red')}</div>`; h += t; }
-    return h + (mine(i) ? `<p class="note12">Đã bày ${n}/${V.HOUSES[l.lv].decor} món</p>` + decorBox(0) : `<p>Trong nhà bày ${n} món.</p>`) + `<div class="vbtns">${B('🚪 Ra ngoài', { t: 'v_exit' }, 'red')}</div>`;
+    if (mine(i)) { const [c, t] = tabs('phong', [['do', '🛋️ Đồ đạc'], ['sua', '🎨 Tường, sàn'], ['nghe', '💼 Nghề']]); if (c === 'nghe') return h + t + ngheTab(i) + `<div class="vbtns">${B('🚪 Ra ngoài', { t: 'v_exit' }, 'red')}</div>`; if (c === 'sua') return h + t + styleRows(i, 'paper', '🖼️ Tường trong nhà') + styleRows(i, 'floor', '🟫 Sàn nhà') + PAY1 + `<div class="vbtns">${B('🚪 Ra ngoài', { t: 'v_exit' }, 'red')}</div>`; h += t; }
+    return h + (mine(i) ? `<p class="note12">Đã bày ${n}/${V.HOUSES[l.lv].decor} món</p>` + decorBox(0) : `<p>Trong nhà bày ${n} món.</p>` + guestBox(i)) + `<div class="vbtns">${B('🚪 Ra ngoài', { t: 'v_exit' }, 'red')}</div>`;
   }
 
   /* ---- chợ quê ---- */
   function sideChoQue() {
-    const [c, t] = tabs('cho', [['ban', '💰 Bán'], ['hx', '🛒 Cô Năm'], ['mua', '🧺 Dạo sạp'], ['sap', '⛱️ Sạp tôi']]); let h = '<h3>🧺 CHỢ QUÊ</h3>' + t; const bag = Object.keys(my().bag), sp = ST[myId];
-    if (c === 'ban') h += '<p class="note12">Thương lái mua ngay mọi thứ theo giá cố định.</p>' + (bag.length ? bag.map((id) => row(`<b>${nm(id)}</b> ×${bagN(id)} <span class="price">${sh(it(id).v)}</span>`, B('Bán 1', { t: 'v_trade', id, n: 1 }) + B('Bán hết', { t: 'v_trade', id, n: bagN(id) }, 'green'))).join('') : '<p>Túi trống. Trồng cây, câu cá hoặc đốn củi để có hàng bán.</p>');
+    const [c, t] = tabs('cho', [['ban', '💰 Bán'], ['hx', '🛒 Cô Năm'], ['mua', '🧺 Dạo sạp'], ['sap', '⛱️ Sạp tôi'], ['don', '📋 Đơn']]); let h = '<h3>🧺 CHỢ QUÊ</h3>' + t; const bag = Object.keys(my().bag), sp = ST[myId];
+    if (c === 'ban') h += `<p class="note12">Giá đổi mỗi ngày (📈 cao, 📉 thấp). Một món bán quá ${V.SELL_FULL} cái trong ngày thì rẻ dần, thấp nhất còn ${V.SELL_FLOOR * 100}%.</p>` + (bag.length ? bag.map((id) => { const d = my().day, sold = (my().sold || {})[id] || 0, k = V.dayK(id, d); return row(`<b>${nm(id)}</b> ×${bagN(id)} <span class="price">${sh(V.sellPrice(id, d, sold))}</span> ${k > 1.02 ? '📈' : k < 0.98 ? '📉' : ''}`, B('Bán 1', { t: 'v_trade', id, n: 1 }) + B('Bán hết ' + sh(V.sellTotal(id, d, sold, bagN(id))), { t: 'v_trade', id, n: bagN(id) }, 'green'), sold ? `Hôm nay đã bán ${sold}` : ''); }).join('') : '<p>Túi trống. Trồng cây, câu cá hoặc đốn củi để có hàng bán.</p>');
+    else if (c === 'don') h += orderTab();
     else if (c === 'hx') {
       const d = V.hxDeal(now()), f = V.FURN[d], pr = f.v * V.HX_DEAL, got = my().deal, buy = (id, n) => B('Mua ' + n, { t: 'v_hx', id, n }, n > 1 ? 'green' : '', ME.money < V.hxPrice(id) * n);
       h += `<p class="note12">Cô Năm lúc nào cũng có hàng, thiếu gì mua nấy. Tự trồng, tự làm thì rẻ hơn nhiều.</p><h4>🏷️ Hàng hời hôm nay</h4>` + row(`<b>${nm(d)}</b> <span class="price"><s>${sh(f.v * V.FURN_MARKUP)}</s> ${sh(pr)}</span>`, got ? '<small>Đã mua</small>' : B('Mua', { t: 'v_hx', id: d }, 'green', ME.money < pr), `${f.out ? 'Bày ngoài sân' : 'Bày trong nhà'} · mỗi người một cái, mai đổi món`) +
@@ -128,7 +129,8 @@ const Vil = (() => {
   }
   /* ---- nhà làng ---- */
   function sideNhaLang() {
-    const [c, t] = tabs('lang', [['dau', '🔨 Đấu giá'], ['ban', '🏷️ Rao bán']]); let h = '<h3>🏛️ NHÀ LÀNG</h3>' + t; const fr = V.LOTS.map((l, i) => i).filter((i) => V.LOTS[i].front);
+    const [c, t] = tabs('lang', [['dau', '🔨 Đấu giá'], ['ban', '🏷️ Rao bán'], ['dep', '🏅 Nhà đẹp']]); let h = '<h3>🏛️ NHÀ LÀNG</h3>' + t; const fr = V.LOTS.map((l, i) => i).filter((i) => V.LOTS[i].front);
+    if (c === 'dep') return h + beautyTab();
     if (c === 'dau') h += fr.map((i) => { const l = L[i]; return row(`<b>${V.LOTS[i].name}</b> ${l.o ? `<small>chủ: ${esc(l.on)}</small>` : `<span class="price">${sh(l.auc ? l.auc.amt : V.FRONT_MIN)}</span>`}`, l.o ? '' : U('Xem', { bidbox: i }), l.auc ? `${esc(l.auc.n)} dẫn đầu, còn ${left(l.auc.until)}` : l.o ? '' : 'Chưa ai trả giá') + (tab.bid === i && !l.o ? `<div class="vbox">${aucBox(i)}</div>` : ''); }).join('');
     else { const s = V.LOTS.map((_, i) => i).filter((i) => L[i].o && !mine(i) && (L[i].sale || (L[i].rent && !rented(L[i])))); h += s.length ? s.map((i) => { const l = L[i]; return row(`<b>${V.LOTS[i].name}</b> <span class="price">${sh(l.sale || l.rent.price)}</span>`, l.sale ? B('Mua', { t: 'v_buy', lot: i, price: l.sale }, 'green', ME.money < l.sale, l.sale) : B('Thuê', { t: 'v_rentin', lot: i, price: l.rent.price }, 'green', ME.money < l.rent.price), `${l.sale ? (l.lv ? V.HOUSES[l.lv].name : 'Đất trống') : 'Thuê vườn 24 giờ'} của ${esc(l.on)}`); }).join('') : '<p>Chưa ai rao bán hay cho thuê.</p>'; }
     return h + `<div class="vbtns">${U('🗺️ Tìm lô thường trên bản đồ', { open: 'map' }, 'green')}</div><p class="note12">Lô thường giá ${sh(V.LAND)}, mỗi người một lô. Mặt tiền ở sát chợ, có thêm luống.</p>`;
@@ -137,8 +139,80 @@ const Vil = (() => {
   function sideXuong() {
     const [c, t] = tabs('xuong', [['bep', '🔥 Bếp'], ['lo', '🍯 Mứt'], ['moc', '🪚 Mộc'], ['mua', '🛋️ Mua đồ']]); let h = '<h3>🔨 XƯỞNG NGHỀ</h3>' + t;
     if (c === 'mua') return h + '<p class="note12">Đồ có gỗ thì tự đóng rẻ hơn. Bán lại chỉ được nửa giá.</p>' + Object.entries(V.FURN).map(([id, f]) => row(`<b>${nm(id)}</b> <span class="price">${sh(f.v * V.FURN_MARKUP)}</span>`, B('Mua', { t: 'v_furn', id }, '', ME.money < f.v * V.FURN_MARKUP, f.v * V.FURN_MARKUP), f.out ? 'Bày ngoài sân' : 'Bày trong nhà')).join('');
-    const j = my().jobs[c]; if (j) h += `<div class="vbox"><b>${nm(j.id)} ×${j.n}</b> ${j.at <= now() ? B('✅ Lấy về', { t: 'v_collect', st: c }, 'green') : `đang làm, còn ${left(j.at)}`}</div>`;
+    const j = my().jobs[c]; if (j && j.g) h += gameBtn(c, j); if (j) h += `<div class="vbox"><b>${nm(j.id)} ×${j.n}</b> ${j.at <= now() ? B('✅ Lấy về', { t: 'v_collect', st: c }, 'green') : `đang làm, còn ${left(j.at)}`}</div>`;
     return h + Object.entries(V.CRAFT).filter(([, x]) => x.st === c).map(([id, x]) => { const max = Math.min(V.CRAFT_MAX, ...Object.entries(x.need).map(([k, q]) => Math.floor(bagN(k) / q))); return row(`<b>${nm(id)}</b> <span class="price">${sh(it(id).v)}</span>`, j ? '' : B('×1', { t: 'v_craft', id, n: 1 }, '', max < 1) + (max > 1 ? B('×' + max, { t: 'v_craft', id, n: max }, 'green') : ''), Object.entries(x.need).map(([k, q]) => `<span class="${bagN(k) >= q ? '' : 'neg'}">${it(k).i} ${it(k).n} ${bagN(k)}/${q}</span>`).join(' · ') + ` · ${span(x.ms)}`); }).join('') + '<p class="note12">Mỗi nơi làm một mẻ, chín rồi quay lại lấy lúc nào cũng được.</p>';
+  }
+
+  /* ---- nghề ở nhà, quán, đơn hàng, nhà đẹp (v7.2) ---- */
+  const atHomeOf = (i) => mine(i) && L[i].lv > 0;
+  const gameBtn = (st, j) => (j && j.g ? U('🎮 Làm khéo (+' + V.SKILL_BONUS * 100 + '%)', { mini: st }, 'green') : j && j.q ? '<small>👏 sẽ có thưởng</small>' : '');
+  function craftList(st, j, speed) {
+    return Object.entries(V.CRAFT).filter(([, x]) => x.st === st).map(([id, x]) => { const max = Math.min(V.CRAFT_MAX, ...Object.entries(x.need).map(([k, q]) => Math.floor(bagN(k) / q))); return row(`<b>${nm(id)}</b> <span class="price">${sh(it(id).v)}</span>`, j ? '' : B('×1', { t: 'v_craft', id, n: 1 }, '', max < 1) + (max > 1 ? B('×' + max, { t: 'v_craft', id, n: max }, 'green') : ''), Object.entries(x.need).map(([k, q]) => `<span class="${bagN(k) >= q ? '' : 'neg'}">${it(k).i} ${it(k).n} ${bagN(k)}/${q}</span>`).join(' · ') + ` · ${span(x.ms * speed)}`); }).join('');
+  }
+  const jobBox = (st, j) => (j ? `<div class="vbox"><b>${nm(j.id)} ×${j.n}</b> ${j.at <= now() ? B('✅ Lấy về', { t: 'v_collect', st }, 'green') : `đang làm, còn ${left(j.at)}`} ${gameBtn(st, j)}</div>` : '');
+  function ngheTab(i) {
+    const lv = L[i].lv; if (!lv) return '<p>Xây nhà rồi mới mở được bếp, chuồng và quán.</p>';
+    const home = my().home || {}, pens = my().pens || {}, q = my().quan;
+    const [c, t] = tabs('nghe', [['bep', '🍳 Bếp'], ['chuong', '🐖 Chuồng'], ['quan', '🍜 Quán']]); let h = t;
+    if (c === 'bep') {
+      for (const [st, price] of Object.entries(V.HOME_ST)) {
+        const j = my().jobs[st];
+        if (!home[st]) h += row(`<b>${V.STATIONS[st]}</b> <span class="price">${sh(price)}</span>`, B('Sắm', { t: 'v_station', id: st }, 'green', ME.money < price, price), st === 'nghe' ? 'Làm lồng đèn, câu đối, nón lá, hộp quà' : 'Nấu ngay tại nhà, làm khéo được thưởng');
+        else h += `<h4>${V.STATIONS[st]}</h4>` + jobBox(st, j) + craftList(st, j, V.HOME_SPEED[lv]);
+      }
+      h += `<p class="note12">Nhà càng to nấu càng nhanh. Giấy màu mua ở cô Năm ngoài Chợ quê.</p>`;
+    } else if (c === 'chuong') {
+      h += Object.entries(V.PENS).map(([id, d]) => {
+        const x = pens[id], out = Object.entries(d.out).map(([k, n]) => `${n} ${it(k).n.toLowerCase()} (${sh(it(k).v)}/cái)`).join(', '), feed = Object.entries(d.feed);
+        const need = feed.length ? 'Ăn: ' + feed.map(([k, n]) => `<span class="${bagN(k) >= n ? '' : 'neg'}">${it(k).n} ${bagN(k)}/${n}</span>`).join(', ') : 'Không cần cho ăn';
+        const act = !x ? B('Dựng', { t: 'v_penbuy', id }, 'green', ME.money < d.price, d.price) : !x.at ? B(feed.length ? 'Cho ăn' : 'Chăm', { t: 'v_penfeed', id }, 'green', feed.some(([k, n]) => bagN(k) < n)) : x.at <= now() ? B('🧺 Thu', { t: 'v_pentake', id }, 'green') : `<small>còn ${left(x.at)}</small>`;
+        return row(`<b>${d.i} ${d.n}</b>${x ? '' : ` <span class="price">${sh(d.price)}</span>`}`, act, `${need} · ${span(d.ms)} được ${out}`);
+      }).join('');
+    } else if (!q) h += `<p>Bán món mình làm cho khách ghé ngang, giá cao hơn thương lái ${Math.round((V.QUAN.markup - 1) * 100)}%.</p><div class="vbtns">${B(`🍜 Mở quán ${sh(V.QUAN.price)}`, { t: 'v_quan' }, 'green', ME.money < V.QUAN.price, V.QUAN.price)}</div>`;
+    else {
+      const total = Object.values(q.goods).reduce((a, b) => a + b, 0), staffed = q.staff > now();
+      h += `<p class="note12">Bạn ở nhà thì khách đông hơn và có tiền boa ${V.QUAN.tip * 100}%. Vắng nhà phải có phụ quán mới bán.</p>` +
+        row('<b>🧑‍🍳 Phụ quán</b>', staffed ? `<small>còn ${left(q.staff)}</small>` : B(`Thuê 1 giờ ${sh(V.QUAN.wage)}`, { t: 'v_staff' }, 'green', ME.money < V.QUAN.wage)) +
+        `<h4>Đang bày ${total}/${V.QUAN.cap}</h4>` + (total ? Object.entries(q.goods).map(([id, n]) => row(`<b>${nm(id)}</b> ×${n} <span class="price">${sh(Math.round(it(id).v * V.QUAN.markup))}</span>`, B('Cất', { t: 'v_quantake', id }, 'red'))).join('') : '<p class="note12">Quán đang trống.</p>') +
+        '<h4>Món trong túi</h4>' + (V.QUAN.sells.some(bagN) ? V.QUAN.sells.filter(bagN).map((id) => row(`<b>${nm(id)}</b> ×${bagN(id)}`, B('Bày hết', { t: 'v_quanput', id, n: bagN(id) }, 'green'))).join('') : '<p class="note12">Chưa có món. Nấu ở bếp rồi bày ra đây.</p>') +
+        extraNote();
+    }
+    return h;
+  }
+  const extraNote = () => `<p class="note12">💰 Hôm nay từ quán, đơn hàng, khéo tay: ${sh(my().extra || 0)} / ${sh(V.EXTRA_CAP)}. Quá mức chỉ còn nhận ${V.EXTRA_OVER * 100}%.</p>`;
+  function guestBox(i) { // khách ghé nhà: điểm, thả tim, mua ở quán
+    const l = L[i]; if (!l.o || !l.lv) return ''; const hearted = (l.hb || []).includes(myId);
+    let h = `<div class="vbox">🏅 Điểm nhà đẹp: <b>${l.sc || 0}</b> · ❤️ ${(l.hb || []).length}${mine(i) ? '' : ' ' + (hearted ? '<small>đã thả tim tuần này</small>' : B('❤️ Thả tim', { t: 'v_heart', lot: i }, 'green'))}</div>`;
+    if (!mine(i) && l.qg && Object.keys(l.qg).length) h += '<h4>🍜 Quán nhà này</h4>' + Object.entries(l.qg).map(([id, n]) => { const p = Math.round(it(id).v * V.QUAN.markup); return row(`<b>${nm(id)}</b> ×${n} <span class="price">${sh(p)}</span>`, B('Mua 1', { t: 'v_quanbuy', who: l.o, id }, 'green', ME.money < p)); }).join('');
+    return h;
+  }
+  function orderTab() {
+    const o = my().orders || [];
+    return `<p class="note12">Ai giao trước được trước, mỗi người tối đa ${V.ORDER.perHour} đơn một giờ.</p>` + o.map((x) => row(`<b>${nm(x.item)}</b> ×${x.n} <span class="price">${sh(x.pay)}</span>`, B('Giao', { t: 'v_order', oid: x.id }, 'green', bagN(x.item) < x.n), `${esc(x.who)} đặt · có ${bagN(x.item)}/${x.n} · còn ${left(x.until)}`)).join('') + extraNote();
+  }
+  function beautyTab() {
+    const top = V.LOTS.map((_, i) => i).filter((i) => L[i] && L[i].o && L[i].sc).sort((a, b) => L[b].sc - L[a].sc).slice(0, 10);
+    return `<p class="note12">Thứ Hai hằng tuần, 3 nhà điểm cao nhất (từ ${V.SCORE.min} điểm) được ${V.SCORE.prize.map(sh).join(', ')}. Điểm tính theo cấp nhà, số loại đồ, kiểu trang trí; tim cộng ít.</p>` +
+      (top.length ? top.map((i, k) => row(`<b>${k + 1}. ${esc(L[i].nm || L[i].on)}</b> <span class="price">${L[i].sc} điểm</span>`, B('Ghé', { t: 'v_go', lot: i }), `❤️ ${(L[i].hb || []).length}`)).join('') : '<p>Chưa có nhà nào.</p>');
+  }
+  // ---- ba trò khéo tay ----
+  const MINI_ICON = { nho: ['🫚', '🍬', '🥥', '🔥'], to: ['🔴', '🟡', '🟢', '🔵'] };
+  let mini = null;
+  function miniModal() {
+    const j = my().jobs[mini.st]; if (!j || !j.g) return closeModal(); const g = j.g; mini.ans = []; clearInterval(mini.tm);
+    const done = (ans) => { clearInterval(mini.tm); sendMsg({ t: 'v_cook', st: mini.st, ans }); closeModal(); };
+    if (g.k === 'lua') {
+      $('#modalBody').innerHTML = `<h2>🔥 CANH LỬA</h2><p class="center">Bấm “Nhấc nồi” khi vạch chạy vào vùng xanh.</p><div class="vfire"><i style="left:${g.a}%;width:${V.FIRE_WIN}%"></i><b id="vneedle"></b></div><div class="vbtns center"><button class="btn green" id="vstop">Nhấc nồi</button></div>`;
+      const t0 = Date.now(), pos = () => { const x = ((Date.now() - t0) / 14) % 200; return x > 100 ? 200 - x : x; };
+      mini.tm = setInterval(() => { const n = $('#vneedle'); if (n) n.style.left = pos() + '%'; else clearInterval(mini.tm); }, 30);
+      $('#vstop').addEventListener('click', () => done(Math.round(pos())));
+      return;
+    }
+    const ic = MINI_ICON[g.k], seq = g.seq.map((x) => ic[x]).join(' '), memo = g.k === 'nho';
+    $('#modalBody').innerHTML = `<h2>${memo ? '🧠 NHỚ CÔNG THỨC' : '🎨 TÔ ĐÚNG MẪU'}</h2><p class="center">${memo ? 'Nhớ thứ tự, lát nữa công thức sẽ ẩn đi.' : 'Bấm màu theo đúng mẫu khách đặt.'}</p><p class="center vseq" id="vseq">${seq}</p><p class="center vseq" id="vdone">&nbsp;</p><div class="vbtns center">${ic.map((x, k) => `<button class="btn vpick" data-k="${k}" ${memo ? 'disabled' : ''}>${x}</button>`).join('')}</div>`;
+    const picks = [...$('#modalBody').querySelectorAll('.vpick')];
+    if (memo) setTimeout(() => { if ($('#vseq')) { $('#vseq').textContent = '❔ '.repeat(g.seq.length); picks.forEach((b) => (b.disabled = false)); } }, 3000);
+    picks.forEach((b) => b.addEventListener('click', () => { mini.ans.push(+b.dataset.k); $('#vdone').textContent = mini.ans.map((k) => ic[k]).join(' '); if (mini.ans.length === g.seq.length) done(mini.ans); }));
   }
 
   /* ---- nút hành động to giữa màn hình (phím Space) ---- */
@@ -207,7 +281,7 @@ const Vil = (() => {
     const q = ask; $('#modalBody').innerHTML = `<h2>${q.h}</h2><p class="center">${q.p}</p>${q.text !== undefined ? `<input id="vText" type="text" maxlength="${V.NAME_MAX}" value="${esc(q.text)}" aria-label="Tên nhà" placeholder="VD: Quán nhậu Bảo">` : q.danger ? '' : `<label for="vPrice">Giá (đồng) <span id="vPv"></span></label><input id="vPrice" type="text" inputmode="numeric" maxlength="11" value="${q.price}">`}${q.qty ? `<label for="vQty">Số lượng (có ${q.qty})</label><input id="vQty" type="number" min="1" max="${q.qty}" value="${q.qty}">` : ''}<div class="vbtns center"><button class="btn ${q.danger ? 'red' : 'green'}" data-ui='{"askok":1}'>${q.danger ? 'Trả đất' : 'Đồng ý'}</button><button class="btn" data-act="mclose">Thôi</button></div>`;
     const p = $('#vPrice'); if (p) { const show = () => { $('#vPv').textContent = '= ' + fmt(+p.value.replace(/\D/g, '') || 0); }; p.addEventListener('input', show); show(); }
   }
-  function modal(kind) { if (kind === 'bag') bagModal(); else if (kind === 'map') mapModal(); else if (kind === 'ask') askModal(); }
+  function modal(kind) { if (kind === 'bag') bagModal(); else if (kind === 'map') mapModal(); else if (kind === 'ask') askModal(); else if (kind === 'mini') miniModal(); }
 
   document.addEventListener('click', (e) => {
     const m = e.target.closest('[data-msg]'), u = e.target.closest('[data-ui]'); if (!joined || (!m && !u)) return; Sound.play('click');
@@ -215,7 +289,7 @@ const Vil = (() => {
     const o = JSON.parse(u.dataset.ui); u.blur();
     if (o.pv) return preview(...o.pv); if (o.pvend) return endPreview();
     if (o.tab) { if (pv) endPreview(); tab[o.tab] = o.to; sideKey = ''; renderSide(); } else if ('bidbox' in o) { tab.bid = tab.bid === o.bidbox ? -1 : o.bidbox; sideKey = ''; renderSide(); }
-    else if (o.open) openModal(o.open); else if (o.gift) { openModal('bag'); giftTo = o.gift; modalKey = ''; bagModal(); }
+    else if (o.open) openModal(o.open); else if (o.mini) { mini = { st: o.mini }; openModal('mini'); } else if (o.gift) { openModal('bag'); giftTo = o.gift; modalKey = ''; bagModal(); }
     else if (o.ask) { ask = ASK[o.ask](o); openModal('ask'); } else if (o.askok) { const p = $('#vPrice'), n = $('#vQty'), x = $('#vText'); sendMsg(x ? ask.msg(x.value) : ask.msg(p ? +p.value.replace(/\D/g, '') : 0, n ? Math.floor(+n.value) : 1)); closeModal(); }
   });
   $('#bagBtn').addEventListener('click', () => { giftTo = null; openModal('bag'); }); $('#mapBtn').addEventListener('click', () => { mapSel = -1; openModal('map'); });

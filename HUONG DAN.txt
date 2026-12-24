@@ -31,6 +31,8 @@ Mọi trò đều hên xui thật, không ai bịp được.
    Đứng gần người khác thì hiện nút Oẳn tù tì và Trêu. Máy bị giật: bật "Chế độ máy yếu" trong ⚙.
    Nút 📜 nhiệm vụ & lì xì, ⚙ cài đặt (âm lượng, chế độ máy yếu, đổi mật khẩu), 📮 góp ý.
    Ra làng: bấm 🗺️ để xem bản đồ và đi nhanh. Tới Nhà làng hoặc ra lô đất trống để mua đất, xây nhà, trồng cây.
+   Ở nhà (mục Nghề trên lô đất): nấu bếp, làm thủ công, nuôi vịt heo cá ong, mở quán. Chợ quê có đơn đặt hàng.
+   Bấm 📤 Rủ bạn để gửi link chợ cho bạn bè.
    Nút vàng to giữa màn hình (hoặc phím Space) làm việc chính ở chỗ đang đứng: câu cá, thu hoạch, vào nhà... 🎒 là túi đồ.
    Dịp Noel (23-25/12): tới cây thông mở quà mỗi ngày, bấm F để ném tuyết. 20:30 tối 24 có đại hội Noel.
 6. Tắt server: đóng cửa sổ đen hoặc Ctrl+C. Tiền được ghi vào MongoDB ngay mỗi lần thay đổi.

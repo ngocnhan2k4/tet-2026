@@ -469,3 +469,8 @@ body.mobile #carBtn { right: auto; left: calc(290px + env(safe-area-inset-left))
 #camFollow { width: 100%; padding: 8px; font: inherit; border-radius: 8px; }
 /* v7.0.2: màn hẹp thì thanh "người đứng gần" dời qua phải khung chat, không đè lên ô gõ chữ */
 @media (max-width: 1240px) { body:not(.mobile) #near { left: 364px; transform: none; } }
+
+/* ---- trò khéo tay ---- */
+.vfire { position: relative; height: 34px; margin: 14px 0; background: rgba(0,0,0,.35); border-radius: 8px; overflow: hidden; } .vfire i { position: absolute; top: 0; bottom: 0; background: #3fbf5f; } .vfire b { position: absolute; top: 0; bottom: 0; width: 5px; margin-left: -2px; background: #fff; }
+.vseq { font-size: 30px; letter-spacing: 4px; } .vpick { font-size: 28px; min-width: 60px; min-height: 56px; }
+.joinbox .logo { display: block; margin: 0 auto -4px; border-radius: 18px; }

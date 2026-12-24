@@ -45,6 +45,9 @@
     trung: { n: 'Trứng gà', i: '🥚', v: 8 * K },
     ca_ro: { n: 'Cá rô', i: '🐟', v: 3 * K }, ca_chep: { n: 'Cá chép', i: '🐠', v: 6 * K }, tom: { n: 'Tôm càng', i: '🦐', v: 10 * K }, ca_loc: { n: 'Cá lóc', i: '🐡', v: 18 * K }, ca_vang: { n: 'Cá chép vàng', i: '✨', v: 100 * K },
     go: { n: 'Gỗ', i: '🪵', v: 2 * K }, la: { n: 'Lá dong', i: '🍃', v: 1 * K },
+    giay: { n: 'Giấy màu', i: '📜', v: 2 * K },
+    trung_vit: { n: 'Trứng vịt', i: '🪺', v: 30 * K }, thit: { n: 'Thịt heo', i: '🥩', v: 100 * K }, ca_tra: { n: 'Cá tra', i: '🎏', v: 35 * K }, mat: { n: 'Mật ong', i: '🍯', v: 150 * K },
+    long_den: { n: 'Lồng đèn', i: '🏮', v: 30 * K }, cau_doi: { n: 'Câu đối', i: '🧧', v: 17 * K }, non_la: { n: 'Nón lá', i: '👒', v: 22 * K }, hop_qua: { n: 'Hộp quà Tết', i: '🎁', v: 76 * K },
     banh: { n: 'Bánh chưng', i: '🟩', v: 50 * K }, mut: { n: 'Mứt gừng', i: '🍬', v: 58 * K }, nem: { n: 'Nem rán', i: '🌯', v: 45 * K }, ca_kho: { n: 'Cá kho', i: '🍲', v: 30 * K },
   };
   // đồ bày nhà: out = để ngoài sân, còn lại để trong nhà
@@ -65,16 +68,38 @@
   V.readyAt = (pl) => pl.at + V.CROPS[pl.c].ms * (pl.w ? 1 - V.WATER_CUT : 1);
   V.FISH = [['ca_ro', 0.5], ['ca_chep', 0.3], ['tom', 0.15], ['ca_loc', 0.04], ['ca_vang', 0.01]];
   // ---- nghề: ba bếp / xưởng, mỗi nơi làm một mẻ một lúc ----
-  V.STATIONS = { bep: '🔥 Bếp củi', lo: '🍯 Lò mứt', moc: '🪚 Xưởng mộc' };
+  V.STATIONS = { bep: '🔥 Bếp củi', lo: '🍯 Lò mứt', moc: '🪚 Xưởng mộc', nghe: '🏮 Bàn thủ công' };
   V.CRAFT = {
     banh: { st: 'bep', need: { nep: 2, la: 2 }, ms: 4 * MIN }, nem: { st: 'bep', need: { trung: 2, rau: 2 }, ms: 3 * MIN }, ca_kho: { st: 'bep', need: { ca_chep: 3 }, ms: 3 * MIN },
     mut: { st: 'lo', need: { gung: 2 }, ms: 4 * MIN },
+    long_den: { st: 'nghe', need: { go: 4, giay: 4 }, ms: 3 * MIN }, cau_doi: { st: 'nghe', need: { giay: 2, la: 4 }, ms: 2 * MIN }, non_la: { st: 'nghe', need: { la: 6, go: 2 }, ms: 3 * MIN }, hop_qua: { st: 'nghe', need: { mut: 1, la: 2, giay: 1 }, ms: 2 * MIN },
   };
   for (const [id, f] of Object.entries(V.FURN)) if (f.go) V.CRAFT[id] = { st: 'moc', need: { go: f.go }, ms: Math.round(f.go / 8) * MIN };
 
   // ---- cô Năm hàng xén ở chợ quê ----
   // Nguyên liệu đắt gấp 2,5 lần giá thương lái: mua về làm bánh, đóng đồ rồi bán lại cho máy luôn lỗ (test CN2 canh chỗ này).
-  V.HX = { rau: 2.5, nep: 2.5, gung: 2.5, trung: 2.5, ca_chep: 2.5, la: 2.5, go: 2.5, banh: 1.5, mut: 1.5 };
+  V.HX = { rau: 2.5, nep: 2.5, gung: 2.5, trung: 2.5, ca_chep: 2.5, la: 2.5, go: 2.5, giay: 2.5, banh: 1.5, mut: 1.5 };
+  // ---- giá thương lái: lên xuống theo ngày; một món bán càng nhiều trong ngày càng rẻ ----
+  V.SWING = 0.2; // giá ngày dao động ±20%
+  V.SELL_FULL = 30; V.SELL_STEP = 0.02; V.SELL_FLOOR = 0.4;
+  V.dayK = (id, day) => { let h = 0; for (const c of id + day) h = (h * 31 + c.charCodeAt(0)) % 100003; return 1 + Math.round((h % 9 - 4) / 4 * V.SWING * 100) / 100; };
+  V.soldK = (k) => (k < V.SELL_FULL ? 1 : Math.max(V.SELL_FLOOR, 1 - (k - V.SELL_FULL + 1) * V.SELL_STEP)); // k: đã bán bao nhiêu cái trước đó
+  V.sellPrice = (id, day, sold = 0) => Math.round(V.item(id).v * V.dayK(id, day) * V.soldK(sold));
+  V.sellTotal = (id, day, sold, n) => { let s = 0; for (let k = 0; k < n; k++) s += V.sellPrice(id, day, sold + k); return s; };
+  // ---- nghề ở nhà ----
+  V.HOME_ST = { bep: 1500 * K, lo: 1500 * K, nghe: 2000 * K };
+  V.HOME_SPEED = [1, 1, 0.8, 0.65]; // nhà càng to làm càng nhanh
+  V.SKILL_BONUS = 0.2; V.FIRE_WIN = 18; // mini-game đạt thì thưởng 20% giá trị mẻ
+  V.PENS = {
+    vit: { n: 'Chuồng vịt', i: '🦆', price: 1000 * K, feed: { rau: 3 }, ms: 20 * MIN, out: { trung_vit: 6 } },
+    heo: { n: 'Chuồng heo', i: '🐖', price: 2000 * K, feed: { rau: 6, nep: 3 }, ms: 40 * MIN, out: { thit: 5 } },
+    ca: { n: 'Ao cá', i: '🐟', price: 1500 * K, feed: { rau: 4 }, ms: 30 * MIN, out: { ca_tra: 8 } },
+    ong: { n: 'Tổ ong', i: '🐝', price: 3000 * K, feed: {}, ms: 60 * MIN, out: { mat: 4 } },
+  };
+  V.QUAN = { price: 3000 * K, cap: 40, markup: 1.3, tip: 0.1, wage: 100 * K, wageMs: 60 * MIN, here: [40, 70], away: [60, 90], sells: ['banh', 'mut', 'nem', 'ca_kho', 'long_den', 'cau_doi', 'non_la', 'hop_qua'] };
+  V.ORDER = { count: 6, ms: 15 * MIN, perHour: 3, markup: 1.4, pool: ['banh', 'nem', 'ca_kho', 'long_den', 'cau_doi', 'non_la', 'trung', 'trung_vit', 'thit', 'ca_tra', 'mat', 'dua'] };
+  V.EXTRA_CAP = 5000 * K; V.EXTRA_OVER = 0.2; // quán + đơn hàng + thưởng khéo tay: quá 5 triệu một ngày chỉ còn 20%
+  V.SCORE = { level: 30, kind: 10, item: 1, style: 8, heart: 2, heartMax: 30, perDay: 5, min: 60, prize: [2000 * K, 1000 * K, 500 * K] };
   V.HX_MAX = 20; V.HX_DEAL = 1.5; // mỗi lần mua tối đa 20 cái; hàng hời: mỗi ngày một món bày nhà, xưởng bán gấp 2 thì cô bán gấp 1,5, mỗi người một cái
   V.hxPrice = (id) => Math.ceil(V.item(id).v * V.HX[id] / 1000) * 1000;
   V.hxDeal = (t) => { const ids = Object.keys(V.FURN); return ids[Math.floor(Date.parse(S.vnDay(t)) / 86400000) * 5 % ids.length]; }; // 5 không chia hết số món nên lần lượt đủ mọi món
