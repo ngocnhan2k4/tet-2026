@@ -100,7 +100,7 @@ const settings = Object.assign({ music: 0.45, sfx: 0.7, low: false, autoDone: fa
 const saveSettings = () => store.set('chotet_settings', JSON.stringify(settings));
 (function boot3D() {
   const fail = (e) => { console.error(e); $('#nogl').classList.remove('hidden'); };
-  const init = () => { try { window.World3D.init($('#world'), { mobile: IS_MOBILE, low: settings.low }); W3 = window.World3D; W3.setFollow(settings.follow); W3.resize(VW, VH); } catch (e) { fail(e); } };
+  const init = () => { try { window.World3D.init($('#world'), { mobile: IS_MOBILE, low: settings.low }); W3 = window.World3D; W3.setFollow(+settings.follow); W3.resize(VW, VH); } catch (e) { fail(e); } };
   if (window.World3D) init(); else { addEventListener('world3d', init, { once: true }); addEventListener('load', () => { if (!window.World3D) fail('Không nạp được world3d.js'); }); }
 })();
 Sound.setVolume('music', settings.music); Sound.setVolume('sfx', settings.sfx);
@@ -381,7 +381,7 @@ function updateMe(dt) {
     if (jm > 0.15) { vx = joy.x; vy = joy.y; mag = Math.min(1, 0.35 + jm); }
   }
   if ((stuns[myId] || 0) > performance.now()) vx = vy = 0; // đang giật mình vì pháo
-  { const l = Math.hypot(vx, vy); me.turn = l && vy < 0 ? (vx * vy) / (l * l) : 0; } // đi chéo tới trước mới xoay máy quay; đi ngang (A/D) hay lùi thì không
+  { const l = Math.hypot(vx, vy); me.turn = !l ? 0 : settings.follow === 2 ? (vy <= .01 ? -vx / l : 0) : vy < 0 ? (vx * vy) / (l * l) : 0; } // đi chéo tới trước mới xoay máy quay; đi ngang (A/D) hay lùi thì không
   if (vx || vy) { const a = W3 ? W3.yaw : 0, c = Math.cos(a), s = Math.sin(a); [vx, vy] = [vx * c + vy * s, vy * c - vx * s]; } // đi theo hướng máy quay
   me.moving = !!(vx || vy);
   if (me.moving) {
@@ -1021,7 +1021,7 @@ function renderSettings() {
   $('#modalBody').innerHTML = `<h2>⚙ CÀI ĐẶT</h2><p class="sub3 center">Lưu riêng trên máy này.</p>
     <label for="volMusic">🎵 Nhạc nền <span id="vmV"></span></label><input type="range" id="volMusic" min="0" max="100" value="${Math.round(settings.music * 100)}">
     <label for="volSfx">🔔 Hiệu ứng âm thanh <span id="vsV"></span></label><input type="range" id="volSfx" min="0" max="100" value="${Math.round(settings.sfx * 100)}">
-    <label class="chk"><input type="checkbox" id="camFollow" ${settings.follow ? 'checked' : ''}> 🎥 Góc nhìn theo nhân vật <small>(máy quay ở sau lưng, chỉ xoay nhẹ khi đi chéo; tắt là đứng yên hẳn)</small></label>
+    <div class="chk">🎥 Góc nhìn khi đi</div><div class="vbtns" id="camFollow">${[[1, 'Xoay nhẹ'], [2, 'Luôn ở sau lưng'], [0, 'Đứng yên']].map(([v, n]) => `<button class="btn ${+settings.follow === v ? 'green' : ''}" data-cam="${v}">${n}</button>`).join('')}</div>
     <label class="chk"><input type="checkbox" id="lowFx" ${settings.low ? 'checked' : ''}> 🐢 Chế độ máy yếu <small>(tắt bóng đổ, hoa rơi và đèn ban đêm cho mượt hơn)</small></label>
     <details class="pwbox"><summary>🔑 Đổi mật khẩu</summary><form id="pwForm"><input type="text" autocomplete="username" value="${esc(user ? user.username : '')}" hidden>
       <label for="pwOld">Mật khẩu hiện tại</label><input id="pwOld" type="password" maxlength="100" autocomplete="current-password">
@@ -1043,7 +1043,7 @@ function renderSettings() {
   $('#volMusic').addEventListener('input', (e) => { settings.music = e.target.value / 100; Sound.setVolume('music', settings.music); saveSettings(); upd(); });
   $('#volSfx').addEventListener('input', (e) => { settings.sfx = e.target.value / 100; Sound.setVolume('sfx', settings.sfx); saveSettings(); upd(); });
   $('#volSfx').addEventListener('change', () => Sound.play('coin'));
-  $('#camFollow').addEventListener('change', (e) => { settings.follow = e.target.checked; saveSettings(); if (W3) W3.setFollow(settings.follow); });
+  $('#camFollow').addEventListener('click', (e) => { const b = e.target.closest('[data-cam]'); if (!b) return; settings.follow = +b.dataset.cam; for (const x of $('#camFollow').children) x.classList.toggle('green', x === b); saveSettings(); if (W3) W3.setFollow(settings.follow); });
   $('#lowFx').addEventListener('change', (e) => { settings.low = e.target.checked; settings.autoDone = true; saveSettings(); if (W3) W3.setLow(settings.low); });
 }
 function renderFeedback() {
