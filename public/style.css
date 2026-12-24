@@ -456,3 +456,4 @@ body.mobile #jumpBtn { right: auto; left: calc(290px + env(safe-area-inset-left)
 /* ---- v6.8: sửa nhà ---- */
 .vchip { display: inline-block; width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(255,255,255,.6); vertical-align: -4px; margin-right: 6px; } .vtry .item { outline: 2px solid #ffd23f; border-radius: 9px; } #vText { width: 100%; }
 .btn.sure { background: #ffd23f !important; color: #5a080c !important; animation: none; }
+.vi.on { outline: 3px solid #ffd23f; } .vsel { border: 2px solid #ffd23f; } .vsel .btn { min-width: 38px; }

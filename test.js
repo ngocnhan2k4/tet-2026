@@ -884,6 +884,14 @@ test('NH5', 'Vào nhà: đứng đâu trong sân cũng vào được, ngoài đ�
 test('NH6', 'Đi nhanh: mọi điểm trên bản đồ đều nằm trong đúng khu và không kẹt vào vật cản', () => {
   for (const k in V.SPOT_GO) { const q = V.SPOT_GO[k], px = q.x * S.TILE, py = q.y * S.TILE, z = S.ZONES[k]; ok(!S.solidAt(px, py), k); if (k !== 'cho') ok(px >= z.x && px < z.x + z.w && py >= z.y && py < z.y + z.h, k); }
 });
+test('NH7', 'Sắp đồ: dời, xoay, cất đúng món đã chọn; canh nửa ô, giữ trong phòng, không chồng nhau; người khác không động vào được', async () => {
+  const a = await acc('sap_a'), b = await acc('sap_b'), l = landlord(a, LO, 1); a.bag = { ghe: 3, bonsai: 1, tham: 1 }; vh.v_place(a, { id: 'bonsai' }); vh.v_enter(a, { lot: LO }); a.dir = 'up'; for (let k = 0; k < 3; k++) vh.v_place(a, { id: 'ghe' }); eq(l.decor.length, 4, 'vướng thì tự tìm chỗ sát bên');
+  const r = V.room(LO, 1), mv = (p, k, id, x, y) => vh.v_move(p, { k, id, x, y }); for (let i = 1; i < 4; i++) for (let j = i + 1; j < 4; j++) ok(Math.hypot(l.decor[i].x - l.decor[j].x, l.decor[i].y - l.decor[j].y) >= 0.45);
+  mv(a, 2, 'ghe', r.x + 2.13, r.y + 2.4); eq(l.decor[2].x, r.x + 2); eq(l.decor[2].y, r.y + 2.5); mv(a, 1, 'ghe', r.x + 2, r.y + 2.5); ok(l.decor[1].x !== l.decor[2].x || l.decor[1].y !== l.decor[2].y, 'không chồng'); vh.v_place(a, { id: 'tham' }); mv(a, 4, 'tham', r.x + 2, r.y + 2.5); eq(l.decor[4].x, r.x + 2, 'thảm nằm dưới ghế được');
+  mv(a, 2, 'ghe', -9999, 99999); const d = l.decor[2]; ok(d.x >= r.x && d.x <= r.x + r.w && d.y >= r.y && d.y <= r.y + r.h); const was = JSON.stringify(l.decor); b.inside = LO; mv(b, 1, 'ghe', r.x + 3, r.y + 3); vh.v_pick(b, { k: 1, id: 'ghe' }); vh.v_turn(b, { k: 1, id: 'ghe' });
+  for (const x of [[0, 'bonsai', r.x + 2, r.y + 2], [1, 'tu', r.x + 3, r.y + 3], [99, 'ghe', r.x + 3, r.y + 3], ['1', 'ghe', r.x + 3, r.y + 3], [1, 'ghe', NaN, 1], [1, 'ghe', '3', 1], [undefined, 'ghe', r.x + 3, r.y + 3], ['__proto__', 'ghe', 1, 1]]) mv(a, ...x); vh.v_pick(a, { k: 1, id: 'tu' }); eq(JSON.stringify(l.decor), was);
+  const t0 = l.decor[1].r; vh.v_turn(a, { k: 1, id: 'ghe' }); eq(l.decor[1].r, (t0 + 1) % 4); vh.v_pick(a, { k: 1, id: 'ghe' }); eq(a.bag.ghe, 1); eq(l.decor.length, 4);
+});
 test('NH4', 'Tên nhà: chủ mới đặt được, cắt chữ lạ và chữ dài, sang tay thì xoá tên', async () => {
   const a = await acc('ten_a'), b = await acc('ten_b'); landlord(a, LO, 1); const n = (p, name) => { p.lastName = 0; vh.v_name(p, { lot: LO, name }); };
   n(a, ' <b>Quán Bảo</b> '); eq(VL.lots[LO].name, 'bQuán Bảo/b'); n(b, 'phá'); eq(VL.lots[LO].name, 'bQuán Bảo/b'); n(a, 'x'.repeat(99)); eq(VL.lots[LO].name.length, V.NAME_MAX); eq(VL.lotPub(LO).nm.length, V.NAME_MAX);

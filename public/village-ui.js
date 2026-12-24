@@ -21,6 +21,7 @@ const Vil = (() => {
   function onMsg(m) {
     off = m.now - Date.now(); if (m.full) for (const k in ST) delete ST[k];
     if (pv && m.l[pv.i]) pv = null; for (const k in m.l) { L[k] = m.l[k]; V.levels[k] = m.l[k].lv; } for (const k in m.s) if (m.s[k]) ST[k] = m.s[k]; else delete ST[k];
+    if (fresh && m.l[fresh.i]) { const d = m.l[fresh.i].d; if (d.length === fresh.n + 1 && d[fresh.n].id === fresh.id && Date.now() - fresh.at < 4000) sel = { i: fresh.i, k: fresh.n, id: fresh.id }; fresh = null; }
     pend.push(m); flush(); mapDirty = true;
   }
   const pend = []; let mapDirty = true, pv = null; // pv: kiểu đang xem thử, chỉ mình thấy
@@ -85,16 +86,36 @@ const Vil = (() => {
       return `<div class="${on === v ? 'vtry' : ''}">` + row(`${c ? `<i class="vchip" style="background:${c}"></i>` : ''}<b>${s.n}</b> <span class="price">${s.p ? sh(s.p) : 'miễn phí'}</span>`, v === cur ? '<small>Đang dùng</small>' : (on === v ? U('Thôi', { pvend: 1 }) : U('👀 Xem', { pv: [i, k, v] })) + B('Đổi', { t: 'v_style', lot: i, k, v }, 'green', ME.money < s.p)) + '</div>'; }).join('');
   }
   function styleTab(i) {
-    const l = L[i], list = l.lv ? [['wall', 'Tường'], ['door', 'Cửa'], ['front', 'Hiên'], ['gate', 'Cổng'], ['fence', 'Rào']] : [['gate', 'Cổng'], ['fence', 'Rào']]; if (l.lv > 1) list.splice(1, 0, ['mai', 'Mái']);
+    const l = L[i], list = l.lv ? [['wall', 'Tường'], ['door', 'Cửa'], ['front', 'Hiên'], ['gate', 'Cổng'], ['fence', 'Rào']] : [['gate', 'Cổng'], ['fence', 'Rào']]; if (l.lv) list.splice(1, 0, ['mai', 'Mái']);
     const [c, t] = tabs('kieu', list); let h = row(`🪧 <b>${l.nm ? esc(l.nm) : 'Chưa đặt tên nhà'}</b>`, U('Đặt tên', { ask: 'name', lot: i }, 'green')) + t;
-    if (c === 'mai') return h + `<h4>Màu mái <small>miễn phí</small></h4><div class="vbtns">${V.ROOFS.map((x, k) => `<button class="vsw ${l.rf === k ? 'on' : ''}" style="background:${x}" data-msg='${js({ t: 'v_roof', lot: i, c: k })}' aria-label="Màu mái ${k + 1}"></button>`).join('')}</div>`;
+    if (c === 'mai') return h + `<h4>Màu mái <small>miễn phí</small></h4><div class="vbtns">${V.ROOFS.map((x, k) => `<button class="vsw ${l.rf === k ? 'on' : ''}" style="background:${!k && l.lv === 1 ? '#c9a255' : x}" data-msg='${js({ t: 'v_roof', lot: i, c: k })}' aria-label="Màu mái ${k + 1}"></button>`).join('')}</div>`;
     h += styleRows(i, c, { wall: '🏠 Sơn tường ngoài', door: '🚪 Màu cửa', front: '🏮 Trang trí hiên nhà', gate: '⛩️ Cổng', fence: '🪵 Hàng rào' }[c]) + PAY1;
     return h + (l.lv ? '<p class="note12">🛋️ Vào trong nhà để đổi tường và sàn bên trong.</p>' : '<p class="note12">Xây nhà rồi thì sơn được tường, cửa, mái và sửa bên trong.</p>');
   }
+  /* ---- sắp đồ: chọn một món rồi chạm vào sàn để dời, hoặc bấm mũi tên ---- */
+  let sel = null, fresh = null; // sel: món đang chọn {i, k, id}; fresh: vừa bấm đặt, chờ server báo xong thì chọn luôn món đó
+  const spotOf = (d) => (d.y >= V.ROOM_Y ? 0 : 1), here = () => (place() === 'room' ? 0 : 1);
+  function picked() { if (!sel) return null; const l = L[sel.i], d = l && l.d[sel.k]; if (!d || d.id !== sel.id || !mine(sel.i) || lotHere() !== sel.i || spotOf(d) !== here()) { sel = null; return null; } return d; }
+  function moveTo(x, y) { const d = picked(); if (d) sendMsg({ t: 'v_move', k: sel.k, id: sel.id, x, y }); }
+  function nudge(vx, vy) { // mũi tên theo hướng đang nhìn; vướng món khác thì nhảy qua
+    const d = picked(); if (!d) return; const a = W3 ? W3.yaw : 0, c = Math.cos(a), s = Math.sin(a), x = vx * c + vy * s, y = vy * c - vx * s, ux = Math.abs(x) >= Math.abs(y) ? Math.sign(x) : 0, uy = ux ? 0 : Math.sign(y);
+    for (let n = .5; n <= 3; n += .5) { const X = d.x + ux * n, Y = d.y + uy * n; if (!L[sel.i].d.some((q) => q !== d && (q.id === 'tham') === (d.id === 'tham') && Math.hypot(q.x - X, q.y - Y) < .45)) return moveTo(X, Y); }
+  }
+  function tapAt(x, y) { // chạm vào cảnh: trúng món nào thì chọn món đó, chạm sàn thì dời món đang chọn tới
+    const i = lotHere(), p = joined && W3 && place() && mine(i) && W3.ground(x, y); if (!p) return; const d0 = picked();
+    let b = -1, bd = .6; L[i].d.forEach((d, k) => { const q = Math.hypot(d.x - p.x, d.y - p.y); if (spotOf(d) === here() && q < bd) { bd = q; b = k; } });
+    if (b >= 0 && !(d0 && L[i].d[b] === d0) && (tab.phong === 'do' || tab.lot === 'nha' || d0)) sel = { i, k: b, id: L[i].d[b].id }; else if (d0) return moveTo(p.x, p.y); else return;
+    Sound.play('click'); sideKey = ''; renderSide();
+  }
+  function arrange(i, out) { // các món đã bày ở chỗ đang đứng
+    const d = picked(), list = L[i].d.map((q, k) => [q, k]).filter(([q]) => spotOf(q) === (out ? 1 : 0)); if (!list.length) return '';
+    let h = '';
+    if (d) { const o = { k: sel.k, id: sel.id }, ar = (t, n) => U(t, { nd: n }); h += `<div class="vbox vsel"><b>${nm(d.id)}</b> <small>chạm vào sàn để dời tới đó</small><div class="vbtns">${ar('◀', [-1, 0])}${ar('▲', [0, -1])}${ar('▼', [0, 1])}${ar('▶', [1, 0])}${B('🔄 Xoay', { t: 'v_turn', ...o })}${B('📦 Cất', { t: 'v_pick', ...o })}${U('✅ Xong', { sel: -1 }, 'green')}</div></div>`; }
+    return h + `<h4>${out ? '🌿 Đang bày ngoài sân' : '🛋️ Đang bày trong nhà'}</h4><div class="vgrid">${list.map(([q, k]) => `<button class="vi ${d === q ? 'on' : ''}" data-ui='${js({ sel: k })}'><b>${it(q.id).i}</b><small>${it(q.id).n}</small></button>`).join('')}</div>` + (d ? '' : '<p class="note12">Bấm vào một món để dời, xoay hoặc cất.</p>');
+  }
   function decorBox(out) { // đồ trong túi bày được ở chỗ đang đứng
     const have = Object.keys(V.FURN).filter((id) => bagN(id) && !!V.FURN[id].out === !!out);
-    return `<h4>${out ? '🌿 Bày trí sân' : '🛋️ Đồ trong túi'}</h4>` + (have.length ? `<div class="vgrid">${have.map((id) => `<button class="vi" data-msg='${js({ t: 'v_place', id })}'><b>${it(id).i}</b><small>${it(id).n} ×${bagN(id)}</small></button>`).join('')}</div>` : `<p class="note12">Chưa có đồ ${out ? 'ngoài sân' : 'trong nhà'}. Đóng hoặc mua ở Xưởng nghề.</p>`) +
-      `<div class="vbtns">${B('🔄 Xoay món gần nhất', { t: 'v_turn' })}${B('📦 Cất món gần nhất', { t: 'v_pick' })}</div><p class="note12">Bấm vào món đồ để đặt ngay trước mặt bạn.</p>`;
+    return arrange(lotHere(), out) + `<h4>${out ? '🎒 Đồ ngoài sân trong túi' : '🎒 Đồ trong túi'}</h4>` + (have.length ? `<div class="vgrid">${have.map((id) => `<button class="vi" data-msg='${js({ t: 'v_place', id })}'><b>${it(id).i}</b><small>${it(id).n} ×${bagN(id)}</small></button>`).join('')}</div>` : `<p class="note12">Chưa có đồ ${out ? 'ngoài sân' : 'trong nhà'}. Đóng hoặc mua ở Xưởng nghề.</p>`) + (have.length ? '<p class="note12">Bấm vào món để bày ra, rồi chạm vào sàn để dời tới chỗ ưng ý.</p>' : '');
   }
   function landTab(i) {
     const l = L[i], v = value(i); if (rented(l)) return `<p>🔑 Đang cho ${esc(l.rent.tn)} thuê vườn, còn ${left(l.rent.until)}. Hết hạn mới bán hay đổi giá được.</p>`;
@@ -154,7 +175,7 @@ const Vil = (() => {
   $('#vact').addEventListener('click', () => { doAct(); $('#vact').blur(); });
   addEventListener('keydown', (e) => { if (e.code === 'Space' && !e.repeat && joined && !modalKind && document.activeElement !== chatEl) { e.preventDefault(); if (!doAct()) jump(); } });
   function onState() { // gọi mỗi lần có trạng thái mới
-    flush(); const el = $('#vact'), a = !(IS_MOBILE && mobOpen) && !modalKind && !(ME.rps) && action(), k = a ? a[0] + (a[2] || '') : '';
+    flush(); if (W3 && W3.mark) W3.mark(picked()); const el = $('#vact'), a = !(IS_MOBILE && mobOpen) && !modalKind && !(ME.rps) && action(), k = a ? a[0] + (a[2] || '') : '';
     if (k !== actKey) { actKey = k; el.className = a ? a[2] || '' : 'hidden'; el.innerHTML = a ? a[0] + (IS_MOBILE || !a[1] ? '' : ' <kbd>Space</kbd>') : ''; }
     const bite = my().fish === 2; if (bite && !wasBite) { Sound.play('notify'); if (navigator.vibrate) navigator.vibrate(120); } wasBite = bite;
     const ready = myLots().some((i) => ripe(L[i])) || Object.values(my().jobs).some((j) => j.at <= now()); $('#mapBtn').classList.toggle('alert', ready);
@@ -203,8 +224,9 @@ const Vil = (() => {
 
   document.addEventListener('click', (e) => {
     const m = e.target.closest('[data-msg]'), u = e.target.closest('[data-ui]'); if (!joined || (!m && !u)) return; Sound.play('click');
-    if (m) { const o = JSON.parse(m.dataset.msg); sendMsg(o); Analytics.log('village', { act: o.t }); if (o.t === 'v_go') closeModal(); m.blur(); return; }
+    if (m) { const o = JSON.parse(m.dataset.msg); if (o.t === 'v_place') fresh = { i: lotHere(), n: L[lotHere()].d.length, id: o.id, at: Date.now() }; sendMsg(o); Analytics.log('village', { act: o.t }); if (o.t === 'v_go') closeModal(); m.blur(); return; }
     const o = JSON.parse(u.dataset.ui); u.blur();
+    if (o.nd) return nudge(...o.nd); if ('sel' in o) { sel = o.sel < 0 || (sel && sel.k === o.sel) ? null : { i: lotHere(), k: o.sel, id: L[lotHere()].d[o.sel].id }; sideKey = ''; return renderSide(); }
     if (o.pv) return preview(...o.pv); if (o.pvend) return endPreview();
     if (o.tab) { if (pv) endPreview(); tab[o.tab] = o.to; sideKey = ''; renderSide(); } else if ('bidbox' in o) { tab.bid = tab.bid === o.bidbox ? -1 : o.bidbox; sideKey = ''; renderSide(); }
     else if (o.open) openModal(o.open); else if (o.gift) { openModal('bag'); giftTo = o.gift; modalKey = ''; bagModal(); }
@@ -222,6 +244,6 @@ const Vil = (() => {
       if (ripe(l)) { const q = P((o.x + 7) * T, (o.y + 3) * T, 1.5); if (q.vis) pill('🧺 Chín rồi!', q.x, q.y, base - 2, '#5a080c', '#ffd23f'); } ctx.globalAlpha = 1; }
     for (const s of Object.values(ST)) { const q = V.SPOTS[s.spot], p = P(q.x * T, q.y * T, 2.5); if (p.vis && p.d < 14) pill('⛱️ ' + s.n, p.x, p.y, base - 2, '#fff3d6', 'rgba(20,90,90,.88)'); }
   }
-  return { onMsg, place, label, side, onState, overlay, modal, SG, NPC, zones: ['lot', 'room', 'choque', 'nhalang', 'xuong'] };
+  return { onMsg, tapAt, picking: () => !!picked(), place, label, side, onState, overlay, modal, SG, NPC, zones: ['lot', 'room', 'choque', 'nhalang', 'xuong'] };
 })();
 SIGNS.push(...Vil.SG); NPC_TAGS.push(...Vil.NPC);

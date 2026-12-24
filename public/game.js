@@ -322,8 +322,8 @@ $('#chatForm').addEventListener('submit', (e) => {
 
 /* ---- xoay / phóng góc nhìn: kéo trên cảnh, lăn chuột, chụm hai ngón ---- */
 (function setupCam() {
-  const pts = new Map(); let gap = 0;
-  cv.addEventListener('pointerdown', (e) => { if (!joined) return; $('#emoBar').classList.add('hidden'); if (document.activeElement === chatEl) chatEl.blur(); pts.set(e.pointerId, [e.clientX, e.clientY]); gap = 0; try { cv.setPointerCapture(e.pointerId); } catch { } });
+  const pts = new Map(); let gap = 0, tap = null;
+  cv.addEventListener('pointerdown', (e) => { if (!joined) return; tap = pts.size ? null : { x: e.clientX, y: e.clientY, at: Date.now() }; $('#emoBar').classList.add('hidden'); if (document.activeElement === chatEl) chatEl.blur(); pts.set(e.pointerId, [e.clientX, e.clientY]); gap = 0; try { cv.setPointerCapture(e.pointerId); } catch { } });
   cv.addEventListener('pointermove', (e) => {
     const p = pts.get(e.pointerId); if (!p || !W3) return;
     if (pts.size === 1) W3.rotate(e.clientX - p[0], e.clientY - p[1]);
@@ -331,7 +331,7 @@ $('#chatForm').addEventListener('submit', (e) => {
     if (pts.size === 2) { const [a, b] = [...pts.values()], g = Math.hypot(a[0] - b[0], a[1] - b[1]); if (gap) W3.zoom(gap / g); gap = g; }
   });
   const end = (e) => { pts.delete(e.pointerId); gap = 0; };
-  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  cv.addEventListener('pointerup', (e) => { if (tap && Date.now() - tap.at < 400 && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) < 8) Vil.tapAt(e.clientX, e.clientY); tap = null; end(e); }); cv.addEventListener('pointercancel', end);
   cv.addEventListener('dblclick', () => W3 && W3.resetView());
   cv.addEventListener('wheel', (e) => { if (joined && W3) W3.zoom(Math.exp(clamp(e.deltaY, -120, 120) * .0012)); e.preventDefault(); }, { passive: false });
 })();
@@ -349,6 +349,7 @@ const joy = { active: false, id: null, cx: 0, cy: 0, x: 0, y: 0 };
   zone.addEventListener('pointerdown', (e) => {
     if (joy.active) return;
     const r = base.getBoundingClientRect();
+    if (Vil.picking() && Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2) > r.width * .7) { e.preventDefault(); return Vil.tapAt(e.clientX, e.clientY); } // đang sắp đồ: chạm ngoài cần là chạm sàn
     joy.active = true; joy.id = e.pointerId; joy.cx = r.left + r.width / 2; joy.cy = r.top + r.height / 2;
     try { zone.setPointerCapture(e.pointerId); } catch { }
     zone.classList.add('active'); move(e); e.preventDefault();
