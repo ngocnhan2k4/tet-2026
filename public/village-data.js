@@ -16,7 +16,13 @@
       wall: [{ n: 'Màu gốc', p: 0 }, { n: 'Vàng Hội An', p: 200 * K, c: '#f2b632' }, { n: 'Xanh ngọc', p: 200 * K, c: '#7fd1c0' }, { n: 'Hồng đào', p: 200 * K, c: '#f7a9b8' }, { n: 'Xanh trời', p: 200 * K, c: '#8fbfe8' }, { n: 'Tím sim', p: 200 * K, c: '#b79ad9' }, { n: 'Đỏ son', p: 200 * K, c: '#c8473c' }],
       gate: [{ n: 'Cọc đơn giản', p: 0 }, { n: 'Cổng tre', p: 150 * K }, { n: 'Cổng ngói', p: 400 * K }, { n: 'Cổng hoa giấy', p: 600 * K }, { n: 'Cổng đá đèn lồng', p: 1000 * K }],
       fence: [{ n: 'Viền đá', p: 0 }, { n: 'Rào tre', p: 150 * K }, { n: 'Rào gỗ trắng', p: 300 * K }, { n: 'Bụi hoa', p: 500 * K }, { n: 'Tường gạch', p: 800 * K }],
+      door: [{ n: 'Màu gốc', p: 0 }, { n: 'Đỏ son', p: 100 * K, c: '#b3202a' }, { n: 'Xanh lam', p: 100 * K, c: '#2f6fae' }, { n: 'Xanh lá', p: 100 * K, c: '#3a8a4c' }, { n: 'Vàng mai', p: 100 * K, c: '#e0a81e' }, { n: 'Gỗ mun', p: 100 * K, c: '#3b2418' }],
+      front: [{ n: 'Để trống', p: 0 }, { n: 'Câu đối đỏ', p: 150 * K }, { n: 'Dây cờ Tết', p: 200 * K }, { n: 'Giàn hoa giấy', p: 400 * K }, { n: 'Hàng đèn lồng', p: 500 * K }, { n: 'Dây đèn màu', p: 500 * K }],
+      paper: [{ n: 'Theo màu ngoài', p: 0 }, { n: 'Trắng kem', p: 150 * K, c: '#fff6e4' }, { n: 'Hồng phấn', p: 150 * K, c: '#f8c9d2' }, { n: 'Xanh bạc hà', p: 150 * K, c: '#bfe5d3' }, { n: 'Xanh đêm', p: 150 * K, c: '#3d4f7a' }, { n: 'Sọc vàng', p: 300 * K, c: '#fbe7b0', k: 'soc', c2: '#eec860' }, { n: 'Hoa đào', p: 300 * K, c: '#fff0f0', k: 'hoa', c2: '#ff7ba3' }, { n: 'Hoa mai', p: 300 * K, c: '#e8f3e4', k: 'hoa', c2: '#f5b91f' }],
+      floor: [{ n: 'Sàn gốc', p: 0 }, { n: 'Gỗ sáng', p: 200 * K, c: ['#dcb583', '#d3aa76'] }, { n: 'Gỗ óc chó', p: 200 * K, c: ['#5e3a24', '#533320'] }, { n: 'Đá trắng', p: 300 * K, c: ['#f4f1ec', '#dedad3'] }, { n: 'Gạch bông', p: 400 * K, c: ['#e9efe9', '#d3e2dc'], d: '#2f7f86' }, { n: 'Chiếu hoa', p: 300 * K, c: ['#e8cf8d', '#dfc37b'], d: '#c1272d' }, { n: 'Thảm nhung đỏ', p: 400 * K, c: ['#9c1c2a', '#93192a'] }],
     },
+    STYLE_KEY: { wall: 'wl', gate: 'gt', fence: 'fn', door: 'dr', front: 'fr', paper: 'pp', floor: 'fl' }, // tên ngắn khi gửi cho trình duyệt
+    NAME_MAX: 18, // tên nhà
     YARD_DECOR: 12,
     ROOFS: ['#b5452c', '#2f6f8f', '#3f7d4a', '#7a3f8f', '#d9a02a', '#3a3f4a'],
     PLOTS: 6, FRONT_PLOTS: 8,
@@ -135,7 +141,7 @@
     if (ch === 'o') { const i = V.lotAt(px, py), l = V.LOTS[i]; if (V.levels[i] && x >= l.x + 1 && x < l.x + 6 && y >= l.y + 1 && y < l.y + 4) return true; }
     return false;
   };
-  V.SPOT_GO = { cho: { x: S.SPAWN.x / T, y: S.SPAWN.y / T, n: '🏮 Chợ Tết' }, choque: { x: 14.5, y: 59.4, n: '🧺 Chợ quê' }, nhalang: { x: 35, y: 60.5, n: '🏛️ Nhà làng' }, xuong: { x: 54, y: 60.5, n: '🔨 Xưởng nghề' }, rung: { x: -8, y: 63.3, n: '🎋 Rừng tre' }, ben: { x: 21.9, y: 65, n: '🎣 Bến sông' } };
+  V.SPOT_GO = { cho: { x: S.SPAWN.x / T, y: S.SPAWN.y / T, n: '🏮 Chợ Tết' }, choque: { x: 14.5, y: 59.4, n: '🧺 Chợ quê' }, nhalang: { x: 35, y: 60.5, n: '🏛️ Nhà làng' }, xuong: { x: 54, y: 60.5, n: '🔨 Xưởng nghề' }, rung: { x: -8, y: 60.5, n: '🎋 Rừng tre' }, ben: { x: 21.9, y: 65, n: '🎣 Bến sông' } };
 
   Object.assign(S.QUESTS, {
     fish: { txt: 'Câu {n} con cá ở bến sông', goal: 5, reward: 70 * K },

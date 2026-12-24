@@ -46,14 +46,14 @@ function oddsFor(c0, c1, p0 = winRate(c0, c1)) {
 function pairUp() {
   const names = [...NAMES], a = names.splice(Math.floor(Math.random() * names.length), 1)[0], b = pick(names);
   for (let k = 0; ; k++) {
-    const c = [newCock(a), newCock(b)], p = winRate(c[0], c[1], 600);
-    if ((p > 0.3 && p < 0.7) || k > 40) return c;
+    const c = [newCock(a), newCock(b)], p = winRate(c[0], c[1]);
+    if ((p > 0.3 && p < 0.7) || k > 40) { c.p = p; return c; } // tỉ lệ tính từ chính lần đo này, đo lại thì có lúc lệch ra ngoài khoảng
   }
 }
 
 function dgNew() {
   const old = G.m, c = pairUp();
-  const odds = oddsFor(c[0], c[1]);
+  const odds = oddsFor(c[0], c[1], c.p);
   c[0].odds = odds[0]; c[1].odds = odds[1];
   G.m = {
     phase: 'bet', until: now() + DG_BET, round: old ? old.round + 1 : 1, cocks: c, hiep: 0, nextHit: 0,

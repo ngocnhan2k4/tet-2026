@@ -32,6 +32,14 @@ function go(p) { // khỏi chờ thêm người, cho NPC vào
   if (x.tb.seats.length < C.MIN[x.tb.b]) return toast(p, `Chiếu này cần ít nhất ${C.MIN[x.tb.b]} người thật`);
   x.s.go = true; if (x.tb.seats.every((s) => s.go)) deal(x.tb, now());
 }
+function again(p) { // bấm lúc xem kết quả: hết ván thì ngồi lại ngay, khỏi chờ
+  for (const tb of tables) if (tb.phase === 'result') { const s = tb.seats.find((x) => x.tk === p.token); if (s) { s.again = !s.again; if (tb.seats.every((x) => !x.tk || x.again)) tb.until = Math.min(tb.until, now() + 1500); } }
+}
+function reseat(tb, t) {
+  const nt = tables[tb.b] = blank(tb.b, tb.round), bet = C.BETS[tb.b];
+  for (const s of tb.seats) { const p = s.again && man(s); if (!p || !p.ws || !inZone(p, 'tienlen') || find(p)) continue; if (!pay(p, bet)) { toast(p, `💸 Chiếu này cần đặt ${fmt(bet)}`); continue; } nt.seats.push({ tk: p.token, name: p.name, hand: [], auto: false, miss: 0, go: true }); }
+  if (nt.seats.length) { nt.until = t + C.WAIT; if (nt.seats.length >= C.MIN[nt.b]) deal(nt, t); }
+}
 function back(p) { const x = find(p); if (x && x.s.auto && inZone(p, 'tienlen')) { x.s.auto = false; x.s.miss = 0; if (x.tb.turn === x.i) x.tb.until = now() + C.TURN; } }
 
 function deal(tb, t) {
@@ -84,7 +92,7 @@ function tickTable(tb, t) {
     if (!tb.seats.length) tb.until = 0; else if (t >= tb.until) { if (tb.seats.length >= C.MIN[tb.b]) deal(tb, t); else tb.until = t + C.WAIT; }
     return;
   }
-  if (tb.phase === 'result') { if (t >= tb.until) tables[tb.b] = blank(tb.b, tb.round); return; }
+  if (tb.phase === 'result') { if (t >= tb.until) reseat(tb, t); return; }
   for (const s of tb.seats) if (s.tk && !s.auto) { const p = man(s); if (!p || !p.ws || !inZone(p, 'tienlen')) { s.auto = true; hurry(tb); if (p) toast(p, '🤖 Bạn rời chiếu, máy đánh giúp tới hết ván'); } }
   if (t < tb.until) return;
   const i = tb.turn, s = tb.seats[i]; let mv = botMove(tb, i);
@@ -95,13 +103,13 @@ function tickTable(tb, t) {
 module.exports = {
   zone: 'tienlen', tables: () => tables, act, deal, botMove, tickTable, blank,
   open() { tables = C.BETS.map((_, b) => blank(b)); }, tick(t) { for (const tb of tables) tickTable(tb, t); },
-  handlers: { tl_join: join, tl_leave: leave, tl_go: go, tl_play: play, tl_back: back },
+  handlers: { tl_join: join, tl_leave: leave, tl_go: go, tl_play: play, tl_back: back, tl_again: again },
   pending(token) { let s = 0; for (const tb of tables) if (tb.phase !== 'result' && tb.seats.some((x) => x.tk === token)) s += C.BETS[tb.b]; return s; },
   pub() { return null; },
   me(p) { // chỉ gửi cho người ở gần chiếu; bài trên tay chỉ chủ của nó thấy, tới lúc hết ván mới lật
     const near = inZone(p, 'tienlen'); if (!near && !find(p)) return { tl: null }; const t = now();
     return { tl: tables.map((tb) => { const i = tb.seats.findIndex((s) => s.tk === p.token), end = tb.phase === 'result'; return {
-      ph: tb.phase, left: Math.max(0, tb.until - t), rd: tb.round, turn: tb.turn, last: tb.last, first: tb.first, rank: tb.rank, me: i, go: i >= 0 && !!tb.seats[i].go, hand: i >= 0 ? tb.seats[i].hand : null,
+      ph: tb.phase, left: Math.max(0, tb.until - t), rd: tb.round, turn: tb.turn, last: tb.last, first: tb.first, rank: tb.rank, me: i, go: i >= 0 && !!tb.seats[i].go, again: i >= 0 && !!tb.seats[i].again, hand: i >= 0 ? tb.seats[i].hand : null,
       s: tb.seats.map((s, k) => ({ n: s.name, bot: !s.tk, auto: !!s.auto, c: s.hand.length, ps: tb.pass.has(k), h: end ? s.hand : null, out: end ? s.out : null })) }; }) };
   },
 };

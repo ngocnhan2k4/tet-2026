@@ -452,3 +452,7 @@ body.mobile #jumpBtn { right: auto; left: calc(290px + env(safe-area-inset-left)
 .tlmid { min-height: 78px; margin: 7px 0; padding: 7px 9px; border-radius: 11px; background: rgba(20,70,40,.55); } .tlmid small { display: block; margin-bottom: 4px; opacity: .9; }
 .tlhand { gap: 10px 4px; padding-top: 10px; } .tlhand .card { cursor: pointer; transition: transform .1s; } .tlhand .card.up { transform: translateY(-9px); outline: 3px solid #ffd23f; } .tlacts .btn { flex: 1; padding-left: 6px; padding-right: 6px; } .seat.tlme { outline: 2px solid #ffd23f; }
 .cdacts { flex-wrap: wrap; } body.mobile .tlmid { min-height: 0; margin: 4px 0; padding: 4px 8px; } body.mobile .tlhand { flex-wrap: nowrap; gap: 2px; padding-bottom: 4px; } body.mobile .tlhand .card { flex: 1 1 0; min-width: 0; max-width: 34px; height: 48px; padding: 0; } body.mobile .tlacts { position: sticky; bottom: 0; }
+
+/* ---- v6.8: sửa nhà ---- */
+.vchip { display: inline-block; width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(255,255,255,.6); vertical-align: -4px; margin-right: 6px; } .vtry .item { outline: 2px solid #ffd23f; border-radius: 9px; } #vText { width: 100%; }
+.btn.sure { background: #ffd23f !important; color: #5a080c !important; animation: none; }

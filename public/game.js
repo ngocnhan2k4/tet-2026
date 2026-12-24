@@ -669,8 +669,8 @@ const priceNow = (it) => (onSale(it) ? Math.round(it.price * (1 - S.SALE_OFF) / 
 function itemRow(id, it, { canBuy = true, note = '' } = {}) {
   const own = ME.owned.includes(id), on = ME.equip[it.slot] === id;
   return `<div class="item ${it.rare ? 'rare' : it.tet || it.noel ? 'tet' : ''}"><div><div><b>${it.name}</b> <span class="price">${onSale(it) ? `<s>${sh(it.price)}</s> ` : ''}${sh(priceNow(it))}</span>${on ? ' · <span style="color:#9fe6a0">đang dùng</span>' : ''}</div>${it.perk ? `<div class="perk">✨ ${it.perk}</div>` : ''}${note ? `<div class="perk note">${note}</div>` : ''}</div><div class="acts">` +
-    (!own ? (canBuy ? `<button class="btn sm" data-act="buy" data-id="${id}">Mua</button>` : '')
-      : (on ? `<button class="btn sm" data-act="unequip" data-slot="${it.slot}">Tháo</button>` : `<button class="btn sm green" data-act="equip" data-id="${id}">Dùng</button>`) + `<button class="btn sm red" data-act="sell" data-id="${id}">Bán</button>`) +
+    (!own ? (canBuy ? `<button class="btn sm" data-act="buy" data-id="${id}" ${priceNow(it) >= 1e6 ? `data-sure="Chắc chưa? -${sh(priceNow(it))}"` : ''}>Mua</button>` : '')
+      : (on ? `<button class="btn sm" data-act="unequip" data-slot="${it.slot}">Tháo</button>` : `<button class="btn sm green" data-act="equip" data-id="${id}">Dùng</button>`) + `<button class="btn sm red" data-act="sell" data-id="${id}" data-sure="Bán thật? +${sh(Math.floor(it.price / 2))}">Bán</button>`) +
     `</div></div>`;
 }
 function sideShop(side) {
@@ -850,7 +850,7 @@ function renderSocial() {
   // sự kiện cả chợ
   const kind = ev ? ev.kind : '';
   if (kind !== evKind) { if (kind && evKind !== null) { Sound.play('ach'); splash = { txt: S.EVENT_NAMES[kind], t: performance.now() }; Analytics.log('market_event', { kind }); } evKind = kind; }
-  const inBet = ['baucua', 'race', 'xidach', 'cao', 'tienlen', 'daga', 'loto'].includes(currentZone());
+  const inBet = ['baucua', 'race', 'xidach', 'cao', 'daga', 'loto'].includes(currentZone());
   setHTML($('#event'), !ev ? '' : `<div class="evt"><b>${S.EVENT_NAMES[kind]}</b><span>${mmss(ev.left)}</span></div>` + ({
     santa: `<small>Đuổi theo ông già Noel, đi ngang hộp quà là nhặt. Còn ${ev.drops ? ev.drops.length : 0} hộp.</small>`,
     snow: `<small>Lại gần người khác rồi bấm ⛄ Ném tuyết${IS_MOBILE ? '' : ' (phím F)'}. Bạn trúng: <b>${ME.snow || 0}</b></small>` + (ev.top && ev.top.length ? `<div><small>${ev.top.slice(0, 3).map((x, i) => ['🥇', '🥈', '🥉'][i] + ' ' + esc(x.name) + ' ' + x.n).join(' · ')}</small></div>` : ''),
@@ -892,6 +892,14 @@ function renderTut() {
   setHTML($('#tut'), !tut ? '' : `<b>${TUT[tut.step].h}</b><p>${TUT[tut.step].p()}</p><div class="tutf"><small>${tut.step + 1}/${TUT.length}</small><span>${tut.step < TUT.length - 1 ? '<a href="#" data-act="tutend">Bỏ qua</a> <button class="btn sm" data-act="tutnext">Tiếp</button>' : '<button class="btn sm green" data-act="tutend">Vào chơi thôi!</button>'}</span></div>`);
 }
 
+// nút có data-sure: việc đắt tiền hay không lấy lại được thì phải bấm hai lần trong 4 giây
+let sure = null;
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-sure]'); if (!b || !joined) return; const k = b.dataset.sure + (b.dataset.id || b.dataset.msg || '');
+  if (sure && sure.k === k && Date.now() - sure.at < 4000) { sure = null; return; }
+  e.stopPropagation(); e.preventDefault(); const old = b.innerHTML; sure = { k, at: Date.now() }; Sound.play('click'); b.innerHTML = b.dataset.sure; b.classList.add('sure');
+  setTimeout(() => { if (sure && sure.k === k && Date.now() - sure.at >= 3900) sure = null; b.innerHTML = old; b.classList.remove('sure'); }, 4000);
+}, true);
 // click chung
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-act]'); if (!b || !joined) return;

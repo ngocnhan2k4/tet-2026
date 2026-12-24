@@ -364,7 +364,7 @@ const dg = () => G.daga.m;
 test('K1', 'Đá gà ghép cặp cân sức: gà mạnh tỉ lệ thấp hơn, tỉ lệ trong 1,2–3,6', () => {
   const strong = { name: 'A', pow: 10, spd: 10, hp: 100, maxHp: 100 }, weak = { name: 'B', pow: 5, spd: 5, hp: 60, maxHp: 60 };
   const [o1, o2] = G.daga.oddsFor(strong, weak); ok(o1 < o2, `gà mạnh ${o1} phải thấp hơn gà yếu ${o2}`);
-  for (let k = 0; k < 20; k++) { G.daga.dgNew(); for (const c of dg().cocks) ok(c.odds >= 1.2 && c.odds <= 3.6 && c.hp === c.maxHp, 'tỉ lệ ' + c.odds); }
+  for (let k = 0; k < 60; k++) { G.daga.dgNew(); for (const c of dg().cocks) ok(c.odds >= 1.2 && c.odds <= 3.6 && c.hp === c.maxHp, 'tỉ lệ ' + c.odds); }
 });
 test('K2', 'Cược đúng gà thắng: nhận tiền cược × tỉ lệ; đứng ngoài sới không cược được', () => {
   const a = mkP('A', 'daga'), b = mkP('B', 'shop'); G.daga.dgNew(); dg().cocks[0].odds = 2.5;
@@ -872,6 +872,23 @@ test('NH1', 'Kiểu nhà: chủ đất đổi được tường, cổng, rào; t
   go(b, 'wall', 2); eq(l().wall, 4, 'người khác không sơn được'); a.money = 1000; go(a, 'wall', 2); eq(l().wall, 4, 'thiếu tiền'); go(a, 'wall', 0); eq(l().wall, 0, 'về màu gốc miễn phí'); eq(a.money, 1000); go(a, 'gate', 0); go(a, 'gate', 1); eq(l().gate, 0);
   const pub = VL.lotPub(LO); eq(pub.fn, 2); eq(pub.wl, 0); G.syncDirty(); await G.flushWrites(); VL.reset(); await VL.load(mem); eq(VL.lots[LO].fence, 2); const bad = VL.cleanLot(LO, { owner: a.token, lv: 1, wall: 99, gate: 'x', fence: -1 }); eq(bad.wall + bad.gate + bad.fence, 0);
 });
+test('NH3', 'Sửa nhà: cửa, mặt nhà, tường và sàn bên trong; có nhà mới làm được, trừ đúng tiền, lưu lại, bán thì đi theo nhà', async () => {
+  const a = await acc('sua_a'), b = await acc('sua_b'); landlord(a, LO, 0); a.money = 50000 * K; const go = (p, k, v) => vh.v_style(p, { lot: LO, k, v }), ks = ['door', 'front', 'paper', 'floor'];
+  for (const k of ks) { go(a, k, 1); eq(VL.lots[LO][k], 0, 'chưa có nhà'); } vh.v_build(a, { lot: LO }); let m = a.money; for (const k of ks) { go(a, k, 2); go(b, k, 1); eq(VL.lots[LO][k], 2); m -= V.STYLE[k][2].p; } eq(a.money, m);
+  const pub = VL.lotPub(LO); eq([pub.dr, pub.fr, pub.pp, pub.fl].join(), '2,2,2,2'); eq(new Set(Object.values(V.STYLE_KEY)).size, Object.keys(V.STYLE).length); for (const k in V.STYLE) { ok(V.STYLE_KEY[k]); eq(V.STYLE[k][0].p, 0); ok(V.STYLE[k].slice(1).every((s) => s.p > 0)); }
+  G.syncDirty(); await G.flushWrites(); VL.reset(); await VL.load(mem); for (const k of ks) eq(VL.lots[LO][k], 2); const old = VL.cleanLot(LO, { owner: a.token, lv: 1, wall: 3 }); eq(old.floor, 0, 'nhà cũ chưa có mục mới'); eq(old.wall, 3); eq(old.name, '');
+});
+test('NH5', 'Vào nhà: đứng đâu trong sân cũng vào được, ngoài đường thì không, đang ở trong thì thôi', async () => {
+  const a = await acc('vao_a'); landlord(a, LO, 1); const L0 = V.LOTS[LO]; spot(a, { x: L0.x + 8, y: L0.y + 8 }); vh.v_enter(a, { lot: LO }); eq(a.inside, LO); const x = a.x; vh.v_enter(a, { lot: LO }); eq(a.x, x); vh.v_exit(a); spot(a, { x: L0.x + 20, y: L0.y + 9.8 }); vh.v_enter(a, { lot: LO }); eq(a.inside, null);
+});
+test('NH6', 'Đi nhanh: mọi điểm trên bản đồ đều nằm trong đúng khu và không kẹt vào vật cản', () => {
+  for (const k in V.SPOT_GO) { const q = V.SPOT_GO[k], px = q.x * S.TILE, py = q.y * S.TILE, z = S.ZONES[k]; ok(!S.solidAt(px, py), k); if (k !== 'cho') ok(px >= z.x && px < z.x + z.w && py >= z.y && py < z.y + z.h, k); }
+});
+test('NH4', 'Tên nhà: chủ mới đặt được, cắt chữ lạ và chữ dài, sang tay thì xoá tên', async () => {
+  const a = await acc('ten_a'), b = await acc('ten_b'); landlord(a, LO, 1); const n = (p, name) => { p.lastName = 0; vh.v_name(p, { lot: LO, name }); };
+  n(a, ' <b>Quán Bảo</b> '); eq(VL.lots[LO].name, 'bQuán Bảo/b'); n(b, 'phá'); eq(VL.lots[LO].name, 'bQuán Bảo/b'); n(a, 'x'.repeat(99)); eq(VL.lots[LO].name.length, V.NAME_MAX); eq(VL.lotPub(LO).nm.length, V.NAME_MAX);
+  for (const x of [null, 5, {}, [], undefined]) n(a, x); eq(VL.lots[LO].name.length, V.NAME_MAX); n(a, ''); eq(VL.lots[LO].name, ''); n(a, 'Nhà A'); a.lastName = Date.now(); vh.v_name(a, { lot: LO, name: 'spam' }); eq(VL.lots[LO].name, 'Nhà A'); vh.v_sell(a, { lot: LO }); eq(VL.lots[LO].name, '');
+});
 test('NH2', 'Nhảy: người đứng gần thấy, người ở xa không nhận, bấm liên tục cũng chỉ tính một cú, không dịch chuyển', async () => {
   const a = await acc('nhay_a', 'shop'), b = await acc('nhay_b', 'shop'), c = await acc('nhay_c', 'ben'); const n = (p) => p.msgs.filter((m) => m.t === 'fx' && m.k === 'jump' && m.from === a.id).length, x = a.x;
   for (let i = 0; i < 5; i++) G.HANDLERS.jump(a, {}); eq(n(b), 1); eq(n(c), 0); eq(n(a), 0); eq(a.x, x);
@@ -906,6 +923,11 @@ test('TL6', 'Tiến lên: rời chiếu lúc chờ thì trả tiền, lúc đang
   th.tl_join(a, { b: 2 }); th.tl_go(a); eq(TX.tables()[2].phase, 'wait', 'chiếu lớn cần 2 người'); let t = Date.now(); for (let i = 0; i < 5; i++) TX.tickTable(TX.tables()[2], t += 20000); eq(TX.tables()[2].phase, 'wait'); th.tl_leave(a);
   const tb = tlDeal(a), i = tb.seats.findIndex((s) => s.tk === a.token), s = tb.seats[i]; tb.first = false; for (let k = 0; k < 2; k++) { tb.turn = i; tb.last = null; TX.tickTable(tb, t += 60000); } eq(s.auto, true); eq(s.hand.length, 11); th.tl_back(a); eq(s.auto, false); a.ws = null; TX.tickTable(tb, t); eq(s.auto, true);
   let n = 0; while (tb.phase === 'play' && n++ < 600) TX.tickTable(tb, t += 60000); eq(tb.phase, 'result', 'rớt mạng vẫn đánh hết ván'); TX.tickTable(tb, t += 60000); eq(TX.tables()[0].phase, 'wait');
+});
+test('TL7', 'Tiến lên: bấm "Ván nữa" thì hết ván ngồi lại ngay và đặt tiền đúng một lần; đi mất hay hết tiền thì thôi', async () => {
+  const a = await acc('tl_n1'), b = await acc('tl_n2'), bet = S.TIENLEN.BETS[0]; let tb = tlDeal(a, b), n = 0; const end = () => { tb = TX.tables()[0]; n = 0; while (tb.phase === 'play' && n++ < 500) TX.act(tb, tb.turn, TX.botMove(tb, tb.turn), 0); eq(tb.phase, 'result'); };
+  end(); th.tl_again(a); const m = a.money, mb = b.money; TX.tickTable(tb, tb.until + 1); const t2 = TX.tables()[0]; eq(t2.phase, 'play'); eq(t2.seats.filter((s) => s.tk).length, 1); eq(a.money, m - bet); eq(b.money, mb); eq(G.pendingFor(a.token), bet);
+  end(); th.tl_again(a); th.tl_again(a); TX.tickTable(tb, tb.until + 1); eq(TX.tables()[0].seats.length, 0, 'bấm hai lần là thôi'); th.tl_join(a, { b: 0 }); th.tl_go(a); end(); th.tl_again(a); a.money = 0; TX.tickTable(tb, tb.until + 1); eq(a.money, 0); eq(TX.tables()[0].seats.length, 0); th.tl_again(b);
 });
 
 // ---------- chạy & kết quả ----------

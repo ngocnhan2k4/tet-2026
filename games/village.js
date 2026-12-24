@@ -32,7 +32,8 @@ function daily(p, key, max) {
 }
 
 /* ---------- các lô đất ---------- */
-const blank = (roof = 0) => ({ owner: null, lv: 0, roof, wall: 0, gate: 0, fence: 0, plots: [], hens: 0, eggAt: 0, decor: [], sale: 0, rent: null, auc: null, xong: '' });
+const STYLES = Object.keys(V.STYLE), YARD = ['gate', 'fence']; // cổng, rào: có đất là làm được; còn lại phải có nhà
+const blank = (roof = 0) => ({ owner: null, lv: 0, roof, name: '', ...Object.fromEntries(STYLES.map((k) => [k, 0])), plots: [], hens: 0, eggAt: 0, decor: [], sale: 0, rent: null, auc: null, xong: '' });
 let L = V.LOTS.map(() => blank());
 const dirty = new Set(), unsent = new Set(); // cần ghi DB / cần gửi cho người chơi
 let ver = 0; // tăng mỗi lần đất đổi
@@ -66,7 +67,7 @@ function handOver(i, to) {
   const l = L[i], old = players.get(l.owner);
   clearPlots(i);
   if (old) { takeEggs(l, old); for (const d of l.decor) give(old, d.id); }
-  l.decor = []; l.sale = 0; l.rent = null; l.owner = to ? to.token : null; l.eggAt = time();
+  l.decor = []; l.name = ''; l.sale = 0; l.rent = null; l.owner = to ? to.token : null; l.eggAt = time();
   if (!to) { l.lv = 0; l.hens = 0; }
   for (const p of online()) if (p.inside === i) leave(p); // ai đang ở trong nhà thì ra sân
   mark(i);
@@ -150,10 +151,14 @@ function build(p, m) {
   P.checkAch(p);
 }
 function style(p, m) { // sơn tường, đổi cổng, đổi hàng rào
-  const i = lotNo(m), k = ['wall', 'gate', 'fence'].includes(m.k) ? m.k : null; if (i < 0 || !k || L[i].owner !== p.token || !playing() || !Number.isInteger(m.v)) return;
-  const s = V.STYLE[k][m.v]; if (!s || L[i][k] === m.v) return; if (k === 'wall' && !L[i].lv) return toast(p, 'Xây nhà rồi mới sơn tường được');
+  const i = lotNo(m), k = STYLES.includes(m.k) ? m.k : null; if (i < 0 || !k || L[i].owner !== p.token || !playing() || !Number.isInteger(m.v)) return;
+  const s = V.STYLE[k][m.v]; if (!s || L[i][k] === m.v) return; if (!YARD.includes(k) && !L[i].lv) return toast(p, 'Xây nhà rồi mới sửa sang được');
   if (s.p && !pay(p, s.p)) return toast(p, `💸 ${s.n} giá ${fmt(s.p)}`);
   L[i][k] = m.v; mark(i); toast(p, `🎨 Đã đổi: ${s.n}`, 'win');
+}
+function rename(p, m) { // đặt tên nhà, để trống là bỏ tên
+  const i = lotNo(m); if (i < 0 || L[i].owner !== p.token || !playing() || typeof m.name !== 'string') return; const s = core.cleanText(m.name, V.NAME_MAX);
+  if (s === L[i].name || core.now() - (p.lastName || 0) < 1500) return; p.lastName = core.now(); L[i].name = s; mark(i); toast(p, s ? `🪧 Nhà bạn giờ tên là "${s}"` : 'Đã bỏ tên nhà', 'win');
 }
 function roof(p, m) { const i = lotNo(m); if (i < 0 || L[i].owner !== p.token || !Number.isInteger(m.c) || !V.ROOFS[m.c]) return; L[i].roof = m.c; mark(i); }
 
@@ -206,7 +211,7 @@ function put(p, spot) { p.x = spot.x * T; p.y = spot.y * T; p.walk = undefined; 
 function leave(p) { const i = p.inside; p.inside = null; if (i !== null && i !== undefined) put(p, V.door(i)); }
 function enter(p, m) {
   const i = lotNo(m); if (i < 0 || !L[i].lv) return; const l = L[i], d = V.door(i), own = players.get(l.owner);
-  if (!near(p, { x: d.x * T, y: d.y * T }, 3.2 * T)) return toast(p, 'Lại gần cửa hơn');
+  if (p.inside !== null) return; if (!atLot(p, i) && !near(p, { x: d.x * T, y: d.y * T }, 3.2 * T)) return toast(p, 'Lại gần cửa hơn');
   p.inside = i; const r = V.roomDoor(i, l.lv); put(p, { x: r.x, y: r.y - 0.5 });
   if (own && own !== p && l.xong !== day() && p.username) { // xông đất
     if (!daily(p, 'xong', V.XONG_DAY)) return;
@@ -387,7 +392,7 @@ function slow(t) {
 const nm = (id) => { const p = players.get(id); return p ? p.name : ''; };
 function lotPub(i) {
   const l = L[i];
-  return { o: l.owner, on: nm(l.owner), lv: l.lv, rf: l.roof, wl: l.wall, gt: l.gate, fn: l.fence, pl: Array.from({ length: V.plots(i) }, (_, k) => { const x = l.plots[k]; return x ? { c: x.c, at: x.at, w: x.w, by: x.by } : null; }), h: l.hens, ea: l.eggAt, d: l.decor, sale: l.sale, rent: l.rent && { ...l.rent, tn: nm(l.rent.tenant) }, auc: l.auc && { ...l.auc, n: nm(l.auc.by) } };
+  return { o: l.owner, on: nm(l.owner), lv: l.lv, rf: l.roof, nm: l.name, ...Object.fromEntries(STYLES.map((k) => [V.STYLE_KEY[k], l[k]])), pl: Array.from({ length: V.plots(i) }, (_, k) => { const x = l.plots[k]; return x ? { c: x.c, at: x.at, w: x.w, by: x.by } : null; }), h: l.hens, ea: l.eggAt, d: l.decor, sale: l.sale, rent: l.rent && { ...l.rent, tn: nm(l.rent.tenant) }, auc: l.auc && { ...l.auc, n: nm(l.auc.by) } };
 }
 const stallPub = (id) => { const p = stallOf(id); return p ? { n: p.name, spot: p.stall.spot, g: p.stall.goods } : null; };
 function push() {
@@ -423,7 +428,8 @@ function cleanLot(i, d) {
   if (d.auc && who(d.auc.by) && !l.owner) l.auc = { by: d.auc.by, amt: int(d.auc.amt), until: int(d.auc.until) };
   if (!l.owner) return l; // chủ cũ không còn (đã reset chợ) thì đất về làng
   l.lv = clamp(int(d.lv), 0, 3); l.hens = clamp(int(d.hens), 0, 8); l.eggAt = int(d.eggAt); l.sale = int(d.sale); l.xong = typeof d.xong === 'string' ? d.xong : '';
-  for (const k of ['wall', 'gate', 'fence']) l[k] = Number.isInteger(d[k]) && V.STYLE[k][d[k]] ? d[k] : 0;
+  l.name = core.cleanText(d.name, V.NAME_MAX);
+  for (const k of STYLES) l[k] = Number.isInteger(d[k]) && V.STYLE[k][d[k]] ? d[k] : 0;
   if (Array.isArray(d.plots)) l.plots = d.plots.slice(0, V.plots(i)).map((x) => (x && V.CROPS[x.c] && who(x.by) ? { c: x.c, at: int(x.at), w: x.w ? 1 : 0, by: x.by } : null));
   if (Array.isArray(d.decor)) l.decor = d.decor.filter((x) => x && V.FURN[x.id] && isN(x.x) && isN(x.y)).slice(0, 60).map((x) => ({ id: x.id, x: x.x, y: x.y, r: int(x.r) % 4 }));
   if (d.rent && int(d.rent.price)) l.rent = { price: int(d.rent.price), tenant: who(d.rent.tenant), until: int(d.rent.until) };
@@ -464,7 +470,7 @@ module.exports = {
   pending() { return 0; }, pub() { return null; },
   me(p) { const t = core.now(); return { vil: { bag: p.bag, jobs: p.jobs, inside: p.inside, deal: p.vday.day === day() && p.vday.deal ? 1 : 0, fish: p.fish ? (t >= p.fish.at ? 2 : 1) : 0, chop: p.chop ? Math.max(1, p.chop - t) : 0 } }; },
   handlers: {
-    v_land: buyLand, v_bid: bid, v_sell: sellLand, v_list: listLand, v_buy: buyListed, v_rent: setRent, v_rentin: rentIn, v_build: build, v_roof: roof, v_style: style,
+    v_land: buyLand, v_bid: bid, v_sell: sellLand, v_list: listLand, v_buy: buyListed, v_rent: setRent, v_rentin: rentIn, v_build: build, v_roof: roof, v_style: style, v_name: rename,
     v_plant: plant, v_water: water, v_harvest: harvest, v_hen: hen, v_egg: egg, v_enter: enter, v_exit: leave, v_place: place, v_pick: pickUp, v_turn: turn,
     v_cast: cast, v_pull: pull, v_chop: chop, v_craft: craft, v_collect: collect, v_furn: buyFurn,
     v_trade: trade, v_hx: hangXen, v_stock: stock, v_unstock: unstock, v_shop: shopAt, v_gift: gift, v_go: travel,

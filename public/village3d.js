@@ -41,19 +41,29 @@ function crop(g, c, x, z, st) {
 const stageOf = (pl) => { const f = (vilNow() - pl.at) / (V.readyAt(pl) - pl.at); return f >= 1 ? 3 : f > .66 ? 2 : f > .33 ? 1 : 0; };
 
 /* ---- nhà ngoài trời ---- */
-function house(g, gl, x, z, lv, roof, wall) { // tâm thân nhà (x, z), bề ngang 5, sâu 3
+const LED = ['#ff4b4b', '#ffd23f', '#57d66b', '#4fb3ff', '#ff7ad1'];
+function facade(g, gl, x, z, lv, k) { // trang trí mặt nhà, treo ngay dưới mái hiên
+  const y = [0, 1.32, 1.62, 1.72][lv], zz = z + [0, 1.72, 1.9, 1.95][lv], w = [0, 2.2, 2.45, 2.55][lv];
+  if (k === 1) for (const s of [-1, 1]) { const a = x + s * [0, .72, .8, 1][lv], b = z + [0, 1.53, 1.86, 1.87][lv]; g.box(a, .3, b, .26, 1.1, .03, '#c1121f'); g.box(a, .34, b + .012, .2, 1.02, .02, '#d9222e'); for (let n = 0; n < 4; n++) { g.box(a, .43 + n * .24, b + .028, .11, .03, .01, '#ffd23f'); g.box(a, .49 + n * .24, b + .028, .03, .1, .01, '#ffd23f'); } }
+  else if (k === 2) { g.bar(x - w, y, zz, x + w, y, zz, .015, '#5a3420'); for (let n = 0; n < 13; n++) g.cone(x - w + .2 + n * (w * 2 - .4) / 12, y - .28, zz, .13, .28, ['#e63946', '#ffd23f', '#2a9d8f', '#ff7a1f'][n % 4], { rz: Math.PI, seg: 4 }); }
+  else if (k === 3) for (let n = 0; n <= 22; n++) { const t = n / 22 * 2 - 1, px = x + t * w, dy = Math.abs(t) > .85 ? .5 : .12 + (n % 3) * .06; for (let e = 0; e * .24 <= dy; e++) g.ico(px, y + .08 - e * .24, zz, .17, n % 2 ? '#4f9b4a' : '#3f8a45', { d: 0 }); g.ico(px, y + .02 - dy * .6, zz + .12, .1, n % 3 ? '#e0408a' : '#ff9ccb', { d: 0 }); g.ico(px + .06, y + .16, zz + .1, .08, '#e0408a', { d: 0 }); }
+  else if (k === 4) for (let n = 0; n < 6; n++) { const px = x - w + .25 + n * (w * 2 - .5) / 5; g.bar(px, y + .1, zz, px, y - .05, zz, .012, '#5a3420'); gl.sph(px, y - .22, zz, .15, n % 2 ? '#ffb02e' : '#ff3b2a', { seg: 10 }); g.cyl(px, y - .1, zz, .07, .07, .05, '#ffd23f', { seg: 8 }); g.cone(px, y - .46, zz, .035, .13, '#ffd23f', { seg: 5 }); }
+  else if (k === 5) { for (let n = 0; n <= 24; n++) { const t = n / 24 * 2 - 1; gl.sph(x + t * w, y - .05 - Math.abs(Math.sin(n * Math.PI / 6)) * .16, zz, .055, LED[n % 5], { seg: 6 }); } for (const s of [-1, 1]) for (let n = 1; n < 7; n++) gl.sph(x + s * w, y - .05 - n * .2, zz, .055, LED[(n + 2) % 5], { seg: 6 }); }
+}
+function house(g, gl, x, z, lv, roof, wall, dc, front) { // tâm thân nhà (x, z), bề ngang 5, sâu 3
   const door = (w, h, c1, c2) => { g.box(x, 0, z + 1.5, w + .2, h + .12, .06, c1); g.box(x - w / 4, .04, z + 1.54, w / 2 - .03, h, .05, c2); g.box(x + w / 4, .04, z + 1.54, w / 2 - .03, h, .05, c2); for (const s of [-1, 1]) g.sph(x + s * .08, h * .5, z + 1.59, .035, '#ffd23f', { seg: 6 }); };
   const win = (dx, w = .7) => { g.box(x + dx, .6, z + 1.51, w + .14, .74, .05, '#5a2f17'); g.box(x + dx, .67, z + 1.53, w, .6, .05, '#ffe7a8'); for (let i = -1; i < 2; i++) g.box(x + dx + i * w * .28, .67, z + 1.56, .03, .6, .03, '#5a2f17'); };
+  facade(g, gl, x, z, lv, front);
   if (lv === 1) {
-    g.box(x, 0, z, 4.6, 1.5, 2.9, wall || '#d9b676'); for (let i = 0; i < 9; i++) g.box(x - 2.2 + i * .55, 0, z + 1.46, .06, 1.5, .04, '#a8803f'); door(.9, 1.2, '#7a4a24', '#a8743a'); win(-1.45); win(1.45);
+    g.box(x, 0, z, 4.6, 1.5, 2.9, wall || '#d9b676'); for (let i = 0; i < 9; i++) g.box(x - 2.2 + i * .55, 0, z + 1.46, .06, 1.5, .04, '#a8803f'); door(.9, 1.2, '#7a4a24', dc || '#a8743a'); win(-1.45); win(1.45);
     for (let k = 0; k < 6; k++) { const w = 1 - k * .17; g.box(x, 1.42 + k * .22, z, 5.5 - k * .32, .24, 4 * w, k % 2 ? '#c9a255' : '#b89045', { jit: .02 }); } g.bar(x - 2.05, 2.76, z, x + 2.05, 2.76, z, .1, '#9a7434'); return;
   }
   const c = V.ROOFS[roof] || V.ROOFS[0];
   if (lv === 2) {
-    g.box(x, 0, z, 5, .16, 3.1, '#b0a898'); g.box(x, .1, z, 4.8, 1.8, 2.9, wall || '#fbe8c0'); g.box(x, .1, z + 1.46, 4.8, .3, .04, '#c98a50'); door(1, 1.35, '#6a2f17', '#a5432a'); win(-1.5); win(1.5);
+    g.box(x, 0, z, 5, .16, 3.1, '#b0a898'); g.box(x, .1, z, 4.8, 1.8, 2.9, wall || '#fbe8c0'); g.box(x, .1, z + 1.46, 4.8, .3, .04, '#c98a50'); door(1, 1.35, '#6a2f17', dc || '#a5432a'); win(-1.5); win(1.5);
     for (const s of [-2.3, -.8, .8, 2.3]) g.cyl(x + s, .1, z + 1.75, .08, .1, 1.8, '#8a3a20', { seg: 8 }); g.roof(x, 1.95, z + .1, 5.9, 4.1, 1.5, c); return;
   }
-  g.box(x, 0, z, 5.2, .28, 3.3, '#cfc8ba'); for (const k of [0, 1]) g.box(x, 0, z + 1.75 + k * .2, 1.8, .2 - k * .1, .2, '#cfc8ba'); g.box(x, .28, z, 4.9, 1.7, 2.9, wall || '#fff3d6'); door(1.2, 1.6, '#7a0f14', '#c1272d'); win(-1.6, .9); win(1.6, .9);
+  g.box(x, 0, z, 5.2, .28, 3.3, '#cfc8ba'); for (const k of [0, 1]) g.box(x, 0, z + 1.75 + k * .2, 1.8, .2 - k * .1, .2, '#cfc8ba'); g.box(x, .28, z, 4.9, 1.7, 2.9, wall || '#fff3d6'); door(1.2, 1.6, '#7a0f14', dc || '#c1272d'); win(-1.6, .9); win(1.6, .9);
   for (const s of [-2.4, -1, 1, 2.4]) { g.cyl(x + s, .28, z + 1.72, .11, .13, 1.75, '#c1121f'); g.sph(x + s, .36, z + 1.72, .16, '#ffd23f', { sy: .5 }); } g.roof(x, 2, z + .1, 6.3, 4.4, 1.2, c); g.box(x, 2.7, z, 3, 1, 1.7, wall || '#fff3d6'); g.box(x, 2.95, z + .87, 2.2, .4, .04, '#7a0f14'); g.roof(x, 3.65, z, 4, 2.7, 1.2, c);
   for (const s of [-1.7, 1.7]) { gl.sph(x + s, 1.6, z + 1.95, .17, '#ff3b2a'); g.cyl(x + s, 1.76, z + 1.95, .08, .08, .05, '#ffd23f'); g.cone(x + s, 1.3, z + 1.95, .04, .16, '#ffd23f', { seg: 6 }); }
 }
@@ -88,7 +98,7 @@ function buildLot(i) { // phần ít đổi: viền đất, biển, nhà, đồ 
   if (!l.o || l.sale || l.rent) { const c = !l.o ? (L.front ? '#c1121f' : '#e9a020') : l.sale ? '#2f8f4a' : '#2a7fb8'; g.cyl(L.x + 5.6, 0, L.y + 8.3, .05, .05, 1.1, DARK, { seg: 6 }); g.box(L.x + 5.6, .75, L.y + 8.33, .95, .55, .06, c); g.box(L.x + 5.6, .82, L.y + 8.37, .8, .4, .02, '#fff6dc'); g.box(L.x + 5.6, 1.0, L.y + 8.385, .5, .07, .01, c); g.box(L.x + 5.6, .88, L.y + 8.385, .34, .05, .01, c); }
   for (const d of l.d) if (d.y < V.ROOM_Y && FURN[d.id]) { g.at(d.x, 0, d.y, d.r * Math.PI / 2); FURN[d.id](g); g.pop(); }
   if (l.h) { g.box(L.x + 7.6, 0, L.y + 6.4, 1.3, .7, .9, '#a8743a'); g.box(L.x + 7.6, .7, L.y + 6.4, 1.6, .1, 1.2, '#8e2a1e'); g.box(L.x + 7.6, .05, L.y + 6.86, .5, .45, .03, '#2a1a10'); }
-  if (l.lv) house(h, gl, L.x + 3.5, L.y + 2.5, l.lv, l.rf, V.STYLE.wall[l.wl || 0].c);
+  if (l.lv) house(h, gl, L.x + 3.5, L.y + 2.5, l.lv, l.rf, V.STYLE.wall[l.wl || 0].c, V.STYLE.door[l.dr || 0].c, l.fr);
   q.base = put(g, true); q.glow = put(gl, true, E.GLOW, false); q.house = h.p.length ? h.build() : null;
   if (q.house) E.fader(q.house, 0, 0, 0, 0);
   for (const m of q.hens || []) scene.remove(m); q.hens = []; for (let k = 0; k < l.h; k++) { const m = new E.THREE.Mesh(henMesh(), E.MAT); m.castShadow = true; m.userData = { u: k * 7.3, x: 0, z: 0 }; scene.add(m); q.hens.push(m); }
@@ -103,8 +113,11 @@ function buildPlants(i) {
 /* ---- trong nhà ---- */
 function buildRoom(i) {
   const l = lots[i].d; if (room) { for (const m of room.m) dispose(m); room = null; } if (!l || !l.lv) return;
-  const r = V.room(i, l.lv), g = new E.Geo(), wall = new E.Geo(), cx = r.x + r.w / 2, wc = V.STYLE.wall[l.wl || 0].c || ['', '#d9b676', '#fbe8c0', '#fff3d6'][l.lv], tr = ['', '#8a6030', '#8a3a20', '#a4161a'][l.lv], fl = ['', ['#b98f63', '#ad8458'], ['#c96f4a', '#bd6440'], ['#8a4a24', '#7d4120']][l.lv];
-  for (let a = 0; a < r.w; a++) for (let b = 0; b < r.h; b++) g.box(r.x + a + .5, -.1, r.y + b + .5, .98, .1, .98, fl[(a + b) % 2]); g.box(cx, -.14, r.y + r.h / 2, r.w, .05, r.h, '#4a2a18');
+  const pp = V.STYLE.paper[l.pp || 0], fs = V.STYLE.floor[l.fl || 0], r = V.room(i, l.lv), g = new E.Geo(), wall = new E.Geo(), cx = r.x + r.w / 2, wc = pp.c || V.STYLE.wall[l.wl || 0].c || ['', '#d9b676', '#fbe8c0', '#fff3d6'][l.lv], tr = ['', '#8a6030', '#8a3a20', '#a4161a'][l.lv], fl = fs.c || ['', ['#b98f63', '#ad8458'], ['#c96f4a', '#bd6440'], ['#8a4a24', '#7d4120']][l.lv];
+  for (let a = 0; a < r.w; a++) for (let b = 0; b < r.h; b++) g.box(r.x + a + .5, -.1, r.y + b + .5, .98, .1, .98, fl[(a + b) % 2]); if (fs.d) for (let a = 0; a < r.w; a++) for (let b = 0; b < r.h; b++) { const X = r.x + a + .5, Z = r.y + b + .5; g.box(X, -.008, Z, .34, .012, .34, fs.d, { ry: Math.PI / 4 }); g.box(X, -.004, Z, .16, .012, .16, fl[0], { ry: Math.PI / 4 }); }
+  if (pp.k === 'soc') for (let a = .25; a < r.w; a += .5) wall.box(r.x + a, .18, r.y, .2, 2.17, .02, pp.c2);
+  if (pp.k === 'hoa') for (let a = 0; a < r.w * 2; a++) for (let b = 0; b < 4; b++) { const X = r.x + .28 + a * .5, Y = .42 + b * .52 + (a % 2) * .26; if (Y > 2.25) continue; for (let n = 0; n < 5; n++) wall.sph(X + Math.cos(n * 1.257) * .05, Y + Math.sin(n * 1.257) * .05, r.y + .004, .036, pp.c2, { sz: .3, seg: 6 }); }
+  g.box(cx, -.14, r.y + r.h / 2, r.w, .05, r.h, '#4a2a18');
   for (const s of [r.x - .08, r.x + r.w + .08]) { g.box(s, -.1, r.y + r.h / 2, .16, 1.15, r.h + .3, wc); g.box(s, 1.05, r.y + r.h / 2, .22, .08, r.h + .3, tr); }
   for (const s of [-1, 1]) g.box(cx + s * (r.w / 4 + .35), -.1, r.y + r.h + .05, r.w / 2 - .7, .45, .14, wc); g.box(cx, 0, r.y + r.h - .45, 1.2, .02, .7, '#a4161a'); g.box(cx, .005, r.y + r.h - .45, 1, .02, .5, '#e0b040');
   wall.box(cx, -.1, r.y - .08, r.w + .3, 2.5, .16, wc); wall.box(cx, 2.35, r.y - .06, r.w + .4, .12, .24, tr); wall.box(cx, 0, r.y + .02, r.w, .18, .05, tr);
@@ -152,7 +165,7 @@ function build(env) {
   for (const d of V.DOCKS) { const g = G(d, 66); for (let k = 0; k < 12; k++) g.box(d + 1, .1, 64.25 + k * .5, 2, .07, .46, k % 2 ? '#c08a4e' : '#b07a40'); for (const s of [0, 2]) for (const z of [64.2, 67, 69.9]) g.cyl(d + s, -.1, z, .08, .08, .75, DARK, { seg: 7 }); }
   { const g = G(26, 70); g.box(26, .02, 71, 2.6, .28, .9, '#7a4a24'); g.box(26, .24, 71, 2.3, .1, .65, '#4a2a14'); for (const s of [-1, 1]) g.cone(26 + s * 1.3, .05, 71, .42, .8, '#7a4a24', { rz: -s * 1.25, seg: 4 }); } // thuyền neo
   // đèn đường làng
-  for (const [x, z] of [...[10, 21, 32, 43].flatMap((y) => [[-15.5, y + .3], [-2.3, y + .3], [46.3, y + .3], [59.5, y + .3]]), [-20, 54.2], [2, 54.2], [28, 54.2], [44, 62.6], [62, 54.2], [-10, 62.6], [8, 64.1], [22, 62.6], [53, 64.1]]) { const g = G(x, z); g.cyl(x, 0, z, .05, .07, 2.2, '#5a3420', { seg: 7 }); g.box(x + .25, 2.1, z, .6, .06, .06, '#5a3420'); E.lantern(g, gl, x + .45, 1.8, z, .9); }
+  for (const [x, z] of [...[10, 21, 32, 43].flatMap((y) => [[-20, y + .3], [-2.3, y + .3], [46.3, y + .3], [55, y + .3]]), [-20, 54.2], [2, 54.2], [28, 54.2], [44, 62.6], [62, 54.2], [-10, 62.6], [8, 64.1], [22, 62.6], [53, 64.1]]) { const g = G(x, z); g.cyl(x, 0, z, .05, .07, 2.2, '#5a3420', { seg: 7 }); g.box(x + .25, 2.1, z, .6, .06, .06, '#5a3420'); E.lantern(g, gl, x + .45, 1.8, z, .9); }
   // cổng từ chợ ra làng
   for (const [gx, gy] of V.GATES) { const x = gx + .5, g = G(x, gy); for (const z of [gy - .1, gy + 2.1]) post(g, x, z, 2.4); const f = new Geo(); f.roof(x, 2.45, gy + 1, .9, 3, .6, '#1f7a4a'); E.fader(f.build(), 0, 0, 0, 0); }
   { const g = G(16, 52); for (const x of [14.9, 18.1]) post(g, x, 52.5, 2.7); const f = new Geo(); f.roof(16.5, 2.75, 52.5, 4.4, 1.4, .8, '#1f7a4a'); f.box(16.5, 2.2, 52.5, 3, .45, .1, '#7a0f14'); E.fader(f.build(), 0, 0, 0, 0); }
