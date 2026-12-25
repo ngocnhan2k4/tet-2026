@@ -498,8 +498,15 @@ function addFeed(text, kind, chat) { // chat: câu chat hiện tạm vì khung c
 const mmss = (ms) => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 
 let sideKey = '', lastMoney = null;
+// Đang đè một nút thì khoan vẽ lại bảng: vẽ lại lúc đó là nút cũ biến mất, trình duyệt bỏ luôn cú bấm.
+const Press = { at: 0, late: false };
+Press.on = () => Press.at > 0 && Date.now() - Press.at < 1500;
+Press.down = (e) => { if (e.target.closest && e.target.closest('button, a, [data-act], [data-msg], [data-ui]')) Press.at = Date.now(); };
+Press.up = () => { if (Press.at) setTimeout(() => { Press.at = 0; if (Press.late) onState(); }, 60); }; // chờ trình duyệt bắn xong cú click rồi mới vẽ
+document.addEventListener('pointerdown', Press.down, true); for (const k of ['pointerup', 'pointercancel']) addEventListener(k, Press.up, true);
 function onState() {
   if (!st || !ME) return;
+  if (Press.on()) { Press.late = true; return; } Press.late = false;
   const mine = st.players.find((p) => p.id === myId);
   if (lastMoney !== null && Math.abs(ME.money - lastMoney) >= 5000) { const d = ME.money - lastMoney; floatText(me.x, me.y, 1.9, (d > 0 ? '+' : '-') + sh(Math.abs(d)), d > 0 ? '#8dff9a' : '#ff9a9a'); if (d >= S.BIG_WIN && W3) W3.burstAt(me.x, me.y, 2.4, 160, 7); }
   lastMoney = ME.money;
@@ -526,6 +533,7 @@ function onState() {
   Vil.onState(); renderSide(); renderSocial(); renderTut();
   sideW = $('#side').classList.contains('hidden') ? 0 : $('#side').offsetWidth;
   if (modalKind === 'quest') renderQuestModal();
+  if (sure) paintSure();
   stateSounds();
 }
 let boardKey = '';
@@ -880,11 +888,15 @@ function renderTut() {
 
 // nút có data-sure: việc đắt tiền hay không lấy lại được thì phải bấm hai lần trong 4 giây
 let sure = null;
+const sureKey = (b) => b.dataset.sure + (b.dataset.id || b.dataset.msg || '');
+function paintSure() { // bảng vẽ lại thì chữ nhắc bấm lần nữa vẫn còn, hết 4 giây thì trả chữ cũ
+  const on = sure && Date.now() - sure.at < 4000;
+  for (const b of document.querySelectorAll('[data-sure]')) { const s = !!on && sureKey(b) === sure.k; if (s === b.classList.contains('sure')) continue; if (s) { b._old = b.innerHTML; b.innerHTML = b.dataset.sure; } else if (b._old !== undefined) b.innerHTML = b._old; b.classList.toggle('sure', s); }
+}
 document.addEventListener('click', (e) => {
-  const b = e.target.closest('[data-sure]'); if (!b || !joined) return; const k = b.dataset.sure + (b.dataset.id || b.dataset.msg || '');
+  const b = e.target.closest('[data-sure]'); if (!b || !joined) return; const k = sureKey(b);
   if (sure && sure.k === k && Date.now() - sure.at < 4000) { sure = null; return; }
-  e.stopPropagation(); e.preventDefault(); const old = b.innerHTML; sure = { k, at: Date.now() }; Sound.play('click'); b.innerHTML = b.dataset.sure; b.classList.add('sure');
-  setTimeout(() => { if (sure && sure.k === k && Date.now() - sure.at >= 3900) sure = null; b.innerHTML = old; b.classList.remove('sure'); }, 4000);
+  e.stopPropagation(); e.preventDefault(); sure = { k, at: Date.now() }; Sound.play('click'); paintSure(); setTimeout(paintSure, 4050);
 }, true);
 // click chung
 document.addEventListener('click', (e) => {

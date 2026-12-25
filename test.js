@@ -891,6 +891,14 @@ test('NM1', 'Vùng ngoại ô: đồng lúa, đình giữa hồ, chùa đều đ
   const a = await acc('di_choi'); a.owned.push('xe_dap'); a.equip.xe = 'xe_dap'; const xe = require('./games/xe'); for (const k of ['dong', 'hosen', 'chua']) { a.lastGo = 0; vh.v_go(a, { to: k }); near2(a, V.SPOT_GO[k], k); if (!a.drive) xe.drive(a); xe.tick(); ok(a.drive, 'phải lái được ở ' + k); }
   function near2(p, q, k) { ok(Math.hypot(p.x - q.x * 16, p.y - q.y * 16) < 32, 'phải tới ' + k); }
 });
+test('NB1', 'Đang đè nút thì bảng khoan vẽ lại nên cú bấm không mất; nhả tay thì vẽ bù; đè quá lâu vẫn vẽ tiếp', () => {
+  const src = require('fs').readFileSync('public/game.js', 'utf8').replace(/\r/g, ''), a = src.indexOf('const Press = '), b = src.indexOf('Press.late = false;\n', a) + 20; ok(a > 0 && b > a);
+  let now = 1000, n = 0, T = []; const L = {}, reg = (k, f) => { L[k] = f; }, btn = { target: { closest: () => ({}) } }, nen = { target: { closest: () => null } };
+  const onState = new Function('document', 'addEventListener', 'setTimeout', 'Date', 'st', 'ME', 'draw', src.slice(a, b) + 'draw(); } return onState;')({ addEventListener: reg }, reg, (f) => T.push(f), { now: () => now }, {}, {}, () => n++);
+  const run = () => { const t = T; T = []; t.forEach((f) => f()); };
+  onState(); eq(n, 1); L.pointerdown(btn); onState(); onState(); eq(n, 1, 'đang đè'); L.pointerup(); onState(); eq(n, 1, 'chờ cú click'); run(); eq(n, 2, 'vẽ bù một lần'); onState(); eq(n, 3);
+  L.pointerdown(nen); onState(); eq(n, 4, 'bấm ra nền'); L.pointerup(); run(); eq(n, 4); L.pointerdown(btn); now += 1600; onState(); eq(n, 5, 'đè quá lâu');
+});
 test('DC1', 'Người khác đi đều: vị trí nhận thưa và không đều vẫn được nối mượt, không giật, đứng lại đúng chỗ, dịch chuyển xa thì nhảy ngay', () => {
   const src = require('fs').readFileSync('public/world3d.js', 'utf8').replace(/\r/g, ''), body = src.match(/const LAG = [^;]+;[^]*?\n}\n/)[0].replace(/, ease = [^;]+;/, ';'); let now = 0;
   const glide = new Function('performance', 'clamp', 'lerp', body + 'return glide;')({ now: () => now }, (v, a, b) => Math.max(a, Math.min(b, v)), (a, b, k) => a + (b - a) * k);
