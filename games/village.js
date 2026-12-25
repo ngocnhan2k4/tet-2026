@@ -228,8 +228,11 @@ function enter(p, m) {
 }
 const inRoom = (d) => d.y >= V.ROOM_Y;
 function placeSpot(p, i) { // món đồ đặt ngay trước mặt, quay mặt về phía người đặt, canh theo nửa ô
-  const l = L[i], dx = { left: -1, right: 1 }[p.dir] || 0, dy = { up: -1, down: 1 }[p.dir] || 0;
-  const x = Math.round((p.x / T + dx) * 2) / 2, y = Math.round((p.y / T + dy) * 2) / 2;
+  const dx = { left: -1, right: 1 }[p.dir] || 0, dy = { up: -1, down: 1 }[p.dir] || 0;
+  return fit(p, i, p.x / T + dx, p.y / T + dy);
+}
+function fit(p, i, x, y) { // canh theo nửa ô và giữ trong phòng (hay trong phần sân bày đồ)
+  const l = L[i]; x = Math.round(x * 2) / 2; y = Math.round(y * 2) / 2;
   if (p.inside === i) { const r = V.room(i, l.lv); return { x: clamp(x, r.x + 0.7, r.x + r.w - 0.7), y: clamp(y, r.y + 0.6, r.y + r.h - 1.2) }; }
   const o = V.LOTS[i]; return { x: clamp(x, o.x + 0.8, o.x + 5.5), y: clamp(y, o.y + 5, o.y + 8.2) };
 }
@@ -243,6 +246,7 @@ function freeNear(p, i, id) {
   around.sort((a, b) => Math.hypot(a.x - want.x, a.y - want.y) - Math.hypot(b.x - want.x, b.y - want.y));
   return around.find(free) || null;
 }
+const blocked = (l, id, at, self) => l.decor.some((d) => d !== self && (d.id === 'tham') === (id === 'tham') && Math.hypot(d.x - at.x, d.y - at.y) < 0.45);
 const homeOf = (p) => (p.inside !== null && p.inside !== undefined ? p.inside : V.lotAt(p.x, p.y));
 function place(p, m) {
   const i = homeOf(p), f = Object.prototype.hasOwnProperty.call(V.FURN, m.id) ? V.FURN[m.id] : null; if (i < 0 || !f || L[i].owner !== p.token || !L[i].lv) return; const l = L[i], inn = p.inside === i;
@@ -255,8 +259,16 @@ function place(p, m) {
   l.decor.push({ id: m.id, x: at.x, y: at.y, r: { up: 0, left: 1, down: 2, right: 3 }[p.dir] || 0 }); mark(i);
 }
 function nearestDecor(p, i) { let b = null, bd = 2.2; for (const d of L[i].decor) { const q = Math.hypot(d.x - p.x / T, d.y - p.y / T); if (q < bd) { bd = q; b = d; } } return b; }
-function pickUp(p) { const i = homeOf(p); if (i < 0 || L[i].owner !== p.token) return; const d = nearestDecor(p, i); if (!d) return toast(p, 'Đứng sát món đồ muốn cất'); L[i].decor.splice(L[i].decor.indexOf(d), 1); give(p, d.id); mark(i); }
-function turn(p) { const i = homeOf(p); if (i < 0 || L[i].owner !== p.token) return; const d = nearestDecor(p, i); if (!d) return toast(p, 'Đứng sát món đồ muốn xoay'); d.r = (d.r + 1) % 4; mark(i); }
+function chosen(p, i, m) { // món người chơi đã chọn trên bảng; không chọn thì lấy món gần nhất
+  if (!m || m.k === undefined) return nearestDecor(p, i);
+  const d = Number.isInteger(m.k) ? L[i].decor[m.k] : null; return d && d.id === m.id && inRoom(d) === (p.inside === i) ? d : null;
+}
+function move(p, m) { // dời món đồ tới chỗ vừa chạm
+  const i = homeOf(p); if (i < 0 || L[i].owner !== p.token || !isN(m.x) || !isN(m.y) || m.k === undefined) return; const d = chosen(p, i, m); if (!d) return;
+  const at = fit(p, i, m.x, m.y); if (at.x === d.x && at.y === d.y) return; if (blocked(L[i], d.id, at, d)) return toast(p, 'Chỗ này vướng món khác rồi'); d.x = at.x; d.y = at.y; mark(i);
+}
+function pickUp(p, m) { const i = homeOf(p); if (i < 0 || L[i].owner !== p.token) return; const d = chosen(p, i, m); if (!d) return toast(p, 'Đứng sát món đồ muốn cất'); L[i].decor.splice(L[i].decor.indexOf(d), 1); give(p, d.id); mark(i); }
+function turn(p, m) { const i = homeOf(p); if (i < 0 || L[i].owner !== p.token) return; const d = chosen(p, i, m); if (!d) return toast(p, 'Đứng sát món đồ muốn xoay'); d.r = (d.r + 1) % 4; mark(i); }
 
 /* ---------- câu cá, vào rừng ---------- */
 function cast(p) {
@@ -539,7 +551,7 @@ module.exports = {
   me(p) { const t = core.now(); return { vil: { bag: p.bag, jobs: p.jobs, inside: p.inside, deal: p.vday.day === day() && p.vday.deal ? 1 : 0, sold: p.vday.day === day() ? p.vday.sold || {} : {}, extra: p.vday.day === day() ? p.vday.extra || 0 : 0, home: p.home, pens: p.pens, quan: p.quan, offer: p.offer || null, hx: p.vday.day === day() ? p.vday.hx || {} : {}, orders: N.orders, feast: N.feast(p), auctions: D.pub(), day: day(), fish: p.fish ? (t >= p.fish.at ? 2 : 1) : 0, chop: p.chop ? Math.max(1, p.chop - t) : 0, quiz: guard.quizPub(p) } }; },
   handlers: {
     v_land: buyLand, v_bid: bid, v_sell: sellLand, v_list: listLand, v_buy: buyListed, v_rent: setRent, v_rentin: rentIn, v_build: build, v_roof: roof, v_style: style, v_name: rename,
-    v_plant: plant, v_water: water, v_harvest: harvest, v_hen: hen, v_egg: egg, v_enter: enter, v_exit: leave, v_place: place, v_pick: pickUp, v_turn: turn,
+    v_plant: plant, v_water: water, v_harvest: harvest, v_hen: hen, v_egg: egg, v_enter: enter, v_exit: leave, v_place: place, v_pick: pickUp, v_turn: turn, v_move: move,
     v_haggle: haggleAnswer, v_quiz: guard.answer, v_cast: cast, v_pull: pull, v_chop: chop, v_craft: craft, v_collect: collect, v_furn: buyFurn,
     v_trade: trade, v_hx: hangXen, v_stock: stock, v_unstock: unstock, v_shop: shopAt, v_gift: gift, v_go: travel, ...N.handlers, ...D.handlers,
   },

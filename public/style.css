@@ -480,3 +480,5 @@ body.mobile #carBtn { right: auto; left: calc(290px + env(safe-area-inset-left))
 @media (max-width: 780px) { body:not(.mobile) #talk, body:not(.mobile) #feed { width: max(180px, calc(100vw - 424px)); } body:not(.mobile) #side { width: min(388px, calc(100vw - 216px)); } }
 /* cửa sổ máy tính thấp: nút bên trái gọn lại và chỉ hiện 2 tin mới nhất, để không chồng lên nhau */
 @media (max-height: 760px) { body:not(.mobile) #menuBar { gap: 3px; } body:not(.mobile) #menuBar button { padding-top: 4px; padding-bottom: 4px; min-height: 0; } body:not(.mobile) #feed div:nth-last-child(n+3) { display: none; } }
+.vi.on { outline: 3px solid #ffd23f; } .vsel { border: 2px solid #ffd23f; } .vsel .btn { min-width: 38px; }
+.trow span.wait { background: #ffd23f; color: #5a0d14; animation: ltwait .6s infinite alternate; } @keyframes ltwait { to { background: #fff3c4; } }

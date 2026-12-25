@@ -46,7 +46,7 @@ class Geo {
     M4.makeRotationY(ry); const b = new THREE.Matrix4().makeRotationX(rx); M4.multiply(b).scale(new THREE.Vector3(r, l, r)); M4.setPosition((x1 + x2) / 2, (y1 + y2) / 2, (z1 + z2) / 2);
     const g2 = g.clone().applyMatrix4(M4); this.add(g2, 0, 0, 0, 1, 1, 1, c); g2.dispose(); return this;
   }
-  roof(x, y, z, w, d, h, color, gold = '#f2c14e') { // mái đình: võng ở giữa, bốn góc đao cong vút
+  roof(x, y, z, w, d, h, color, gold = '#f2c14e', frost = .1) { // frost: tuyết phủ từ mức nào của mái trở lên // mái đình: võng ở giữa, bốn góc đao cong vút
     const i0 = this.p.length, U = 28, V = 14, P = [], ridge = Math.max(0, (w - d) / w);
     const f = (i, j) => { const u = i / U * 2 - 1, v = j / V * 2 - 1, m = Math.max(Math.abs(v), Math.max(0, Math.abs(u) - ridge) / (1 - ridge)); return [u * w / 2, h * Math.pow(1 - m, 1.45) + h * .42 * Math.pow(Math.abs(u * v), 5), v * d / 2]; };
     for (let i = 0; i < U; i++) for (let j = 0; j < V; j++) { const a = f(i, j), b = f(i + 1, j), c = f(i + 1, j + 1), e = f(i, j + 1); P.push([i, a, e, c, a, c, b]); }
@@ -54,7 +54,7 @@ class Geo {
       const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(t.flat()), 3)); g.computeVertexNormals();
       this.add(g, x, y, z, 1, 1, 1, color, { jit: 0 }); if (i % 2) for (let k = this.c.length - 18; k < this.c.length; k++) this.c[k] *= .82; g.dispose();
     }
-    if (SNOW) this.snow(i0, y + h * .1 + this.stack[this.stack.length - 1].elements[13], .9);
+    if (SNOW) this.snow(i0, y + h * frost + this.stack[this.stack.length - 1].elements[13], .9);
     this.box(x, y + h - .06, z, w * ridge + .3, .16, .16, gold); for (const s of [-1, 1]) this.cone(x + s * (w * ridge / 2 + .15), y + h, z, .1, .35, gold, { rz: -s * .5 });
     for (const a of [-1, 1]) for (const b of [-1, 1]) this.cone(x + a * w / 2, y + h * .38, z + b * d / 2, .09, .4, gold, { rz: -a * .7, rx: b * .7 });
     this.box(x, y - .1, z, w * .94, .12, d * .94, '#7a2a1c'); return this;
@@ -623,6 +623,8 @@ const World3D = window.World3D = {
   project(x, y, h = 0) { V.set(x / T, h, y / T).project(camera); return { x: (V.x + 1) / 2 * W, y: (1 - V.y) / 2 * H, vis: V.z < 1 && Math.abs(V.x) < 1.15 && Math.abs(V.y) < 1.2, d: Math.hypot(x / T - camT.x, y / T - camT.z) }; },
   faceOf(id) { const e = charCache.get(id); return e ? e.c.userData.ry : null; },
   basePos(id) { const e = charCache.get(id); return e && e.x !== null ? { x: e.x * T, y: e.z * T } : null; }, // vị trí xe, không tính lệch ghế
+  ground(sx, sy) { if (!ready) return null; V.set(sx / W * 2 - 1, 1 - sy / H * 2, .5).unproject(camera).sub(camera.position); if (V.y > -.02) return null; const k = -camera.position.y / V.y; return { x: camera.position.x + V.x * k, y: camera.position.z + V.z * k }; }, // chỗ chạm trên màn hình → điểm trên mặt đất (ô)
+  mark(p) { if (!ready) return; if (!D.ring) { D.ring = new THREE.Mesh(new THREE.TorusGeometry(.7, .05, 6, 32), new THREE.MeshBasicMaterial({ color: '#ffd23f', transparent: true, opacity: .95, depthTest: false })); D.ring.rotation.x = -Math.PI / 2; D.ring.renderOrder = 5; scene.add(D.ring); } D.ring.visible = !!p; if (p) D.ring.position.set(p.x, .06, p.y); },
   posOf(id) { const e = charCache.get(id); return e ? { x: e.c.position.x * T, y: e.c.position.z * T } : null; },
   walkers: () => WALKERS.filter((w) => w.sayT > 0).map((w) => ({ x: w.c.position.x * T, y: w.c.position.z * T, say: w.say })),
   racerPos: (i) => ({ x: D.racers[i].position.x * T, y: D.racers[i].position.z * T }), cockPos: (i) => ({ x: D.cocks[i].position.x * T, y: 34 * T }),

@@ -1,6 +1,6 @@
 # Chợ Tết — Game Bible
 
-Cập nhật: 24/12/2026 (v7.0) · Bản online: https://claude.ai/artifact/7sFAidZjCFcNacoDkQmyPL
+Cập nhật: 25/12/2026 (v7.12) · Bản online: https://claude.ai/artifact/7sFAidZjCFcNacoDkQmyPL
 
 > File này và doc online phải có cùng nội dung. Mỗi lần thêm tính năng: chạy `node test.js`, rồi cập nhật cả hai. Từ v5.0 tới v6.3 mới chỉ cập nhật ở file này, doc online vẫn là v4.0.
 
@@ -103,6 +103,8 @@ Mọi mốc ngày tính theo giờ Việt Nam (00:00). Nút 📜 mở cửa sổ
 - **Xem thử** 10 giây miễn phí, chỉ mình người bấm thấy, không gửi lên server.
 - **Đặt tên nhà** tối đa 18 chữ, hiện trên mái kèm tên chủ. Sang tay hay trả đất thì tên bị xoá, kiểu nhà đi theo căn nhà.
 - Đứng đâu trong sân cũng bấm **Vào nhà** được.
+- **Màu mái** (nhà ngói trở lên): dịp Noel tuyết chỉ phủ phần chóp để vẫn thấy màu.
+- **Sắp đồ:** bấm món trong túi để bày ra, vướng thì tự tìm chỗ trống sát bên. Chọn một món (trên bảng hoặc chạm vào nó, có vòng vàng) rồi chạm sàn để dời, bấm mũi tên để nhích nửa ô, xoay hoặc cất đúng món đó (`v_move`, `v_turn`, `v_pick` kèm `k`, `id`). Trên điện thoại, đang chọn món thì chạm ngoài cần điều khiển là chạm sàn.
 - Mua món từ 1tr trở lên, xây nhà, bán đồ đang có: nút hỏi lại, phải bấm hai lần trong 4 giây (`data-sure`).
 
 ### Tiến lên miền Nam
@@ -409,7 +411,7 @@ Quy tắc: thêm hoặc sửa luật thì phải thêm hoặc sửa ca tương �
 | Quản lý, tỉ lệ | QL1–QL6 | Lệnh quản lý, chống giả danh, đuổi khỏi chợ; bảng tỉ lệ cộng đúng; chat và bảng lưu lại được; heo đất ngủ khi treo máy; deploy không làm mất phần chơi ở server cũ |
 | Góp ý người chơi | GY1–GY2 | Lối ra mọi cổng thông suốt; ném pháo không được thì luôn báo lý do và không mất tiền |
 | Cô Năm hàng xén | CN1–CN2 | Trừ đúng tiền, hàng hời mỗi ngày một cái và lưu lại được; không có vòng mua đi bán lại ăn lời |
-| Kiểu nhà, nhảy | NH1–NH6 | Chỉ chủ đất đổi được, trừ đúng tiền, lưu lại được; nhảy không dịch chuyển, bấm liên tục tính một cú; sửa cửa, hiên, tường và sàn bên trong; tên nhà; vào nhà từ sân; điểm đi nhanh nằm đúng khu |
+| Kiểu nhà, nhảy | NH1–NH7 | Chỉ chủ đất đổi được, trừ đúng tiền, lưu lại được; nhảy không dịch chuyển, bấm liên tục tính một cú; sửa cửa, hiên, tường và sàn bên trong; tên nhà; vào nhà từ sân; điểm đi nhanh nằm đúng khu; dời, xoay, cất đúng món đã chọn |
 | Tiến lên | TL1–TL7 | Nhận bộ, đè và chặt đúng luật; NPC đánh 200 ván không sai; trả thưởng và hoàn tiền đúng; không lộ bài; rời chiếu, rớt mạng, hết giờ; ván nữa |
 | Z. Chat | Z1 | Ai cũng nhận, chặn câu trống và gửi dồn, giữ 60 câu |
 | Y. Bắn cá | Y1–Y5 | Trừ và trả tiền đạn, chặn lệnh sai, 6 ghế, hoàn vốn 94%, nhiệm vụ, đường tới sạp |
@@ -478,7 +480,7 @@ Muốn biết tiền ai tăng hay giảm, đọc `games/` (từng khu) và `lib/
 | `public/index.html`, `style.css` | Khung trang và giao diện. Phần cho điện thoại nằm dưới các quy tắc `body.mobile` |
 | `lib/guard.js` | Chống gian: giới hạn tài khoản mới, câu đố chống bot, sổ chuyển tiền |
 | `games/xe.js` | Xe cộ: lái, chở bạn, tự gửi xe |
-| `test.js` | 188 ca kiểm tra, xem mục Checklist logic |
+| `test.js` | 189 ca kiểm tra, xem mục Checklist logic |
 | `start.bat`, `chay-test.bat` | Chạy server (kiểm tra `.env`, tự `npm ci` lần đầu), chạy test trên Windows |
 | `render.yaml`, `.gitattributes` | Deploy lên Render; cố định kiểu xuống dòng (code LF, `.bat` CRLF) |
 
@@ -548,12 +550,13 @@ Dữ liệu nằm ở MongoDB nên đông người không còn vấn đề ghi f
 
 ## Nhật ký, backlog và phản hồi
 
-Bản mới nhất là v7.11.0 (25/12/2026): bảng Kiếm tiền ghi lãi mỗi giờ của chuồng. Bản v7.10.0 (25/12/2026): thành tựu cho việc ở nhà và chợ. Bản v7.9.0 (25/12/2026): nhắc việc nhà. Bản v7.8.0 (25/12/2026): mâm cỗ làng cả chợ cùng góp, giới hạn giao đơn giữ qua lần khởi động lại. Bản v7.7.0 (25/12/2026): rút món và trả giá tuỳ ý ở đấu giá, thu và chăm hết chuồng, vá dồn tiền qua nhiều phiên. Bản v7.6.0 (25/12/2026): bảng cách kiếm tiền, chặn bot ở chuồng và đơn hàng. Bản v7.5.0 (25/12/2026): đấu giá đồ, chuồng và quán hiện trên cảnh 3D. Bản v7.4.0 (25/12/2026): khách mặc cả ở sạp, vá kẽ hở mua đi bán lại. Bản v7.3.0 (25/12/2026): vẽ lại hình đua con giáp và đá gà. Bản v7.2.1 (25/12/2026): khung chat không đè bảng ở cửa sổ hẹp. Bản v7.2.0 (25/12/2026): nghề ở nhà, quán, đơn hàng, nhà đẹp, logo và nút rủ bạn. Bản v7.1.0 (24/12/2026): xe đạp, đặt đồ dễ hơn. Bản v7.0.2 (24/12/2026): sửa hai lỗi giao diện. Bản v7.0.1 (24/12/2026): vá lỗ hổng trả đồ mua lầm. Bản v6.8 (24/12/2026): sửa nhà trong ngoài, đặt tên nhà. Bản v6.7.1 (24/12/2026): bảng tỉ lệ không mất lượt khi deploy. Bản v6.7 (24/12/2026): tiến lên miền Nam. Bản v6.6 (24/12/2026): kiểu nhà và nút nhảy. Bản v6.5 (24/12/2026): cô Năm hàng xén ở chợ quê. Bản v6.4.1 (24/12/2026): sửa hai lỗi người chơi góp ý. Bản v6.4 (24/12/2026): công cụ quản lý, bảng tỉ lệ, lưu chat, heo đất ngủ khi treo máy. Bản v6.3.2 (24/12/2026): bắn cá chạm là bắn ngay. Bản v6.3.1 (24/12/2026): vá an toàn. Bản v6.3 (24/12/2026): khung chat chung, máy quay hết xoay vòng. Bản v6.2 (23/12/2026): thêm sạp bắn cá ông Cường, góc nhìn theo nhân vật, giao diện mới. Bản v6.1 (23/12/2026): thêm sự kiện Noel. Bản v5.0 (22/12/2026): chợ chuyển sang 3D, bỏ hết trò bịp, cân bằng lại mọi trò cược, thêm lô tô, cây lì xì, oẳn tù tì, 4 sự kiện cả chợ. Độ mượt trên máy và điện thoại thật chưa đo; chưa có buổi chơi thật nào với bản này.
+Bản mới nhất là v7.12.0 (25/12/2026): sắp đồ bằng cách chạm sàn. Bản v7.11.0 (25/12/2026): bảng Kiếm tiền ghi lãi mỗi giờ của chuồng. Bản v7.10.0 (25/12/2026): thành tựu cho việc ở nhà và chợ. Bản v7.9.0 (25/12/2026): nhắc việc nhà. Bản v7.8.0 (25/12/2026): mâm cỗ làng cả chợ cùng góp, giới hạn giao đơn giữ qua lần khởi động lại. Bản v7.7.0 (25/12/2026): rút món và trả giá tuỳ ý ở đấu giá, thu và chăm hết chuồng, vá dồn tiền qua nhiều phiên. Bản v7.6.0 (25/12/2026): bảng cách kiếm tiền, chặn bot ở chuồng và đơn hàng. Bản v7.5.0 (25/12/2026): đấu giá đồ, chuồng và quán hiện trên cảnh 3D. Bản v7.4.0 (25/12/2026): khách mặc cả ở sạp, vá kẽ hở mua đi bán lại. Bản v7.3.0 (25/12/2026): vẽ lại hình đua con giáp và đá gà. Bản v7.2.1 (25/12/2026): khung chat không đè bảng ở cửa sổ hẹp. Bản v7.2.0 (25/12/2026): nghề ở nhà, quán, đơn hàng, nhà đẹp, logo và nút rủ bạn. Bản v7.1.0 (24/12/2026): xe đạp, đặt đồ dễ hơn. Bản v7.0.2 (24/12/2026): sửa hai lỗi giao diện. Bản v7.0.1 (24/12/2026): vá lỗ hổng trả đồ mua lầm. Bản v6.8 (24/12/2026): sửa nhà trong ngoài, đặt tên nhà. Bản v6.7.1 (24/12/2026): bảng tỉ lệ không mất lượt khi deploy. Bản v6.7 (24/12/2026): tiến lên miền Nam. Bản v6.6 (24/12/2026): kiểu nhà và nút nhảy. Bản v6.5 (24/12/2026): cô Năm hàng xén ở chợ quê. Bản v6.4.1 (24/12/2026): sửa hai lỗi người chơi góp ý. Bản v6.4 (24/12/2026): công cụ quản lý, bảng tỉ lệ, lưu chat, heo đất ngủ khi treo máy. Bản v6.3.2 (24/12/2026): bắn cá chạm là bắn ngay. Bản v6.3.1 (24/12/2026): vá an toàn. Bản v6.3 (24/12/2026): khung chat chung, máy quay hết xoay vòng. Bản v6.2 (23/12/2026): thêm sạp bắn cá ông Cường, góc nhìn theo nhân vật, giao diện mới. Bản v6.1 (23/12/2026): thêm sự kiện Noel. Bản v5.0 (22/12/2026): chợ chuyển sang 3D, bỏ hết trò bịp, cân bằng lại mọi trò cược, thêm lô tô, cây lì xì, oẳn tù tì, 4 sự kiện cả chợ. Độ mượt trên máy và điện thoại thật chưa đo; chưa có buổi chơi thật nào với bản này.
 
 ### Nhật ký phiên bản
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 25/12/2026 | v7.12.0 | Theo góp ý của hild: **sắp đồ** bằng cách chọn món rồi chạm sàn, có mũi tên, xoay và cất đúng món. Theo góp ý của ntpt_: tuyết không che mất **màu mái**. Lô tô báo số mình đang chờ. Ca test NH7 |
 | 25/12/2026 | v7.11.0 | Tab 💰 Kiếm tiền ghi lãi ước tính mỗi giờ và giờ hoàn vốn của từng chuồng (tính từ giá trong luật). `HUONG DAN.txt` thêm mâm cỗ, đấu giá đồ, tab Kiếm tiền. Ca test NG17 giữ chuồng hoàn vốn 1–6 giờ. |
 | 25/12/2026 | v7.10.0 | Thêm 6 thành tựu (cũng là danh hiệu, không kèm tiền): Chủ trại, Chủ quán, Đôi tay vàng, Mối ruột, Tấm lòng làng, Tay đấu giá. Ca test NG16. |
 | 25/12/2026 | v7.9.0 | **Nhắc việc nhà** 🔔: có tin khi mẻ nấu/làm xong, chuồng tới giờ thu, quán hết hàng; mỗi việc báo một lần. Tab Hôm nay (nút 📜) cho biết món mâm cỗ và đã góp được bao nhiêu. Ca test NG15, FZ1 (bắn dữ liệu rác vào mọi lệnh: không lệnh nào ném lỗi, tiền và túi đồ không hỏng). |
