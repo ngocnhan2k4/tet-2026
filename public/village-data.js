@@ -66,6 +66,8 @@
     rau: { seed: 5 * K, ms: 10 * MIN, y: 3 }, nep: { seed: 8 * K, ms: 20 * MIN, y: 3 }, gung: { seed: 10 * K, ms: 30 * MIN, y: 3 },
     dua: { seed: 30 * K, ms: 60 * MIN, y: 3 }, dao: { seed: 150 * K, ms: 480 * MIN, y: 1 }, mai: { seed: 150 * K, ms: 480 * MIN, y: 1 },
   };
+  V.HAND = { ms: 8 * 60 * MIN, gone: 3 * 24 * 60 * MIN }; // người làm: tối đa 8 giờ mỗi ngày, chủ đi quá 3 ngày thì nghỉ
+  V.handShare = (c) => { const x = V.CROPS[c], all = x.y * V.item(c).v; return (all - x.seed) / 2 / all; }; // phần nông sản chủ được: nửa tiền lời
   V.readyAt = (pl) => pl.at + V.CROPS[pl.c].ms * (pl.w ? 1 - V.WATER_CUT : 1);
   V.FISH = [['ca_ro', 0.5], ['ca_chep', 0.3], ['tom', 0.15], ['ca_loc', 0.04], ['ca_vang', 0.01]];
   // ---- nghề: ba bếp / xưởng, mỗi nơi làm một mẻ một lúc ----

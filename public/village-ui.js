@@ -73,11 +73,23 @@ const Vil = (() => {
     return `<p>Đất mặt tiền sát chợ: ${V.FRONT_PLOTS} luống, bán theo đấu giá.</p>` + (l.auc ? `<p>Giá cao nhất: <b>${sh(l.auc.amt)}</b> của <b>${esc(l.auc.n)}</b>, còn ${left(l.auc.until)}</p>` : `<p>Chưa ai trả giá. Người đầu tiên trả thì bắt đầu đếm ${V.BID_MS / 60000} phút.</p>`) +
       (l.auc && l.auc.by === myId ? '<p class="okmsg">Bạn đang dẫn đầu!</p>' : `<div class="vbtns">${B(`🔨 Trả ${sh(m)}`, { t: 'v_bid', lot: i, amt: m }, 'green', ME.money < m)}${U('Giá khác...', { ask: 'bid', lot: i })}</div>`) + '<p class="note12">Tiền trả giá được giữ lại, ai vượt thì bạn được hoàn ngay.</p>';
   }
+  function khoRow(i) { // phần của chủ, người làm cất sẵn
+    const kho = Object.entries((my().tho || {}).kho || {}).map(([c, n]) => [c, Math.floor(n + 1e-6)]).filter(([, n]) => n > 0);
+    return kho.length ? row(`🧑‍🌾 <b>Trong kho:</b> ${kho.map(([c, n]) => `${it(c).i} ${n}`).join(' · ')}`, B('🧺 Lấy hết', { t: 'v_tholay', lot: i }, 'green')) : '';
+  }
+  function handBox(i) { // người làm: tự chăm vườn khi chủ vắng
+    const q = my().tho, on = q && q.c && q.lot >= 0, here = on && q.lot === i;
+    let h = `<h4>🧑‍🌾 Người làm</h4><p>${here ? `Đang trồng <b>${nm(q.c)}</b> mỗi khi bạn vắng.` : on ? `Đang làm ở ${V.LOTS[q.lot].name}. Chọn cây dưới đây để chuyển qua vườn này.` : 'Bạn thoát ra hay đứng yên 5 phút thì người làm tự hái và gieo lại. Chọn cây để thuê:'}</p>`;
+    h += `<div class="vbtns">${V.FIELD.crops.map((c) => B(nm(c), { t: 'v_tho', lot: i, c }, here && q.c === c ? 'green' : '', here && q.c === c)).join('')}${on ? B('Cho nghỉ', { t: 'v_thonghi' }) : ''}</div>`;
+    return h + `<p class="note12">Không tốn tiền mặt: người làm tự mua giống và giữ nửa phần lời làm công, còn lại vào kho của bạn. Mỗi ngày làm tối đa ${span(V.HAND.ms)}, bạn vắng quá ${V.HAND.gone / 864e5} ngày thì nghỉ.</p>`;
+  }
   function garden(i, own) {
     const l = L[i], r = ripe(l), d = dry(l), empty = l.pl.filter((p) => !p).length;
-    let h = `<div class="vplots">${l.pl.map((p) => (!p ? '<div class="vp"><b>·</b><small>trống</small></div>' : `<div class="vp ${V.readyAt(p) <= now() ? 'ripe' : ''}"><b>${it(p.c).i}</b><small>${V.readyAt(p) <= now() ? 'chín!' : left(V.readyAt(p))}${p.w ? ' 💧' : ''}</small></div>`)).join('')}</div>`;
+    let h = `<div class="vplots">${l.pl.map((p) => (!p ? '<div class="vp"><b>·</b><small>trống</small></div>' : `<div class="vp ${V.readyAt(p) <= now() ? 'ripe' : ''}"><b>${it(p.c).i}</b><small>${V.readyAt(p) <= now() ? 'chín!' : left(V.readyAt(p))}${p.w ? ' 💧' : ''}${p.h ? ' 🧑‍🌾' : ''}</small></div>`)).join('')}</div>`;
     h += `<div class="vbtns">${B(`🧺 Thu hoạch${r ? ` (${r})` : ''}`, { t: 'v_harvest', lot: i }, r ? 'green' : '', !r)}${B('💧 Tưới', { t: 'v_water', lot: i }, '', !d)}</div>`;
+    if (own) h += khoRow(i);
     if (empty) h += `<h4>Gieo ${empty} luống trống</h4>` + Object.entries(V.CROPS).filter(([c]) => !V.LOTS[i].field || V.FIELD.crops.includes(c)).map(([c, x]) => row(`<b>${nm(c)}</b> <span class="price">${sh(x.seed)}</span>`, B('1 luống', { t: 'v_plant', lot: i, c, one: 1 }) + B('Gieo hết', { t: 'v_plant', lot: i, c }, 'green'), `${span(x.ms)}, thu ${x.y} × ${sh(it(c).v)}`)).join('');
+    if (own) h += handBox(i);
     if (own && l.lv) { const e = eggs(l), max = V.HOUSES[l.lv].hens; h += `<h4>🐔 Chuồng gà ${l.h}/${max}</h4><div class="vbtns">${B(`🥚 Nhặt trứng (${e})`, { t: 'v_egg', lot: i }, e ? 'green' : '', !e)}${l.h < max ? B(`Mua gà ${sh(V.HEN)}`, { t: 'v_hen', lot: i }) : ''}</div>`; }
     else if (!own && l.h) { const e = eggs(l); h += B(`🥚 Nhặt trứng (${e})`, { t: 'v_egg', lot: i }, 'green', !e); }
     return h + `<p class="note12">Cây lớn cả khi bạn vắng nhà và không bao giờ héo. Tưới thì mau lớn hơn ${V.WATER_CUT * 100}%.</p>`;
