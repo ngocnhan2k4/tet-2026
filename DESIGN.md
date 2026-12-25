@@ -558,7 +558,7 @@ Bản mới nhất là v7.17.0 (25/12/2026): thuê ruộng ở Đồng lúa. B�
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
-| 25/12/2026 | v7.17.0 | Theo góp ý của ntpt_ (đất chật), chủ chợ chốt: **thuê ruộng ở Đồng lúa**, 10 thửa, 100k một ngày, mỗi người một thửa 6 luống, không trồng đào mai. Ca test RU1, RU2. Cũng theo ntpt_ (không tìm thấy chuồng vịt): chuồng sau nhà có bảng tên nổi. |
+| 25/12/2026 | v7.17.0 | Theo góp ý của ntpt_ (đất chật), chủ chợ chốt: **thuê ruộng ở Đồng lúa**, 10 thửa, 100k một ngày, mỗi người một thửa 6 luống, không trồng đào mai. Ca test RU1, RU2. Cũng theo ntpt_ (không tìm thấy chuồng vịt): chuồng sau nhà có bảng tên nổi, vẽ lại cho đẹp hơn. |
 | 25/12/2026 | v7.16.0 | Theo góp ý của hild, chủ chợ chốt: **món nấu và đồ thủ công tăng giá khoảng 25%** (bánh chưng 50k lên 63k, mứt gừng 58k lên 73k, hộp quà 76k lên 95k…). Cô Năm bán nếp, cá chép, gỗ, giấy màu gấp 3 lần giá gốc, lá dong 4k, gừng 47k, để mua về làm rồi bán ở sạp vẫn lỗ (test CN2). Đồ gỗ và giá thương lái mua nguyên liệu giữ nguyên. |
 | 25/12/2026 | v7.15.0 | Theo góp ý của hild: **lái xe vào khu vui chơi không bị mất xe nữa**, vẫn chơi được như đi bộ. Ngồi xe vẫn không nhặt được lộc rơi nên không lợi hơn về tiền. Sửa ca test XE1. |
 | 25/12/2026 | v7.14.0 | Theo góp ý của quocbao: **mở rộng bản đồ** từ 104 lên 168 ô chiều ngang, thêm đồng lúa, hồ sen, chùa làng và đường vòng cho xe. Giữ nút đi nhanh, thêm ba điểm đến mới. Lô đất cũ không đổi vị trí. Ca test NM1. |
