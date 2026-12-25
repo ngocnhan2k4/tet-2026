@@ -1010,8 +1010,8 @@ test('CG1', 'Cược tất tay không lời hơn: thiếu cọc thì x2/x3 chỉ
   const c = mkP('C', 'cao'); G.tblNew('cao'); tb = G.tables.cao; G.cdBet(c, { kind: 'cao', amount: 100 * K }); G.cdDeal(tb, 0); eq(c.money, 700 * K, 'giữ cọc 200k'); eq(G.pendingFor(c.token), 300 * K, 'server tắt giữa ván vẫn hoàn đủ');
   tb.seats.get(c.token).hand = [C(4), C(5), C(10)]; tb.dealer = [C(4, 1), C(5, 1), C(10, 1)]; G.cdShowdown(tb, 0); eq(c.money, 1000 * K, 'hoà'); eq(G.pendingFor(c.token), 0);
 });
-test('CG2', 'Tài khoản mới chỉ chuyển cho người khác tối đa 200k mỗi ngày: oẳn tù tì, tặng đồ, mua sạp giá cao', async () => {
-  const n = await newbie('moi_a', 'choque'), o = await acc('cu_b', 'choque'); G.rps.open(); G.rps.invite(n, { to: o.id, amount: 500 * K }); eq(G.rps.duels.size, 0); G.rps.invite(o, { to: n.id, amount: 500 * K }); eq(G.rps.duels.size, 0, 'thách ngược cũng không');
+test('CG2', 'Tài khoản mới chỉ chuyển cho người khác tối đa 200k mỗi ngày: tặng đồ, mua sạp giá cao', async () => {
+  const n = await newbie('moi_a', 'choque'), o = await acc('cu_b', 'choque'); 
   n.bag = { dao: 1, rau: 2 }; vh.v_gift(n, { to: o.id, id: 'dao' }); eq(n.bag.dao, 1, 'chậu đào 600k'); vh.v_gift(n, { to: o.id, id: 'rau' }); eq(o.bag.rau, 1);
   o.bag = { dao: 2 }; vh.v_stock(o, { id: 'dao', n: 2, price: 1200 * K }); n.money = 5000 * K; vh.v_shop(n, { who: o.id, id: 'dao', n: 1, price: 1200 * K }); eq(n.money, 5000 * K);
   vh.v_stock(o, { id: 'dao', n: 1, price: 1200 * K }); o.stall.goods[0].price = 700 * K; vh.v_shop(n, { who: o.id, id: 'dao', n: 1, price: 700 * K }); eq(n.money, 4300 * K, 'giá gần thật thì mua được'); vh.v_shop(n, { who: o.id, id: 'dao', n: 1, price: 700 * K }); eq(n.money, 4300 * K, 'hết hạn mức hôm nay');
@@ -1019,11 +1019,18 @@ test('CG2', 'Tài khoản mới chỉ chuyển cho người khác tối đa 200k
   const q = G.playerFromDoc({ _id: 'x', username: 'x', village: G.village.snap({ ...n, vday: { day: '2026-12-24', out: 5 } }) }); eq(q.vday.out, 5, 'lưu hạn mức');
 });
 test('CG10', 'Một người nhận từ các tài khoản mới tối đa 300k mỗi ngày, dù họ lập bao nhiêu tài khoản; bạn cũ chơi với nhau thì không giới hạn', async () => {
-  const o = await acc('gom_tien', 'choque'), old = await acc('ban_cu', 'choque'), n = []; for (let i = 0; i < 4; i++) n.push(await newbie('phu_' + i, 'choque')); eq(S.GUARD.NEW_IN, 300 * K); G.rps.open();
-  const lose = (x, amt) => { G.rps.open(); x.lastInvite = o.lastInvite = 0; G.rps.invite(x, { to: o.id, amount: amt }); G.rps.answer(o, { ok: true }); G.rps.pickHand(x, { v: 0 }); G.rps.pickHand(o, { v: 1 }); };
-  let m = o.money; for (const x of n) { lose(x, 100 * K); lose(x, 100 * K); } eq(o.money - m, 300 * K, 'dồn từ 4 tài khoản'); eq(o.vday.inn, 300 * K); G.rps.open(); o.lastInvite = 0; G.rps.invite(o, { to: n[3].id, amount: 50 * K }); eq(G.rps.duels.size, 0, 'thách ngược cũng không');
+  const o = await acc('gom_tien', 'choque'), old = await acc('ban_cu', 'choque'), n = []; for (let i = 0; i < 4; i++) n.push(await newbie('phu_' + i, 'choque')); eq(S.GUARD.NEW_IN, 300 * K);
+  const lose = (x, amt) => { if (!G.guard.canGive(x, amt, o)) return; x.money -= amt; o.money += amt; G.guard.gave(x, o, amt, 'thử'); };
+  let m = o.money; for (const x of n) { lose(x, 100 * K); lose(x, 100 * K); } eq(o.money - m, 300 * K, 'dồn từ 4 tài khoản'); eq(o.vday.inn, 300 * K);
   n[3].bag = { rau: 1 }; vh.v_gift(n[3], { to: o.id, id: 'rau' }); eq(n[3].bag.rau, 1, 'tặng đồ'); m = o.money; lose(old, 500 * K); eq(o.money - m, 500 * K, 'bạn cũ'); eq(o.vday.inn, 300 * K);
   const q = G.playerFromDoc({ _id: 'x', username: 'x', village: G.village.snap({ ...o }) }); eq(q.vday.inn, 300 * K, 'lưu lại'); o.vday = { day: '2020-01-01', inn: 300 * K }; m = o.money; lose(n[3], 100 * K); eq(o.money - m, 100 * K, 'sang ngày mới');
+});
+test('CG11', 'Oẳn tù tì có tài khoản mới thì chơi cho vui, không ai mất hay được tiền; hai người chơi cũ vẫn cược như thường', async () => {
+  const n = await newbie('phu_vui', 'choque'), o = await acc('cu_vui', 'choque'), c = await acc('cu_vui2', 'choque');
+  const duel = (x, y) => { G.rps.open(); x.lastInvite = 0; G.rps.invite(x, { to: y.id, amount: 100 * K }); eq(G.rps.duels.size, 2); const amt = G.rps.duels.get(x.token).amt; G.rps.answer(y, { ok: true }); eq(G.pendingFor(x.token), amt); G.rps.pickHand(x, { v: 0 }); G.rps.pickHand(y, { v: 1 }); return amt; };
+  const a = n.money, b = o.money; eq(duel(n, o), 0); eq(duel(o, n), 0, 'người cũ thách cũng vậy'); eq(n.money, a); eq(o.money, b); ok(!o.vday.inn, 'không tính vào hạn mức'); eq(o.stats.rpsWins, 1, 'vẫn tính trận thắng');
+  eq(duel(o, c), 100 * K); eq(o.money, b - 100 * K, 'bạn cũ'); n.money = 0; eq(duel(n, o), 0, 'hết tiền vẫn chơi vui được');
+  n.born = Date.now() - 2 * 864e5; n.stats.games = 20; n.money = 1000 * K; eq(duel(n, o), 100 * K, 'hết mới thì cược được');
 });
 test('CG3', 'Ông Địa: 5 lần đầu mỗi ngày phát đủ, sau đó 50k mỗi 3 phút; heo đất tối đa 1tr mỗi ngày', async () => {
   const a = await acc('an_xin', 'ongdia'); for (let i = 0; i < 5; i++) { a.money = 0; a.lastBeg = 0; G.beg(a); eq(a.money, 150 * K); } a.money = 0; a.lastBeg = Date.now() - 61000; G.beg(a); eq(a.money, 0, 'chờ 3 phút'); a.lastBeg = 0; G.beg(a); eq(a.money, 50 * K);
