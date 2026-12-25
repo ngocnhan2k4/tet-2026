@@ -81,7 +81,7 @@ const canOwn = (p, i) => !lotsOf(p).some((k) => V.LOTS[k].front === V.LOTS[i].fr
 const ownLimit = (i) => (V.LOTS[i].front ? 'Mỗi người chỉ giữ được một lô mặt tiền' : 'Mỗi người chỉ giữ được một lô thường');
 
 function buyLand(p, m) {
-  const i = lotNo(m); if (i < 0 || !playing()) return; const l = L[i];
+  const i = lotNo(m); if (i < 0 || !playing() || V.LOTS[i].field) return; const l = L[i];
   if (l.owner) return toast(p, 'Lô này có chủ rồi!');
   if (V.LOTS[i].front) return toast(p, 'Đất mặt tiền phải đấu giá');
   if (!atLot(p, i) && !inZone(p, 'nhalang')) return toast(p, 'Ra tận lô đất hoặc tới Nhà làng để mua');
@@ -140,12 +140,23 @@ function rentIn(p, m) {
   const i = lotNo(m); if (i < 0 || !playing()) return; const l = L[i], own = players.get(l.owner);
   if (!l.rent || !own || own === p || rented(l)) return;
   if (m.price !== l.rent.price) return toast(p, 'Chủ đất vừa đổi giá, xem lại nhé');
-  if (L.some((x) => rented(x) && x.rent.tenant === p.token)) return toast(p, 'Mỗi lúc chỉ thuê được một mảnh vườn');
+  if (L.some((x, k) => !V.LOTS[k].field && rented(x) && x.rent.tenant === p.token)) return toast(p, 'Mỗi lúc chỉ thuê được một mảnh vườn');
   if (!guard.canGive(p, l.rent.price)) return;
   if (!pay(p, l.rent.price)) return toast(p, '💸 Không đủ tiền');
   clearPlots(i); takeEggs(l, own);
   own.money += l.rent.price; guard.gave(p, own, l.rent.price, 'thuê vườn'); l.rent.tenant = p.token; l.rent.until = time() + V.RENT_MS; mark(i);
   tell(own, `🔑 ${p.name} thuê vườn ${V.LOTS[i].name} một ngày: +${fmt(l.rent.price)}`, 'win'); toast(p, `🔑 Đã thuê vườn ${V.LOTS[i].name} trong 24 giờ`, 'win');
+}
+function rentField(p, m) { // thuê ruộng của làng một ngày; đang thuê mà còn dưới một ngày thì gia hạn được
+  const i = lotNo(m); if (i < 0 || !playing() || !V.LOTS[i].field) return; const l = L[i], t = time(), F = V.FIELD;
+  if (!atLot(p, i)) return toast(p, 'Ra tận ruộng mới thuê được');
+  if (rented(l) && l.rent.tenant !== p.token) return toast(p, 'Thửa này có người thuê rồi');
+  if (rented(l) && l.rent.until - t > F.ms) return toast(p, 'Bạn đã trả trước rồi, mai gia hạn tiếp nhé');
+  if (L.some((x, k) => k !== i && V.LOTS[k].field && rented(x) && x.rent.tenant === p.token)) return toast(p, 'Mỗi người chỉ thuê một thửa ruộng');
+  if (!pay(p, F.price)) return toast(p, `💸 Thuê ruộng ${fmt(F.price)} một ngày`);
+  const more = rented(l); if (!more) clearPlots(i); // người thuê trước vừa hết hạn mà chưa kịp dọn
+  l.rent = { price: F.price, tenant: p.token, until: (more ? l.rent.until : t) + F.ms }; mark(i);
+  toast(p, more ? `🌾 Đã gia hạn ${V.LOTS[i].name} thêm một ngày` : `🌾 Đã thuê ${V.LOTS[i].name} trong 24 giờ`, 'win');
 }
 function build(p, m) {
   const i = lotNo(m); if (i < 0 || !playing()) return; const l = L[i], h = V.HOUSES[l.lv + 1];
@@ -174,6 +185,7 @@ function plant(p, m) { // trồng kín các ô trống bằng một loại cây
   const i = lotNo(m), c = V.CROPS[m.c]; if (i < 0 || !playing() || !Object.prototype.hasOwnProperty.call(V.CROPS, m.c)) return; const l = L[i];
   if (farmer(l) !== p.token) return toast(p, 'Đây không phải vườn của bạn');
   if (!atLot(p, i)) return;
+  if (V.LOTS[i].field && !V.FIELD.crops.includes(m.c)) return toast(p, 'Ruộng làng không trồng đào, mai được');
   let n = 0; const want = m.one ? 1 : 99;
   for (let k = 0; k < V.plots(i) && n < want; k++) if (!l.plots[k]) { if (!pay(p, c.seed)) break; l.plots[k] = { c: m.c, at: time(), w: 0, by: p.token }; n++; }
   if (!n) return toast(p, l.plots.filter(Boolean).length >= V.plots(i) ? 'Vườn kín chỗ rồi' : '💸 Không đủ tiền mua giống');
@@ -441,8 +453,8 @@ function slow(t) {
       else { if (p) p.money += amt; mark(i); }
     }
     if (l.rent && l.rent.tenant && l.rent.until <= now) { // hết hạn thuê: cây về túi người thuê
-      const p = players.get(l.rent.tenant); clearPlots(i); takeEggs(l, p); l.rent.tenant = null; l.rent.until = 0; mark(i);
-      tell(p, `🔑 Hết hạn thuê vườn ${V.LOTS[i].name}. Cây chín đã cho vào túi, cây non được trả tiền giống.`, 'secret');
+      const p = players.get(l.rent.tenant); clearPlots(i); takeEggs(l, p); if (V.LOTS[i].field) l.rent = null; else { l.rent.tenant = null; l.rent.until = 0; } mark(i);
+      tell(p, `🔑 Hết hạn thuê ${V.LOTS[i].field ? '' : 'vườn '}${V.LOTS[i].name}. Cây chín đã cho vào túi, cây non được trả tiền giống.`, 'secret');
     }
   });
   for (const p of players.values()) if (p.stall) { // khách chợ máy ghé sạp, rẻ thì dễ bán
@@ -494,13 +506,15 @@ const busy = () => !!saving || dirty.size > 0 || N.busy() || D.busy(); // tắt 
 function cleanLot(i, d) {
   const l = blank(); if (!d || typeof d !== 'object') return l;
   const who = (id) => (typeof id === 'string' && players.has(id) ? id : null);
+  const plots = () => d.plots.slice(0, V.plots(i)).map((x) => (x && V.CROPS[x.c] && who(x.by) ? { c: x.c, at: int(x.at), w: x.w ? 1 : 0, by: x.by } : null));
+  if (V.LOTS[i].field) { if (d.rent && who(d.rent.tenant)) { l.rent = { price: V.FIELD.price, tenant: d.rent.tenant, until: int(d.rent.until) }; if (Array.isArray(d.plots)) l.plots = plots(); } return l; }
   l.owner = who(d.owner); l.roof = Number.isInteger(d.roof) && V.ROOFS[d.roof] ? d.roof : 0;
   if (d.auc && who(d.auc.by) && !l.owner) l.auc = { by: d.auc.by, amt: int(d.auc.amt), until: int(d.auc.until) };
   if (!l.owner) return l; // chủ cũ không còn (đã reset chợ) thì đất về làng
   l.lv = clamp(int(d.lv), 0, 3); l.hens = clamp(int(d.hens), 0, 8); l.eggAt = int(d.eggAt); l.sale = int(d.sale); l.xong = typeof d.xong === 'string' ? d.xong : '';
   l.name = core.cleanText(d.name, V.NAME_MAX);
   for (const k of STYLES) l[k] = Number.isInteger(d[k]) && V.STYLE[k][d[k]] ? d[k] : 0;
-  if (Array.isArray(d.plots)) l.plots = d.plots.slice(0, V.plots(i)).map((x) => (x && V.CROPS[x.c] && who(x.by) ? { c: x.c, at: int(x.at), w: x.w ? 1 : 0, by: x.by } : null));
+  if (Array.isArray(d.plots)) l.plots = plots();
   if (Array.isArray(d.hearts)) l.hearts = d.hearts.filter(who).slice(0, 200);
   if (Array.isArray(d.decor)) l.decor = d.decor.filter((x) => x && V.FURN[x.id] && isN(x.x) && isN(x.y)).slice(0, 60).map((x) => ({ id: x.id, x: x.x, y: x.y, r: int(x.r) % 4 }));
   if (d.rent && int(d.rent.price)) l.rent = { price: int(d.rent.price), tenant: who(d.rent.tenant), until: int(d.rent.until) };
@@ -551,7 +565,7 @@ module.exports = {
   pending() { return 0; }, pub() { return null; },
   me(p) { const t = core.now(); return { vil: { bag: p.bag, jobs: p.jobs, inside: p.inside, deal: p.vday.day === day() && p.vday.deal ? 1 : 0, sold: p.vday.day === day() ? p.vday.sold || {} : {}, extra: p.vday.day === day() ? p.vday.extra || 0 : 0, home: p.home, pens: p.pens, nha: N.baseOf(p), quan: p.quan, offer: p.offer || null, hx: p.vday.day === day() ? p.vday.hx || {} : {}, orders: N.orders, feast: N.feast(p), auctions: D.pub(), day: day(), fish: p.fish ? (t >= p.fish.at ? 2 : 1) : 0, chop: p.chop ? Math.max(1, p.chop - t) : 0, quiz: guard.quizPub(p) } }; },
   handlers: {
-    v_land: buyLand, v_bid: bid, v_sell: sellLand, v_list: listLand, v_buy: buyListed, v_rent: setRent, v_rentin: rentIn, v_build: build, v_roof: roof, v_style: style, v_name: rename,
+    v_land: buyLand, v_bid: bid, v_sell: sellLand, v_list: listLand, v_buy: buyListed, v_rent: setRent, v_rentin: rentIn, v_field: rentField, v_build: build, v_roof: roof, v_style: style, v_name: rename,
     v_plant: plant, v_water: water, v_harvest: harvest, v_hen: hen, v_egg: egg, v_enter: enter, v_exit: leave, v_place: place, v_pick: pickUp, v_turn: turn, v_move: move,
     v_haggle: haggleAnswer, v_quiz: guard.answer, v_cast: cast, v_pull: pull, v_chop: chop, v_craft: craft, v_collect: collect, v_furn: buyFurn,
     v_trade: trade, v_hx: hangXen, v_stock: stock, v_unstock: unstock, v_shop: shopAt, v_gift: gift, v_go: travel, ...N.handlers, ...D.handlers,

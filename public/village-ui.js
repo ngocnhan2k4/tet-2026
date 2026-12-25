@@ -12,6 +12,7 @@ const Vil = (() => {
   const it = (id) => V.item(id), nm = (id) => it(id).i + ' ' + it(id).n, bagN = (id) => my().bag[id] || 0;
   const mine = (i) => L[i] && L[i].o === myId, rented = (l) => !!(l.rent && l.rent.tenant && l.rent.until > now()), farmer = (l) => (rented(l) ? l.rent.tenant : l.o);
   const myLots = () => V.LOTS.map((_, i) => i).filter(mine);
+  const myFields = () => V.LOTS.map((_, i) => i).filter((i) => V.LOTS[i].field && L[i] && rented(L[i]) && farmer(L[i]) === myId);
   const ripe = (l) => l.pl.filter((p) => p && p.by === myId && V.readyAt(p) <= now()).length, dry = (l) => l.pl.filter((p) => p && !p.w && V.readyAt(p) > now()).length;
   const eggs = (l) => (l.h ? Math.min(V.EGG_CAP, Math.max(0, Math.floor((now() - l.ea) / V.EGG_MS))) * l.h : 0);
   const value = (i) => V.landValue(i, L[i].lv), minBid = (l) => (l.auc ? Math.ceil(Math.round(l.auc.amt * (1 + V.BID_STEP)) / 1000) * 1000 : V.FRONT_MIN);
@@ -36,7 +37,7 @@ const Vil = (() => {
   }
   const lotHere = () => { const r = V.roomAt(me.x, me.y); return r >= 0 ? r : V.lotAt(me.x, me.y); };
   function label(z) {
-    if (z === 'lot') { const i = lotHere(), l = L[i]; return !l.o ? `🏡 ${V.LOTS[i].name} · ${l.auc ? 'đấu giá' : 'đất trống'}` : mine(i) ? '🏡 Đất của bạn' : `🏡 ${l.nm || 'Nhà ' + l.on}`; }
+    if (z === 'lot') { const i = lotHere(), l = L[i]; if (V.LOTS[i].field) return `🌾 ${V.LOTS[i].name} · ${!rented(l) ? 'cho thuê' : farmer(l) === myId ? 'bạn đang thuê' : l.rent.tn}`; return !l.o ? `🏡 ${V.LOTS[i].name} · ${l.auc ? 'đấu giá' : 'đất trống'}` : mine(i) ? '🏡 Đất của bạn' : `🏡 ${l.nm || 'Nhà ' + l.on}`; }
     return { room: '🛋️ Bày trí nhà', choque: '🧺 Chợ quê · mua bán', nhalang: '🏛️ Nhà làng · nhà đất', xuong: '🔨 Xưởng nghề' }[z];
   }
   function side(el, z) {
@@ -46,7 +47,14 @@ const Vil = (() => {
   setInterval(() => { for (const e of document.querySelectorAll('.vt')) e.textContent = dur(+e.dataset.until - now()); }, 500);
 
   /* ---- lô đất ---- */
+  function sideField(i) { // ruộng làng cho thuê
+    const l = L[i], F = V.FIELD, me1 = rented(l) && farmer(l) === myId, other = myFields().find((k) => k !== i); let h = `<h3>🌾 ${V.LOTS[i].name.toUpperCase()}</h3>`;
+    if (me1) return h + `<p class="note12">🔑 Bạn đang thuê, còn ${left(l.rent.until)}.</p>` + garden(i, false) + (l.rent.until - now() <= F.ms ? `<div class="vbtns">${B(`🔑 Gia hạn thêm 24 giờ ${sh(F.price)}`, { t: 'v_field', lot: i }, '', ME.money < F.price)}</div>` : '');
+    if (rented(l)) return h + `<p>🔑 <b>${esc(l.rent.tn)}</b> đang thuê, còn ${left(l.rent.until)}.</p>` + (dry(l) ? `<div class="vbtns">${B(`💧 Tưới hộ (+${sh(V.HELP)})`, { t: 'v_water', lot: i })}</div>` : '');
+    return h + `<p>Ruộng của làng, có ${V.plots(i)} luống trồng rau, nếp, gừng, dưa. Không cần có đất cũng thuê được.</p>` + (other !== undefined ? `<p class="note12">Bạn đang thuê ${V.LOTS[other].name} rồi. Mỗi người một thửa.</p>` : `<div class="vbtns">${B(`🌾 Thuê 24 giờ ${sh(F.price)}`, { t: 'v_field', lot: i }, 'green', ME.money < F.price)}</div>`) + '<p class="note12">Hết hạn thì cây chín về túi bạn, cây non được trả tiền giống.</p>';
+  }
   function sideLot(i) {
+    if (V.LOTS[i].field) return sideField(i);
     const l = L[i], P = V.LOTS[i]; let h = `<h3>🏡 ${P.name.toUpperCase()}${P.front ? ' ⭐' : ''}</h3>`;
     if (!l.o) return h + (P.front ? aucBox(i) : `<p>Đất trống, đang chờ chủ. Có ${V.PLOTS} luống để trồng trọt, xây được nhà 3 cấp.</p>` + (myLots().some((k) => !V.LOTS[k].front) ? '<p class="note12">Bạn đã có một lô thường rồi. Mỗi người giữ một lô thường và một lô mặt tiền.</p>' : B(`🏡 Mua đất ${sh(V.LAND)}`, { t: 'v_land', lot: i }, 'green')));
     if (mine(i)) {
@@ -69,7 +77,7 @@ const Vil = (() => {
     const l = L[i], r = ripe(l), d = dry(l), empty = l.pl.filter((p) => !p).length;
     let h = `<div class="vplots">${l.pl.map((p) => (!p ? '<div class="vp"><b>·</b><small>trống</small></div>' : `<div class="vp ${V.readyAt(p) <= now() ? 'ripe' : ''}"><b>${it(p.c).i}</b><small>${V.readyAt(p) <= now() ? 'chín!' : left(V.readyAt(p))}${p.w ? ' 💧' : ''}</small></div>`)).join('')}</div>`;
     h += `<div class="vbtns">${B(`🧺 Thu hoạch${r ? ` (${r})` : ''}`, { t: 'v_harvest', lot: i }, r ? 'green' : '', !r)}${B('💧 Tưới', { t: 'v_water', lot: i }, '', !d)}</div>`;
-    if (empty) h += `<h4>Gieo ${empty} luống trống</h4>` + Object.entries(V.CROPS).map(([c, x]) => row(`<b>${nm(c)}</b> <span class="price">${sh(x.seed)}</span>`, B('1 luống', { t: 'v_plant', lot: i, c, one: 1 }) + B('Gieo hết', { t: 'v_plant', lot: i, c }, 'green'), `${span(x.ms)}, thu ${x.y} × ${sh(it(c).v)}`)).join('');
+    if (empty) h += `<h4>Gieo ${empty} luống trống</h4>` + Object.entries(V.CROPS).filter(([c]) => !V.LOTS[i].field || V.FIELD.crops.includes(c)).map(([c, x]) => row(`<b>${nm(c)}</b> <span class="price">${sh(x.seed)}</span>`, B('1 luống', { t: 'v_plant', lot: i, c, one: 1 }) + B('Gieo hết', { t: 'v_plant', lot: i, c }, 'green'), `${span(x.ms)}, thu ${x.y} × ${sh(it(c).v)}`)).join('');
     if (own && l.lv) { const e = eggs(l), max = V.HOUSES[l.lv].hens; h += `<h4>🐔 Chuồng gà ${l.h}/${max}</h4><div class="vbtns">${B(`🥚 Nhặt trứng (${e})`, { t: 'v_egg', lot: i }, e ? 'green' : '', !e)}${l.h < max ? B(`Mua gà ${sh(V.HEN)}`, { t: 'v_hen', lot: i }) : ''}</div>`; }
     else if (!own && l.h) { const e = eggs(l); h += B(`🥚 Nhặt trứng (${e})`, { t: 'v_egg', lot: i }, 'green', !e); }
     return h + `<p class="note12">Cây lớn cả khi bạn vắng nhà và không bao giờ héo. Tưới thì mau lớn hơn ${V.WATER_CUT * 100}%.</p>`;
@@ -262,7 +270,7 @@ const Vil = (() => {
     if (z === 'rung') return v.chop ? [`🪓 Đang đốn... ${Math.ceil(v.chop / 1000)}s`, null, 'wait'] : ['🪓 Kiếm củi, hái lá', { t: 'v_chop' }];
     if (z !== 'lot') return null; const i = lotHere(), l = L[i];
     if (l.lv && near(V.door(i), 1.5)) return ['🚪 Vào nhà', { t: 'v_enter', lot: i }];
-    if (ripe(l)) return ['🧺 Thu hoạch', { t: 'v_harvest', lot: i }]; if (l.o && dry(l)) return [farmer(l) === myId ? '💧 Tưới vườn' : '💧 Tưới hộ', { t: 'v_water', lot: i }]; return null;
+    if (ripe(l)) return ['🧺 Thu hoạch', { t: 'v_harvest', lot: i }]; if ((l.o || rented(l)) && dry(l)) return [farmer(l) === myId ? '💧 Tưới vườn' : '💧 Tưới hộ', { t: 'v_water', lot: i }]; return null;
   }
   function doAct() { const a = joined && ME && action(); if (!a || !a[1]) return false;  if (a[1].t === 'v_cast') { me.dir = 'down'; me.face = 0; } sendMsg(a[1]); Sound.play('click'); return true; }
   $('#vact').addEventListener('click', () => { doAct(); $('#vact').blur(); });
@@ -278,7 +286,7 @@ const Vil = (() => {
     flush(); if (W3 && W3.mark) W3.mark(picked()); const el = $('#vact'), a = !(IS_MOBILE && mobOpen) && !modalKind && !(ME.rps) && action(), k = a ? a[0] + (a[2] || '') : '';
     if (k !== actKey) { actKey = k; el.className = a ? a[2] || '' : 'hidden'; el.innerHTML = a ? a[0] + (IS_MOBILE || !a[1] ? '' : ' <kbd>Space</kbd>') : ''; }
     const bite = my().fish === 2; if (bite && !wasBite) { Sound.play('notify'); if (navigator.vibrate) navigator.vibrate(120); } wasBite = bite;
-    const ready = myLots().some((i) => ripe(L[i])) || Object.values(my().jobs).some((j) => j.at <= now()); $('#mapBtn').classList.toggle('alert', ready);
+    const ready = myLots().concat(myFields()).some((i) => ripe(L[i])) || Object.values(my().jobs).some((j) => j.at <= now()); $('#mapBtn').classList.toggle('alert', ready);
     if (modalKind === 'bag') bagModal(); if (modalKind === 'map') mapModal();
   }
 
@@ -293,8 +301,8 @@ const Vil = (() => {
   let mapAt = 0;
   function mapModal() {
     const own = myLots(), i = mapSel, l = L[i];
-    const info = l ? `<b>${V.LOTS[i].name}</b> · ${l.o ? (mine(i) ? 'của bạn' : 'chủ: ' + esc(l.on)) + (l.lv ? ', ' + V.HOUSES[l.lv].name.toLowerCase() : '') + (l.sale ? `, đang bán ${sh(l.sale)}` : '') : V.LOTS[i].front ? (l.auc ? `đang đấu giá ${sh(l.auc.amt)}` : `chờ đấu giá từ ${sh(V.FRONT_MIN)}`) : `đất trống ${sh(V.LAND)}`} ${B('Tới đây', { t: 'v_go', lot: i }, 'green')}` : 'Bấm vào một lô đất để xem và tới đó.';
-    const h = `<h2>🗺️ BẢN ĐỒ LÀNG</h2><div class="mscroll vmapwrap"><div class="vgo">${own.length ? B('🏡 Về nhà', { t: 'v_go', to: 'home' }, 'green') : ''}${Object.entries(V.SPOT_GO).map(([k, p]) => B(p.n, { t: 'v_go', to: k })).join('')}</div><div class="vmapx"><canvas id="vmap" width="${(V.X1 - V.X0) * 8}" height="624"></canvas></div><p class="center" id="vinfo">${info}</p>${own.map((k) => { const q = L[k], r = ripe(q), n = q.pl.filter(Boolean).length; return `<div class="row"><span>🏡 ${V.LOTS[k].name}</span><span>${r ? `🧺 ${r} luống chín` : n ? `🌱 ${n} luống đang lớn` : 'vườn trống'}${eggs(q) ? ` · 🥚 ${eggs(q)}` : ''}</span></div>`; }).join('')}<p class="note12 center">⬜ đất trống · 🟨 mặt tiền · 🟥 có chủ · 🟩 của bạn</p></div>`;
+    const info = l && V.LOTS[i].field ? `<b>${V.LOTS[i].name}</b> · ${rented(l) ? (farmer(l) === myId ? 'bạn đang thuê' : esc(l.rent.tn) + ' đang thuê') : `cho thuê ${sh(V.FIELD.price)} một ngày`} ${B('Tới đây', { t: 'v_go', lot: i }, 'green')}` : l ? `<b>${V.LOTS[i].name}</b> · ${l.o ? (mine(i) ? 'của bạn' : 'chủ: ' + esc(l.on)) + (l.lv ? ', ' + V.HOUSES[l.lv].name.toLowerCase() : '') + (l.sale ? `, đang bán ${sh(l.sale)}` : '') : V.LOTS[i].front ? (l.auc ? `đang đấu giá ${sh(l.auc.amt)}` : `chờ đấu giá từ ${sh(V.FRONT_MIN)}`) : `đất trống ${sh(V.LAND)}`} ${B('Tới đây', { t: 'v_go', lot: i }, 'green')}` : 'Bấm vào một lô đất để xem và tới đó.';
+    const h = `<h2>🗺️ BẢN ĐỒ LÀNG</h2><div class="mscroll vmapwrap"><div class="vgo">${own.length ? B('🏡 Về nhà', { t: 'v_go', to: 'home' }, 'green') : ''}${Object.entries(V.SPOT_GO).map(([k, p]) => B(p.n, { t: 'v_go', to: k })).join('')}</div><div class="vmapx"><canvas id="vmap" width="${(V.X1 - V.X0) * 8}" height="624"></canvas></div><p class="center" id="vinfo">${info}</p>${own.concat(myFields()).map((k) => { const q = L[k], r = ripe(q), n = q.pl.filter(Boolean).length; return `<div class="row"><span>${V.LOTS[k].field ? '🌾' : '🏡'} ${V.LOTS[k].name}</span><span>${r ? `🧺 ${r} luống chín` : n ? `🌱 ${n} luống đang lớn` : 'vườn trống'}${eggs(q) ? ` · 🥚 ${eggs(q)}` : ''}</span></div>`; }).join('')}<p class="note12 center">⬜ đất trống · 🟨 mặt tiền · 🌾 ruộng cho thuê · 🟥 có chủ · 🟩 của bạn</p></div>`;
     if (h !== modalKey) { modalKey = h; $('#modalBody').innerHTML = h; mapDirty = true; $('#vmap').addEventListener('click', (e) => { const r = e.target.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * (V.X1 - V.X0) + V.X0, y = (e.clientY - r.top) / r.height * 78; mapSel = V.lotAt(x * T, y * T); mapModal(); }); }
     if (mapDirty || Date.now() - mapAt > 400) { mapDirty = false; mapAt = Date.now(); drawMap($('#vmap')); }
   }
@@ -303,8 +311,8 @@ const Vil = (() => {
     const Q = 8, x = c.getContext('2d'), P = (a) => (a - V.X0) * Q;
     if (!mapBase) { mapBase = document.createElement('canvas'); mapBase.width = (V.X1 - V.X0) * 8; mapBase.height = 624; const b = mapBase.getContext('2d'); for (let j = 0; j < 78; j++) for (let i = V.X0; i < V.X1; i++) { const ch = S.tile(i, j); b.fillStyle = ({ '#': '#3f7d3a', ',': '#e2c295', w: '#4aa8d0', u: '#c6c650', b: '#b07a40', S: '#a5432a', '=': '#d49c5e', g: '#4c9443', t: '#4c9443', x: '#a8743a', m: '#ffd23f', d: '#ff8fb1' })[ch] || ('cXCK'.includes(ch) ? '#8e1420' : '#8cc46a'); b.fillRect(P(i), j * Q, Q, Q); } }
     x.drawImage(mapBase, 0, 0); x.textAlign = 'center'; x.textBaseline = 'middle';
-    V.LOTS.forEach((o, i) => { const l = L[i]; if (!l) return; x.fillStyle = mine(i) ? '#3fbf5f' : l.o ? '#c9404a' : o.front ? '#ffd86a' : '#f4f0e6'; x.fillRect(P(o.x) + 2, o.y * Q + 2, 68, 68); if (i === mapSel) { x.strokeStyle = '#7a0f14'; x.lineWidth = 6; x.strokeRect(P(o.x) + 3, o.y * Q + 3, 66, 66); } x.fillStyle = l.o ? '#fff' : '#5a3420'; if (l.lv) { x.font = `${24 + l.lv * 5}px sans-serif`; x.fillText(['', '🛖', '🏠', '🏯'][l.lv], P(o.x) + 36, o.y * Q + 28); } x.font = '800 15px "Segoe UI",sans-serif'; x.fillText(l.o ? l.on.slice(0, 8) : l.auc ? '🔨 ' + sh(l.auc.amt) : l.lv ? '' : o.front ? '⭐ ' + (i + 1) : i - 7, P(o.x) + 36, o.y * Q + (l.lv ? 58 : 36), 64); if (l.sale) { x.fillStyle = '#fff'; x.fillText('BÁN', P(o.x) + 36, o.y * Q + 12); } });
-    x.font = '900 22px "Segoe UI",sans-serif'; x.lineWidth = 5; x.strokeStyle = '#3a0508'; for (const [t, a, b] of [['CHỢ TẾT', 22, 26], ['CHỢ QUÊ', 14.5, 59.5], ['NHÀ LÀNG', 35, 59.5], ['XƯỞNG NGHỀ', 54.5, 59.5], ['RỪNG TRE', -16, 59.5], ['BẾN SÔNG', 22, 70], ['ĐỒNG LÚA', -46, 20], ['HỒ SEN', 90, 13], ['CHÙA LÀNG', 90, 40]]) { x.strokeText(t, P(a), b * Q); x.fillStyle = '#ffe08a'; x.fillText(t, P(a), b * Q); }
+    V.LOTS.forEach((o, i) => { const l = L[i]; if (!l) return; if (o.field) { const r = rented(l); x.fillStyle = r ? (farmer(l) === myId ? '#3fbf5f' : '#c9404a') : 'rgba(255,255,255,.35)'; x.fillRect(P(o.x) + 5, o.y * Q + 5, 70, 54); if (i === mapSel) { x.strokeStyle = '#7a0f14'; x.lineWidth = 6; x.strokeRect(P(o.x) + 5, o.y * Q + 5, 70, 54); } x.fillStyle = r ? '#fff' : '#5a3420'; x.font = '800 15px "Segoe UI",sans-serif'; x.fillText(r ? l.rent.tn.slice(0, 8) : '🌾 ' + (i - 29), P(o.x) + 40, o.y * Q + 32, 64); return; } x.fillStyle = mine(i) ? '#3fbf5f' : l.o ? '#c9404a' : o.front ? '#ffd86a' : '#f4f0e6'; x.fillRect(P(o.x) + 2, o.y * Q + 2, 68, 68); if (i === mapSel) { x.strokeStyle = '#7a0f14'; x.lineWidth = 6; x.strokeRect(P(o.x) + 3, o.y * Q + 3, 66, 66); } x.fillStyle = l.o ? '#fff' : '#5a3420'; if (l.lv) { x.font = `${24 + l.lv * 5}px sans-serif`; x.fillText(['', '🛖', '🏠', '🏯'][l.lv], P(o.x) + 36, o.y * Q + 28); } x.font = '800 15px "Segoe UI",sans-serif'; x.fillText(l.o ? l.on.slice(0, 8) : l.auc ? '🔨 ' + sh(l.auc.amt) : l.lv ? '' : o.front ? '⭐ ' + (i + 1) : i - 7, P(o.x) + 36, o.y * Q + (l.lv ? 58 : 36), 64); if (l.sale) { x.fillStyle = '#fff'; x.fillText('BÁN', P(o.x) + 36, o.y * Q + 12); } });
+    x.font = '900 22px "Segoe UI",sans-serif'; x.lineWidth = 5; x.strokeStyle = '#3a0508'; for (const [t, a, b] of [['CHỢ TẾT', 22, 26], ['CHỢ QUÊ', 14.5, 59.5], ['NHÀ LÀNG', 35, 59.5], ['XƯỞNG NGHỀ', 54.5, 59.5], ['RỪNG TRE', -16, 59.5], ['BẾN SÔNG', 22, 70], ['ĐỒNG LÚA', -46, 33], ['HỒ SEN', 90, 13], ['CHÙA LÀNG', 90, 40]]) { x.strokeText(t, P(a), b * Q); x.fillStyle = '#ffe08a'; x.fillText(t, P(a), b * Q); }
     const dot = (px, py, col, r) => { x.beginPath(); x.arc(P(px / T), py / T * Q, r, 0, 7); x.fillStyle = col; x.fill(); x.lineWidth = 3; x.strokeStyle = '#fff'; x.stroke(); }; for (const p of st.players) if (p.id !== myId && p.y < 78 * T) dot(p.x, p.y, '#3a63c4', 6);
     const v = my().inside, m = v !== null && v !== undefined ? { x: V.door(v).x * T, y: V.door(v).y * T } : me; dot(m.x, m.y, '#e01e2a', 9);
   }
@@ -342,8 +350,8 @@ const Vil = (() => {
   function overlay(P, base) {
     if (me.y > V.ROOM_Y * T - 40) return;
     for (const [i, o] of V.LOTS.entries()) { const l = L[i]; if (!l) continue; const p = P((o.x + 3.5) * T, (o.y + (l.lv ? 4 : 5)) * T, l.lv ? [0, 2.5, 3.1, 4.4][l.lv] : 1.5); if (!p.vis || p.d > 17) continue; ctx.globalAlpha = clamp((17 - p.d) / 4, 0, 1);
-      const own = mine(i), t = !l.o ? (o.front ? (l.auc ? `🔨 ${sh(l.auc.amt)}` : `⭐ Đấu giá từ ${sh(V.FRONT_MIN)}`) : `🪧 Đất trống ${sh(V.LAND)}`) : `${own ? '🏡 ' + (l.nm || 'Nhà bạn') : (l.lv ? '🏠 ' : '🪧 ') + (l.nm ? `${l.nm} · ${l.on}` : l.on)}${l.sale ? ' · bán ' + sh(l.sale) : ''}`; pill(t, p.x, p.y, base - 2, own ? '#eaffea' : '#fff3d6', own ? 'rgba(28,110,50,.9)' : l.o ? 'rgba(90,30,20,.85)' : 'rgba(60,60,40,.8)');
-      if (ripe(l)) { const q = P((o.x + 7) * T, (o.y + 3) * T, 1.5); if (q.vis) pill('🧺 Chín rồi!', q.x, q.y, base - 2, '#5a080c', '#ffd23f'); } ctx.globalAlpha = 1; }
+      const fr = o.field && rented(l), own = mine(i) || (fr && farmer(l) === myId), t = o.field ? (own ? '🌾 Ruộng bạn thuê' : fr ? '🌾 ' + l.rent.tn : `🌾 Cho thuê ${sh(V.FIELD.price)}`) : !l.o ? (o.front ? (l.auc ? `🔨 ${sh(l.auc.amt)}` : `⭐ Đấu giá từ ${sh(V.FRONT_MIN)}`) : `🪧 Đất trống ${sh(V.LAND)}`) : `${own ? '🏡 ' + (l.nm || 'Nhà bạn') : (l.lv ? '🏠 ' : '🪧 ') + (l.nm ? `${l.nm} · ${l.on}` : l.on)}${l.sale ? ' · bán ' + sh(l.sale) : ''}`; pill(t, p.x, p.y, base - 2, own ? '#eaffea' : '#fff3d6', own ? 'rgba(28,110,50,.9)' : l.o ? 'rgba(90,30,20,.85)' : 'rgba(60,60,40,.8)');
+      if (ripe(l)) { const q = P((o.x + (o.field ? 2.5 : 7)) * T, (o.y + (o.field ? 6 : 3)) * T, 1.5); if (q.vis) pill('🧺 Chín rồi!', q.x, q.y, base - 2, '#5a080c', '#ffd23f'); } ctx.globalAlpha = 1; }
     for (const s of Object.values(ST)) { const q = V.SPOTS[s.spot], p = P(q.x * T, q.y * T, 2.5); if (p.vis && p.d < 14) pill('⛱️ ' + s.n, p.x, p.y, base - 2, '#fff3d6', 'rgba(20,90,90,.88)'); }
   }
   // nhắc việc nhà: chỉ báo việc mới, việc đã báo thì thôi cho tới khi làm xong

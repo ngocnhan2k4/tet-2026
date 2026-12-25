@@ -107,6 +107,7 @@ function quan(g, gl, x, z) {
 function buildLot(i) { // phần ít đổi: viền đất, biển, nhà, đồ ngoài sân
   const q = lots[i], l = q.d, L = V.LOTS[i], g = new E.Geo(), h = new E.Geo(), gl = new E.Geo(), edge = l.o ? (L.front ? '#d9a02a' : '#c9c0b0') : '#a89878';
   for (const m of [q.base, q.house, q.glow]) dispose(m);
+  if (L.field) { const t = l.rent && l.rent.tenant, c = t ? '#2f8f4a' : '#e9a020'; for (const [a, b, w, d] of [[2.5, 4.98, 3.3, .12], [2.5, 7.1, 3.3, .12], [.9, 6, .12, 2.2], [4.1, 6, .12, 2.2]]) g.box(L.x + a, 0, L.y + b, w, .16, d, '#8a6a42'); g.cyl(L.x + 4.6, 0, L.y + 7.2, .05, .05, 1.1, DARK, { seg: 6 }); g.box(L.x + 4.6, .75, L.y + 7.23, .95, .55, .06, c); g.box(L.x + 4.6, .82, L.y + 7.27, .8, .4, .02, '#fff6dc'); g.box(L.x + 4.6, .98, L.y + 7.285, .5, .07, .01, c); q.base = put(g, true); q.house = q.glow = null; q.hens = []; q.dirty = false; q.plantKey = ''; return; }
   for (let k = 0; k < 9; k++) { g.box(L.x + k + .5, 0, L.y + .12, .92, .13, .16, edge); if (k < 2 || k > 4) g.box(L.x + k + .5, 0, L.y + 8.88, .92, .13, .16, edge); for (const s of [.12, 8.88]) g.box(L.x + s, 0, L.y + k + .5, .16, .13, .92, edge); }
   if (l.fn) fence(g, L.x, L.y, l.fn); if (l.gt) gateway(g, gl, L.x + 3.5, L.y + 8.85, l.gt);
   else for (const s of [2, 5]) l.o ? post(g, L.x + s, L.y + 8.85, l.lv > 2 ? 1.7 : 1.1, l.lv > 1 ? '#c1121f' : WOOD) : g.cyl(L.x + s, 0, L.y + 8.85, .06, .06, .5, WOOD, { seg: 6 });
@@ -166,7 +167,7 @@ function groundTex() {
     each(',x', (a, b) => { for (let k = 0; k < 7; k++) { x.fillStyle = pickR(['rgba(140,100,60,.3)', 'rgba(245,220,170,.4)']); x.fillRect(a + rnd(Q), b + rnd(Q), rnd(1, 3), rnd(1, 2)); } });
     x.fillStyle = '#8d9a4a'; each('u', (a, b) => x.fillRect(a, b, Q, Q)); x.fillStyle = 'rgba(120,175,190,.35)'; each('u', (a, b) => x.fillRect(a, b + 5, Q, 5));
     x.fillStyle = '#d9c08a'; each('w', (a, b, i, j) => { if (j < 60) x.fillRect(a - 6, b - 6, Q + 12, Q + 12); }); x.fillStyle = '#3f9fc8'; each('wb', (a, b, i, j) => { if (j < 60) x.fillRect(a, b, Q, Q); });
-    for (const l of V.LOTS) { x.fillStyle = l.front ? 'rgba(255,225,140,.35)' : 'rgba(200,220,140,.35)'; x.fillRect((l.x - V.X0) * Q, l.y * Q, 9 * Q, 9 * Q); }
+    for (const l of V.LOTS) if (!l.field) { x.fillStyle = l.front ? 'rgba(255,225,140,.35)' : 'rgba(200,220,140,.35)'; x.fillRect((l.x - V.X0) * Q, l.y * Q, 9 * Q, 9 * Q); }
     x.fillStyle = '#d9c08a'; x.fillRect(Q, 64.6 * Q, W - 2 * Q, 1.8 * Q); x.fillRect(Q, 73.6 * Q, W - 2 * Q, 1.2 * Q);
     if (S.noelOpen(Date.now())) { x.fillStyle = 'rgba(238,246,255,.62)'; each('.#t', (a, b) => x.fillRect(a, b, Q, Q)); for (let i = 0; i < 900; i++) { x.fillStyle = 'rgba(244,250,255,.16)'; x.beginPath(); x.arc(rnd(W), rnd(H), rnd(8, 40), 0, 7); x.fill(); } } // dịp Noel phủ tuyết
   });

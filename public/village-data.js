@@ -36,6 +36,7 @@
     STALL_BAND: [0.5, 2], STALL_FEE: 0.05, STALL_SLOTS: 6, STALL_MAX: 99, NPC_BAND: 1.3,
     BAIT: 1 * K, BITE: [7000, 18000], BITE_WIN: 1800, CHOP_MS: 12000,
     CRAFT_MAX: 20, TRAVEL_MS: 5000,
+    FIELD: { price: 100 * K, ms: 24 * 60 * MIN, crops: ['rau', 'nep', 'gung', 'dua'] }, // ruộng làng cho thuê ở Đồng lúa: mỗi người một thửa, không trồng đào mai
     FURN_MARKUP: 2, // mua đồ nội thất ở xưởng đắt gấp đôi giá trị, tự đóng thì rẻ hơn nhiều
   };
   // ---- vật phẩm trong túi: v = giá thương lái thu mua ----
@@ -124,8 +125,8 @@
   for (let r = 0; r < 5; r++) for (const [c, x] of [-29, -20, -11, 46, 55, 64].entries()) V.LOTS.push({ x, y: 1 + r * 11, front: (c === 2 || c === 3) && r < 4 });
   V.LOTS.sort((a, b) => b.front - a.front); // lô 0–7 là mặt tiền
   V.LOTS.forEach((l, i) => { l.id = i; l.name = l.front ? `Mặt tiền ${i + 1}` : `Lô ${i - 7}`; });
-  V.plots = (i) => (V.LOTS[i].front ? V.FRONT_PLOTS : V.PLOTS);
-  V.plotPos = (i, k) => ({ x: V.LOTS[i].x + 6.5 + (k % 2), y: V.LOTS[i].y + 1.5 + Math.floor(k / 2) });
+  V.plots = (i) => (V.LOTS[i].field ? V.PLOTS : V.LOTS[i].front ? V.FRONT_PLOTS : V.PLOTS);
+  V.plotPos = (i, k) => (V.LOTS[i].field ? { x: V.LOTS[i].x + 1.5 + (k % 3), y: V.LOTS[i].y + 5.5 + Math.floor(k / 3) } : { x: V.LOTS[i].x + 6.5 + (k % 2), y: V.LOTS[i].y + 1.5 + Math.floor(k / 2) });
   V.door = (i) => ({ x: V.LOTS[i].x + 3.5, y: V.LOTS[i].y + 4.6 });
   V.gate = (i) => ({ x: V.LOTS[i].x + 3.5, y: V.LOTS[i].y + 8.5 });
   V.lotAt = (px, py) => { const x = px / T, y = py / T; return V.LOTS.findIndex((l) => x >= l.x && x < l.x + V.LOT && y >= l.y && y < l.y + V.LOT); };
@@ -169,7 +170,9 @@
   for (const x of [-60, -34, 76, 102]) fill(x, 1, 2, 63, ',');
   for (const [x, w] of [[-60, 28], [76, 28]]) { for (const y of [1, 32, 54]) fill(x, y, w, 2, ','); fill(x, 63, w, 1, ','); }
   for (const y of [10, 21, 32, 43, 54]) { fill(-32, y, 3, 2, ','); fill(73, y, 3, 2, ','); } fill(-32, 63, 3, 1, ','); fill(73, 63, 3, 1, ',');
-  for (const [y, h] of [[4, 8], [13, 8], [22, 9], [35, 8], [44, 9]]) for (const x of [-57, -46]) fill(x, y, 10, h, 'u'); // ruộng, bờ ruộng ở giữa
+  for (const [y, h] of [[4, 8], [13, 8], [22, 9], [35, 8], [44, 9]]) for (const x of [-57, -46]) { // ruộng, bờ ruộng ở giữa; mỗi thửa chừa một góc cho người thuê trồng (nối tiếp sau 30 lô đất, đừng đổi thứ tự vì dữ liệu lưu theo số)
+    fill(x, y, 10, h, 'u'); fill(x, y + 5, 5, 3, '.'); V.LOTS.push({ x, y, front: false, field: true, id: V.LOTS.length, name: `Ruộng ${V.LOTS.length - 29}` });
+  }
   for (let y = 5; y < 31; y++) for (let x = 78; x < 102; x++) { const a = Math.hypot((x - 89.5) / 10.5, (y - 17) / 11.5); if (a < 1 && Math.hypot(x - 89.5, y - 16.5) > 3.6) fill(x, y, 1, 1, 'w'); }
   fill(89, 19, 2, 11, 'b'); fill(89, 30, 2, 2, ','); // cầu gỗ ra đình giữa hồ
   fill(85, 37, 10, 5, 'S'); fill(84, 42, 12, 6, ','); fill(89, 48, 2, 6, ','); // chùa làng
