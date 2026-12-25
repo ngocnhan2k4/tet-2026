@@ -351,7 +351,8 @@ const Vil = (() => {
     if (me.y > V.ROOM_Y * T - 40) return;
     for (const [i, o] of V.LOTS.entries()) { const l = L[i]; if (!l) continue; const p = P((o.x + 3.5) * T, (o.y + (l.lv ? 4 : 5)) * T, l.lv ? [0, 2.5, 3.1, 4.4][l.lv] : 1.5); if (!p.vis || p.d > 17) continue; ctx.globalAlpha = clamp((17 - p.d) / 4, 0, 1);
       const fr = o.field && rented(l), own = mine(i) || (fr && farmer(l) === myId), t = o.field ? (own ? '🌾 Ruộng bạn thuê' : fr ? '🌾 ' + l.rent.tn : `🌾 Cho thuê ${sh(V.FIELD.price)}`) : !l.o ? (o.front ? (l.auc ? `🔨 ${sh(l.auc.amt)}` : `⭐ Đấu giá từ ${sh(V.FRONT_MIN)}`) : `🪧 Đất trống ${sh(V.LAND)}`) : `${own ? '🏡 ' + (l.nm || 'Nhà bạn') : (l.lv ? '🏠 ' : '🪧 ') + (l.nm ? `${l.nm} · ${l.on}` : l.on)}${l.sale ? ' · bán ' + sh(l.sale) : ''}`; pill(t, p.x, p.y, base - 2, own ? '#eaffea' : '#fff3d6', own ? 'rgba(28,110,50,.9)' : l.o ? 'rgba(90,30,20,.85)' : 'rgba(60,60,40,.8)');
-      if (ripe(l)) { const q = P((o.x + (o.field ? 2.5 : 7)) * T, (o.y + (o.field ? 6 : 3)) * T, 1.5); if (q.vis) pill('🧺 Chín rồi!', q.x, q.y, base - 2, '#5a080c', '#ffd23f'); } ctx.globalAlpha = 1; }
+      if (ripe(l)) { const q = P((o.x + (o.field ? 2.5 : 7)) * T, (o.y + (o.field ? 6 : 3)) * T, 1.5); if (q.vis) pill('🧺 Chín rồi!', q.x, q.y, base - 2, '#5a080c', '#ffd23f'); }
+      if (l.pn && l.pn.length && p.d < 13) { const ks = Object.keys(V.PENS).filter((k) => l.pn.includes(k)), q = P((o.x + .62) * T, (o.y + 1.25 + Object.keys(V.PENS).indexOf(ks[0]) * 1.05) * T, 1.1); if (q.vis) pill(ks.length > 1 ? ks.map((k) => V.PENS[k].i).join(' ') + ' Chuồng' : `${V.PENS[ks[0]].i} ${V.PENS[ks[0]].n}`, q.x, q.y, base - 3, '#fff3d6', 'rgba(110,70,20,.88)'); } ctx.globalAlpha = 1; }
     for (const s of Object.values(ST)) { const q = V.SPOTS[s.spot], p = P(q.x * T, q.y * T, 2.5); if (p.vis && p.d < 14) pill('⛱️ ' + s.n, p.x, p.y, base - 2, '#fff3d6', 'rgba(20,90,90,.88)'); }
   }
   // nhắc việc nhà: chỉ báo việc mới, việc đã báo thì thôi cho tới khi làm xong
