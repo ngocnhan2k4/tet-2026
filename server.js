@@ -380,9 +380,9 @@ const CORE_HANDLERS = {
   pos(p, m) {
     if (!isNum(m.x) || !isNum(m.y) || p.ride) return; // ngồi nhờ xe thì đi theo xe
     // vừa ra hay vào nhà mà máy người chơi còn báo chỗ cũ thì kéo về đúng chỗ
-    if ((p.inside !== null) !== (m.y >= (S.V.ROOM_Y - 2) * S.TILE)) { if (now() - (p.lastTp || 0) > 300) { p.lastTp = now(); send(p, { t: 'tp', x: p.x, y: p.y }); } return; }
+    if ((p.inside !== null) !== (m.y >= (S.V.ROOM_Y - 2) * S.TILE) || (p.inside !== null && S.V.isUp(m.y) !== S.V.isUp(p.y))) { if (now() - (p.lastTp || 0) > 300) { p.lastTp = now(); send(p, { t: 'tp', x: p.x, y: p.y }); } return; }
     let x = clamp(m.x, S.V.X0 * S.TILE, S.V.X1 * S.TILE), y = clamp(m.y, S.V.Y0 * S.TILE, S.V.Y1 * S.TILE);
-    if (p.inside !== null) { const lv = village.lots[p.inside].lv; if (!lv) return; const r = S.V.room(p.inside, lv); x = clamp(m.x, r.x * S.TILE, (r.x + r.w) * S.TILE); y = clamp(m.y, r.y * S.TILE, (r.y + r.h) * S.TILE); }
+    if (p.inside !== null) { const lv = village.lots[p.inside].lv; if (!lv) return; const r = S.V.room(p.inside, lv, S.V.isUp(p.y)); x = clamp(m.x, r.x * S.TILE, (r.x + r.w) * S.TILE); y = clamp(m.y, r.y * S.TILE, (r.y + r.h) * S.TILE); }
     const t = now(), d = Math.hypot(x - p.x, y - p.y);
     // chống dịch chuyển: đi bộ 80 px/giây, cho dư để bù mạng chậm
     p.walk = Math.min(MOVE_CAP, (p.walk === undefined ? MOVE_CAP : p.walk) + (t - (p.walkAt || t)) / 1000 * MOVE_SPEED * (xe.kind(p) ? xe.kind(p).v : 1)); p.walkAt = t;

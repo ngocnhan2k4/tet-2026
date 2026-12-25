@@ -11,6 +11,7 @@
       { name: 'Nhà lá', price: 1000 * K, w: 7, h: 6, decor: 10, hens: 3 },
       { name: 'Nhà ngói', price: 5000 * K, w: 9, h: 7, decor: 20, hens: 5 },
       { name: 'Biệt phủ', price: 30000 * K, w: 12, h: 8, decor: 36, hens: 8 }],
+    LAU: { name: 'Lầu', price: 10000 * K, min: 2, decor: 15 }, // xây thêm một tầng trên nhà ngói hay biệt phủ
     // kiểu nhà: mục 0 là mặc định, đổi về lúc nào cũng miễn phí
     STYLE: {
       wall: [{ n: 'Màu gốc', p: 0 }, { n: 'Vàng Hội An', p: 200 * K, c: '#f2b632' }, { n: 'Xanh ngọc', p: 200 * K, c: '#7fd1c0' }, { n: 'Hồng đào', p: 200 * K, c: '#f7a9b8' }, { n: 'Xanh trời', p: 200 * K, c: '#8fbfe8' }, { n: 'Tím sim', p: 200 * K, c: '#b79ad9' }, { n: 'Đỏ son', p: 200 * K, c: '#c8473c' }],
@@ -132,10 +133,14 @@
   V.door = (i) => ({ x: V.LOTS[i].x + 3.5, y: V.LOTS[i].y + 4.6 });
   V.gate = (i) => ({ x: V.LOTS[i].x + 3.5, y: V.LOTS[i].y + 8.5 });
   V.lotAt = (px, py) => { const x = px / T, y = py / T; return V.LOTS.findIndex((l) => x >= l.x && x < l.x + V.LOT && y >= l.y && y < l.y + V.LOT); };
-  V.landValue = (i, lv) => { let v = V.LOTS[i].front ? V.FRONT_MIN : V.LAND; for (let k = 1; k <= lv; k++) v += V.HOUSES[k].price; return v; };
+  V.landValue = (i, lv, up = 0) => { let v = (V.LOTS[i].front ? V.FRONT_MIN : V.LAND) + (up ? V.LAU.price : 0); for (let k = 1; k <= lv; k++) v += V.HOUSES[k].price; return v; };
   // ---- trong nhà: mỗi lô có một căn phòng riêng ở rất xa ngoài bản đồ ----
   V.ROOM_Y = 400; V.roomX = (i) => i * 40;
-  V.room = (i, lv) => ({ x: V.roomX(i), y: V.ROOM_Y, w: V.HOUSES[lv].w, h: V.HOUSES[lv].h });
+  V.UP_DY = 40; // phòng trên lầu nằm thẳng hàng với phòng dưới, cách 40 ô
+  V.isUp = (py) => py / T >= V.ROOM_Y + V.UP_DY / 2;
+  V.room = (i, lv, up) => ({ x: V.roomX(i), y: V.ROOM_Y + (up ? V.UP_DY : 0), w: V.HOUSES[lv].w, h: V.HOUSES[lv].h });
+  V.stairs = (i, lv, up) => { const r = V.room(i, lv, up); return { x: r.x + r.w - 1.5, y: r.y + 1.5 }; }; // chỗ đứng trước cầu thang, góc phải trong cùng
+  V.byStairs = (i, lv, up, x, y) => { const r = V.room(i, lv, up); return x > r.x + r.w - 2.8 && y < r.y + 2; }; // chừa trống, không bày đồ
   V.roomAt = (px, py) => (py / T >= V.ROOM_Y - 2 ? Math.floor((px / T + 2) / 40) : -1);
   V.roomDoor = (i, lv) => { const r = V.room(i, lv); return { x: r.x + r.w / 2, y: r.y + r.h - 0.6 }; };
   // ---- sạp ở chợ quê ----
@@ -196,10 +201,11 @@
   S.tile = (x, y) => (x >= 0 && y >= 0 && x < S.MAP_W && y < S.MAP_H ? M[y][x] : (G[y - V.Y0] || [])[x - V.X0] || '#');
 
   const oldSolid = S.solidAt, SOLID = new Set(['#', 'S', 'w', 't', 'g', 'x']);
+  V.ups = V.LOTS.map(() => 0); // lô nào nhà đã có lầu
   V.levels = V.LOTS.map(() => 0); // cấp nhà hiện tại của từng lô, để biết chỗ nào đi qua được
   S.solidAt = (px, py) => {
     const x = Math.floor(px / T), y = Math.floor(py / T);
-    if (y >= V.ROOM_Y - 2) { const i = V.roomAt(px, py), lv = V.levels[i]; if (!lv) return false; const r = V.room(i, lv), a = px / T, b = py / T; return a < r.x + 0.2 || a > r.x + r.w - 0.2 || b < r.y + 0.35 || b > r.y + r.h - 0.15; }
+    if (y >= V.ROOM_Y - 2) { const i = V.roomAt(px, py), lv = V.levels[i]; if (!lv) return false; const r = V.room(i, lv, V.isUp(py)), a = px / T, b = py / T; return (V.ups[i] && a > r.x + r.w - 2.55 && b < r.y + 1.1) || a < r.x + 0.2 || a > r.x + r.w - 0.2 || b < r.y + 0.35 || b > r.y + r.h - 0.15; }
     if (x >= 0 && y >= 0 && x < S.MAP_W && y < S.MAP_H) return oldSolid(px, py);
     const ch = S.tile(x, y); if (SOLID.has(ch)) return true;
     if (ch === 'o') { const i = V.lotAt(px, py), l = V.LOTS[i]; if (V.levels[i] && x >= l.x + 1 && x < l.x + 6 && y >= l.y + 1 && y < l.y + 4) return true; }

@@ -50,7 +50,13 @@ function facade(g, gl, x, z, lv, k) { // trang trí mặt nhà, treo ngay dướ
   else if (k === 4) for (let n = 0; n < 6; n++) { const px = x - w + .25 + n * (w * 2 - .5) / 5; g.bar(px, y + .1, zz, px, y - .05, zz, .012, '#5a3420'); gl.sph(px, y - .22, zz, .15, n % 2 ? '#ffb02e' : '#ff3b2a', { seg: 10 }); g.cyl(px, y - .1, zz, .07, .07, .05, '#ffd23f', { seg: 8 }); g.cone(px, y - .46, zz, .035, .13, '#ffd23f', { seg: 5 }); }
   else if (k === 5) { for (let n = 0; n <= 24; n++) { const t = n / 24 * 2 - 1; gl.sph(x + t * w, y - .05 - Math.abs(Math.sin(n * Math.PI / 6)) * .16, zz, .055, LED[n % 5], { seg: 6 }); } for (const s of [-1, 1]) for (let n = 1; n < 7; n++) gl.sph(x + s * w, y - .05 - n * .2, zz, .055, LED[(n + 2) % 5], { seg: 6 }); }
 }
-function house(g, gl, x, z, lv, roof, wall, dc, front) { // tâm thân nhà (x, z), bề ngang 5, sâu 3
+function storey(g, x, z, y, w, wall, post, rail, dc) { // tầng lầu: sàn, thân nhà, ban công có lan can
+  g.box(x, y, z + .2, w + .4, .14, 3.7, '#cfc8ba'); g.box(x, y + .14, z - .1, w, 1.5, 2.6, wall);
+  const f = z + 1.2, b = z + 1.98; g.box(x, y + .14, f + .01, 1.1, 1.22, .06, post); for (const s of [-1, 1]) { g.box(x + s * .25, y + .16, f + .05, .47, 1.14, .04, dc); g.sph(x + s * .07, y + .7, f + .09, .03, '#ffd23f', { seg: 6 }); g.box(x + s * 1.55, y + .5, f + .01, .94, .8, .05, post); g.box(x + s * 1.55, y + .57, f + .03, .8, .66, .05, '#ffe7a8'); g.box(x + s * 1.55, y + .57, f + .06, .04, .66, .03, post); }
+  g.box(x, y + .58, b, w + .3, .07, .09, rail); for (let n = 0; n <= 14; n++) g.box(x - w / 2 - .1 + n * (w + .2) / 14, y + .14, b, .05, .46, .05, rail);
+  for (const s of [-1, 1]) { g.box(x + s * (w / 2 + .12), y + .58, z + 1.6, .07, .07, .8, rail); for (const q of [1.35, 1.65]) g.box(x + s * (w / 2 + .12), y + .14, z + q, .05, .46, .05, rail); g.cyl(x + s * (w / 2 + .02), y + .14, b, .06, .07, 1.5, post, { seg: 8 }); g.sph(x + s * 1.2, y + .28, b - .16, .14, '#4f9b4a', { seg: 7 }); g.sph(x + s * 1.2, y + .4, b - .14, .07, '#ff8fb1', { seg: 6 }); }
+}
+function house(g, gl, x, z, lv, roof, wall, dc, front, up) { // tâm thân nhà (x, z), bề ngang 5, sâu 3
   const door = (w, h, c1, c2) => { g.box(x, 0, z + 1.5, w + .2, h + .12, .06, c1); g.box(x - w / 4, .04, z + 1.54, w / 2 - .03, h, .05, c2); g.box(x + w / 4, .04, z + 1.54, w / 2 - .03, h, .05, c2); for (const s of [-1, 1]) g.sph(x + s * .08, h * .5, z + 1.59, .035, '#ffd23f', { seg: 6 }); };
   const win = (dx, w = .7) => { g.box(x + dx, .6, z + 1.51, w + .14, .74, .05, '#5a2f17'); g.box(x + dx, .67, z + 1.53, w, .6, .05, '#ffe7a8'); for (let i = -1; i < 2; i++) g.box(x + dx + i * w * .28, .67, z + 1.56, .03, .6, .03, '#5a2f17'); };
   facade(g, gl, x, z, lv, front);
@@ -61,10 +67,10 @@ function house(g, gl, x, z, lv, roof, wall, dc, front) { // tâm thân nhà (x, 
   const c = V.ROOFS[roof] || V.ROOFS[0];
   if (lv === 2) {
     g.box(x, 0, z, 5, .16, 3.1, '#b0a898'); g.box(x, .1, z, 4.8, 1.8, 2.9, wall || '#fbe8c0'); g.box(x, .1, z + 1.46, 4.8, .3, .04, '#c98a50'); door(1, 1.35, '#6a2f17', dc || '#a5432a'); win(-1.5); win(1.5);
-    for (const s of [-2.3, -.8, .8, 2.3]) g.cyl(x + s, .1, z + 1.75, .08, .1, 1.8, '#8a3a20', { seg: 8 }); g.roof(x, 1.95, z + .1, 5.9, 4.1, 1.5, c, undefined, .62); return;
+    for (const s of [-2.3, -.8, .8, 2.3]) g.cyl(x + s, .1, z + 1.75, .08, .1, 1.8, '#8a3a20', { seg: 8 }); if (up) storey(g, x, z, 1.9, 4.7, wall || '#fbe8c0', '#6a2f17', '#8a3a20', dc || '#a5432a'); g.roof(x, up ? 3.55 : 1.95, z + .1, 5.9, 4.1, 1.5, c, undefined, .62); return;
   }
   g.box(x, 0, z, 5.2, .28, 3.3, '#cfc8ba'); for (const k of [0, 1]) g.box(x, 0, z + 1.75 + k * .2, 1.8, .2 - k * .1, .2, '#cfc8ba'); g.box(x, .28, z, 4.9, 1.7, 2.9, wall || '#fff3d6'); door(1.2, 1.6, '#7a0f14', dc || '#c1272d'); win(-1.6, .9); win(1.6, .9);
-  for (const s of [-2.4, -1, 1, 2.4]) { g.cyl(x + s, .28, z + 1.72, .11, .13, 1.75, '#c1121f'); g.sph(x + s, .36, z + 1.72, .16, '#ffd23f', { sy: .5 }); } g.roof(x, 2, z + .1, 6.3, 4.4, 1.2, c, undefined, .7); g.box(x, 2.7, z, 3, 1, 1.7, wall || '#fff3d6'); g.box(x, 2.95, z + .87, 2.2, .4, .04, '#7a0f14'); g.roof(x, 3.65, z, 4, 2.7, 1.2, c, undefined, .62);
+  for (const s of [-2.4, -1, 1, 2.4]) { g.cyl(x + s, .28, z + 1.72, .11, .13, 1.75, '#c1121f'); g.sph(x + s, .36, z + 1.72, .16, '#ffd23f', { sy: .5 }); } const h = up ? 1.65 : 0; if (up) storey(g, x, z, 1.98, 4.9, wall || '#fff3d6', '#7a0f14', '#c1121f', dc || '#c1272d'); g.roof(x, 2 + h, z + .1, 6.3, 4.4, 1.2, c, undefined, .7); g.box(x, 2.7 + h, z, 3, 1, 1.7, wall || '#fff3d6'); g.box(x, 2.95 + h, z + .87, 2.2, .4, .04, '#7a0f14'); g.roof(x, 3.65 + h, z, 4, 2.7, 1.2, c, undefined, .62);
   for (const s of [-1.7, 1.7]) { gl.sph(x + s, 1.6, z + 1.95, .17, '#ff3b2a'); g.cyl(x + s, 1.76, z + 1.95, .08, .08, .05, '#ffd23f'); g.cone(x + s, 1.3, z + 1.95, .04, .16, '#ffd23f', { seg: 6 }); }
 }
 
@@ -119,7 +125,7 @@ function buildLot(i) { // phần ít đổi: viền đất, biển, nhà, đồ 
   if (l.h) { g.box(L.x + 7.6, 0, L.y + 6.4, 1.3, .7, .9, '#a8743a'); g.box(L.x + 7.6, .7, L.y + 6.4, 1.6, .1, 1.2, '#8e2a1e'); g.box(L.x + 7.6, .05, L.y + 6.86, .5, .45, .03, '#2a1a10'); }
   (l.pn || []).forEach((id) => { const k = Object.keys(V.PENS).indexOf(id); if (k >= 0) pen(g, id, L.x + .62, L.y + 1.25 + k * 1.05); });
   if (l.sq) quan(g, gl, L.x + 7.5, L.y + 5.35);
-  if (l.lv) house(h, gl, L.x + 3.5, L.y + 2.5, l.lv, l.rf, V.STYLE.wall[l.wl || 0].c, V.STYLE.door[l.dr || 0].c, l.fr);
+  if (l.lv) house(h, gl, L.x + 3.5, L.y + 2.5, l.lv, l.rf, V.STYLE.wall[l.wl || 0].c, V.STYLE.door[l.dr || 0].c, l.fr, l.up);
   q.base = put(g, true); q.glow = put(gl, true, E.GLOW, false); q.house = h.p.length ? h.build() : null;
   if (q.house) E.fader(q.house, 0, 0, 0, 0);
   for (const m of q.hens || []) scene.remove(m); q.hens = []; for (let k = 0; k < l.h; k++) { const m = new E.THREE.Mesh(henMesh(), E.MAT); m.castShadow = true; m.userData = { u: k * 7.3, x: 0, z: 0 }; scene.add(m); q.hens.push(m); }
@@ -132,20 +138,27 @@ function buildPlants(i) {
 }
 
 /* ---- trong nhà ---- */
-function buildRoom(i) {
+function stairs(g, r, up) { // cầu thang góc phải trong cùng; trên lầu thì là ô thang đi xuống có lan can
+  const x0 = r.x + r.w - 2.5, z = r.y + .55, W1 = '#a8743a', W2 = '#8a5a2c';
+  if (!up) { for (let k = 0; k < 9; k++) g.box(x0 + .14 + k * .27, 0, z, .27, .25 * (k + 1), .9, k % 2 ? W1 : W2); g.bar(x0 + .1, .85, z + .48, x0 + 2.3, 2.85, z + .48, .04, '#5a2f17'); for (let k = 0; k < 9; k += 2) g.cyl(x0 + .14 + k * .27, .25 * (k + 1), z + .48, .025, .025, .62, '#5a2f17', { seg: 5 }); return; }
+  g.box(x0 + 1.22, .005, z, 2.4, .02, .95, '#1c110b'); for (let k = 0; k < 5; k++) g.box(x0 + 2.2 - k * .3, .03, z, .24, .01, .86, ['#a8743a', '#86592c', '#64421f', '#452c14', '#2c1b0d'][k]);
+  g.box(x0 + .9, .62, z + .5, 1.8, .07, .08, '#8a3a20'); g.box(x0, .62, z, .08, .07, 1.05, '#8a3a20'); for (let k = 0; k <= 6; k++) g.box(x0 + k * .3, 0, z + .5, .05, .64, .05, '#8a3a20'); for (const q of [-.4, 0]) g.box(x0, 0, z + q, .05, .64, .05, '#8a3a20');
+}
+function buildRoom(i, up) {
   const l = lots[i].d; if (room) { for (const m of room.m) dispose(m); room = null; } if (!l || !l.lv) return;
-  const pp = V.STYLE.paper[l.pp || 0], fs = V.STYLE.floor[l.fl || 0], r = V.room(i, l.lv), g = new E.Geo(), wall = new E.Geo(), cx = r.x + r.w / 2, wc = pp.c || V.STYLE.wall[l.wl || 0].c || ['', '#d9b676', '#fbe8c0', '#fff3d6'][l.lv], tr = ['', '#8a6030', '#8a3a20', '#a4161a'][l.lv], fl = fs.c || ['', ['#b98f63', '#ad8458'], ['#c96f4a', '#bd6440'], ['#8a4a24', '#7d4120']][l.lv];
+  const pp = V.STYLE.paper[l.pp || 0], fs = V.STYLE.floor[l.fl || 0], r = V.room(i, l.lv, up), g = new E.Geo(), wall = new E.Geo(), cx = r.x + r.w / 2, wc = pp.c || V.STYLE.wall[l.wl || 0].c || ['', '#d9b676', '#fbe8c0', '#fff3d6'][l.lv], tr = ['', '#8a6030', '#8a3a20', '#a4161a'][l.lv], fl = fs.c || ['', ['#b98f63', '#ad8458'], ['#c96f4a', '#bd6440'], ['#8a4a24', '#7d4120']][l.lv];
   for (let a = 0; a < r.w; a++) for (let b = 0; b < r.h; b++) g.box(r.x + a + .5, -.1, r.y + b + .5, .98, .1, .98, fl[(a + b) % 2]); if (fs.d) for (let a = 0; a < r.w; a++) for (let b = 0; b < r.h; b++) { const X = r.x + a + .5, Z = r.y + b + .5; g.box(X, -.008, Z, .34, .012, .34, fs.d, { ry: Math.PI / 4 }); g.box(X, -.004, Z, .16, .012, .16, fl[0], { ry: Math.PI / 4 }); }
   if (pp.k === 'soc') for (let a = .25; a < r.w; a += .5) wall.box(r.x + a, .18, r.y, .2, 2.17, .02, pp.c2);
   if (pp.k === 'hoa') for (let a = 0; a < r.w * 2; a++) for (let b = 0; b < 4; b++) { const X = r.x + .28 + a * .5, Y = .42 + b * .52 + (a % 2) * .26; if (Y > 2.25) continue; for (let n = 0; n < 5; n++) wall.sph(X + Math.cos(n * 1.257) * .05, Y + Math.sin(n * 1.257) * .05, r.y + .004, .036, pp.c2, { sz: .3, seg: 6 }); }
   g.box(cx, -.14, r.y + r.h / 2, r.w, .05, r.h, '#4a2a18');
   for (const s of [r.x - .08, r.x + r.w + .08]) { g.box(s, -.1, r.y + r.h / 2, .16, 1.15, r.h + .3, wc); g.box(s, 1.05, r.y + r.h / 2, .22, .08, r.h + .3, tr); }
-  for (const s of [-1, 1]) g.box(cx + s * (r.w / 4 + .35), -.1, r.y + r.h + .05, r.w / 2 - .7, .45, .14, wc); g.box(cx, 0, r.y + r.h - .45, 1.2, .02, .7, '#a4161a'); g.box(cx, .005, r.y + r.h - .45, 1, .02, .5, '#e0b040');
+  for (const s of [-1, 1]) g.box(cx + s * (r.w / 4 + .35), -.1, r.y + r.h + .05, r.w / 2 - .7, .45, .14, wc); if (up) g.box(cx, -.1, r.y + r.h + .05, 1.4, .45, .14, wc); else { g.box(cx, 0, r.y + r.h - .45, 1.2, .02, .7, '#a4161a'); g.box(cx, .005, r.y + r.h - .45, 1, .02, .5, '#e0b040'); }
+  if (l.up) stairs(g, r, up);
   wall.box(cx, -.1, r.y - .08, r.w + .3, 2.5, .16, wc); wall.box(cx, 2.35, r.y - .06, r.w + .4, .12, .24, tr); wall.box(cx, 0, r.y + .02, r.w, .18, .05, tr);
   for (const s of [-1, 1]) { const x = cx + s * r.w * .3; wall.box(x, .95, r.y + .01, 1, .85, .05, tr); wall.box(x, 1.02, r.y + .03, .84, .7, .04, '#bfe6f5'); wall.box(x, 1.02, r.y + .055, .05, .7, .03, tr); wall.box(x, 1.35, r.y + .055, .84, .05, .03, tr); }
   wall.box(cx, 1.05, r.y + .02, .8, .95, .04, '#c1121f'); wall.sph(cx, 1.52, r.y + .05, .24, '#ffd23f', { sz: .1 });
-  for (const d of l.d) if (d.y >= V.ROOM_Y && FURN[d.id]) { g.at(d.x, 0, d.y, d.r * Math.PI / 2); FURN[d.id](g); g.pop(); }
-  const m1 = put(g, true), m2 = wall.build(); E.fader(m2, 0, 0, 0, 0); room = { i, m: [m1, m2] }; lots[i].roomDirty = false;
+  for (const d of l.d) if (d.y >= V.ROOM_Y && V.isUp(d.y * T) === up && FURN[d.id]) { g.at(d.x, 0, d.y, d.r * Math.PI / 2); FURN[d.id](g); g.pop(); }
+  const m1 = put(g, true), m2 = wall.build(); E.fader(m2, 0, 0, 0, 0); room = { i, up, m: [m1, m2] }; lots[i].roomDirty = false;
 }
 
 /* ---- sạp hàng ở chợ quê ---- */
@@ -233,7 +246,7 @@ let aheadAt = 0;
 const show = (q, v) => { for (const m of [q.base, q.house, q.glow, q.plants, ...(q.hens || [])]) if (m) m.visible = v; };
 function tick(f, camT, low) {
   const { time, dt } = f, far = low ? 28 : 40;
-  if (camT.z > V.ROOM_Y - 10) { const i = V.roomAt(camT.x * T, camT.z * T); if (lots[i] && lots[i].d && (!room || room.i !== i || lots[i].roomDirty)) buildRoom(i); return; }
+  if (camT.z > V.ROOM_Y - 10) { const i = V.roomAt(camT.x * T, camT.z * T), up = V.isUp(camT.z * T); if (lots[i] && lots[i].d && (!room || room.i !== i || room.up !== up || lots[i].roomDirty)) buildRoom(i, up); return; }
   if (!low && camT.z > 40) { const p = river.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * .9 + time * 1.4) * .02 + Math.cos(p.getY(i) * 2 + time) * .012); p.needsUpdate = true; }
   let budget = 1; const check = time - checkAt > .5; if (check) checkAt = time; // mỗi khung hình dựng tối đa một lô để khỏi giật
   const order = lots.map((q, i) => [Math.hypot(V.LOTS[i].x + 4.5 - camT.x, V.LOTS[i].y + 4.5 - camT.z), q, i]).sort((a, b) => a[0] - b[0]);
