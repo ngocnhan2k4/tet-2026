@@ -906,6 +906,10 @@ test('DC1', 'Người khác đi đều: vị trí nhận thưa và không đều
   for (now = 0; now < 4000; now += 1000 / 60) { if (now >= next) { got = Math.min(now, 3000) / 1000 * V0; next = now + [60, 75, 66, 90, 50][k++ % 5]; } glide(e, got, 2); if (last !== null && now > 400 && now < 2900) sp.push((e.x - last) * 60); last = e.x; }
   ok(Math.min(...sp) > V0 * 0.6 && Math.max(...sp) < V0 * 1.5, 'tốc độ lúc nhanh lúc chậm: ' + Math.min(...sp).toFixed(1) + '..' + Math.max(...sp).toFixed(1)); ok(Math.abs(e.x - 3 * V0) < 0.01, 'đứng lại đúng chỗ'); eq(e.z, 2); glide(e, 80, 40); eq(e.x, 80); eq(e.z, 40); ok(e.b.length < 5);
 });
+test('TS1', 'Tài sản tính cả cây đang trồng: gieo xong tính nửa tiền giống, chín thì nửa giá nông sản, hái về không đổi; cây người khác thì không', async () => {
+  const a = await acc('ts_a'), b = await acc('ts_b'), nw = G.core.netWorth, R = 34, C = V.CROPS.dao; a.money = b.money = 5000 * K; const t = setNow('2027-03-01T10:00:00'); spot(a, V.gate(R)); vh.v_field(a, { lot: R }); const m = a.money, w = nw(a), wb = nw(b);
+  vh.v_plant(a, { lot: R, c: 'dao' }); eq(m - a.money, 2 * C.seed); eq(nw(a), w - C.seed, 'mất nửa tiền giống thôi'); eq(nw(b), wb); setNow(t + C.ms + 1); const chin = nw(a); eq(chin, a.money + 2 * C.y * V.item('dao').v / 2); vh.v_harvest(a, { lot: R }); eq(a.bag.dao, 2); eq(nw(a), chin, 'hái về vẫn vậy');
+});
 test('RU1', 'Thuê ruộng làng: phải ra tận nơi, đúng giá, mỗi người một thửa, đào mai tối đa 2 luống, không mua được làm đất riêng', async () => {
   const R = 30, F = V.FIELD, a = await acc('ruong_a'), b = await acc('ruong_b'); a.money = b.money = 1000 * K; setNow('2027-03-01T10:00:00'); at(a, 'choque'); vh.v_field(a, { lot: R }); eq(a.money, 1000 * K, 'đứng xa');
   spot(a, V.gate(R)); spot(b, V.gate(R)); vh.v_field(a, { lot: LO }); vh.v_land(a, { lot: R }); vh.v_rentin(a, { lot: R, price: F.price }); vh.v_rent(a, { lot: R, price: 0 }); eq(a.money, 1000 * K); eq(VL.lots[R].owner, null);

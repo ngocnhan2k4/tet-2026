@@ -555,13 +555,14 @@ function cleanPlayer(d) { // đọc phần của làng trong bản ghi người 
   return o;
 }
 const snap = (p) => ({ bag: p.bag, jobs: p.jobs, home: p.home, pens: p.pens, nha: p.nha, cho: p.cho, quan: p.quan, tho: p.tho, stall: p.stall, mail: p.mail, vday: p.vday });
-// Tài sản: đất + nhà tính nửa giá, hàng hoá tính nửa giá thu mua, tiền đang đấu giá tính đủ
+// Tài sản: đất + nhà tính nửa giá, hàng hoá tính nửa giá thu mua, cây đang trồng tính nửa tiền giống (chín rồi thì nửa giá nông sản), tiền đang đấu giá tính đủ
 core.extraWorth = (p) => {
   if (!p.bag) return 0; let s = 0;
   for (const k in p.bag) s += V.item(k).v * p.bag[k]; if (p.stall) for (const g of p.stall.goods) s += V.item(g.id).v * g.n; for (const k in p.jobs) s += V.item(p.jobs[k].id).v * p.jobs[k].n;
   for (const k in p.home) s += V.HOME_ST[k]; for (const k in p.pens) s += V.PENS[k].price;
   s += H.worth(p);
   if (p.quan) { s += V.QUAN.price; for (const k in p.quan.goods) s += V.item(k).v * p.quan.goods[k]; }
+  const t = time(); for (const l of L) for (const x of l.plots) if (x && x.by === p.token && !x.h) { const c = V.CROPS[x.c]; s += V.readyAt(x) <= t ? c.y * V.item(x.c).v : c.seed; }
   L.forEach((l, i) => { if (l.owner === p.token) { s += value(i) + l.hens * V.HEN; for (const d of l.decor) s += V.FURN[d.id].v; } });
   s = Math.floor(s / 2) + D.worthOf(p); for (const l of L) if (l.auc && l.auc.by === p.token) s += l.auc.amt;
   return s;
