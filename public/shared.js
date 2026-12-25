@@ -77,6 +77,13 @@
       xe_dap: { name: 'Xe đạp', slot: 'xe', price: 1000 * K, perk: 'Đi nhanh hơn chút, chở thêm 1 người' },
       xe_may: { name: 'Xe máy', slot: 'xe', price: 5000 * K, perk: 'Đi nhanh hơn, chở thêm 1 người' },
       xe_hoi: { name: 'Xe hơi mui trần xanh rêu', slot: 'xe', price: 15000 * K, perk: 'Đi nhanh nhất, 4 chỗ ngồi' },
+      // thú cưng: chạy theo chủ, chỉ để vui, không thêm tiền
+      pet_ga: { name: 'Gà con', slot: 'pet', price: 500 * K, perk: '' },
+      pet_meo: { name: 'Mèo mướp', slot: 'pet', price: 1000 * K, perk: '' },
+      pet_cho: { name: 'Chó vàng', slot: 'pet', price: 1000 * K, perk: '' },
+      pet_heo: { name: 'Heo mọi', slot: 'pet', price: 2000 * K, perk: '' },
+      pet_trau: { name: 'Nghé con', slot: 'pet', price: 5000 * K, perk: '' },
+      pet_lan: { name: 'Lân con', slot: 'pet', price: 20000 * K, perk: '' },
       // đồ hiếm
       non_quai_thao: { name: 'Nón quai thao', slot: 'hat', price: 8000 * K, perk: '', rare: true },
       vuong_mien: { name: 'Vương miện vàng', slot: 'hat', price: 30000 * K, perk: '', rare: true },
@@ -103,7 +110,11 @@
       chu_tai: { name: 'Chữ Tài', slot: 'chu', price: 168000, perk: '', glyph: 'Tài' },
       chu_phat: { name: 'Chữ Phát', slot: 'chu', price: 168000, perk: '', glyph: 'Phát' },
     },
-    SLOTS: ['hat', 'shirt', 'acc', 'chu', 'xe'],
+    SLOTS: ['hat', 'shirt', 'acc', 'chu', 'xe', 'pet'],
+    HOI: { DEN: 20 * K, DEN_CD: 12000, WISH: 40, PHAO: 50 * K, PHAO_CD: 15000 }, // đèn trời, pháo hoa
+    OAQ: { reward: 50 * K, BOTS: [{ name: 'Bé Na', depth: 1 }, { name: 'Bà Tám', depth: 2 }, { name: 'Ông Đồ', depth: 4 }] },
+    KEO: { LEN: 40000, NPC: 5, FORCE: 2.4, GAP: 105, MIN: 15, WIN: 100 * K, LOSE: 30 * K }, // kéo co: NPC là số nhịp mỗi giây của dân làng khi một bên không có ai
+    DOVUI: { N: 3, ASK: 13000, SHOW: 4500, INTRO: 4000, WIN: 30 * K, FIRST: 20 * K },
     XE: { xe_dap: { v: 1.2, seats: 2 }, xe_may: { v: 1.4, seats: 2 }, xe_hoi: { v: 1.7, seats: 4 } }, XE_REACH: 60, // v: nhanh gấp mấy lần đi bộ
     REFUND: 3 * 60000, // mua lầm (đồ thường) trả lại trong 3 phút thì nhận đủ tiền
     RARE_PER_DAY: 3, // số món hiếm bày bán mỗi ngày
@@ -135,6 +146,19 @@
       que: { txt: 'Xin quẻ đầu năm ở Thầy đồ', goal: 1, reward: 50 * K },
       chat: { txt: 'Chúc Tết {n} câu trong chợ', goal: 3, reward: 50 * K },
     },
+    // nhiệm vụ tuần: cả chợ chung 3 việc, đổi vào 00:00 thứ Hai
+    WEEKLY_N: 3,
+    WEEKLY: {
+      fish: { txt: 'Câu {n} con cá', goal: 40, reward: 300 * K },
+      craft: { txt: 'Làm {n} món ở bếp hay xưởng', goal: 20, reward: 300 * K },
+      chop: { txt: 'Vào rừng kiếm củi {n} lần', goal: 25, reward: 300 * K },
+      pick: { txt: 'Nhặt {n} bao lì xì, hộp quà rơi', goal: 25, reward: 300 * K },
+      nien: { txt: 'Góp sức đuổi Niên thú {n} lần', goal: 3, reward: 300 * K },
+      den: { txt: 'Thả {n} chiếc đèn trời', goal: 5, reward: 200 * K },
+      oaq_win: { txt: 'Thắng {n} ván ô ăn quan (máy mức vừa trở lên)', goal: 3, reward: 300 * K },
+      quiz: { txt: 'Trả lời đúng {n} câu Đố vui Tết', goal: 8, reward: 300 * K },
+      keo: { txt: 'Góp sức kéo co {n} trận', goal: 3, reward: 300 * K },
+    },
     // thành tựu: mở khoá thì được dùng tên làm danh hiệu
     ACHIEVEMENTS: {
       tan_binh: { name: 'Lính mới chợ Tết', desc: 'Chơi ván đầu tiên' },
@@ -164,6 +188,12 @@
       so_huong: { name: 'Số hưởng', desc: 'Xin được quẻ Đại cát' },
       suu_tam: { name: 'Nhà sưu tầm', desc: 'Sở hữu một món đồ hiếm' },
       dan_choi_tet: { name: 'Dân chơi Tết', desc: 'Mua một món đồ giới hạn Tết' },
+      ban_nho: { name: 'Có bạn đồng hành', desc: 'Nuôi một con thú cưng' },
+      su_ngu: { name: 'Sành cá', desc: 'Câu đủ 5 loài ở bến sông' },
+      ky_thu: { name: 'Kỳ thủ ô ăn quan', desc: 'Thắng 5 ván ô ăn quan (máy mức vừa trở lên hoặc người)' },
+      keo_co: { name: 'Khoẻ như trâu', desc: 'Thắng 3 trận kéo co' },
+      trang_nguyen: { name: 'Trạng nguyên chợ Tết', desc: 'Trả lời đúng 20 câu Đố vui Tết' },
+      thap_den: { name: 'Người thắp ước mơ', desc: 'Thả 10 chiếc đèn trời' },
       cham_chi: { name: 'Chăm chỉ', desc: 'Hoàn thành 20 nhiệm vụ ngày' },
     },
     SEASON_REWARD: [3000 * K, 2000 * K, 1000 * K], // thưởng top 3 BXH tuần
@@ -205,7 +235,7 @@
     EMOTES: ['👋', '🙏', '💃', '😂', '😭', '❤️'],
     QUICK_CHAT: ['Chúc mừng năm mới!', 'Năm mới phát tài!', 'Lì xì đi nào 🧧', 'Oẳn tù tì không?', 'Tất tay luôn!', 'Hên quá trời ơi!', 'Xui dễ sợ 😭', 'Bao giờ cưới?'],
     SALE_OFF: 0.2,
-    EVENT_NAMES: { lixi: '🧧 Ông Địa rải lộc', nien: '👹 Niên thú tới', congan: '👮 Công an kiểm tra', sale: '🏷️ Phiên chợ giảm giá', santa: '🎅 Ông già Noel rải quà', snow: '⛄ Đại chiến ném tuyết' },
+    EVENT_NAMES: { lixi: '🧧 Ông Địa rải lộc', nien: '👹 Niên thú tới', congan: '👮 Công an kiểm tra', sale: '🏷️ Phiên chợ giảm giá', santa: '🎅 Ông già Noel rải quà', snow: '⛄ Đại chiến ném tuyết', keoco: '💪 Kéo co', dovui: '❓ Đố vui Tết' },
     NIEN_RANGE: 120,
     // chống gian (lib/guard.js): tài khoản dưới 1 ngày hoặc chơi chưa đủ 20 lượt thì chỉ chuyển cho người khác tối đa 200k mỗi ngày
     GUARD: { NEW_MS: 24 * 3600e3, NEW_ACT: 20, NEW_OUT: 200 * K, NEW_IN: 300 * K, LOG_MIN: 100 * K, WORK: [60, 90], REACT_N: 12, REACT_SPREAD: 60, REST_MS: 10 * 60000 },

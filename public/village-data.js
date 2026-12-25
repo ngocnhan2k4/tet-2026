@@ -70,6 +70,9 @@
   V.HAND = { ms: 8 * 60 * MIN, gone: 3 * 24 * 60 * MIN }; // người làm: tối đa 8 giờ mỗi ngày, chủ đi quá 3 ngày thì nghỉ
   V.handShare = (c) => { const x = V.CROPS[c], all = x.y * V.item(c).v; return (all - x.seed) / 2 / all; }; // phần nông sản chủ được: nửa tiền lời
   V.readyAt = (pl) => pl.at + V.CROPS[pl.c].ms * (pl.w ? 1 - V.WATER_CUT : 1);
+  V.FISH_G = { ca_ro: [80, 500], ca_chep: [300, 5000], tom: [30, 350], ca_loc: [400, 6000], ca_vang: [500, 8000] }; // cân nặng, gam
+  V.kg = (g) => (g >= 1000 ? (g / 1000).toFixed(2).replace(/\.?0+$/, '').replace('.', ',') + ' kg' : g + ' g');
+  V.BOOK = { max: 8, len: 60, cd: 20000 }; // sổ lưu bút trước nhà
   V.FISH = [['ca_ro', 0.5], ['ca_chep', 0.3], ['tom', 0.15], ['ca_loc', 0.04], ['ca_vang', 0.01]];
   // ---- nghề: ba bếp / xưởng, mỗi nơi làm một mẻ một lúc ----
   V.STATIONS = { bep: '🔥 Bếp củi', lo: '🍯 Lò mứt', moc: '🪚 Xưởng mộc', nghe: '🏮 Bàn thủ công' };

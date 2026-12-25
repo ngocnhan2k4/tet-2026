@@ -36,7 +36,9 @@ const board = require('./lib/board');
 const admin = require('./lib/admin');
 const guard = require('./lib/guard');
 const xe = require('./games/xe');
-const GAMES = [baucua, race, cards, tienlen, shop, thaydo, daga, loto, bocGame, banca, rps, events, noel, village, xe];
+const hoi = require('./games/hoi');
+const oaq = require('./games/oaq');
+const GAMES = [baucua, race, cards, tienlen, shop, thaydo, daga, loto, bocGame, banca, rps, events, noel, village, xe, hoi, oaq];
 
 const PORT = Number(process.env.PORT) || 3979;
 const IS_MAIN = require.main === module; // false khi test.js require file này
@@ -122,7 +124,8 @@ function cleanDaily(d) {
   o.claimed = !!d.claimed; o.fb = clamp(num(d.fb) | 0, 0, 99); o.beg = clamp(num(d.beg) | 0, 0, 999); o.pig = clamp(num(d.pig) | 0, 0, S.PIG_DAY);
   o.streak = clamp(num(d.streak) | 0, 0, 7); if (typeof d.streakDay === 'string') o.streakDay = d.streakDay;
   if (Array.isArray(d.quests)) o.quests = d.quests.filter((q) => q && S.QUESTS[q.id]).slice(0, S.QUESTS_PER_DAY).map((q) => ({ id: q.id, n: clamp(num(q.n) | 0, 0, S.QUESTS[q.id].goal), done: !!q.done }));
-  if (typeof d.gift === 'string') o.gift = d.gift;
+  if (typeof d.gift === 'string') o.gift = d.gift; if (typeof d.oaq === 'string') o.oaq = d.oaq;
+  if (d.wk && typeof d.wk.week === 'string' && Array.isArray(d.wk.q)) o.wk = { week: d.wk.week, q: d.wk.q.filter((q) => q && S.WEEKLY[q.id]).slice(0, S.WEEKLY_N).map((q) => ({ id: q.id, n: clamp(num(q.n) | 0, 0, S.WEEKLY[q.id].goal), done: !!q.done })) };
   if (d.que && S.QUE[d.que.kind]) o.que = { kind: d.que.kind, verse: cleanText(d.que.verse, 200) };
   return o;
 }
@@ -628,7 +631,7 @@ module.exports = {
   ...pick(race, ['raceNew', 'raceBet', 'raceItem', 'raceTick', 'racePayout']),
   ...pick(cards, ['tables', 'KINDS', 'xdTotal', 'xdEval', 'xdCompare', 'caoEval', 'caoCompare', 'tblNew', 'cdBet', 'cdUndo', 'cdDeal', 'cdHit', 'cdStand', 'cdShowdown', 'cdTick']),
   buy: shop.buy, sell: shop.sell, equip: shop.equip, beg: shop.beg, shop, thaydo, daga, loto, boc: bocGame, banca, rps, events, noel, village, changePassword,
-  openMarket, pendingFor, topList, short, fmt, feedback, HANDLERS, tienlen, chatLog, board, admin, safeName, syncOnce, loadChat, broadcast, gameTick, guard, xe,
+  openMarket, pendingFor, topList, short, fmt, feedback, HANDLERS, tienlen, chatLog, board, admin, safeName, syncOnce, loadChat, broadcast, gameTick, guard, xe, hoi, oaq,
   useStore, signup, login, logout, userFromSession, playerFromDoc, snapshot, syncDirty, flushWrites, verifyPassword, server, startLoops, stopLoops, clientConfig,
   get phase() { return core.state.phase; }, set phase(v) { core.state.phase = v; },
   get bc() { return baucua.bc; }, get race() { return race.race; },

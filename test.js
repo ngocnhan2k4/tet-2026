@@ -1310,6 +1310,67 @@ test('NG17', 'Cân bằng chuồng trại: hoàn vốn không dưới 1 giờ, k
   const a = await nhaCo('dung_yen'); setNow('2027-03-01T10:00:00'); VL.N.refill(); const one = JSON.stringify(G.village.me(a)); setNow('2027-03-01T10:00:20'); eq(JSON.stringify(G.village.me(a)), one, 'không có trường đổi theo giây, kẻo gửi lại liên tục');
 });
 
+// ---------- Vui hội, ô ăn quan, kéo co, đố vui ----------
+const PG = require('./lib/progress'), OQ = require('./public/oaq-rules.js'), oqSum = (b) => b.c.reduce((x, y) => x + y, 0) + (b.q[0] + b.q[1]) * OQ.QUAN + b.cap[0] + b.cap[1];
+test('VH1', 'Luật ô ăn quan: rải, bốc tiếp, ăn liền, ăn quan, vay dân; chơi bừa bao nhiêu tổng điểm vẫn là 70', () => {
+  const b = OQ.fresh(); eq(oqSum(b), 70); const r = OQ.sow(b, 0, 1, 1); eq(oqSum(b), 70); ok(r.steps.length > 6, 'có từng bước');
+  const c = { c: [0, 1, 0, 3, 0, 4, 0, 1, 0, 0, 0, 0], q: [1, 1], cap: [0, 0] }; const x = OQ.sow(c, 0, 1, 1); // thả vào 2, ô 3 còn dân: bốc 3 rải tới 6, ô 7 còn dân: bốc rải 8, ô 9 và 10 trống nên dừng
+  eq(x.got, 0); eq(c.c.join(), '0,0,1,0,1,5,1,0,1,0,0,0');
+  const d = { c: [0, 1, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0], q: [1, 1], cap: [0, 0] }; eq(OQ.sow(d, 0, 1, 1).got, 14, 'ăn ô 4, ô 5 trống nên ăn luôn quan'); eq(d.q.join(), '1,0');
+  const e = { c: [0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0], q: [1, 1], cap: [2, 0] }; ok(OQ.refill(e, 0), 'vay'); eq(e.cap[0], -3); eq(e.c.slice(1, 6).join(), '1,1,1,1,1'); ok(!OQ.refill(e, 1), 'còn dân thì không vay');
+  for (let g = 0; g < 200; g++) { const k = OQ.fresh(); let s = g % 2, n = 0; while (!OQ.over(k) && n++ < 160) { OQ.refill(k, s); const m = OQ.moves(k, s); OQ.sow(k, s, ...m[Math.floor(Math.random() * m.length)]); eq(oqSum(k), 70, 'ván ' + g); s = 1 - s; } OQ.settle(k); eq(k.cap[0] + k.cap[1] + (k.q[0] + k.q[1]) * 10 + k.c[0] + k.c[6], 70); }
+});
+test('VH2', 'Ô ăn quan với máy: đúng lượt mới đi được, thắng máy mức vừa được thưởng một lần mỗi ngày, máy dễ không thưởng', async () => {
+  const p = await acc('oq_may'), h = G.oaq.handlers, t0 = Date.now(); setNow('2027-03-01T10:00:00'); h.oq_bot(p, { lv: 9 }); eq(G.oaq.me(p).oaq, null); h.oq_bot(p, { lv: 1 }); const g = G.oaq.games.get(p.token); g.turn = 0; g.ready = 0;
+  h.oq_go(p, { i: 7, dir: 1 }); h.oq_go(p, { i: 0, dir: 1 }); h.oq_go(p, { i: 1, dir: 2 }); eq(g.n, 0, 'ô người khác, ô quan, hướng lạ'); h.oq_go(p, { i: 3, dir: 1 }); eq(g.n, 1); eq(g.turn, 1); h.oq_go(p, { i: 4, dir: 1 }); eq(g.n, 1, 'chưa tới lượt');
+  G.oaq.tick(t0 + 30000); eq(g.n, 2, 'máy đánh'); eq(g.turn, 0);
+  const win = (lv) => { h.oq_quit(p); h.oq_bot(p, { lv }); const k = G.oaq.games.get(p.token); k.n = 20; k.st = { c: Array(12).fill(0), q: [0, 0], cap: [40, 30] }; G.oaq.end(k, t0); };
+  const m = p.money; win(0); eq(p.money, m); eq(p.stats.oaqWins, 0); win(1); eq(p.money, m + S.OAQ.reward); win(2); eq(p.money, m + S.OAQ.reward, 'ngày một lần'); eq(p.stats.oaqWins, 2); eq(G.snapshot(p).daily.oaq, '2027-03-01');
+});
+test('VH3', 'Ô ăn quan hai người: phải đứng gần, đồng ý mới vào ván, không đụng tới tiền, bỏ mặc hai lượt thì thua', async () => {
+  const a = await acc('oq_a'), b = await acc('oq_b'), h = G.oaq.handlers; b.x = a.x + 900; h.oq_inv(a, { to: b.id }); ok(!G.oaq.games.size, 'xa'); b.x = a.x; b.y = a.y; h.oq_inv(a, { to: b.id });
+  h.oq_ans(a, { ok: true }); ok(!G.oaq.games.size, 'người rủ rút lời'); a.lastOaq = 0; h.oq_inv(a, { to: b.id }); h.oq_ans(b, { ok: true }); const g = G.oaq.games.get(a.token); eq(g.phase, 'play'); ok(g === G.oaq.games.get(b.token));
+  const m = [a.money, b.money]; g.turn = 0; for (let k = 1; k < 8 && g.phase === 'play'; k++) { if (g.turn === 1) { g.ready = 0; const mv = OQ.moves(g.st, 1)[0]; h.oq_go(b, { i: mv[0], dir: mv[1] }); } else G.oaq.tick(g.until + 1); }
+  eq(g.phase, 'end'); eq(g.win, 1, 'a bỏ mặc nên b thắng'); eq([a.money, b.money].join(), m.join());
+});
+test('VH4', 'Đèn trời, pháo hoa: trừ đúng tiền, có thời gian chờ, trong nhà hay bị khoá chat thì không; tiền không đủ thì thôi', async () => {
+  const p = await acc('tha_den'), H = S.HOI, h = G.hoi.handlers, t = setNow('2027-03-01T10:00:00'); h.hoi_den(p, { text: ' ' }); eq(p.money, 1000 * K); h.hoi_den(p, { text: 'Bình an '.repeat(20) }); eq(p.money, 1000 * K - H.DEN);
+  ok(p.msgs.some((m) => m.t === 'fx' && m.k === 'den' && m.s.length <= H.WISH), 'cả chợ thấy'); eq(p.stats.lanterns, 1); h.hoi_den(p, { text: 'nữa' }); eq(p.money, 1000 * K - H.DEN, 'chờ');
+  p.lastDen = 0; p.inside = 3; h.hoi_den(p, { text: 'trong nhà' }); h.hoi_phao(p); p.inside = null; p.mute = t + 1e7; h.hoi_den(p, { text: 'bị khoá' }); eq(p.money, 1000 * K - H.DEN); h.hoi_phao(p); eq(p.money, 1000 * K - H.DEN - H.PHAO); p.mute = 0; p.money = 100; p.lastDen = 0; h.hoi_den(p, { text: 'nghèo' }); eq(p.money, 100);
+});
+test('VH5', 'Sổ cá: cân nặng trong khoảng, giữ con to nhất, câu đủ 5 loài có thành tựu, kỷ lục chợ đúng người', async () => {
+  const a = await acc('cau_a'), b = await acc('cau_b'); for (const [id] of S.V.FISH) a.stats['w_' + id] = 100; b.stats.w_ca_ro = 200; b.stats.w_tom = 40; const r = G.hoi.records(); eq(r.ca_ro.n, b.name); eq(r.tom.n, a.name);
+  PG.checkAch(a); ok(a.ach.includes('su_ngu')); PG.checkAch(b); ok(!b.ach.includes('su_ngu')); eq(G.snapshot(a).stats.w_ca_vang, 100, 'lưu lại'); eq(S.V.kg(1250), '1,25 kg'); eq(S.V.kg(3000), '3 kg'); eq(S.V.kg(80), '80 g');
+});
+test('VH6', 'Nhiệm vụ tuần: ba việc, cả chợ giống nhau, thưởng một lần, qua ngày vẫn giữ, sang tuần thì đổi, lưu lại được', async () => {
+  const a = await acc('tuan_a'), P = PG; setNow('2027-03-01T10:00:00'); const w = P.ensureWeek(a); eq(w.q.length, 3); eq(new Set(w.q.map((q) => q.id)).size, 3); eq(P.weekQuests(w.week).join(), w.q.map((q) => q.id).join());
+  w.q[0] = { id: 'den', n: 0, done: false }; a.daily.quests = []; const m = a.money; P.track(a, 'den', S.WEEKLY.den.goal - 1); eq(a.money, m); setNow('2027-03-02T10:00:00'); P.track(a, 'den'); ok(a.daily.wk.q[0].done, 'qua ngày vẫn tính tiếp'); const got = a.money - m; ok(got >= S.WEEKLY.den.reward); a.daily.quests = []; const m2 = a.money; P.track(a, 'den'); eq(a.money, m2, 'một lần');
+  eq(JSON.stringify(G.snapshot(a).daily.wk), JSON.stringify(a.daily.wk)); setNow('2027-03-09T10:00:00'); ok(P.ensureWeek(a).week !== w.week && a.daily.wk.q.every((q) => !q.n), 'tuần mới');
+});
+test('VH7', 'Hồ sơ: không lộ tên đăng nhập, chỉ xem được người có thật', async () => {
+  const a = await acc('xem_ho_so'), b = await acc('ten_bi_mat'); b.name = 'Tèo'; b.money = 5e6; G.HANDLERS.prof(a, { id: b.id }); const m = a.msgs.filter((x) => x.t === 'hoi').pop(); eq(m.d.name, 'Tèo'); ok(m.d.nw >= 5e6); ok(!JSON.stringify(m).includes('ten_bi_mat')); const n = a.msgs.length; G.HANDLERS.prof(a, { id: '__proto__' }); eq(a.msgs.length, n);
+});
+test('VH8', 'Sổ lưu bút: tới trước nhà mới viết được, mỗi người một dòng, chủ nhà xoá được, người ngoài không; bán nhà thì sổ trống', async () => {
+  const c = await nhaCo('lb_chu'), k = await acc('lb_khach'), x = await acc('lb_la'), l = VL.lots[LO], t = setNow('2027-03-01T10:00:00'); k.x = k.y = 0; vh.v_book(k, { lot: LO, s: 'Chào' }); eq(l.book.length, 0, 'xa'); spot(k, V.gate(LO)); spot(x, V.gate(LO));
+  vh.v_book(k, { lot: LO, s: 'Nhà đẹp ' + 'quá '.repeat(40) }); eq(l.book.length, 1); ok(l.book[0].s.length <= V.BOOK.len); vh.v_book(k, { lot: LO, s: 'nữa' }); eq(l.book.length, 1); k.lastBook = 0; vh.v_book(k, { lot: LO, s: 'Sửa lại' }); eq(l.book.length, 1); eq(l.book[0].s, 'Sửa lại');
+  vh.v_unbook(x, { lot: LO, who: k.token }); eq(l.book.length, 1, 'người lạ'); vh.v_unbook(c, { lot: LO, who: k.token }); eq(l.book.length, 0); x.mute = t + 1e8; vh.v_book(x, { lot: LO, s: 'bị khoá' }); eq(l.book.length, 0);
+});
+test('VH9', 'Kéo co: chia hai phe, bấm quá nhanh không tính thêm, phe vắng có dân làng kéo, đủ nhịp mới có thưởng', async () => {
+  const E = G.events, a = await acc('keo_a'), b = await acc('keo_b'); let t = Date.now(); E.start('keoco', t); const ev = E.state.ev; eq(new Set([ev.team.get(a.token), ev.team.get(b.token)]).size, 2, 'hai phe');
+  ev.team.set(a.token, 0); ev.team.set(b.token, 1); for (let i = 0; i < 50; i++) E.tug(a, t += 1); eq(ev.taps.get(a.token), 1, 'chống bấm máy'); for (let i = 0; i < 9; i++) E.tug(b, t += 200); const m = [a.money, b.money]; ev.pos = -5;
+  for (let i = 0; i < 60 && E.state.ev; i++) { E.tug(a, t += 110); E.tick(t, 0); } eq(E.state.ev, null, 'kéo hết dây thì xong'); eq(a.stats.keoWins, 1); ok(a.money >= m[0] + S.KEO.WIN); eq(b.money, m[1], 'chưa đủ nhịp');
+  E.start('keoco', t); const e2 = E.state.ev; e2.team.set(a.token, 0); E.tug(a, t += 200); const p0 = e2.pos; E.tick(t, 1); ok(e2.pos > p0, 'dân làng kéo giúp phe vắng'); E.open();
+});
+test('VH10', 'Đố vui: đáp án không lộ trước, mỗi câu trả lời một lần, đúng có thưởng, nhanh nhất thêm; ngân hàng câu hỏi hợp lệ', async () => {
+  for (const q of require('./games/dovui')) { eq(q.length, 5, q[0]); eq(new Set(q.slice(1)).size, 4, q[0]); }
+  const E = G.events, D = S.DOVUI, a = await acc('do_a'), b = await acc('do_b'); let t = Date.now(); E.start('dovui', t); const ev = E.state.ev; E.reply(a, { v: 0 }); eq(ev.ans.size, 0, 'chưa ra câu'); E.tick(t += D.INTRO, 0.1); eq(ev.phase, 'ask'); eq(E.pub(t).right, -1); ok(!('qs' in E.pub(t)));
+  const R = ev.qs[0].right, m = [a.money, b.money]; E.reply(b, { v: (R + 1) % 4 }); E.reply(b, { v: R }); E.reply(a, { v: 9 }); E.reply(a, { v: R }); E.tick(t += 100, 0.1); eq(ev.phase, 'show', 'ai cũng trả lời rồi thì mở đáp án luôn'); eq(E.pub(t).right, R); eq(a.money, m[0] + D.WIN + D.FIRST); eq(b.money, m[1]); eq(a.stats.quizzes, 1);
+  for (let i = 0; i < 8 && E.state.ev; i++) E.tick(t += D.ASK, 0.1); eq(E.state.ev, null, 'hết 3 câu thì xong');
+});
+test('VH11', 'Thú cưng: mua, mặc, cởi như đồ khác; không cho lợi thế tiền bạc; có thành tựu', async () => {
+  const p = await acc('nuoi_cho', 'shop'); p.money = 3e6; G.buy(p, 'pet_cho'); eq(p.money, 2e6); eq(p.equip.pet, 'pet_cho'); ok(p.ach.includes('ban_nho')); eq(G.snapshot(p).equip.pet, 'pet_cho'); for (const i of Object.values(S.ITEMS)) if (i.slot === 'pet') eq(i.perk, '');
+});
+
 // ---------- chạy & kết quả ----------
 (async () => {
   const [part, of] = (process.argv[2] || '0/1').split('/').map(Number); // node test.js 0/4 … 3/4: chia ra chạy song song cho nhanh

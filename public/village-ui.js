@@ -236,6 +236,7 @@ const Vil = (() => {
   function guestBox(i) { // khách ghé nhà: điểm, thả tim, mua ở quán
     const l = L[i]; if (!l.o || !l.lv) return ''; const hearted = (l.hb || []).includes(myId);
     let h = `<div class="vbox">🏅 Điểm nhà đẹp: <b>${l.sc || 0}</b> · ❤️ ${(l.hb || []).length}${mine(i) ? '' : ' ' + (hearted ? '<small>đã thả tim tuần này</small>' : B('❤️ Thả tim', { t: 'v_heart', lot: i }, 'green'))}</div>`;
+    if (l.bk) h += `<h4>📖 Sổ lưu bút</h4>` + (l.bk.length ? l.bk.map((x) => `<div class="vnote"><span><b>${esc(x.n)}</b> <small>${new Date(x.at).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' })}</small><br>${esc(x.s)}</span>${mine(i) || x.i === myId ? B('✕', { t: 'v_unbook', lot: i, who: x.i }) : ''}</div>`).join('') : '<p class="note12">Chưa ai viết gì.</p>') + `<div class="vbtns">${U('✍️ Viết vài lời', { ask: 'book', lot: i })}</div>`;
     if (!mine(i) && l.qg && Object.keys(l.qg).length) h += '<h4>🍜 Quán nhà này</h4>' + Object.entries(l.qg).map(([id, n]) => { const p = Math.round(it(id).v * V.QUAN.markup); return row(`<b>${nm(id)}</b> ×${n} <span class="price">${sh(p)}</span>`, B('Mua 1', { t: 'v_quanbuy', who: l.o, id }, 'green', ME.money < p)); }).join('');
     return h;
   }
@@ -336,6 +337,7 @@ const Vil = (() => {
   }
   const ASK = { // hộp nhập giá
     name: (a) => ({ h: '🪧 ĐẶT TÊN NHÀ', p: `Tối đa ${V.NAME_MAX} chữ, ai đi ngang cũng thấy. Để trống là bỏ tên.`, text: L[a.lot].nm || '', msg: (v) => ({ t: 'v_name', lot: a.lot, name: v }) }),
+    book: (a) => ({ h: '📖 VIẾT SỔ LƯU BÚT', p: `Tối đa ${V.BOOK.len} chữ, ai ghé nhà cũng đọc được. Mỗi người một dòng, viết lại thì thay dòng cũ.`, text: ((L[a.lot].bk || []).find((x) => x.i === myId) || {}).s || '', max: V.BOOK.len, tip: 'VD: Nhà đẹp quá, chúc năm mới!', label: 'Lời nhắn', msg: (v) => ({ t: 'v_book', lot: a.lot, s: v }) }),
     bid: (a) => { const m = minBid(L[a.lot]); return { h: `🔨 TRẢ GIÁ ${V.LOTS[a.lot].name.toUpperCase()}`, p: `Thấp nhất ${fmt(m)}`, price: Math.min(ME.money, Math.ceil(m * 1.2 / 100000) * 100000), msg: (v) => ({ t: 'v_bid', lot: a.lot, amt: v }) }; },
     sale: (a) => { const v = value(a.lot); return { h: '🏷️ RAO BÁN', p: `Từ ${fmt(v * V.PRICE_BAND[0])} tới ${fmt(v * V.PRICE_BAND[1])}`, price: v, msg: (x) => ({ t: 'v_list', lot: a.lot, price: x }) }; },
     rent: (a) => ({ h: '🔑 CHO THUÊ VƯỜN', p: `Giá một ngày, từ ${fmt(V.RENT[0])} tới ${fmt(V.RENT[1])}`, price: 100000, msg: (x) => ({ t: 'v_rent', lot: a.lot, price: x }) }),
@@ -345,7 +347,7 @@ const Vil = (() => {
     stock: (a) => ({ h: `⛱️ BÀY ${nm(a.id)}`, p: `Mỗi món từ ${fmt(it(a.id).v * V.STALL_BAND[0])} tới ${fmt(it(a.id).v * V.STALL_BAND[1])}. Thương lái mua ${fmt(it(a.id).v)}.`, price: Math.round(it(a.id).v * 1.2), qty: Math.min(V.STALL_MAX, bagN(a.id)), msg: (x, n) => ({ t: 'v_stock', id: a.id, n, price: x }) }),
   };
   function askModal() {
-    const q = ask; $('#modalBody').innerHTML = `<h2>${q.h}</h2><p class="center">${q.p}</p>${q.text !== undefined ? `<input id="vText" type="text" maxlength="${V.NAME_MAX}" value="${esc(q.text)}" aria-label="Tên nhà" placeholder="VD: Quán nhậu Bảo">` : q.danger ? '' : `<label for="vPrice">Giá (đồng) <span id="vPv"></span></label><input id="vPrice" type="text" inputmode="numeric" maxlength="11" value="${q.price}">`}${q.qty ? `<label for="vQty">Số lượng (có ${q.qty})</label><input id="vQty" type="number" min="1" max="${q.qty}" value="${q.qty}">` : ''}<div class="vbtns center"><button class="btn ${q.danger ? 'red' : 'green'}" data-ui='{"askok":1}'>${q.danger ? 'Trả đất' : 'Đồng ý'}</button><button class="btn" data-act="mclose">Thôi</button></div>`;
+    const q = ask; $('#modalBody').innerHTML = `<h2>${q.h}</h2><p class="center">${q.p}</p>${q.text !== undefined ? `<input id="vText" type="text" maxlength="${q.max || V.NAME_MAX}" value="${esc(q.text)}" aria-label="${q.label || 'Tên nhà'}" placeholder="${q.tip || 'VD: Quán nhậu Bảo'}">` : q.danger ? '' : `<label for="vPrice">Giá (đồng) <span id="vPv"></span></label><input id="vPrice" type="text" inputmode="numeric" maxlength="11" value="${q.price}">`}${q.qty ? `<label for="vQty">Số lượng (có ${q.qty})</label><input id="vQty" type="number" min="1" max="${q.qty}" value="${q.qty}">` : ''}<div class="vbtns center"><button class="btn ${q.danger ? 'red' : 'green'}" data-ui='{"askok":1}'>${q.danger ? 'Trả đất' : 'Đồng ý'}</button><button class="btn" data-act="mclose">Thôi</button></div>`;
     const p = $('#vPrice'); if (p) { const show = () => { $('#vPv').textContent = '= ' + fmt(+p.value.replace(/\D/g, '') || 0); }; p.addEventListener('input', show); show(); }
   }
   function modal(kind) { if (kind === 'bag') bagModal(); else if (kind === 'map') mapModal(); else if (kind === 'ask') askModal(); else if (kind === 'mini') miniModal(); }

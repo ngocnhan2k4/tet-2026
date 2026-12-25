@@ -2,21 +2,23 @@
 // SỰ KIỆN CẢ CHỢ: cứ 8–12 phút một lần khi có người chơi, kéo cả chợ về một chỗ.
 //  lixi: Ông Địa rải bao lì xì khắp chợ, chạy tới nhặt · nien: Niên thú phá chợ, cùng ném pháo đuổi đi
 //  santa: ông già Noel vừa chạy vừa rơi quà · snow: đại chiến ném tuyết (chỉ dịp Noel)
+//  keoco: hai đội kéo dây, bấm liên tục · dovui: 3 câu đố Tết, đáp án ở games/dovui.js
 //  congan: 12 giây chạy khỏi các khu cược, ai còn ở lại bị phạt · sale: đồ thường trong shop giảm 20%
 const core = require('../lib/core');
 const P = require('../lib/progress');
 const shop = require('./shop');
 const { S, now, rnd, pick, online, toast, toastAll, near, perk, fmt, playing } = core;
 
-const KINDS = ['lixi', 'nien', 'congan', 'sale'];
+const BANK = require('./dovui');
+const KINDS = ['lixi', 'nien', 'congan', 'sale', 'keoco', 'dovui'];
 const BET_ZONES = ['baucua', 'race', 'xidach', 'cao', 'daga', 'loto'];
-const LEN = { lixi: 45000, nien: 80000, congan: 12000, sale: 120000, santa: 65000, snow: 180000 };
+const LEN = { lixi: 45000, nien: 80000, congan: 12000, sale: 120000, santa: 65000, snow: 180000, keoco: S.KEO.LEN, dovui: S.DOVUI.INTRO + S.DOVUI.N * (S.DOVUI.ASK + S.DOVUI.SHOW) + 500 };
 const ROUTE = [[3, 16], [41, 16], [15.9, 16], [15.9, 28], [41, 28], [3, 28], [15.9, 28], [15.9, 16]].map(([x, y]) => ({ x: x * S.TILE, y: y * S.TILE }));
 const G = { ev: null, next: 0, last: '', bag: [], war: false, party: false };
 const party = () => S.noelParty(core.time());
 const soon = () => (party() ? rnd(3, 4) : rnd(8, 12)) * 60000;
 // Dịp Noel: thêm ông già Noel; giờ hẹn 20:30 tối 24 thì chỉ có sự kiện vui, không có công an
-const kinds = () => (party() ? ['santa', 'nien', 'lixi'] : S.noelOpen(core.time()) ? [...KINDS, 'santa'] : KINDS);
+const kinds = () => (party() ? ['santa', 'nien', 'lixi', 'keoco'] : S.noelOpen(core.time()) ? [...KINDS, 'santa'] : KINDS);
 const warTime = () => { const d = core.time() - S.NOEL_WAR; return d >= 0 && d < 5 * 60000; };
 
 // Ô đi tới được từ điểm xuất phát (để bao lì xì không rơi vào chỗ kẹt)
@@ -50,6 +52,14 @@ function start(kind, t = now()) {
   } else if (kind === 'nien') {
     ev.max = ev.hp = 220 + 180 * Math.max(1, online().length); ev.dmg = new Map(); ev.leg = 0; ev.x = ROUTE[0].x; ev.y = ROUTE[0].y;
     toastAll('👹 NIÊN THÚ TỚI PHÁ CHỢ! Lại gần rồi ném pháo đuổi nó đi!', 'big');
+  } else if (kind === 'keoco') {
+    ev.team = new Map(); ev.taps = new Map(); ev.pos = 0; ev.at = t; online().slice().sort(() => Math.random() - 0.5).forEach((p, i) => ev.team.set(p.token, i % 2));
+    toastAll('💪 KÉO CO! Bấm KÉO (phím F) thật nhanh để kéo dây về phe mình!', 'big');
+  } else if (kind === 'dovui') {
+    const D = S.DOVUI, bag = BANK.map((_, i) => i).sort(() => Math.random() - 0.5).filter((i) => !(G.asked || []).includes(i)).slice(0, D.N); G.asked = [...bag, ...(G.asked || [])].slice(0, BANK.length - D.N);
+    ev.qs = bag.map((i) => { const [q, ...a] = BANK[i], o = a.map((_, k) => k).sort(() => Math.random() - 0.5); return { q, a: o.map((k) => a[k]), right: o.indexOf(0) }; });
+    ev.i = -1; ev.phase = 'intro'; ev.next = t + D.INTRO; ev.ans = new Map(); ev.got = new Map();
+    toastAll('❓ ĐỐ VUI TẾT! Bà Tám ra 3 câu, trả lời đúng có thưởng!', 'big');
   } else if (kind === 'congan') {
     ev.inside = new Set(online().filter(inBet).map((p) => p.token));
     toastAll('👮 CÔNG AN KIỂM TRA! 12 giây nữa ai còn ở khu cược sẽ bị phạt, chạy ra ngoài mau!', 'big');
@@ -83,6 +93,13 @@ function finish(t = now()) {
       p.money += amt; toast(p, `👹 Thưởng đuổi Niên thú: +${fmt(amt)}`, 'win');
       if (won) P.track(p, 'nien');
     }
+  } else if (ev.kind === 'keoco') {
+    const K = S.KEO, w = ev.pos === 0 ? -1 : ev.pos < 0 ? 0 : 1; let n = 0;
+    for (const [tk, s] of ev.team) { const p = core.players.get(tk); if (!p || (ev.taps.get(tk) || 0) < K.MIN) continue; n++; const win = s === w, amt = win ? K.WIN : K.LOSE; p.money += amt; toast(p, `💪 ${win ? 'Phe bạn thắng' : w < 0 ? 'Hoà nhau' : 'Phe bạn thua'}: +${fmt(amt)}`, 'win'); P.track(p, 'keo'); if (win) P.track(p, 'keo_win'); }
+    toastAll(!n ? '💪 Dây nằm im, chẳng ai kéo!' : w < 0 ? '💪 Hai phe kéo ngang nhau, HOÀ!' : `💪 PHE ${w ? 'XANH' : 'ĐỎ'} THẮNG KÉO CO!`, 'big');
+  } else if (ev.kind === 'dovui') {
+    const best = [...ev.got].sort((a, b) => b[1] - a[1])[0], p = best && core.players.get(best[0]);
+    toastAll(p ? `❓ Hết câu đố! Giỏi nhất: ${p.name}, thưởng ${fmt(best[1])}.` : '❓ Hết câu đố, chẳng ai trả lời đúng. Bà Tám buồn hiu!');
   } else if (ev.kind === 'congan') {
     const caught = [];
     for (const p of online()) {
@@ -98,8 +115,28 @@ function walk(ev, step) { // đi vòng quanh chợ theo ROUTE
 }
 function snowHit(p) { const ev = G.ev; if (ev && ev.kind === 'snow') ev.score.set(p.token, (ev.score.get(p.token) || 0) + 1); }
 const warOn = () => !!G.ev && G.ev.kind === 'snow';
-function hit(p) { // ném pháo vào Niên thú
-  const ev = G.ev, t = now();
+function tug(p, t = now()) { // kéo co: mỗi lần bấm là một nhịp, bấm nhanh hơn 9 lần mỗi giây thì không tính thêm
+  const ev = G.ev, K = S.KEO; if (!playing() || !ev || ev.kind !== 'keoco' || t - (p.lastTug || 0) < K.GAP) return; p.lastTug = t;
+  if (!ev.team.has(p.token)) { const n = [0, 0]; for (const [tk, s] of ev.team) if ((core.players.get(tk) || {}).ws) n[s]++; ev.team.set(p.token, n[0] <= n[1] ? 0 : 1); }
+  const s = ev.team.get(p.token); ev.taps.set(p.token, (ev.taps.get(p.token) || 0) + 1); ev.pos = core.clamp(ev.pos + (s ? 1 : -1) * K.FORCE / Math.max(1, pullers(ev, s)), -100, 100);
+}
+const pullers = (ev, s) => { let n = 0; for (const [tk, k] of ev.team) if (k === s && (ev.taps.get(tk) || 0) > 0 && (core.players.get(tk) || {}).ws) n++; return n; };
+function reply(p, m) { // chọn đáp án đố vui, mỗi câu một lần
+  const ev = G.ev, v = m.v; if (!playing() || !ev || ev.kind !== 'dovui' || ev.phase !== 'ask' || ev.ans.has(p.token) || ![0, 1, 2, 3].includes(v)) return; ev.ans.set(p.token, v);
+}
+function quizStep(ev, t) {
+  const D = S.DOVUI; if (t < ev.next && !(ev.phase === 'ask' && online().length && online().every((p) => ev.ans.has(p.token)))) return;
+  if (ev.phase === 'ask') {
+    ev.phase = 'show'; ev.next = t + D.SHOW; let first = true;
+    for (const [tk, v] of ev.ans) { const p = core.players.get(tk); if (!p) continue; if (v !== ev.qs[ev.i].right) { toast(p, '❌ Sai mất rồi!', 'lose'); continue; }
+      const amt = D.WIN + (first ? D.FIRST : 0); p.money += amt; ev.got.set(tk, (ev.got.get(tk) || 0) + amt); toast(p, `✅ Đúng rồi${first ? ', nhanh nhất chợ' : ''}! +${fmt(amt)}`, 'win'); first = false; P.track(p, 'quiz'); }
+    return;
+  }
+  if (++ev.i >= ev.qs.length) return finish(t);
+  ev.phase = 'ask'; ev.ans = new Map(); ev.next = t + D.ASK;
+}
+function hit(p) { // nút hành động của sự kiện: kéo dây, hoặc ném pháo vào Niên thú
+  const ev = G.ev, t = now(); if (ev && ev.kind === 'keoco') return tug(p, t);
   if (!playing() || !ev || ev.kind !== 'nien' || t - (p.lastHit || 0) < 600) return;
   if (!near(p, ev, S.NIEN_RANGE)) return toast(p, 'Lại gần Niên thú hơn nữa!');
   p.lastHit = t;
@@ -142,12 +179,18 @@ function tick(t, dt = 0.05) {
     walk(ev, 38 * dt);
     if (ev.hp <= 0) return finish(t);
   }
+  if (ev.kind === 'dovui') return quizStep(ev, t);
+  if (ev.kind === 'keoco') { // bên nào không có ai kéo thì dân làng vào kéo giúp
+    const K = S.KEO, a = pullers(ev, 0), b = pullers(ev, 1); if (a || b) { if (!a) ev.pos -= K.NPC * K.FORCE * dt; if (!b) ev.pos += K.NPC * K.FORCE * dt; ev.pos = core.clamp(ev.pos, -100, 100); }
+    if (Math.abs(ev.pos) >= 100) return finish(t);
+  }
   if (t >= ev.until) finish(t);
 }
 module.exports = {
   KINDS, kinds, OPEN, snowHit, warOn, start, finish, hit, tick, state: G,
   open() { G.ev = null; G.next = 0; G.bag = []; G.war = G.party = false; shop.sale.until = 0; },
-  handlers: { ev_hit: hit },
+  tug, reply,
+  handlers: { ev_hit: hit, ev_ans: reply },
   pending() { return 0; },
   pub(t) {
     const ev = G.ev; if (!ev) return null;
@@ -155,8 +198,10 @@ module.exports = {
     if (ev.drops) o.drops = ev.drops.map((d) => [d.id, d.x, d.y, d.v >= 50000 ? 1 : 0]);
     if (ev.kind === 'santa') Object.assign(o, { x: Math.round(ev.x), y: Math.round(ev.y) });
     if (ev.kind === 'snow') o.top = [...ev.score].map(([tk, n]) => { const p = core.players.get(tk); return p && { id: p.id, name: p.name, n }; }).filter(Boolean).sort((a, b) => b.n - a.n).slice(0, 5);
+    if (ev.kind === 'keoco') Object.assign(o, { pos: Math.round(ev.pos), n: [pullers(ev, 0), pullers(ev, 1)] });
+    if (ev.kind === 'dovui') { const q = ev.qs[ev.i]; Object.assign(o, { ph: ev.phase, i: ev.i, of: ev.qs.length, next: Math.max(0, ev.next - t), n: ev.ans.size, q: q ? q.q : '', a: q ? q.a : [], right: ev.phase === 'show' && q ? q.right : -1 }); }
     if (ev.kind === 'nien') Object.assign(o, { x: Math.round(ev.x), y: Math.round(ev.y), hp: ev.hp, max: ev.max });
     return o;
   },
-  me(p) { return { snow: warOn() ? G.ev.score.get(p.token) || 0 : 0 }; },
+  me(p) { const ev = G.ev, k = ev && ev.kind; return { keo: k === 'keoco' && ev.team.has(p.token) ? { s: ev.team.get(p.token), n: ev.taps.get(p.token) || 0 } : null, dv: k === 'dovui' && ev.ans.has(p.token) ? ev.ans.get(p.token) : -1, snow: warOn() ? G.ev.score.get(p.token) || 0 : 0 }; },
 };

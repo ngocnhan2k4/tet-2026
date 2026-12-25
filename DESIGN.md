@@ -1,6 +1,6 @@
 # Chợ Tết — Game Bible
 
-Cập nhật: 25/12/2026 (v7.23) · Bản online: https://claude.ai/artifact/7sFAidZjCFcNacoDkQmyPL
+Cập nhật: 25/12/2026 (v7.24) · Bản online: https://claude.ai/artifact/7sFAidZjCFcNacoDkQmyPL
 
 > File này và doc online phải có cùng nội dung. Mỗi lần thêm tính năng: chạy `node test.js`, rồi cập nhật cả hai. Từ v5.0 tới v6.3 mới chỉ cập nhật ở file này, doc online vẫn là v4.0.
 
@@ -45,6 +45,7 @@ Mọi mốc ngày tính theo giờ Việt Nam (00:00). Nút 📜 mở cửa sổ
 
 - **Lì xì điểm danh:** chuỗi 7 ngày 100k, 150k, 200k, 250k, 300k, 400k, 500k rồi lặp lại từ ngày 1. Bỏ một ngày thì về ngày 1. Mỗi ngày nhận một lần.
 - **Nhiệm vụ ngày:** mỗi người 3 nhiệm vụ khác nhau, chọn ngẫu nhiên theo người và ngày từ 15 loại (cược / thắng các khu, lô tô, bốc lì xì, oẳn tù tì, nhặt bao rơi, ném pháo ở trường đua, ăn ván lãi từ 300k, xin quẻ, chúc Tết 3 câu). Thưởng 50k–150k, xong là tự cộng tiền. Câu chat chỉ tính tối đa 1 câu mỗi 4 giây.
+- **Nhiệm vụ tuần:** cả chợ chung 3 việc, chọn theo tuần từ 9 loại (câu cá, làm bếp, kiếm củi, nhặt bao rơi, đuổi Niên thú, thả đèn, ô ăn quan, đố vui, kéo co), mỗi việc thưởng 200–300k, đổi vào thứ Hai. Nằm trong tab Hôm nay.
 - **Thành tựu:** 22 cái mở được. 4 thành tựu thời còn trò bịp (Thánh bịp, Tay mơ bịp, Thần tố, Tố nhầm chuyên nghiệp) không mở mới được; ai đã có thì giữ làm kỷ niệm, người khác không thấy. Mở khoá thì cả chợ thấy thông báo.
 - **Danh hiệu:** chọn 1 danh hiệu đã có (tên thành tựu hoặc danh hiệu tuần) để hiện dưới tên nhân vật, hoặc không hiện.
 - **BXH tuần:** tuần tính từ thứ Hai đến Chủ nhật. Xếp theo **lãi từ các khu cược** trong tuần; lì xì, nhiệm vụ, sự kiện, Ông Địa, thưởng tuần và **oẳn tù tì** không tính (để hai tài khoản không tự dồn tiền cho nhau leo hạng). 00:00 thứ Hai chốt: top 3 có lãi dương nhận 3tr / 2tr / 1tr và danh hiệu “🥇 Vua chợ tuần 14/12”, “🥈 Á quân chợ…”, “🥉 Hạng ba chợ…”. Kết quả lưu ở collection `seasons`.
@@ -127,12 +128,27 @@ Mọi mốc ngày tính theo giờ Việt Nam (00:00). Nút 📜 mở cửa sổ
 
 ### Sự kiện cả chợ
 
-Có người trong chợ thì cứ 8–12 phút có một sự kiện (lần đầu sau 2–3 phút), xoay đủ 4 loại rồi mới lặp:
+Có người trong chợ thì cứ 8–12 phút có một sự kiện (lần đầu sau 2–3 phút), xoay đủ 6 loại rồi mới lặp:
 
 - **🧧 Ông Địa rải lộc (45 giây):** 36–90 bao rơi khắp chợ (30 + 6 mỗi người), đi ngang là nhặt. Bao 10k / 20k / 50k / 200k. Mũi tên vàng chỉ bao gần nhất.
 - **👹 Niên thú phá chợ (80 giây):** lại gần rồi ném pháo (nút hoặc phím F). Máu tăng theo số người. Đuổi được thì mỗi người góp công nhận trung bình 200k: nửa chia đều, nửa theo công. Không đuổi được thì ai góp công nhận 30k.
 - **👮 Công an kiểm tra (12 giây):** ai còn đứng ở khu cược thì bị phạt 50k, ai chạy kịp ra ngoài được 50k. Ván đang cược vẫn tính bình thường.
 - **🏷️ Phiên chợ giảm giá (2 phút):** đồ thường trong Shop và chữ Thầy đồ giảm 20%. Đồ hiếm và đồ Tết giữ giá.
+- **💪 Kéo co (40 giây):** người đang trong chợ chia đều hai phe Đỏ, Xanh, ai vào sau thì về phe ít người. Bấm KÉO hoặc phím F, tối đa khoảng 9 nhịp mỗi giây, sức mỗi phe chia theo số người kéo nên phe đông không lợi hơn. Phe không có ai kéo thì dân làng kéo giúp (5 nhịp mỗi giây). Đủ 15 nhịp mới có thưởng: thắng 100k, thua hoặc hoà 30k.
+- **❓ Đố vui Tết (khoảng 1 phút):** Bà Tám ra 3 câu trong ngân hàng 40 câu (`games/dovui.js`, chỉ nằm ở server), mỗi câu 13 giây, chọn một lần. Đúng được 30k, người đúng nhanh nhất thêm 20k. Đáp án chỉ gửi xuống khi mở kết quả.
+
+### Vui hội (từ v7.24)
+
+Nút 🎪 trên thanh menu, dành cho lúc muốn chơi mà không cược:
+
+- **🏮 Đèn trời 20k:** viết một điều ước tối đa 40 chữ, đèn bay lên khoảng 30 giây cho cả chợ cùng thấy. Chờ 12 giây giữa hai lần, đang bị khoá chat hoặc ở trong nhà thì không thả được.
+- **🎆 Pháo hoa 50k:** 14 quả bắn ngay chỗ đứng, chờ 15 giây.
+- **📸 Chụp ảnh:** chụp góc đang nhìn, đóng khung chợ Tết, tải về hoặc chia sẻ. Miễn phí, ảnh không gửi lên server.
+- **♟️ Ô ăn quan:** đánh với máy (Bé Na dễ, Bà Tám vừa, Ông Đồ khó) hoặc rủ người đứng gần. Quan 10 điểm, dân 1 điểm; hết dân thì lấy 5 dân đã ăn rải lại; hết hai quan thì dân bên nào về bên đó. Mỗi lượt 45 giây, bỏ hai lượt liền là thua; tối đa 100 nước. **Không cược tiền.** Thắng máy từ mức vừa thì ván đầu trong ngày được 50k.
+- **🎣 Sổ cá:** cá câu được có cân nặng, con to hiếm dần. Sổ giữ con to nhất của mình và kỷ lục cả chợ cho 5 loài. Cân nặng không đổi giá bán.
+- **Hồ sơ người chơi:** bấm tên trên bảng xếp hạng hoặc người đứng gần để xem danh hiệu, tài sản, nhà đất (có nút ghé chơi), kỷ lục cá, thành tựu. Không bao giờ hiện tên đăng nhập.
+- **Sổ lưu bút:** mỗi nhà một sổ 8 dòng, ghé trước nhà là viết được, mỗi người một dòng 60 chữ. Chủ nhà, người viết và quản lý xoá được. Bán nhà thì sổ trống.
+- **🐾 Thú cưng:** mua ở Shop, chạy theo chủ, cả chợ cùng thấy. Chỉ để vui, không thêm tiền.
 
 ### Thầy Đồ
 
@@ -332,6 +348,11 @@ Mức lời / lỗ trung bình của người chơi trên mỗi đồng cược,
 | 🧧 Mão Ngọc Hoàng | Mũ | 5tr | 2,5tr | Chỉ bán dịp Tết |
 | 🧧 Dây pháo đỏ | Phụ kiện | 3tr | 1,5tr | Chỉ bán dịp Tết |
 | 🧧 Cành đào Tết | Phụ kiện | 2tr | 1tr | Chỉ bán dịp Tết |
+| 🐾 Gà con | Thú cưng | 500k | 250k | Chỉ để vui |
+| 🐾 Mèo mướp, Chó vàng | Thú cưng | 1tr | 500k | Chỉ để vui |
+| 🐾 Heo mọi | Thú cưng | 2tr | 1tr | Chỉ để vui |
+| 🐾 Nghé con | Thú cưng | 5tr | 2,5tr | Chỉ để vui |
+| 🐾 Lân con | Thú cưng | 20tr | 10tr | Chỉ để vui |
 | Chữ Tài, Chữ Phát | Chữ | 168k | 84k | Mua ở Thầy đồ |
 | Chữ Phúc, Lộc, Thọ | Chữ | 88k | 44k | Mua ở Thầy đồ |
 | Chữ An | Chữ | 68k | 34k | Mua ở Thầy đồ |
@@ -424,6 +445,7 @@ Quy tắc: thêm hoặc sửa luật thì phải thêm hoặc sửa ca tương �
 | Ngoại ô | NM1 | Đồng lúa, đình giữa hồ, chùa đi bộ tới được; không lọt ra ngoài bờ; lô đất cũ giữ nguyên chỗ; lái xe được ở cả ba nơi |
 | Kiểu nhà, nhảy | NH1–NH7 | Chỉ chủ đất đổi được, trừ đúng tiền, lưu lại được; nhảy không dịch chuyển, bấm liên tục tính một cú; sửa cửa, hiên, tường và sàn bên trong; tên nhà; vào nhà từ sân; điểm đi nhanh nằm đúng khu; dời, xoay, cất đúng món đã chọn |
 | Tiến lên | TL1–TL7 | Nhận bộ, đè và chặt đúng luật; NPC đánh 200 ván không sai; trả thưởng và hoàn tiền đúng; không lộ bài; rời chiếu, rớt mạng, hết giờ; ván nữa |
+| Vui hội | VH1–VH11 | Luật ô ăn quan luôn đủ 70 điểm, đúng lượt, không dính tiền; đèn và pháo trừ đúng tiền; sổ cá, nhiệm vụ tuần, hồ sơ không lộ tên đăng nhập, sổ lưu bút, kéo co, đố vui không lộ đáp án, thú cưng |
 | Z. Chat | Z1 | Ai cũng nhận, chặn câu trống và gửi dồn, giữ 60 câu |
 | Y. Bắn cá | Y1–Y5 | Trừ và trả tiền đạn, chặn lệnh sai, 6 ghế, hoàn vốn 94%, nhiệm vụ, đường tới sạp |
 | X. Noel | X1–X5 | Tự mở và tự tắt theo ngày, quà mỗi ngày 1 hộp, ông già Noel rơi quà, đại chiến ném tuyết, giờ hẹn tối 24 |
@@ -475,6 +497,9 @@ Muốn biết tiền ai tăng hay giảm, đọc `games/` (từng khu) và `lib/
 | `server.js` | HTTP + WebSocket, API đăng ký/đăng nhập, `/api/config`, góp ý, ghép các khu trong `GAMES`, vòng lặp, ghi MongoDB, cảnh báo khi bật/tắt/crash. Chỉ kết nối DB và mở cổng khi chạy trực tiếp; khi `test.js` gọi tới thì chỉ xuất hàm ra |
 | `games/*.js` | Mỗi khu một file: `baucua`, `race`, `cards` (xì dách + cào), `shop` (shop, Ông Địa, đồ hiếm, đồ Tết), `thaydo`, `daga`, `loto`, `boc` (cây lì xì), `rps` (oẳn tù tì), `events` (sự kiện cả chợ); `common.js` có kiểm tra tiền cược dùng chung |
 | `games/village.js` | Làng: đất, nhà, vườn, gà, câu cá, nghề, sạp, hàng xóm. Mỗi lô đất lưu một bản ghi `lot:<số>` trong `meta`; túi đồ, mẻ đang làm, sạp nằm ở trường `village` của người chơi |
+| `games/hoi.js`, `public/hoi.js` | Vui hội: đèn trời, pháo hoa, ảnh, sổ cá, hồ sơ; phần giao diện có thêm bàn ô ăn quan, kéo co, đố vui |
+| `games/oaq.js`, `public/oaq-rules.js` | Ô ăn quan: ván đấu ở server, luật và máy tính nước dùng chung |
+| `games/dovui.js` | 40 câu đố Tết, chỉ server đọc |
 | `lib/core.js` | Danh sách người chơi, tiện ích, gửi tin, giờ (`core.clock` để test đổi ngày) |
 | `lib/progress.js` | Lì xì, nhiệm vụ, thành tựu, danh hiệu, BXH tuần |
 | `lib/telegram.js` | Gửi cảnh báo Telegram có hàng đợi và chống bão tin |
@@ -491,7 +516,7 @@ Muốn biết tiền ai tăng hay giảm, đọc `games/` (từng khu) và `lib/
 | `public/index.html`, `style.css` | Khung trang và giao diện. Phần cho điện thoại nằm dưới các quy tắc `body.mobile` |
 | `lib/guard.js` | Chống gian: giới hạn tài khoản mới, câu đố chống bot, sổ chuyển tiền |
 | `games/xe.js` | Xe cộ: lái, chở bạn, chạy được cả trong khu vui chơi |
-| `test.js` | 201 ca kiểm tra, xem mục Checklist logic |
+| `test.js` | 212 ca kiểm tra, xem mục Checklist logic |
 | `start.bat`, `chay-test.bat` | Chạy server (kiểm tra `.env`, tự `npm ci` lần đầu), chạy test trên Windows |
 | `render.yaml`, `.gitattributes` | Deploy lên Render; cố định kiểu xuống dòng (code LF, `.bat` CRLF) |
 
@@ -515,6 +540,10 @@ Muốn biết tiền ai tăng hay giảm, đọc `games/` (từng khu) và `lib/
 | Client → server | `lt_buy`, `lt_undo`, `boc` | Lô tô; bốc bao thứ `i` (0–8) |
 | Client → server | `rps_invite`, `rps_answer`, `rps_pick` | Oẳn tù tì: `{to, amount}`, `{ok}`, `{v}` |
 | Client → server | `ev_hit`, `emote`, `prank`, `tutorial` | Ném pháo vào Niên thú; biểu cảm; trêu người đứng gần; đã xem hướng dẫn |
+| Client → server | `hoi_den`, `hoi_phao`, `kyluc`, `prof` | Thả đèn `{text}`, bắn pháo hoa, xin kỷ lục cá, xem hồ sơ `{id}` |
+| Client → server | `oq_bot`, `oq_inv`, `oq_ans`, `oq_go`, `oq_quit` | Ô ăn quan: đánh máy `{lv}`, rủ `{to}`, trả lời `{ok}`, đi `{i, dir}`, bỏ ván |
+| Client → server | `ev_ans` | Trả lời đố vui `{v}`; kéo co dùng chung `ev_hit` |
+| Server → client | `hoi` | Kết quả `kyluc`, `prof` |
 | HTTP POST | `/api/password` | Đổi mật khẩu |
 | Server → client | `fx`, `tp` | Hiệu ứng (pháo, Niên thú trúng đòn…); kéo người chơi về vị trí đúng khi đi nhanh quá mức cho phép |
 | HTTP GET | `/api/config` | Cấu hình Firebase cho trình duyệt (hoặc `null`) |
@@ -561,12 +590,13 @@ Dữ liệu nằm ở MongoDB nên đông người không còn vấn đề ghi f
 
 ## Nhật ký, backlog và phản hồi
 
-Bản mới nhất là v7.23.0 (25/12/2026): xây thêm lầu. Bản v7.22.0: tài khoản mới oẳn tù tì cho vui, không ăn tiền. Bản v7.21.1: tài sản tính cả cây đang trồng. Bản v7.21.0: bếp, chuồng, quán đặt được ở các căn khác nhau. Bản v7.20.2: nút bấm một lần là ăn. Bản v7.20.1: chặn gom tiền từ nhiều tài khoản mới. Bản v7.20.0: ruộng thuê trồng được 2 luống đào, mai. Bản v7.19.0 chạy mượt hơn. Bản v7.18.0 (25/12/2026): thuê người làm vườn. Bản v7.17.0 (25/12/2026): thuê ruộng ở Đồng lúa. Bản v7.16.0 (25/12/2026): món tự làm bán được giá hơn. Bản v7.15.0 (25/12/2026): xe vào được khu vui chơi. Bản v7.14.0 (25/12/2026): mở rộng bản đồ. Bản v7.13.0 (25/12/2026): nghề đặt ở đúng một nhà. Bản v7.12.0 (25/12/2026): sắp đồ bằng cách chạm sàn. Bản v7.11.0 (25/12/2026): bảng Kiếm tiền ghi lãi mỗi giờ của chuồng. Bản v7.10.0 (25/12/2026): thành tựu cho việc ở nhà và chợ. Bản v7.9.0 (25/12/2026): nhắc việc nhà. Bản v7.8.0 (25/12/2026): mâm cỗ làng cả chợ cùng góp, giới hạn giao đơn giữ qua lần khởi động lại. Bản v7.7.0 (25/12/2026): rút món và trả giá tuỳ ý ở đấu giá, thu và chăm hết chuồng, vá dồn tiền qua nhiều phiên. Bản v7.6.0 (25/12/2026): bảng cách kiếm tiền, chặn bot ở chuồng và đơn hàng. Bản v7.5.0 (25/12/2026): đấu giá đồ, chuồng và quán hiện trên cảnh 3D. Bản v7.4.0 (25/12/2026): khách mặc cả ở sạp, vá kẽ hở mua đi bán lại. Bản v7.3.0 (25/12/2026): vẽ lại hình đua con giáp và đá gà. Bản v7.2.1 (25/12/2026): khung chat không đè bảng ở cửa sổ hẹp. Bản v7.2.0 (25/12/2026): nghề ở nhà, quán, đơn hàng, nhà đẹp, logo và nút rủ bạn. Bản v7.1.0 (24/12/2026): xe đạp, đặt đồ dễ hơn. Bản v7.0.2 (24/12/2026): sửa hai lỗi giao diện. Bản v7.0.1 (24/12/2026): vá lỗ hổng trả đồ mua lầm. Bản v6.8 (24/12/2026): sửa nhà trong ngoài, đặt tên nhà. Bản v6.7.1 (24/12/2026): bảng tỉ lệ không mất lượt khi deploy. Bản v6.7 (24/12/2026): tiến lên miền Nam. Bản v6.6 (24/12/2026): kiểu nhà và nút nhảy. Bản v6.5 (24/12/2026): cô Năm hàng xén ở chợ quê. Bản v6.4.1 (24/12/2026): sửa hai lỗi người chơi góp ý. Bản v6.4 (24/12/2026): công cụ quản lý, bảng tỉ lệ, lưu chat, heo đất ngủ khi treo máy. Bản v6.3.2 (24/12/2026): bắn cá chạm là bắn ngay. Bản v6.3.1 (24/12/2026): vá an toàn. Bản v6.3 (24/12/2026): khung chat chung, máy quay hết xoay vòng. Bản v6.2 (23/12/2026): thêm sạp bắn cá ông Cường, góc nhìn theo nhân vật, giao diện mới. Bản v6.1 (23/12/2026): thêm sự kiện Noel. Bản v5.0 (22/12/2026): chợ chuyển sang 3D, bỏ hết trò bịp, cân bằng lại mọi trò cược, thêm lô tô, cây lì xì, oẳn tù tì, 4 sự kiện cả chợ. Độ mượt trên máy và điện thoại thật chưa đo; chưa có buổi chơi thật nào với bản này.
+Bản mới nhất là v7.24.0 (25/12/2026): Vui hội, ô ăn quan, thú cưng, kéo co, đố vui, nhiệm vụ tuần. Bản v7.23.0: xây thêm lầu. Bản v7.22.0: tài khoản mới oẳn tù tì cho vui, không ăn tiền. Bản v7.21.1: tài sản tính cả cây đang trồng. Bản v7.21.0: bếp, chuồng, quán đặt được ở các căn khác nhau. Bản v7.20.2: nút bấm một lần là ăn. Bản v7.20.1: chặn gom tiền từ nhiều tài khoản mới. Bản v7.20.0: ruộng thuê trồng được 2 luống đào, mai. Bản v7.19.0 chạy mượt hơn. Bản v7.18.0 (25/12/2026): thuê người làm vườn. Bản v7.17.0 (25/12/2026): thuê ruộng ở Đồng lúa. Bản v7.16.0 (25/12/2026): món tự làm bán được giá hơn. Bản v7.15.0 (25/12/2026): xe vào được khu vui chơi. Bản v7.14.0 (25/12/2026): mở rộng bản đồ. Bản v7.13.0 (25/12/2026): nghề đặt ở đúng một nhà. Bản v7.12.0 (25/12/2026): sắp đồ bằng cách chạm sàn. Bản v7.11.0 (25/12/2026): bảng Kiếm tiền ghi lãi mỗi giờ của chuồng. Bản v7.10.0 (25/12/2026): thành tựu cho việc ở nhà và chợ. Bản v7.9.0 (25/12/2026): nhắc việc nhà. Bản v7.8.0 (25/12/2026): mâm cỗ làng cả chợ cùng góp, giới hạn giao đơn giữ qua lần khởi động lại. Bản v7.7.0 (25/12/2026): rút món và trả giá tuỳ ý ở đấu giá, thu và chăm hết chuồng, vá dồn tiền qua nhiều phiên. Bản v7.6.0 (25/12/2026): bảng cách kiếm tiền, chặn bot ở chuồng và đơn hàng. Bản v7.5.0 (25/12/2026): đấu giá đồ, chuồng và quán hiện trên cảnh 3D. Bản v7.4.0 (25/12/2026): khách mặc cả ở sạp, vá kẽ hở mua đi bán lại. Bản v7.3.0 (25/12/2026): vẽ lại hình đua con giáp và đá gà. Bản v7.2.1 (25/12/2026): khung chat không đè bảng ở cửa sổ hẹp. Bản v7.2.0 (25/12/2026): nghề ở nhà, quán, đơn hàng, nhà đẹp, logo và nút rủ bạn. Bản v7.1.0 (24/12/2026): xe đạp, đặt đồ dễ hơn. Bản v7.0.2 (24/12/2026): sửa hai lỗi giao diện. Bản v7.0.1 (24/12/2026): vá lỗ hổng trả đồ mua lầm. Bản v6.8 (24/12/2026): sửa nhà trong ngoài, đặt tên nhà. Bản v6.7.1 (24/12/2026): bảng tỉ lệ không mất lượt khi deploy. Bản v6.7 (24/12/2026): tiến lên miền Nam. Bản v6.6 (24/12/2026): kiểu nhà và nút nhảy. Bản v6.5 (24/12/2026): cô Năm hàng xén ở chợ quê. Bản v6.4.1 (24/12/2026): sửa hai lỗi người chơi góp ý. Bản v6.4 (24/12/2026): công cụ quản lý, bảng tỉ lệ, lưu chat, heo đất ngủ khi treo máy. Bản v6.3.2 (24/12/2026): bắn cá chạm là bắn ngay. Bản v6.3.1 (24/12/2026): vá an toàn. Bản v6.3 (24/12/2026): khung chat chung, máy quay hết xoay vòng. Bản v6.2 (23/12/2026): thêm sạp bắn cá ông Cường, góc nhìn theo nhân vật, giao diện mới. Bản v6.1 (23/12/2026): thêm sự kiện Noel. Bản v5.0 (22/12/2026): chợ chuyển sang 3D, bỏ hết trò bịp, cân bằng lại mọi trò cược, thêm lô tô, cây lì xì, oẳn tù tì, 4 sự kiện cả chợ. Độ mượt trên máy và điện thoại thật chưa đo; chưa có buổi chơi thật nào với bản này.
 
 ### Nhật ký phiên bản
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 25/12/2026 | v7.24.0 | Chủ chợ cho làm hết các ý mới: **Vui hội** (đèn trời, pháo hoa, chụp ảnh, ô ăn quan, sổ cá), **thú cưng**, hồ sơ người chơi, sổ lưu bút, nhiệm vụ tuần, hai sự kiện **kéo co** và **đố vui Tết**, 6 thành tựu mới. Không trò nào thêm chỗ cược tiền. Ca test VH1–VH11. |
 | 25/12/2026 | v7.23.0 | Theo góp ý của hild, chủ chợ chốt giá: **xây thêm lầu 10tr** cho nhà ngói và biệt phủ, có phòng riêng trên lầu bày 15 món, lên xuống bằng cầu thang. Không tăng thu nhập. Ca test LAU1. |
 | 25/12/2026 | v7.22.0 | Chủ chợ chốt: **cấm tài khoản mới oẳn tù tì ăn tiền**. Trong trận có tài khoản mới (dưới 1 ngày hoặc chưa đủ 20 lượt chơi) thì cược 0đ, ai thách cũng vậy; vẫn tính nhiệm vụ. Lý do: có người lập 8 tài khoản phụ rồi thua cố ý để gom 1,5tr. Ca test CG11. |
 | 25/12/2026 | v7.21.1 | Theo quocbao (gieo trồng không được tính là tài sản): cây đang trồng tính nửa tiền giống, chín rồi tính nửa giá nông sản, nên gieo xong tài sản không còn tụt hẳn. Chỉ đổi số trên BXH, không đổi tiền. Ca test TS1. |

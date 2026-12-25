@@ -482,3 +482,22 @@ body.mobile #carBtn { right: auto; left: calc(290px + env(safe-area-inset-left))
 @media (max-height: 760px) { body:not(.mobile) #menuBar { gap: 3px; } body:not(.mobile) #menuBar button { padding-top: 4px; padding-bottom: 4px; min-height: 0; } body:not(.mobile) #feed div:nth-last-child(n+3) { display: none; } }
 .vi.on { outline: 3px solid #ffd23f; } .vsel { border: 2px solid #ffd23f; } .vsel .btn { min-width: 38px; }
 .trow span.wait { background: #ffd23f; color: #5a0d14; animation: ltwait .6s infinite alternate; } @keyframes ltwait { to { background: #fff3c4; } }
+
+/* ---- vui hội: ô ăn quan, kéo co, đố vui, ảnh, hồ sơ ---- */
+.hshot { width: 100%; max-height: 58vh; object-fit: contain; border-radius: 10px; }
+#near .nm { background: none; border: 0; padding: 0; color: #ffe08a; font: inherit; font-weight: 800; cursor: pointer; text-decoration: underline dotted; }
+#board .row[data-hoi] { cursor: pointer; } #board .row[data-hoi]:hover { background: rgba(255,215,94,.16); }
+#oqask { position: fixed; z-index: 13; left: 50%; bottom: 92px; transform: translateX(-50%); display: flex; gap: 8px; align-items: center; background: rgba(88,9,14,.94); border: 1px solid #f5c542; border-radius: 14px; padding: 8px 14px; white-space: nowrap; } #oqask.hidden { display: none; }
+body.mobile #oqask { bottom: 50px; font-size: 12px; padding: 4px 8px; }
+.vnote { display: flex; justify-content: space-between; gap: 8px; background: #fff3d6; color: #4a1a10; border-radius: 9px; padding: 6px 10px; margin-top: 5px; font-size: 13px; overflow-wrap: anywhere; }
+.oqtop { display: flex; justify-content: space-between; align-items: center; padding: 6px 4px; font-weight: 700; min-height: 34px; } .oqtop b { color: #ffd75e; font-size: 20px; margin-left: 4px; }
+.oqb { display: grid; grid-template-columns: 1.15fr repeat(5, 1fr) 1.15fr; grid-template-rows: 1fr 1fr; grid-template-areas: "c0 c11 c10 c9 c8 c7 c6" "c0 c1 c2 c3 c4 c5 c6"; gap: 3px; background: #5a3420; border: 4px solid #8a5a34; border-radius: 70px; padding: 5px; aspect-ratio: 3.1; }
+.oq { position: relative; border: 0; background: #e9c893; color: #4a1a10; min-width: 0; padding: 0; overflow: hidden; font: inherit; } .oq:disabled { opacity: 1; } .oq.own { background: #f6dcaa; } .oq.quan { background: #d8a868; }
+.oq[style*="c0"] { border-radius: 62px 6px 6px 62px; } .oq[style*="c6"] { border-radius: 6px 62px 62px 6px; }
+.oq[data-hoi] { cursor: pointer; box-shadow: inset 0 0 0 2px rgba(47,158,86,.75); } .oq[data-hoi]:hover, .oq.on { background: #bfe6a6; box-shadow: inset 0 0 0 3px #2f9e56; } .oq.hot { background: #ffe27a; } .oq.hot.x { background: #ff9d86; } .oq:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+.oq > b { position: absolute; right: 7px; bottom: 3px; font-size: 15px; } .oq.quan > b { right: 0; left: 0; bottom: 12%; text-align: center; } .oq em { position: absolute; left: 0; right: 0; top: 16%; text-align: center; font-size: 30px; font-style: normal; }
+.peb { position: absolute; left: 50%; top: 44%; } .oq.quan .peb { top: 58%; } .peb u { position: absolute; width: 11px; height: 11px; margin: -5px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #a9b4bd, #55606b); transform: rotate(var(--a)) translate(var(--r)); }
+body.mobile .oqb { aspect-ratio: 3.7; } body.mobile .oq em { font-size: 20px; } body.mobile .oq > b { font-size: 12px; } body.mobile .oqtop { min-height: 26px; padding: 2px 4px; } body.mobile .oqtop b { font-size: 16px; }
+.keo { display: flex; align-items: center; gap: 10px; margin: 6px 0; font-size: 13px; white-space: nowrap; } .kr { color: #ff9a9a; } .kb { color: #9ad4ff; } .rope { position: relative; flex: 1; min-width: 150px; height: 8px; border-radius: 4px; background: repeating-linear-gradient(115deg, #c99a5b 0 7px, #8a5a34 7px 12px); } .rope i { position: absolute; top: -17px; margin-left: -8px; font-style: normal; font-size: 20px; transition: left .12s linear; } .rope::after { content: ''; position: absolute; left: 50%; top: -6px; width: 2px; height: 20px; background: #ffd23f; }
+#event .ktug { display: block; margin: 6px auto; min-width: 180px; font-size: 18px; touch-action: manipulation; } .dvq { margin: 4px 0 6px; font-size: 14px; max-width: 460px; } .dvq b { font-size: 16px; } .dva { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; margin-bottom: 4px; } #event .dva .btn { margin: 0; white-space: normal; } .dva .btn.on { box-shadow: 0 0 0 3px #ffd23f; } .dva .btn:disabled { opacity: .85; }
+@media (prefers-reduced-motion: reduce) { .rope i { transition: none; } }

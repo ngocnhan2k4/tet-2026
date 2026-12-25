@@ -191,6 +191,7 @@ function connect() {
       onState();
     } else if (m.t === 'tp') { me.x = m.x; me.y = m.y; // server kéo về chỗ cũ
     } else if (m.t === 'vil') { Vil.onMsg(m);
+    } else if (m.t === 'hoi') { Hoi.onMsg(m);
     } else if (m.t === 'bn') { Banca.onMsg(m);
     } else if (m.t === 'fx') { onFx(m);
     } else if (m.t === 'chat') { Talk.add(m.c);
@@ -235,7 +236,7 @@ addEventListener('keydown', (e) => {
   if (e.repeat) return;
   if (/^Digit[1-6]$/.test(e.code)) sendMsg({ t: 'emote', k: +e.code[5] - 1 });
   if (e.code === 'KeyG' && !e.repeat) sendMsg({ t: 'xe' });
-  if (e.code === 'KeyF' && st) { const b = $('#near [data-act=prank]'); if (st.ev && st.ev.kind === 'nien') throwAtNien(); else if (st.noel && b) b.click(); }
+  if (e.code === 'KeyF' && st) { const b = $('#near [data-act=prank]'); if (st.ev && st.ev.kind === 'nien') throwAtNien(); else if (st.ev && st.ev.kind === 'keoco') Hoi.tug(); else if (st.noel && b) b.click(); }
 });
 addEventListener('keyup', (e) => { keys[e.code] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
@@ -395,7 +396,7 @@ function render(time, dt) {
     me: { x: me.x, y: me.y, face: me.face, moving: me.moving, turn: me.turn, side: me.side, ride: me.ride, look, equip: (ME && ME.equip) || {}, emote: mine ? mine.emote : -1, act: mine ? mine.act : 0, bite: !!(ME && ME.vil && ME.vil.fish === 2) },
     stunned: (id) => (stuns[id] || 0) > performance.now(), onPop: () => Sound.play('pop', 120),
   });
-  drawOverlay(time, dt, plist, mine);
+  drawOverlay(time, dt, plist, mine); Hoi.snap();
   autoScale(dt); autoLow(dt);
 }
 // Máy yếu: 6 giây đầu mà dưới 24 hình/giây thì tự chuyển sang chế độ nhẹ (chỉ tự làm một lần)
@@ -473,6 +474,7 @@ function drawOverlay(time, dt, plist, mine) {
   }
   const ev = st && st.ev;
   if (ev && ev.kind === 'nien') { const p = P(ev.x, ev.y, 4); if (p.vis) { text('👹 NIÊN THÚ', p.x, p.y - 4, base + 3, '#ff8a5a'); meterBar(p.x, p.y, 130, 9, ev.hp / ev.max, '#ff4a3a'); } }
+  for (const l of W3.lanterns()) { const p = P(l.x, l.y, l.h); if (p.vis && l.k > 0) { ctx.globalAlpha = l.k; text('🏮 ' + l.s, p.x, p.y, base, '#ffe9b0', '#5a1a08'); ctx.globalAlpha = 1; } }
   if (ev && ev.kind === 'santa') { const p = P(ev.x, ev.y, 2.5); if (p.vis) text('🎅 ÔNG GIÀ NOEL', p.x, p.y, base + 2, '#ffd9d9', '#7a0f14'); }
   // mũi tên chỉ đường tới bao lì xì gần nhất hoặc Niên thú
   let tgt = null; if (ev && ev.kind === 'nien') tgt = ev; else if (ev && ev.drops) { if (ev.kind === 'santa') tgt = ev; let b = 1e9; for (const [, x, y] of ev.drops) { const q = Math.hypot(x - me.x, y - me.y); if (q < b) { b = q; tgt = { x, y }; } } }
@@ -523,14 +525,14 @@ function onState() {
   if (bkey !== boardKey) {
     boardKey = bkey;
     $('#board').innerHTML = `<b style="color:#ffd75e">🏆 BXH tài sản</b> <span style="font-size:11px;opacity:.8">· ${st.players.length} đang trong chợ</span>` + top.map((p, i) =>
-      `<div class="row ${p.id === myId ? 'you' : ''} ${p.on ? '' : 'off'}"><span>${i === 0 ? '👑' : i + 1 + '.'} ${esc(p.name)}${p.on ? ' <i class="dot"></i>' : ''}</span><span>${fmt(p.nw)}</span></div>`).join('') +
+      `<div class="row ${p.id === myId ? 'you' : ''} ${p.on ? '' : 'off'}" data-hoi="prof" data-id="${p.id}" title="Xem hồ sơ"><span>${i === 0 ? '👑' : i + 1 + '.'} ${esc(p.name)}${p.on ? ' <i class="dot"></i>' : ''}</span><span>${fmt(p.nw)}</span></div>`).join('') +
       (ME.rank && !top.some((p) => p.id === myId) ? `<div class="row you"><span>${ME.rank}. ${esc(myName)} (bạn)</span><span>${fmt(mine ? mine.nw : ME.money)}</span></div>` : '') +
       `<div class="wkhead">🔥 Lãi ${esc(S.weekLabel(st.week.key))}</div>` + (wk.length ? wk.slice(0, 3).map((p, i) =>
         `<div class="row ${p.id === myId ? 'you' : ''}"><span>${['🥇', '🥈', '🥉'][i]} ${esc(p.name)}</span><span class="${p.profit >= 0 ? 'pos' : 'neg'}">${p.profit >= 0 ? '+' : ''}${sh(p.profit)}</span></div>`).join('') : '<div class="row off"><span>Chưa ai có lãi tuần này</span></div>');
   }
   $('#questBtn').classList.toggle('alert', !!(ME.prog && !ME.prog.claimed));
   renderTopbar(); renderNoel();
-  Vil.onState(); renderSide(); renderSocial(); renderTut();
+  Vil.onState(); renderSide(); renderSocial(); Hoi.onState(); renderTut();
   sideW = $('#side').classList.contains('hidden') ? 0 : $('#side').offsetWidth;
   if (modalKind === 'quest') renderQuestModal();
   if (sure) paintSure();
@@ -667,7 +669,7 @@ function sideShop(side) {
   const key = `shop|${ME.owned.join()}|${S.SLOTS.map((k) => ME.equip[k]).join()}|${JSON.stringify([ME.refund, sp.rare, sp.tetOpen, sp.sale > 0, !!st.noel])}`;
   if (key === sideKey) return;
   sideKey = key;
-  const groups = { hat: '🎩 Mũ', shirt: '👘 Áo', acc: '✨ Phụ kiện', xe: '🚗 Xe cộ (phím G để lái)' };
+  const groups = { hat: '🎩 Mũ', shirt: '👘 Áo', acc: '✨ Phụ kiện', pet: '🐾 Thú cưng (chạy theo bạn)', xe: '🚗 Xe cộ (phím G để lái)' };
   let h = `<h3>🛍️ SHOP ĐỒ TẾT</h3>${sp.sale > 0 ? `<div class="saleTag">🏷️ ĐANG GIẢM ${S.SALE_OFF * 100}% đồ thường!</div>` : ''}<p style="font-size:12px;margin:0 0 8px">Mua xong mặc luôn. Món có ✨ chỉ có tác dụng khi đang mặc. Tài sản = tiền + nửa giá đồ đang có (bán lại được nửa giá).</p>`;
   // đồ Noel
   const noelIds = Object.keys(S.ITEMS).filter((id) => S.ITEMS[id].noel && (st.noel || ME.owned.includes(id)));
@@ -829,7 +831,7 @@ function renderSocial() {
   let q = null, bd = S.PRANK_RANGE; for (const p of st.players) if (p.id !== myId) { const d = Math.hypot(p.x - me.x, p.y - me.y); if (d < bd) { bd = d; q = p; } }
   const rp = ME.rps, ev = st.ev, mp = mySelf(), cb = $('#carBtn'), xeQ = q && !mp.ride && !mp.xe && S.XE[q.xe] && bd <= S.XE_REACH && st.players.filter((p) => p.ride === q.id).length < S.XE[q.xe].seats - 1;
   cb.classList.toggle('hidden', !ME.equip.xe && !mp.ride); cb.classList.toggle('on', !!(mp.xe || mp.ride)); cb.title = mp.ride ? 'Xuống xe (G)' : mp.xe ? 'Cất xe (G)' : 'Lái xe (G)'; cb.textContent = ME.equip.xe === 'xe_dap' && !mp.ride ? '🚲' : ME.equip.xe === 'xe_may' && !mp.ride ? '🛵' : '🚗';
-  setHTML($('#near'), q && !rp && !(IS_MOBILE && mobOpen) ? `<b>${esc(q.name)}</b>${xeQ ? `<button class="btn sm green" data-act="xeride" data-id="${q.id}">🛵 Lên xe</button>` : ''}<button class="btn sm" data-act="rpsamt" title="Đổi mức cược">${sh(selChip)} ⇅</button><button class="btn sm green" data-act="rpsinv" data-id="${q.id}" ${bd > S.RPS_RANGE ? 'disabled title="Lại gần hơn"' : ''}>✊ Oẳn tù tì</button><button class="btn sm red" data-act="prank" data-id="${q.id}">${st.noel ? '⛄ Ném tuyết' + (IS_MOBILE ? '' : ' (F)') : '🧨 Trêu'}</button><button class="btn sm" data-ui='{"gift":"${q.id}"}' title="Tặng quà">🎁</button>` : '');
+  setHTML($('#near'), q && !rp && !(IS_MOBILE && mobOpen) ? `<button class="nm" data-hoi="prof" data-id="${q.id}" title="Xem hồ sơ">${esc(q.name)}</button>${!ME.oaq ? `<button class="btn sm" data-hoi="inv" data-id="${q.id}" title="Rủ đánh ô ăn quan" aria-label="Rủ đánh ô ăn quan">♟️</button>` : ''}${xeQ ? `<button class="btn sm green" data-act="xeride" data-id="${q.id}">🛵 Lên xe</button>` : ''}<button class="btn sm" data-act="rpsamt" title="Đổi mức cược">${sh(selChip)} ⇅</button><button class="btn sm green" data-act="rpsinv" data-id="${q.id}" ${bd > S.RPS_RANGE ? 'disabled title="Lại gần hơn"' : ''}>✊ Oẳn tù tì</button><button class="btn sm red" data-act="prank" data-id="${q.id}">${st.noel ? '⛄ Ném tuyết' + (IS_MOBILE ? '' : ' (F)') : '🧨 Trêu'}</button><button class="btn sm" data-ui='{"gift":"${q.id}"}' title="Tặng quà">🎁</button>` : '');
   // oẳn tù tì
   let h = '';
   if (rp) {
@@ -850,6 +852,7 @@ function renderSocial() {
     lixi: `<small>Chạy theo mũi tên vàng, đi ngang bao là nhặt. Còn ${ev.drops ? ev.drops.length : 0} bao.</small>`,
     nien: `<div class="hpb"><i style="width:${ev.hp / ev.max * 100}%"></i></div>` + (Math.hypot(ev.x - me.x, ev.y - me.y) <= S.NIEN_RANGE ? '<button class="btn red" data-act="evhit">🧨 NÉM PHÁO' + (IS_MOBILE ? '' : ' (F)') + '</button>' : '<small>Chạy lại gần rồi ném pháo đuổi nó!</small>'),
     congan: `<small class="${inBet ? 'warn' : ''}">${inBet ? '🏃 Bạn đang ở khu cược, CHẠY RA NGAY!' : '✅ Bạn đang an toàn. Đừng vào khu cược!'}</small>`,
+    keoco: kind === 'keoco' ? Hoi.eventHTML(ev) : '', dovui: kind === 'dovui' ? Hoi.eventHTML(ev) : '',
     sale: `<small>Đồ thường trong Shop và chữ của Thầy đồ giảm ${S.SALE_OFF * 100}%.</small>` })[kind]);
 }
 let rpsPh = '', evKind = null, splash = null;
@@ -863,6 +866,7 @@ $('#jumpBtn').addEventListener('click', (e) => { jump(); e.currentTarget.blur();
 function onFx(m) { // pháo ném trêu người, pháo ném Niên thú
   const id = (v) => (v === myId ? 'me' : v); if (!W3) return;
   if (m.k === 'jump') return W3.jump(id(m.from));
+  if (m.k === 'den') return W3.lantern(m.x, m.y, m.s); if (m.k === 'phaohoa') return W3.fireworks(m.x, m.y);
   if (m.k === 'phao') W3.cracker(id(m.from), id(m.to), () => { stuns[m.to] = performance.now() + 700; const o = m.to === myId ? me : W3.posOf(m.to); if (o && Math.hypot(o.x - me.x, o.y - me.y) < 260) Sound.play('phao', 300); });
   else if (m.k === 'tuyet') W3.cracker(id(m.from), id(m.to), () => { stuns[m.to] = performance.now() + 500; const o = m.to === myId ? me : W3.posOf(m.to); if (!o) return; if (m.from === myId) floatText(o.x, o.y, 1.9, 'TRÚNG!', '#dff1ff'); if (Math.hypot(o.x - me.x, o.y - me.y) < 260) Sound.play('snow', 120); }, true);
   else if (m.k === 'nien') W3.cracker(id(m.from), 'nien', () => { Sound.play('pop', 90); const e = st && st.ev; if (e && e.kind === 'nien') floatText(e.x + (Math.random() - .5) * 20, e.y, 3, (m.crit ? 'BÙM! ' : '') + '-' + m.dmg, m.crit ? '#ffd23f' : '#fff'); });
@@ -965,7 +969,7 @@ let modalKind = null, modalKey = '', questTab = 'today', fbKind = 'idea', BOARD 
 function openModal(kind) {
   modalKind = kind; modalKey = '';
   $('#modal').classList.remove('hidden');
-  if (kind === 'quest') renderQuestModal(); else if (kind === 'settings') renderSettings(); else if (kind === 'feedback') renderFeedback(); else Vil.modal(kind);
+  if (kind === 'quest') renderQuestModal(); else if (kind === 'settings') renderSettings(); else if (kind === 'feedback') renderFeedback(); else if (!Hoi.modal(kind)) Vil.modal(kind);
   Analytics.log('open_panel', { panel: kind });
 }
 function closeModal() { modalKind = null; $('#modal').classList.add('hidden'); $('#modalBody').innerHTML = ''; }
@@ -1007,6 +1011,7 @@ function renderQuestModal() {
       const def = S.QUESTS[q.id];
       return `<div class="quest ${q.done ? 'done' : ''}"><div><b>${q.done ? '✅' : '▫️'} ${esc(S.questText(q.id))}</b><span class="qbar"><i style="width:${Math.round(q.n / def.goal * 100)}%"></i></span></div><div class="qr"><small>${q.n}/${def.goal}</small><b>+${sh(def.reward)}</b></div></div>`;
     }).join('') + `<p class="sub3 center">Xong là tự cộng tiền, không cần bấm nhận.</p>`;
+    if (pr.wk) h = h.replace('<h4>Nhiệm vụ hôm nay', `<h4>🗓️ Nhiệm vụ tuần <small>· cả chợ chung 3 việc, đổi vào thứ Hai</small></h4>` + pr.wk.map((q) => { const d = S.WEEKLY[q.id]; return `<div class="quest ${q.done ? 'done' : ''}"><div><b>${q.done ? '✅' : '▫️'} ${esc(d.txt.replace('{n}', d.goal))}</b><span class="qbar"><i style="width:${Math.round(q.n / d.goal * 100)}%"></i></span></div><div class="qr"><small>${q.n}/${d.goal}</small><b>+${sh(d.reward)}</b></div></div>`; }).join('') + '<h4>Nhiệm vụ hôm nay');
   } else if (questTab === 'ach') {
     h += `<div class="achGrid">` + achs.map(([id, a]) => `<div class="ach ${pr.ach.includes(id) ? 'on' : ''}"><b>${pr.ach.includes(id) ? '🏅' : '🔒'} ${a.name}</b><small>${a.desc}</small></div>`).join('') + `</div>`;
   } else if (questTab === 'title') {
