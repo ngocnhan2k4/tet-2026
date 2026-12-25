@@ -1123,6 +1123,14 @@ test('NG10', 'Chuồng và quán hiện ở căn nhà chính của chủ (cho c�
   eq(VL.lotPub(LO).pn.join(), 'heo'); eq(VL.lotPub(LO).sq, 1); VL.lots[LO].lv = 0; eq(VL.lotPub(LO).pn.length, 0, 'không còn nhà');
 });
 
+test('NG18', 'Có hai nhà: nghề đặt ở đúng một căn, nhà kia không dính; dời qua lại được, lưu lại được', async () => {
+  const a = await nhaCo('hai_nha', 2), b = await acc('khach_hai_nha'), L2 = LO + 1; b.money = 1000 * K; b.born = 1; b.stats.games = 99; VL.lots[L2].owner = a.token; VL.lots[L2].lv = 1; V.levels[L2] = 1; setNow('2027-03-01T10:00:00');
+  vh.v_penbuy(a, { id: 'heo' }); vh.v_quan(a); a.bag.banh = 5; vh.v_quanput(a, { id: 'banh', n: 5 }); eq(a.nha, LO); eq(VL.lotPub(LO).pn.join(), 'heo');
+  eq(VL.lotPub(L2).pn.length, 0); eq(VL.lotPub(L2).sq, 0); eq(VL.lotPub(L2).qg, null, 'quán không hiện ở nhà kia'); spot(b, V.gate(L2)); const n0 = a.quan.goods.banh; vh.v_quanbuy(b, { who: a.token, id: 'banh' }); eq(a.quan.goods.banh, n0);
+  spot(a, V.gate(L2)); const m = a.money; vh.v_penbuy(a, { id: 'vit' }); vh.v_station(a, { id: Object.keys(V.HOME_ST)[0] }); eq(a.money, m, 'đứng nhà kia không sắm được'); eq(NG.homeLv(a), 0);
+  vh.v_nha(b); vh.v_nha(a); eq(a.nha, L2); eq(a.money, m, 'dời miễn phí'); eq(VL.lotPub(L2).pn.join(), 'heo'); eq(VL.lotPub(LO).pn.length, 0); eq(NG.homeLv(a), 1); vh.v_penbuy(a, { id: 'vit' }); ok(a.pens.vit);
+  VL.lots[L2].lv = 0; eq(NG.baseOf(a), LO, 'mất nhà thì về căn còn lại'); VL.lots[L2].lv = 1; const c = VL.cleanPlayer({ village: JSON.parse(JSON.stringify(VL.snap(a))) }); eq(c.nha, L2); for (const x of [99, -5, '1', null, {}]) eq(VL.cleanPlayer({ village: { nha: x } }).nha, -1);
+});
 test('NG11', 'Chống bot: đang bị hỏi câu đố thì không thu chuồng, không giao đơn', async () => {
   const a = await nhaCo('bot_thu'); setNow('2027-03-01T10:00:00'); a.pens = { ong: { at: 1 } }; a.quiz = { opts: ['🐟'], ans: 0, bad: 0 };
   vh.v_pentake(a, { id: 'ong' }); ok(!a.bag.mat, 'chuồng'); NG.refill(); const o = NG.orders[0]; a.bag[o.item] = o.n; at(a, 'choque'); const m = a.money; vh.v_order(a, { oid: o.id }); eq(a.money, m, 'đơn');
@@ -1173,7 +1181,7 @@ test('FZ1', 'Dữ liệu rác gửi vào mọi lệnh: không lệnh nào ném l
   const keys = ['id', 'n', 'lot', 'i', 'k', 'to', 'who', 'aid', 'oid', 'st', 'price', 'amt', 'a', 'seq', 'x', 'y', 'dir', 'on', 'side', 'table', 't2', 'cell', 'cards', 'item', 'name', 'kind', 'title', 'text', 'seat', 'hours', 'slot', 'color', 'part', 'v', 'face', 'bet', 'mode', 'c', 'b', 'amount', 'racer', 'ok', 'ans', 'f', 'a', 'tickets', 'm', 'round'];
   const done = new Set(), bad = new Map(), names = Object.keys(G.HANDLERS).filter((n) => n !== 'feedback'); fill();
   for (let step = 0; step < 40000; step++) {
-    if (step % 40 === 0) { now += 7000; setNow(now); G.village.tick(now); G.village.slow(now); G.gameTick(now); G.phase = 'playing'; fill(); const p = pick(ps); if (R(2)) at(p, pick(spots)); else { p.inside = null; p.x = S.V.LOTS[LO].x * S.TILE + 50; p.y = S.V.LOTS[LO].y * S.TILE + 90; } for (const q of ps) { q.quiz = null; q.msgs.length = 0; if (q.money < 1e8) q.money = 1e9; } }
+    if (step % 40 === 0) { now += 7000; setNow(now); G.village.tick(now); G.village.slow(now); G.gameTick(now); G.phase = 'playing'; fill(); const h = VL.lots[LO]; if (h.owner !== ps[0].token || h.lv !== 3) { h.owner = ps[0].token; h.lv = S.V.levels[LO] = 3; h.auc = h.rent = null; } const p = pick(ps); if (R(2)) at(p, pick(spots)); else { p.inside = null; p.x = S.V.LOTS[LO].x * S.TILE + 50; p.y = S.V.LOTS[LO].y * S.TILE + 90; } for (const q of ps) { q.quiz = null; q.msgs.length = 0; if (q.money < 1e8) q.money = 1e9; } }
     const name = pick(names), p = pick(ps), m = { t: name };
     // đứng đúng chỗ phần lớn thời gian, thỉnh thoảng đứng lung tung hay giữ nguyên trong nhà
     const where = R(6); if (where < 5) { p.inside = null; if (where === 3) spot(p, S.V.gate(pick([LO, LO, LO + 1]))); else at(p, where < 3 ? ['choque', 'nhalang', 'xuong'][where] : pick(spots)); }

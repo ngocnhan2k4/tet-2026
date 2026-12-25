@@ -18,12 +18,25 @@ module.exports = (vil) => { // vil: { time, today, has, give, take, itemName, te
     const paid = full + Math.round((amt - full) * V.EXTRA_OVER);
     d.extra = used + amt; p.money += paid; return paid;
   }
-  // Cấp nhà của chính mình ở chỗ đang đứng (trong nhà hoặc trên đất), 0 là không ở nhà
-  function homeLv(p) {
-    const i = p.inside !== null && p.inside !== undefined ? p.inside : V.lotAt(p.x, p.y), l = lots()[i];
-    return l && l.owner === p.token ? l.lv : 0;
+  // Bếp, chuồng, quán của mỗi người đặt ở đúng một căn: căn đã chọn (p.nha), chưa chọn hay đã bán thì lấy căn to nhất
+  function baseOf(p) {
+    const own = lotsOf(p).filter((i) => lots()[i].lv); if (own.includes(p.nha)) return p.nha;
+    return own.length ? own.reduce((b, i) => (lots()[i].lv > lots()[b].lv ? i : b)) : -1;
   }
-  const needHome = (p) => (homeLv(p) ? false : (toast(p, 'Về nhà mình (đã xây) mới làm được'), true));
+  const standing = (p) => { const i = p.inside !== null && p.inside !== undefined ? p.inside : V.lotAt(p.x, p.y), l = lots()[i]; return l && l.owner === p.token && l.lv ? i : -1; };
+  // Cấp căn nhà làm nghề nếu đang đứng ở đó (trong nhà hoặc trên đất), 0 là không ở đó
+  function homeLv(p) { const i = standing(p); return i >= 0 && i === baseOf(p) ? lots()[i].lv : 0; }
+  const noTrade = (p) => !Object.keys(p.home).length && !Object.keys(p.pens).length && !p.quan;
+  function needHome(p) {
+    const i = standing(p); if (i < 0) { toast(p, 'Về nhà mình (đã xây) mới làm được'); return true; }
+    if (noTrade(p)) p.nha = i; // chưa sắm gì: sắm ở căn nào thì đặt nghề ở căn đó
+    if (i === baseOf(p)) return false;
+    toast(p, 'Nghề của bạn đang đặt ở nhà kia. Mở tab 💼 Nghề, bấm Dời về nhà này nhé'); return true;
+  }
+  function moveBase(p) { // dời cả bếp, chuồng, quán về căn đang đứng, miễn phí, mẻ đang làm vẫn chạy
+    const i = standing(p); if (i < 0 || !core.playing() || i === baseOf(p)) return;
+    p.nha = i; touch(p); toast(p, '🚚 Đã dời bếp, chuồng và quán về nhà này', 'win');
+  }
   const touch = (p) => lotsOf(p).forEach(mark);
 
   /* ---------- bếp, xưởng tại nhà ---------- */
@@ -102,7 +115,7 @@ module.exports = (vil) => { // vil: { time, today, has, give, take, itemName, te
   function quanBuy(p, m) { // bạn bè ghé mua mang về
     const q = players.get(m.who);
     if (!q || q === p || !q.quan || !own(q.quan.goods, m.id) || !core.playing()) return;
-    const l = lots()[p.inside !== null && p.inside !== undefined ? p.inside : V.lotAt(p.x, p.y)]; if (!l || l.owner !== q.token || !l.lv) return toast(p, 'Tới tận quán mới mua được');
+    const l = lots()[p.inside !== null && p.inside !== undefined ? p.inside : V.lotAt(p.x, p.y)]; if (!l || l !== lots()[baseOf(q)]) return toast(p, 'Tới tận quán mới mua được');
     const price = dishPrice(m.id), over = price - V.item(m.id).v;
     if (!guard.canGive(p, over)) return;
     if (!pay(p, price)) return toast(p, '💸 Không đủ tiền');
@@ -202,7 +215,7 @@ module.exports = (vil) => { // vil: { time, today, has, give, take, itemName, te
   }
 
   return {
-    earn, homeLv, score, newGame, serve, weekly, refill,
+    earn, homeLv, baseOf, score, newGame, serve, weekly, refill,
     get orders() { return orders; },
     get week() { return week; },
     set week(w) { week = w; },
@@ -214,7 +227,7 @@ module.exports = (vil) => { // vil: { time, today, has, give, take, itemName, te
     reset() { orders = []; week = ''; dirtyWeek = false; feast = { day: '', got: 0, by: {}, done: false }; dirtyFeast = false; },
     feast: feastPub,
     handlers: {
-      v_station: buyStation, v_cook: cook, v_penbuy: penBuy, v_penfeed: penFeed, v_pentake: penTake, v_penall: penAll,
+      v_nha: moveBase, v_station: buyStation, v_cook: cook, v_penbuy: penBuy, v_penfeed: penFeed, v_pentake: penTake, v_penall: penAll,
       v_quan: quanOpen, v_quanput: quanPut, v_quantake: quanTake, v_staff: quanStaff, v_quanbuy: quanBuy, v_order: deliver, v_heart: heart, v_feast: feastGive,
     },
   };

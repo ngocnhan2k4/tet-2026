@@ -178,6 +178,7 @@ const Vil = (() => {
   function ngheTab(i) {
     const lv = L[i].lv; if (!lv) return '<p>Xây nhà rồi mới mở được bếp, chuồng và quán.</p>';
     const home = my().home || {}, pens = my().pens || {}, q = my().quan;
+    if (my().nha !== i && L[my().nha] && (q || Object.keys(home).length || Object.keys(pens).length)) return `<p>💼 Bếp, chuồng và quán của bạn đang đặt ở <b>${esc(L[my().nha].nm || V.LOTS[my().nha].name)}</b>.</p><div class="vbtns">${B('🚚 Dời về nhà này', { t: 'v_nha' }, 'green')}</div><p class="note12">Dời miễn phí, mẻ đang làm và hàng trong quán giữ nguyên.</p>`;
     const [c, t] = tabs('nghe', [['bep', '🍳 Bếp'], ['chuong', '🐖 Chuồng'], ['quan', '🍜 Quán']]); let h = t;
     if (c === 'bep') {
       for (const [st, price] of Object.entries(V.HOME_ST)) {
