@@ -188,8 +188,9 @@ function plant(p, m) { // trồng kín các ô trống bằng một loại cây
   const i = lotNo(m), c = V.CROPS[m.c]; if (i < 0 || !playing() || !Object.prototype.hasOwnProperty.call(V.CROPS, m.c)) return; const l = L[i];
   if (farmer(l) !== p.token) return toast(p, 'Đây không phải vườn của bạn');
   if (!atLot(p, i)) return;
-  if (V.LOTS[i].field && !V.FIELD.crops.includes(m.c)) return toast(p, 'Ruộng làng không trồng đào, mai được');
-  let n = 0; const want = m.one ? 1 : 99;
+  const tree = V.LOTS[i].field && !V.FIELD.crops.includes(m.c), room = tree ? V.FIELD.tree - l.plots.filter((x) => x && !V.FIELD.crops.includes(x.c)).length : 99;
+  if (room <= 0) return toast(p, `Ruộng thuê chỉ trồng tối đa ${V.FIELD.tree} luống đào, mai`);
+  let n = 0; const want = m.one ? 1 : room;
   for (let k = 0; k < V.plots(i) && n < want; k++) if (!l.plots[k]) { if (!pay(p, c.seed)) break; l.plots[k] = { c: m.c, at: time(), w: 0, by: p.token }; n++; }
   if (!n) return toast(p, l.plots.filter(Boolean).length >= V.plots(i) ? 'Vườn kín chỗ rồi' : '💸 Không đủ tiền mua giống');
   for (let k = 0; k < V.plots(i); k++) if (!l.plots[k]) l.plots[k] = null;

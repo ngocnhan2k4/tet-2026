@@ -51,7 +51,7 @@ const Vil = (() => {
     const l = L[i], F = V.FIELD, me1 = rented(l) && farmer(l) === myId, other = myFields().find((k) => k !== i); let h = `<h3>🌾 ${V.LOTS[i].name.toUpperCase()}</h3>`;
     if (me1) return h + `<p class="note12">🔑 Bạn đang thuê, còn ${left(l.rent.until)}.</p>` + garden(i, false) + (l.rent.until - now() <= F.ms ? `<div class="vbtns">${B(`🔑 Gia hạn thêm 24 giờ ${sh(F.price)}`, { t: 'v_field', lot: i }, '', ME.money < F.price)}</div>` : '');
     if (rented(l)) return h + `<p>🔑 <b>${esc(l.rent.tn)}</b> đang thuê, còn ${left(l.rent.until)}.</p>` + (dry(l) ? `<div class="vbtns">${B(`💧 Tưới hộ (+${sh(V.HELP)})`, { t: 'v_water', lot: i })}</div>` : '');
-    return h + `<p>Ruộng của làng, có ${V.plots(i)} luống trồng rau, nếp, gừng, dưa. Không cần có đất cũng thuê được.</p>` + (other !== undefined ? `<p class="note12">Bạn đang thuê ${V.LOTS[other].name} rồi. Mỗi người một thửa.</p>` : `<div class="vbtns">${B(`🌾 Thuê 24 giờ ${sh(F.price)}`, { t: 'v_field', lot: i }, 'green', ME.money < F.price)}</div>`) + '<p class="note12">Hết hạn thì cây chín về túi bạn, cây non được trả tiền giống.</p>';
+    return h + `<p>Ruộng của làng, có ${V.plots(i)} luống trồng rau, nếp, gừng, dưa, và tối đa ${F.tree} luống đào, mai. Không cần có đất cũng thuê được.</p>` + (other !== undefined ? `<p class="note12">Bạn đang thuê ${V.LOTS[other].name} rồi. Mỗi người một thửa.</p>` : `<div class="vbtns">${B(`🌾 Thuê 24 giờ ${sh(F.price)}`, { t: 'v_field', lot: i }, 'green', ME.money < F.price)}</div>`) + '<p class="note12">Hết hạn thì cây chín về túi bạn, cây non được trả tiền giống.</p>';
   }
   function sideLot(i) {
     if (V.LOTS[i].field) return sideField(i);
@@ -88,7 +88,8 @@ const Vil = (() => {
     let h = `<div class="vplots">${l.pl.map((p) => (!p ? '<div class="vp"><b>·</b><small>trống</small></div>' : `<div class="vp ${V.readyAt(p) <= now() ? 'ripe' : ''}"><b>${it(p.c).i}</b><small>${V.readyAt(p) <= now() ? 'chín!' : left(V.readyAt(p))}${p.w ? ' 💧' : ''}${p.h ? ' 🧑‍🌾' : ''}</small></div>`)).join('')}</div>`;
     h += `<div class="vbtns">${B(`🧺 Thu hoạch${r ? ` (${r})` : ''}`, { t: 'v_harvest', lot: i }, r ? 'green' : '', !r)}${B('💧 Tưới', { t: 'v_water', lot: i }, '', !d)}</div>`;
     if (own) h += khoRow(i);
-    if (empty) h += `<h4>Gieo ${empty} luống trống</h4>` + Object.entries(V.CROPS).filter(([c]) => !V.LOTS[i].field || V.FIELD.crops.includes(c)).map(([c, x]) => row(`<b>${nm(c)}</b> <span class="price">${sh(x.seed)}</span>`, B('1 luống', { t: 'v_plant', lot: i, c, one: 1 }) + B('Gieo hết', { t: 'v_plant', lot: i, c }, 'green'), `${span(x.ms)}, thu ${x.y} × ${sh(it(c).v)}`)).join('');
+    const F = V.FIELD, big = (c) => V.LOTS[i].field && !F.crops.includes(c), room = F.tree - l.pl.filter((p) => p && big(p.c)).length;
+    if (empty) h += `<h4>Gieo ${empty} luống trống</h4>` + Object.entries(V.CROPS).map(([c, x]) => { const no = big(c) && room <= 0; return row(`<b>${nm(c)}</b> <span class="price">${sh(x.seed)}</span>`, B('1 luống', { t: 'v_plant', lot: i, c, one: 1 }, '', no) + B(big(c) ? `Gieo ${Math.max(0, Math.min(room, empty))}` : 'Gieo hết', { t: 'v_plant', lot: i, c }, 'green', no), `${span(x.ms)}, thu ${x.y} × ${sh(it(c).v)}`); }).join('') + (V.LOTS[i].field ? `<p class="note12">Ruộng thuê trồng được tối đa ${F.tree} luống đào, mai.</p>` : '');
     if (own) h += handBox(i);
     if (own && l.lv) { const e = eggs(l), max = V.HOUSES[l.lv].hens; h += `<h4>🐔 Chuồng gà ${l.h}/${max}</h4><div class="vbtns">${B(`🥚 Nhặt trứng (${e})`, { t: 'v_egg', lot: i }, e ? 'green' : '', !e)}${l.h < max ? B(`Mua gà ${sh(V.HEN)}`, { t: 'v_hen', lot: i }) : ''}</div>`; }
     else if (!own && l.h) { const e = eggs(l); h += B(`🥚 Nhặt trứng (${e})`, { t: 'v_egg', lot: i }, 'green', !e); }

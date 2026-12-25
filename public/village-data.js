@@ -36,7 +36,7 @@
     STALL_BAND: [0.5, 2], STALL_FEE: 0.05, STALL_SLOTS: 6, STALL_MAX: 99, NPC_BAND: 1.3,
     BAIT: 1 * K, BITE: [7000, 18000], BITE_WIN: 1800, CHOP_MS: 12000,
     CRAFT_MAX: 20, TRAVEL_MS: 5000,
-    FIELD: { price: 100 * K, ms: 24 * 60 * MIN, crops: ['rau', 'nep', 'gung', 'dua'] }, // ruộng làng cho thuê ở Đồng lúa: mỗi người một thửa, không trồng đào mai
+    FIELD: { price: 100 * K, ms: 24 * 60 * MIN, crops: ['rau', 'nep', 'gung', 'dua'], tree: 2 }, // ruộng làng cho thuê ở Đồng lúa: mỗi người một thửa, đào mai gộp lại tối đa `tree` luống
     FURN_MARKUP: 2, // mua đồ nội thất ở xưởng đắt gấp đôi giá trị, tự đóng thì rẻ hơn nhiều
   };
   // ---- vật phẩm trong túi: v = giá thương lái thu mua ----
