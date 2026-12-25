@@ -396,10 +396,22 @@ function render(time, dt) {
     stunned: (id) => (stuns[id] || 0) > performance.now(), onPop: () => Sound.play('pop', 120),
   });
   drawOverlay(time, dt, plist, mine);
-  autoLow(dt);
+  autoScale(dt); autoLow(dt);
 }
 // Máy yếu: 6 giây đầu mà dưới 24 hình/giây thì tự chuyển sang chế độ nhẹ (chỉ tự làm một lần)
 let fpsN = 0, fpsT = 0;
+// Độ nét tự chỉnh: dưới 50 hình/giây thì giảm dần độ phân giải của cảnh 3D (chữ vẫn nét). Giảm mà không nhanh hơn thì trả về như cũ.
+const auto = { k: 1, old: 1, n: 0, t: 0, was: 0, off: false, wait: 3 };
+function autoScale(dt) {
+  if (!joined || auto.off || document.hidden || !document.hasFocus() || dt >= .1) return;
+  if (auto.wait > 0) { auto.wait -= dt; return; } // vừa đổi hay vừa vào chợ thì chờ cho ổn định
+  auto.n++; auto.t += dt; if (auto.t < 2.5) return;
+  const fps = auto.n / auto.t; auto.n = auto.t = 0;
+  if (fps >= 50) { auto.was = 0; return; }
+  if (auto.was && fps < auto.was * 1.05) { auto.off = true; auto.k = auto.old; W3.setScale(auto.k); return; }
+  if (auto.k <= .62) { auto.off = true; return; }
+  auto.was = fps; auto.old = auto.k; auto.k = Math.max(.62, auto.k * .85); auto.wait = 1; W3.setScale(auto.k);
+}
 function autoLow(dt) {
   if (!joined || settings.low || settings.autoDone || document.hidden || !document.hasFocus()) return;
   fpsN++; fpsT += dt; if (fpsT < 6) return;

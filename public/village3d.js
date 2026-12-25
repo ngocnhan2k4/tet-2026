@@ -229,6 +229,7 @@ const lerp = (a, b, k) => a + (b - a) * k;
 
 /* ---- dữ liệu từ server ---- */
 function update(m, now) { vilNow = now; for (const k in m.l) { const q = lots[k]; q.d = m.l[k]; q.dirty = q.roomDirty = true; } if (m.full) for (const k in stalls) if (!m.s[k]) { stalls[k] = null; buildStall(k); } for (const k in m.s) { stalls[k] = m.s[k]; buildStall(k); } }
+let aheadAt = 0;
 const show = (q, v) => { for (const m of [q.base, q.house, q.glow, q.plants, ...(q.hens || [])]) if (m) m.visible = v; };
 function tick(f, camT, low) {
   const { time, dt } = f, far = low ? 28 : 40;
@@ -238,9 +239,11 @@ function tick(f, camT, low) {
   const order = lots.map((q, i) => [Math.hypot(V.LOTS[i].x + 4.5 - camT.x, V.LOTS[i].y + 4.5 - camT.z), q, i]).sort((a, b) => a[0] - b[0]);
   for (const [d, q, i] of order) {
     if (!q.d) continue; const on = d < far; if (on !== q.on) { q.on = on; show(q, on); } if (!on) continue;
-    if (q.dirty && budget > 0) { budget--; buildLot(i); buildPlants(i); } else if (check && !q.dirty) buildPlants(i);
+    if (q.dirty && budget > 0) { budget--; buildLot(i); buildPlants(i); aheadAt = time + .3; } else if (check && !q.dirty) buildPlants(i);
     if (d < 24) (q.hens || []).forEach((m, k) => { const u = m.userData; u.u += dt * .35; const L = V.LOTS[i], x = L.x + 7 + Math.sin(u.u * 1.3 + k) * 1.4, z = L.y + 7.7 + Math.cos(u.u * .9 + k * 2) * .8; if (Math.hypot(x - u.x, z - u.z) > .002) m.rotation.y = Math.atan2(x - u.x, z - u.z); u.x = x; u.z = z; m.position.set(x, Math.abs(Math.sin(time * 5 + k)) * .03, z); m.rotation.x = Math.sin(time * 2.3 + k * 1.7) > .5 ? .5 : 0; });
   }
+  // rảnh thì dựng sẵn các lô ở xa, lúc đi tới khỏi khựng
+  if (budget && time > aheadAt) { const o = order.find(([, q]) => q.d && q.dirty); if (o) { buildLot(o[2]); buildPlants(o[2]); show(o[1], !!o[1].on); aheadAt = time + .15; } }
   for (const k in stallMesh) stallMesh[k].m.visible = Math.hypot(stallMesh[k].x - camT.x, stallMesh[k].z - camT.z) < far;
 }
 export { build, update, tick };

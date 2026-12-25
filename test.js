@@ -891,6 +891,13 @@ test('NM1', 'Vùng ngoại ô: đồng lúa, đình giữa hồ, chùa đều đ
   const a = await acc('di_choi'); a.owned.push('xe_dap'); a.equip.xe = 'xe_dap'; const xe = require('./games/xe'); for (const k of ['dong', 'hosen', 'chua']) { a.lastGo = 0; vh.v_go(a, { to: k }); near2(a, V.SPOT_GO[k], k); if (!a.drive) xe.drive(a); xe.tick(); ok(a.drive, 'phải lái được ở ' + k); }
   function near2(p, q, k) { ok(Math.hypot(p.x - q.x * 16, p.y - q.y * 16) < 32, 'phải tới ' + k); }
 });
+test('DC1', 'Người khác đi đều: vị trí nhận thưa và không đều vẫn được nối mượt, không giật, đứng lại đúng chỗ, dịch chuyển xa thì nhảy ngay', () => {
+  const src = require('fs').readFileSync('public/world3d.js', 'utf8').replace(/\r/g, ''), body = src.match(/const LAG = [^;]+;[^]*?\n}\n/)[0].replace(/, ease = [^;]+;/, ';'); let now = 0;
+  const glide = new Function('performance', 'clamp', 'lerp', body + 'return glide;')({ now: () => now }, (v, a, b) => Math.max(a, Math.min(b, v)), (a, b, k) => a + (b - a) * k);
+  const e = { x: null, z: null }, V0 = 5; let next = 0, got = 0, last = null, k = 0; const sp = [];
+  for (now = 0; now < 4000; now += 1000 / 60) { if (now >= next) { got = Math.min(now, 3000) / 1000 * V0; next = now + [60, 75, 66, 90, 50][k++ % 5]; } glide(e, got, 2); if (last !== null && now > 400 && now < 2900) sp.push((e.x - last) * 60); last = e.x; }
+  ok(Math.min(...sp) > V0 * 0.6 && Math.max(...sp) < V0 * 1.5, 'tốc độ lúc nhanh lúc chậm: ' + Math.min(...sp).toFixed(1) + '..' + Math.max(...sp).toFixed(1)); ok(Math.abs(e.x - 3 * V0) < 0.01, 'đứng lại đúng chỗ'); eq(e.z, 2); glide(e, 80, 40); eq(e.x, 80); eq(e.z, 40); ok(e.b.length < 5);
+});
 test('RU1', 'Thuê ruộng làng: phải ra tận nơi, đúng giá, mỗi người một thửa, không trồng đào mai, không mua được làm đất riêng', async () => {
   const R = 30, F = V.FIELD, a = await acc('ruong_a'), b = await acc('ruong_b'); a.money = b.money = 1000 * K; setNow('2027-03-01T10:00:00'); at(a, 'choque'); vh.v_field(a, { lot: R }); eq(a.money, 1000 * K, 'đứng xa');
   spot(a, V.gate(R)); spot(b, V.gate(R)); vh.v_field(a, { lot: LO }); vh.v_land(a, { lot: R }); vh.v_rentin(a, { lot: R, price: F.price }); vh.v_rent(a, { lot: R, price: 0 }); eq(a.money, 1000 * K); eq(VL.lots[R].owner, null);
