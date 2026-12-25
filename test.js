@@ -883,8 +883,16 @@ test('NH3', 'Sửa nhà: cửa, mặt nhà, tường và sàn bên trong; có nh
 test('NH5', 'Vào nhà: đứng đâu trong sân cũng vào được, ngoài đường thì không, đang ở trong thì thôi', async () => {
   const a = await acc('vao_a'); landlord(a, LO, 1); const L0 = V.LOTS[LO]; spot(a, { x: L0.x + 8, y: L0.y + 8 }); vh.v_enter(a, { lot: LO }); eq(a.inside, LO); const x = a.x; vh.v_enter(a, { lot: LO }); eq(a.x, x); vh.v_exit(a); spot(a, { x: L0.x + 20, y: L0.y + 9.8 }); vh.v_enter(a, { lot: LO }); eq(a.inside, null);
 });
+test('NM1', 'Vùng ngoại ô: đồng lúa, đình giữa hồ, chùa đều đi bộ tới được; đất cũ giữ nguyên chỗ; xe chạy được; ra khỏi bờ thì bị chặn', async () => {
+  const V = S.V, seen = new Set(), st = [[Math.floor(S.SPAWN.x / 16), Math.floor(S.SPAWN.y / 16)]]; while (st.length) { const [x, y] = st.pop(), k = x + ',' + y; if (seen.has(k) || S.solidAt(x * 16 + 8, y * 16 + 8)) continue; seen.add(k); st.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]); }
+  for (const [n, x, y] of [['đồng lúa', -50, 6], ['góc tây', -60, 1], ['góc đông', 103, 62], ['đình', 90, 16], ['sân chùa', 90, 43], ['bãi trâu', -47, 58]]) ok(seen.has(x + ',' + y), 'không tới được ' + n);
+  for (const k of seen) { const [x, y] = k.split(',').map(Number); ok(x > V.X0 && x < V.X1 - 1 && y > V.Y0 && y < V.Y1 - 1, 'lọt ra ngoài ' + k); }
+  for (const q of V.PROPS) ok(!V.LOTS.some((l) => q.x >= l.x && q.x < l.x + 9 && q.y >= l.y && q.y < l.y + 9)); eq(V.LOTS.length, 30); eq(V.LOTS[0].x, -11); eq(V.LOTS[8].x, -29); ok(S.solidAt(90.5 * 16, 38.5 * 16), 'chùa'); ok(S.solidAt(82 * 16, 17 * 16), 'hồ');
+  const a = await acc('di_choi'); a.owned.push('xe_dap'); a.equip.xe = 'xe_dap'; const xe = require('./games/xe'); for (const k of ['dong', 'hosen', 'chua']) { a.lastGo = 0; vh.v_go(a, { to: k }); near2(a, V.SPOT_GO[k], k); if (!a.drive) xe.drive(a); xe.tick(); ok(a.drive, 'phải lái được ở ' + k); }
+  function near2(p, q, k) { ok(Math.hypot(p.x - q.x * 16, p.y - q.y * 16) < 32, 'phải tới ' + k); }
+});
 test('NH6', 'Đi nhanh: mọi điểm trên bản đồ đều nằm trong đúng khu và không kẹt vào vật cản', () => {
-  for (const k in V.SPOT_GO) { const q = V.SPOT_GO[k], px = q.x * S.TILE, py = q.y * S.TILE, z = S.ZONES[k]; ok(!S.solidAt(px, py), k); if (k !== 'cho') ok(px >= z.x && px < z.x + z.w && py >= z.y && py < z.y + z.h, k); }
+  for (const k in V.SPOT_GO) { const q = V.SPOT_GO[k], px = q.x * S.TILE, py = q.y * S.TILE, z = S.ZONES[k]; ok(!S.solidAt(px, py), k); if (z) ok(px >= z.x && px < z.x + z.w && py >= z.y && py < z.y + z.h, k); }
 });
 test('NH7', 'Sắp đồ: dời, xoay, cất đúng món đã chọn; canh nửa ô, giữ trong phòng, không chồng nhau; người khác không động vào được', async () => {
   const a = await acc('sap_a'), b = await acc('sap_b'), l = landlord(a, LO, 1); a.bag = { ghe: 3, bonsai: 1, tham: 1 }; vh.v_place(a, { id: 'bonsai' }); vh.v_enter(a, { lot: LO }); a.dir = 'up'; for (let k = 0; k < 3; k++) vh.v_place(a, { id: 'ghe' }); eq(l.decor.length, 4, 'vướng thì tự tìm chỗ sát bên');

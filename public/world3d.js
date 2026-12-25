@@ -282,8 +282,8 @@ function buildWorld() {
   const g = new Geo(), gl = new Geo();
   ground = new THREE.Mesh(new THREE.PlaneGeometry(MW, MH), new THREE.MeshLambertMaterial({ map: groundTexture() })); ground.rotation.x = -Math.PI / 2; ground.position.set(MW / 2, 0, MH / 2); ground.receiveShadow = true; scene.add(ground);
   const out = new THREE.Mesh(new THREE.PlaneGeometry(420, 420), new THREE.MeshLambertMaterial({ color: SNOW ? '#d3e0e6' : '#5f9c46' })); out.rotation.x = -Math.PI / 2; out.position.set(MW / 2, -.12, MH / 2); scene.add(out);
-  for (let k = 0; k < 26; k++) { const a = k / 26 * 6.283, r = rnd(88, 115); g.cone(MW / 2 + Math.cos(a) * r, -1, 39 + Math.sin(a) * r, rnd(14, 24), rnd(10, 24), pickR(SNOW ? ['#e6eef5', '#d3e0ea', '#c4d6e0', '#eef5fa'] : ['#4f8a4a', '#5f9a58', '#6aa58a', '#4a7f62']), { seg: 7 }); }
-  for (let k = 0; k < 90; k++) { const a = rnd(6.283), r = rnd(42, 78), x = MW / 2 + Math.cos(a) * r, z = 39 + Math.sin(a) * r; if (x > S.V.X0 - 2 && x < S.V.X1 + 2 && z > -2 && z < S.V.Y1 + 2) continue; g.cyl(x, 0, z, .12, .18, 1, '#6b4a2e', { seg: 6 }); g.ico(x, 1.9, z, rnd(.9, 1.6), pickR(['#4f8f3f', '#3f7f3f', '#6aa84a']), { sy: 1.2 }); }
+  for (let k = 0; k < 26; k++) { const a = k / 26 * 6.283, r = rnd(88, 115); g.cone(MW / 2 + Math.cos(a) * r * 1.5, -1, 39 + Math.sin(a) * r, rnd(14, 24), rnd(10, 24), pickR(SNOW ? ['#e6eef5', '#d3e0ea', '#c4d6e0', '#eef5fa'] : ['#4f8a4a', '#5f9a58', '#6aa58a', '#4a7f62']), { seg: 7 }); }
+  for (let k = 0; k < 90; k++) { const a = rnd(6.283), r = rnd(42, 78), x = MW / 2 + Math.cos(a) * r * 1.6, z = 39 + Math.sin(a) * r; if (x > S.V.X0 - 2 && x < S.V.X1 + 2 && z > -2 && z < S.V.Y1 + 2) continue; g.cyl(x, 0, z, .12, .18, 1, '#6b4a2e', { seg: 6 }); g.ico(x, 1.9, z, rnd(.9, 1.6), pickR(['#4f8f3f', '#3f7f3f', '#6aa84a']), { sy: 1.2 }); }
   const T1 = new Geo();
   for (let j = 0; j < MH; j++) for (let i = 0; i < MW; i++) {
     const ch = GRID[j][i], x = i + .5, z = j + .5;

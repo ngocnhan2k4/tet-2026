@@ -4,7 +4,7 @@
   const S = typeof module !== 'undefined' && module.exports ? require('./shared.js') : root.S;
   const T = S.TILE, K = 1000, MIN = 60000;
   const V = S.V = {
-    X0: -30, Y0: 0, X1: 74, Y1: 78, // bờ của cả thế giới (ô)
+    X0: -62, Y0: 0, X1: 106, Y1: 78, // bờ của cả thế giới (ô)
     LOT: 9, // mỗi lô 9 × 9 ô
     LAND: 500 * K, FRONT_MIN: 3000 * K, BID_STEP: 0.1, BID_MS: 10 * MIN, BID_EXTRA: MIN,
     HOUSES: [null,
@@ -156,14 +156,32 @@
   fill(30, 59, 10, 4, ','); fill(31, 56, 8, 3, 'S'); // nhà làng
   fill(48, 59, 13, 4, ','); fill(49, 56, 11, 3, 'S'); // xưởng nghề
   for (const p of V.SPOTS) fill(p.x - 1.5, p.y - 0.5, 3, 1, 'x');
-  fill(-29, 66, 102, 8, 'w');         // sông
+  fill(V.X0 + 1, 66, W - 2, 8, 'w');  // sông
   V.DOCKS = [-16, 8, 21, 34, 53]; for (const x of V.DOCKS) fill(x, 64, 2, 6, 'b');
   // rừng tre + cây hai bên bờ
   V.TREES = [];
   let sd = 7; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-  for (let k = 0; k < 44; k++) { const x = -28 + Math.floor(rnd() * 24), y = 56 + Math.floor(rnd() * 7); if (G[y][x + 30] === '.' && (x + y) % 2) { fill(x, y, 1, 1, 'g'); V.TREES.push({ x, y, k: 'tre' }); } }
+  for (let k = 0; k < 44; k++) { const x = -28 + Math.floor(rnd() * 24), y = 56 + Math.floor(rnd() * 7); if (G[y][x - V.X0] === '.' && (x + y) % 2) { fill(x, y, 1, 1, 'g'); V.TREES.push({ x, y, k: 'tre' }); } }
   for (let x = -28; x < 72; x += 4) for (const y of [65, 75]) { const xx = x + Math.floor(rnd() * 3); if (y === 65 && (rnd() < 0.55 || V.DOCKS.some((d) => Math.abs(d - xx) < 3))) continue; fill(xx, y, 1, 1, 't'); V.TREES.push({ x: xx, y, k: rnd() < 0.5 ? 'dua' : 'cay' }); }
   for (const [x, y] of [[42, 58], [42, 61], [64, 57], [67, 60], [70, 57], [71, 61], [65, 61], [0, 57], [0, 61]]) { fill(x, y, 1, 1, 't'); V.TREES.push({ x, y, k: 'cay' }); }
+
+  // ---- vùng ngoại ô (v7.14): tây là đồng lúa, đông là hồ sen và chùa làng, có đường vòng cho xe chạy ----
+  for (const x of [-60, -34, 76, 102]) fill(x, 1, 2, 63, ',');
+  for (const [x, w] of [[-60, 28], [76, 28]]) { for (const y of [1, 32, 54]) fill(x, y, w, 2, ','); fill(x, 63, w, 1, ','); }
+  for (const y of [10, 21, 32, 43, 54]) { fill(-32, y, 3, 2, ','); fill(73, y, 3, 2, ','); } fill(-32, 63, 3, 1, ','); fill(73, 63, 3, 1, ',');
+  for (const [y, h] of [[4, 8], [13, 8], [22, 9], [35, 8], [44, 9]]) for (const x of [-57, -46]) fill(x, y, 10, h, 'u'); // ruộng, bờ ruộng ở giữa
+  for (let y = 5; y < 31; y++) for (let x = 78; x < 102; x++) { const a = Math.hypot((x - 89.5) / 10.5, (y - 17) / 11.5); if (a < 1 && Math.hypot(x - 89.5, y - 16.5) > 3.6) fill(x, y, 1, 1, 'w'); }
+  fill(89, 19, 2, 11, 'b'); fill(89, 30, 2, 2, ','); // cầu gỗ ra đình giữa hồ
+  fill(85, 37, 10, 5, 'S'); fill(84, 42, 12, 6, ','); fill(89, 48, 2, 6, ','); // chùa làng
+  V.PROPS = []; const prop = (x, y, k) => { fill(x, y, 1, 1, 't'); V.PROPS.push({ x, y, k }); };
+  for (const [x, y] of [[-52, 8], [-42, 16], [-51, 26], [-41, 38], [-52, 48]]) prop(x, y, 'bunhin');
+  for (const [x, y] of [[-55, 58], [-49, 60], [-41, 57]]) prop(x, y, 'trau'); for (const [x, y] of [[-45, 60], [-38, 60], [-52, 57]]) prop(x, y, 'rom');
+  for (const x of [86, 93]) prop(x, 44, 'luhuong');
+  const wood = (x, y, k) => { if (G[y][x - V.X0] === '.') { fill(x, y, 1, 1, 't'); V.TREES.push({ x, y, k }); } };
+  for (let y = 36; y < 53; y += 4) for (const x of [79, 82, 97, 100]) wood(x, y + (x % 2), rnd() < 0.3 ? 'dua' : 'cay');
+  for (let k = 0; k < 14; k++) { wood(79 + Math.floor(rnd() * 22), 57 + Math.floor(rnd() * 5), 'cay'); wood(-61, 3 + k * 4, 'dua'); wood(104, 3 + k * 4, 'dua'); }
+  for (let x = -58; x < 103; x += 4) if (x < -30 || x > 73) wood(x, 75, rnd() < 0.5 ? 'dua' : 'cay');
+  for (const [x, y] of [[79, 5], [80, 28], [99, 5], [100, 28]]) wood(x, y, 'cay');
 
   // ---- mở cổng từ chợ ra làng ----
   const M = S.GRID;
@@ -182,7 +200,7 @@
     if (ch === 'o') { const i = V.lotAt(px, py), l = V.LOTS[i]; if (V.levels[i] && x >= l.x + 1 && x < l.x + 6 && y >= l.y + 1 && y < l.y + 4) return true; }
     return false;
   };
-  V.SPOT_GO = { cho: { x: S.SPAWN.x / T, y: S.SPAWN.y / T, n: '🏮 Chợ Tết' }, choque: { x: 14.5, y: 59.4, n: '🧺 Chợ quê' }, nhalang: { x: 35, y: 60.5, n: '🏛️ Nhà làng' }, xuong: { x: 54, y: 60.5, n: '🔨 Xưởng nghề' }, rung: { x: -8, y: 60.5, n: '🎋 Rừng tre' }, ben: { x: 21.9, y: 65, n: '🎣 Bến sông' } };
+  V.SPOT_GO = { cho: { x: S.SPAWN.x / T, y: S.SPAWN.y / T, n: '🏮 Chợ Tết' }, choque: { x: 14.5, y: 59.4, n: '🧺 Chợ quê' }, nhalang: { x: 35, y: 60.5, n: '🏛️ Nhà làng' }, xuong: { x: 54, y: 60.5, n: '🔨 Xưởng nghề' }, rung: { x: -8, y: 60.5, n: '🎋 Rừng tre' }, ben: { x: 21.9, y: 65, n: '🎣 Bến sông' }, dong: { x: -33, y: 33, n: '🌾 Đồng lúa' }, hosen: { x: 90, y: 31.4, n: '🪷 Hồ sen' }, chua: { x: 90, y: 45.5, n: '🛕 Chùa làng' } };
 
   Object.assign(S.QUESTS, {
     fish: { txt: 'Câu {n} con cá ở bến sông', goal: 5, reward: 70 * K },
