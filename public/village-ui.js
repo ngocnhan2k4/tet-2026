@@ -199,24 +199,28 @@ const Vil = (() => {
   function ngheTab(i) {
     const lv = L[i].lv; if (!lv) return '<p>Xây nhà rồi mới mở được bếp, chuồng và quán.</p>';
     const home = my().home || {}, pens = my().pens || {}, q = my().quan;
-    if (my().nha !== i && L[my().nha] && (q || Object.keys(home).length || Object.keys(pens).length)) return `<p>💼 Bếp, chuồng và quán của bạn đang đặt ở <b>${esc(L[my().nha].nm || V.LOTS[my().nha].name)}</b>.</p><div class="vbtns">${B('🚚 Dời về nhà này', { t: 'v_nha' }, 'green')}</div><p class="note12">Dời miễn phí, mẻ đang làm và hàng trong quán giữ nguyên.</p>`;
-    const [c, t] = tabs('nghe', [['bep', '🍳 Bếp'], ['chuong', '🐖 Chuồng'], ['quan', '🍜 Quán']]); let h = t;
+    const at = my().cho || {}, far = (k) => at[k] !== undefined && at[k] !== i && L[at[k]], house = (k) => esc(L[at[k]].nm || V.LOTS[at[k]].name);
+    const away = (k, name) => row(`<b>${name}</b>`, B('🚚 Dời về đây', { t: 'v_nha', k }), `Đang đặt ở ${house(k)}`), nFar = Object.keys(at).filter(far).length;
+    const [c, t] = tabs('nghe', [['bep', '🍳 Bếp'], ['chuong', '🐖 Chuồng'], ['quan', '🍜 Quán']]); let h = t + (nFar > 1 ? `<div class="vbtns">${B(`🚚 Dời hết về đây (${nFar})`, { t: 'v_nha' })}</div>` : '');
     if (c === 'bep') {
       for (const [st, price] of Object.entries(V.HOME_ST)) {
         const j = my().jobs[st];
         if (!home[st]) h += row(`<b>${V.STATIONS[st]}</b> <span class="price">${sh(price)}</span>`, B('Sắm', { t: 'v_station', id: st }, 'green', ME.money < price, price), st === 'nghe' ? 'Làm lồng đèn, câu đối, nón lá, hộp quà' : 'Nấu ngay tại nhà, làm khéo được thưởng');
+        else if (far(st)) h += away(st, V.STATIONS[st]);
         else h += `<h4>${V.STATIONS[st]}</h4>` + jobBox(st, j) + craftList(st, j, V.HOME_SPEED[lv]);
       }
       h += `<p class="note12">Nhà càng to nấu càng nhanh. Giấy màu mua ở cô Năm ngoài Chợ quê.</p>`;
     } else if (c === 'chuong') {
-      if (Object.keys(pens).length > 1) h += `<div class="vbtns">${B('🧺 Thu và chăm hết', { t: 'v_penall' }, 'green')}</div>`;
+      if (Object.keys(pens).filter((k) => !far(k)).length > 1) h += `<div class="vbtns">${B('🧺 Thu và chăm hết', { t: 'v_penall' }, 'green')}</div>`;
       h += Object.entries(V.PENS).map(([id, d]) => {
+        if (far(id)) return away(id, `${d.i} ${d.n}`);
         const x = pens[id], out = Object.entries(d.out).map(([k, n]) => `${n} ${it(k).n.toLowerCase()} (${sh(it(k).v)}/cái)`).join(', '), feed = Object.entries(d.feed);
         const need = feed.length ? 'Ăn: ' + feed.map(([k, n]) => `<span class="${bagN(k) >= n ? '' : 'neg'}">${it(k).n} ${bagN(k)}/${n}</span>`).join(', ') : 'Không cần cho ăn';
         const act = !x ? B('Dựng', { t: 'v_penbuy', id }, 'green', ME.money < d.price, d.price) : !x.at ? B(feed.length ? 'Cho ăn' : 'Chăm', { t: 'v_penfeed', id }, 'green', feed.some(([k, n]) => bagN(k) < n)) : x.at <= now() ? B('🧺 Thu', { t: 'v_pentake', id }, 'green') : `<small>còn ${left(x.at)}</small>`;
         return row(`<b>${d.i} ${d.n}</b>${x ? '' : ` <span class="price">${sh(d.price)}</span>`}`, act, `${need} · ${span(d.ms)} được ${out}`);
       }).join('');
     } else if (!q) h += `<p>Bán món mình làm cho khách ghé ngang, giá cao hơn thương lái ${Math.round((V.QUAN.markup - 1) * 100)}%.</p><div class="vbtns">${B(`🍜 Mở quán ${sh(V.QUAN.price)}`, { t: 'v_quan' }, 'green', ME.money < V.QUAN.price, V.QUAN.price)}</div>`;
+    else if (far('quan')) h += away('quan', '🍜 Quán');
     else {
       const total = Object.values(q.goods).reduce((a, b) => a + b, 0), staffed = q.staff > now();
       h += `<p class="note12">Bạn ở nhà thì khách đông hơn và có tiền boa ${V.QUAN.tip * 100}%. Vắng nhà phải có phụ quán mới bán.</p>` +

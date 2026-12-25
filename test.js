@@ -1188,13 +1188,17 @@ test('NG10', 'Chuồng và quán hiện ở căn nhà chính của chủ (cho c�
   eq(VL.lotPub(LO).pn.join(), 'heo'); eq(VL.lotPub(LO).sq, 1); VL.lots[LO].lv = 0; eq(VL.lotPub(LO).pn.length, 0, 'không còn nhà');
 });
 
-test('NG18', 'Có hai nhà: nghề đặt ở đúng một căn, nhà kia không dính; dời qua lại được, lưu lại được', async () => {
+test('NG18', 'Có hai nhà: mỗi món đặt một căn, nhà kia không dính; dời từng món hay dời hết, lưu lại được; vẫn chỉ một bộ', async () => {
   const a = await nhaCo('hai_nha', 2), b = await acc('khach_hai_nha'), L2 = LO + 1; b.money = 1000 * K; b.born = 1; b.stats.games = 99; VL.lots[L2].owner = a.token; VL.lots[L2].lv = 1; V.levels[L2] = 1; setNow('2027-03-01T10:00:00');
   vh.v_penbuy(a, { id: 'heo' }); vh.v_quan(a); a.bag.banh = 5; vh.v_quanput(a, { id: 'banh', n: 5 }); eq(a.nha, LO); eq(VL.lotPub(LO).pn.join(), 'heo');
   eq(VL.lotPub(L2).pn.length, 0); eq(VL.lotPub(L2).sq, 0); eq(VL.lotPub(L2).qg, null, 'quán không hiện ở nhà kia'); spot(b, V.gate(L2)); const n0 = a.quan.goods.banh; vh.v_quanbuy(b, { who: a.token, id: 'banh' }); eq(a.quan.goods.banh, n0);
-  spot(a, V.gate(L2)); const m = a.money; vh.v_penbuy(a, { id: 'vit' }); vh.v_station(a, { id: Object.keys(V.HOME_ST)[0] }); eq(a.money, m, 'đứng nhà kia không sắm được'); eq(NG.homeLv(a), 0);
-  vh.v_nha(b); vh.v_nha(a); eq(a.nha, L2); eq(a.money, m, 'dời miễn phí'); eq(VL.lotPub(L2).pn.join(), 'heo'); eq(VL.lotPub(LO).pn.length, 0); eq(NG.homeLv(a), 1); vh.v_penbuy(a, { id: 'vit' }); ok(a.pens.vit);
-  VL.lots[L2].lv = 0; eq(NG.baseOf(a), LO, 'mất nhà thì về căn còn lại'); VL.lots[L2].lv = 1; const c = VL.cleanPlayer({ village: JSON.parse(JSON.stringify(VL.snap(a))) }); eq(c.nha, L2); for (const x of [99, -5, '1', null, {}]) eq(VL.cleanPlayer({ village: { nha: x } }).nha, -1);
+  spot(a, V.gate(L2)); let m = a.money; vh.v_penfeed(a, { id: 'heo' }); a.bag.rau = a.bag.nep = 60; vh.v_penfeed(a, { id: 'heo' }); eq(a.pens.heo.at, 0, 'heo ở nhà kia'); vh.v_quanput(a, { id: 'banh', n: 1 }); vh.v_penbuy(a, { id: 'heo' }); vh.v_quan(a); eq(a.money, m, 'không sắm thêm cái thứ hai');
+  vh.v_penbuy(a, { id: 'vit' }); vh.v_station(a, { id: 'bep' }); eq(a.money, m - V.PENS.vit.price - V.HOME_ST.bep, 'sắm được ở nhà thứ hai'); eq(a.nha, LO, 'căn chính giữ nguyên'); eq(VL.lotPub(L2).pn.join(), 'vit'); eq(VL.lotPub(LO).pn.join(), 'heo'); eq(VL.lotPub(LO).sq, 1); eq(VL.lotPub(L2).sq, 0);
+  eq(NG.homeLv(a, 'bep'), 1); eq(NG.homeLv(a, 'quan'), 0); eq(JSON.stringify(NG.places(a)), JSON.stringify({ bep: L2, vit: L2, heo: LO, quan: LO })); vh.v_penall(a); ok(a.pens.vit.at > 0); eq(a.pens.heo.at, 0, 'chăm hết chỉ chăm chuồng ở đây');
+  const c = VL.cleanPlayer({ village: JSON.parse(JSON.stringify(VL.snap(a))) }); eq(c.nha, LO); eq(Object.entries(c.cho).sort().join(), Object.entries(a.cho).sort().join()); eq(JSON.stringify(VL.cleanPlayer({ village: { cho: { heo: 99, vit: '1', bep: null, x: 3, quan: L2 } } }).cho), JSON.stringify({ quan: L2 })); for (const x of [99, -5, '1', null, {}]) eq(VL.cleanPlayer({ village: { nha: x, cho: x } }).nha, -1);
+  m = a.money; vh.v_nha(b); for (const k of ['heo', 'ong', 'x', 5, null, '__proto__']) vh.v_nha(a, { k }); eq(a.money, m, 'dời miễn phí'); eq(VL.lotPub(L2).pn.join(), 'heo,vit'); eq(VL.lotPub(LO).pn.length, 0); eq(VL.lotPub(LO).sq, 1, 'chỉ dời heo');
+  vh.v_nha(a, {}); eq(a.nha, L2); eq(VL.lotPub(L2).sq, 1, 'dời hết'); eq(VL.lotPub(LO).sq, 0); vh.v_quanbuy(b, { who: a.token, id: 'banh' }); eq(a.quan.goods.banh, n0 - 1, 'quán theo sang nhà mới');
+  VL.lots[L2].lv = 0; eq(NG.baseOf(a, 'heo'), LO, 'mất nhà thì về căn còn lại'); VL.lots[L2].lv = 1;
 });
 test('NG11', 'Chống bot: đang bị hỏi câu đố thì không thu chuồng, không giao đơn', async () => {
   const a = await nhaCo('bot_thu'); setNow('2027-03-01T10:00:00'); a.pens = { ong: { at: 1 } }; a.quiz = { opts: ['🐟'], ans: 0, bad: 0 };

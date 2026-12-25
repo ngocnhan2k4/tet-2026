@@ -314,7 +314,7 @@ function chop(p) {
 /* ---------- làm nghề ---------- */
 function craft(p, m) {
   const c = Object.prototype.hasOwnProperty.call(V.CRAFT, m.id) ? V.CRAFT[m.id] : null, n = count(m.n, V.CRAFT_MAX); if (!c || !n || !playing()) return;
-  const home = p.home[c.st] ? N.homeLv(p) : 0;
+  const home = p.home[c.st] ? N.homeLv(p, c.st) : 0;
   if (!home && (c.st === 'nghe' || !inZone(p, 'xuong'))) return toast(p, c.st === 'nghe' ? 'Đồ thủ công làm ở bàn thủ công tại nhà' : 'Tới Xưởng nghề hoặc về bếp nhà mình mới làm được');
   if (p.jobs[c.st]) return toast(p, `${V.STATIONS[c.st]} đang có mẻ của bạn rồi`);
   for (const [k, q] of Object.entries(c.need)) if (!has(p, k, q * n)) return toast(p, `Thiếu ${itemName(k)} (cần ${q * n})`);
@@ -322,7 +322,7 @@ function craft(p, m) {
   p.jobs[c.st] = { id: m.id, n, at: time() + Math.round(c.ms * n * V.HOME_SPEED[home]), ...(home ? { g: N.newGame(c.st) } : {}) }; toast(p, `🔨 Bắt đầu làm ${itemName(m.id, n)}`);
 }
 function collect(p, m) {
-  const j = Object.prototype.hasOwnProperty.call(p.jobs, m.st) ? p.jobs[m.st] : null; if (!j || !(inZone(p, 'xuong') || (p.home[m.st] && N.homeLv(p)))) return;
+  const j = Object.prototype.hasOwnProperty.call(p.jobs, m.st) ? p.jobs[m.st] : null; if (!j || !(inZone(p, 'xuong') || (p.home[m.st] && N.homeLv(p, m.st)))) return;
   if (time() < j.at) return toast(p, 'Chưa xong, chờ thêm chút');
   delete p.jobs[m.st]; give(p, j.id, j.n); p.stats.crafts += j.n; toast(p, `✅ Nhận ${itemName(j.id, j.n)}`, 'win'); P.track(p, 'craft', j.n);
   if (j.q) { const paid = N.earn(p, Math.round(V.item(j.id).v * j.n * V.SKILL_BONUS)); toast(p, `👏 Thưởng khéo tay: +${fmt(paid)}`, 'win'); }
@@ -478,8 +478,8 @@ const nm = (id) => { const p = players.get(id); return p ? p.name : ''; };
 function lotPub(i) {
   const l = L[i];
   const q = players.get(l.owner);
-  const home = q && l.lv && N.baseOf(q) === i;
-  return { pn: home ? Object.keys(q.pens || {}) : [], sq: home && q.quan ? 1 : 0, sc: N.score(i), hb: l.hearts, qg: home && q.quan ? q.quan.goods : null, o: l.owner, on: nm(l.owner), lv: l.lv, rf: l.roof, nm: l.name, ...Object.fromEntries(STYLES.map((k) => [V.STYLE_KEY[k], l[k]])), pl: Array.from({ length: V.plots(i) }, (_, k) => { const x = l.plots[k]; return x ? { c: x.c, at: x.at, w: x.w, by: x.by, ...(x.h ? { h: 1 } : {}) } : null; }), h: l.hens, ea: l.eggAt, d: l.decor, sale: l.sale, rent: l.rent && { ...l.rent, tn: nm(l.rent.tenant) }, auc: l.auc && { ...l.auc, n: nm(l.auc.by) } };
+  const at = (k) => !!q && l.lv > 0 && N.baseOf(q, k) === i, quan = q && q.quan && at('quan') ? q.quan : null;
+  return { pn: q ? Object.keys(q.pens || {}).filter(at) : [], sq: quan ? 1 : 0, sc: N.score(i), hb: l.hearts, qg: quan ? quan.goods : null, o: l.owner, on: nm(l.owner), lv: l.lv, rf: l.roof, nm: l.name, ...Object.fromEntries(STYLES.map((k) => [V.STYLE_KEY[k], l[k]])), pl: Array.from({ length: V.plots(i) }, (_, k) => { const x = l.plots[k]; return x ? { c: x.c, at: x.at, w: x.w, by: x.by, ...(x.h ? { h: 1 } : {}) } : null; }), h: l.hens, ea: l.eggAt, d: l.decor, sale: l.sale, rent: l.rent && { ...l.rent, tn: nm(l.rent.tenant) }, auc: l.auc && { ...l.auc, n: nm(l.auc.by) } };
 }
 const stallPub = (id) => { const p = stallOf(id); return p ? { n: p.name, spot: p.stall.spot, g: p.stall.goods } : null; };
 function push() {
@@ -535,7 +535,7 @@ async function load(st) {
 }
 function reset() { L = V.LOTS.map(() => blank()); V.levels.fill(0); dirty.clear(); unsent.clear(); N.reset(); D.reset(); }
 
-const blankPlayer = () => ({ bag: {}, jobs: {}, home: {}, pens: {}, nha: -1, quan: null, tho: null, stall: null, mail: [], vday: { day: '' }, inside: null, fish: null, chop: 0 });
+const blankPlayer = () => ({ bag: {}, jobs: {}, home: {}, pens: {}, nha: -1, cho: {}, quan: null, tho: null, stall: null, mail: [], vday: { day: '' }, inside: null, fish: null, chop: 0 });
 function cleanPlayer(d) { // đọc phần của làng trong bản ghi người chơi
   const o = blankPlayer(), v = d && d.village; if (!v || typeof v !== 'object') return o;
   if (v.bag) for (const k of Object.keys(v.bag)) if (V.item(k) && int(v.bag[k])) o.bag[k] = Math.min(BAG_MAX, int(v.bag[k]));
@@ -544,6 +544,7 @@ function cleanPlayer(d) { // đọc phần của làng trong bản ghi người 
     o.jobs[st] = { id: j.id, n: Math.min(V.CRAFT_MAX, int(j.n)), at: int(j.at), ...(j.q ? { q: 1 } : {}), ...(j.g && ['lua', 'nho', 'to'].includes(j.g.k) ? { g: j.g } : {}) };
   }
   if (Number.isInteger(v.nha) && V.LOTS[v.nha]) o.nha = v.nha;
+  if (v.cho && typeof v.cho === 'object') for (const k of N.KEYS) if (Number.isInteger(v.cho[k]) && V.LOTS[v.cho[k]]) o.cho[k] = v.cho[k];
   o.tho = H.clean(v.tho);
   if (v.home) for (const k of Object.keys(V.HOME_ST)) if (v.home[k]) o.home[k] = 1;
   if (v.pens) for (const k of Object.keys(V.PENS)) if (v.pens[k]) o.pens[k] = { at: int(v.pens[k].at) };
@@ -553,7 +554,7 @@ function cleanPlayer(d) { // đọc phần của làng trong bản ghi người 
   if (v.vday && typeof v.vday.day === 'string') o.vday = { day: v.vday.day, help: int(v.vday.help), gift: int(v.vday.gift), xong: int(v.vday.xong), deal: int(v.vday.deal), out: int(v.vday.out), inn: int(v.vday.inn), pals: Array.isArray(v.vday.pals) ? v.vday.pals.filter((x) => typeof x === 'string') : [], extra: int(v.vday.extra), hearts: int(v.vday.hearts), dl: (Array.isArray(v.vday.dl) ? v.vday.dl : []).filter(isN).slice(-9), hx: Object.fromEntries(Object.entries(v.vday.hx || {}).filter(([k]) => V.HX[k]).map(([k, n]) => [k, int(n)])), sold: Object.fromEntries(Object.entries(v.vday.sold || {}).filter(([k]) => V.item(k)).map(([k, n]) => [k, int(n)])) };
   return o;
 }
-const snap = (p) => ({ bag: p.bag, jobs: p.jobs, home: p.home, pens: p.pens, nha: p.nha, quan: p.quan, tho: p.tho, stall: p.stall, mail: p.mail, vday: p.vday });
+const snap = (p) => ({ bag: p.bag, jobs: p.jobs, home: p.home, pens: p.pens, nha: p.nha, cho: p.cho, quan: p.quan, tho: p.tho, stall: p.stall, mail: p.mail, vday: p.vday });
 // Tài sản: đất + nhà tính nửa giá, hàng hoá tính nửa giá thu mua, tiền đang đấu giá tính đủ
 core.extraWorth = (p) => {
   if (!p.bag) return 0; let s = 0;
@@ -572,7 +573,7 @@ module.exports = {
   N, D, blank, reset, load, save, busy, welcome, push, slow, tick, blankPlayer, cleanPlayer, snap, eggs, minBid, value, farmer, give, take, dirty, cleanLot, lotPub, leave,
   open() { },
   pending() { return 0; }, pub() { return null; },
-  me(p) { const t = core.now(); return { vil: { bag: p.bag, jobs: p.jobs, inside: p.inside, deal: p.vday.day === day() && p.vday.deal ? 1 : 0, sold: p.vday.day === day() ? p.vday.sold || {} : {}, extra: p.vday.day === day() ? p.vday.extra || 0 : 0, home: p.home, pens: p.pens, nha: N.baseOf(p), quan: p.quan, tho: p.tho, offer: p.offer || null, hx: p.vday.day === day() ? p.vday.hx || {} : {}, orders: N.orders, feast: N.feast(p), auctions: D.pub(), day: day(), fish: p.fish ? (t >= p.fish.at ? 2 : 1) : 0, chop: p.chop ? Math.max(1, p.chop - t) : 0, quiz: guard.quizPub(p) } }; },
+  me(p) { const t = core.now(); return { vil: { bag: p.bag, jobs: p.jobs, inside: p.inside, deal: p.vday.day === day() && p.vday.deal ? 1 : 0, sold: p.vday.day === day() ? p.vday.sold || {} : {}, extra: p.vday.day === day() ? p.vday.extra || 0 : 0, home: p.home, pens: p.pens, nha: N.baseOf(p), cho: N.places(p), quan: p.quan, tho: p.tho, offer: p.offer || null, hx: p.vday.day === day() ? p.vday.hx || {} : {}, orders: N.orders, feast: N.feast(p), auctions: D.pub(), day: day(), fish: p.fish ? (t >= p.fish.at ? 2 : 1) : 0, chop: p.chop ? Math.max(1, p.chop - t) : 0, quiz: guard.quizPub(p) } }; },
   handlers: {
     v_land: buyLand, v_bid: bid, v_sell: sellLand, v_list: listLand, v_buy: buyListed, v_rent: setRent, v_rentin: rentIn, v_field: rentField, v_build: build, v_roof: roof, v_style: style, v_name: rename,
     v_plant: plant, v_water: water, v_harvest: harvest, v_hen: hen, v_egg: egg, v_enter: enter, v_exit: leave, v_place: place, v_pick: pickUp, v_turn: turn, v_move: move,

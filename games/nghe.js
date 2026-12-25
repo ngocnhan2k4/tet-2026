@@ -18,32 +18,38 @@ module.exports = (vil) => { // vil: { time, today, has, give, take, itemName, te
     const paid = full + Math.round((amt - full) * V.EXTRA_OVER);
     d.extra = used + amt; p.money += paid; return paid;
   }
-  // Bếp, chuồng, quán của mỗi người đặt ở đúng một căn: căn đã chọn (p.nha), chưa chọn hay đã bán thì lấy căn to nhất
-  function baseOf(p) {
-    const own = lotsOf(p).filter((i) => lots()[i].lv); if (own.includes(p.nha)) return p.nha;
-    return own.length ? own.reduce((b, i) => (lots()[i].lv > lots()[b].lv ? i : b)) : -1;
+  // Mỗi người chỉ có một bếp, một quán, mỗi loại chuồng một cái; từng thứ đặt ở căn nào cũng được: p.cho[k] là căn đặt món k
+  // (k: bep, lo, nghe, vit, heo, ca, ong, quan). Chưa đặt riêng hay căn đó đã bán thì theo căn chính p.nha, không có nữa thì căn to nhất.
+  const KEYS = [...Object.keys(V.HOME_ST), ...Object.keys(V.PENS), 'quan'];
+  const nameOf = (k) => (k === 'quan' ? '🍜 Quán' : V.STATIONS[k] || V.PENS[k].i + ' ' + V.PENS[k].n);
+  const owns = (p, k) => (k === 'quan' ? !!p.quan : !!(p.home[k] || p.pens[k]));
+  function baseOf(p, k) {
+    const mine = lotsOf(p).filter((i) => lots()[i].lv); if (k && mine.includes(p.cho[k])) return p.cho[k]; if (mine.includes(p.nha)) return p.nha;
+    return mine.length ? mine.reduce((b, i) => (lots()[i].lv > lots()[b].lv ? i : b)) : -1;
   }
+  const places = (p) => Object.fromEntries(KEYS.filter((k) => owns(p, k)).map((k) => [k, baseOf(p, k)]));
   const standing = (p) => { const i = p.inside !== null && p.inside !== undefined ? p.inside : V.lotAt(p.x, p.y), l = lots()[i]; return l && l.owner === p.token && l.lv ? i : -1; };
-  // Cấp căn nhà làm nghề nếu đang đứng ở đó (trong nhà hoặc trên đất), 0 là không ở đó
-  function homeLv(p) { const i = standing(p); return i >= 0 && i === baseOf(p) ? lots()[i].lv : 0; }
-  const noTrade = (p) => !Object.keys(p.home).length && !Object.keys(p.pens).length && !p.quan;
-  function needHome(p) {
+  // Cấp căn nhà đặt món k nếu đang đứng ở đó (trong nhà hoặc trên đất), 0 là không ở đó
+  function homeLv(p, k) { const i = standing(p); return i >= 0 && i === baseOf(p, k) ? lots()[i].lv : 0; }
+  function needHome(p, k) { // k đã sắm thì phải đứng đúng căn đặt nó; chưa sắm thì căn nào của mình cũng được
     const i = standing(p); if (i < 0) { toast(p, 'Về nhà mình (đã xây) mới làm được'); return true; }
-    if (noTrade(p)) p.nha = i; // chưa sắm gì: sắm ở căn nào thì đặt nghề ở căn đó
-    if (i === baseOf(p)) return false;
-    toast(p, 'Nghề của bạn đang đặt ở nhà kia. Mở tab 💼 Nghề, bấm Dời về nhà này nhé'); return true;
+    if (!owns(p, k) || i === baseOf(p, k)) return false;
+    toast(p, nameOf(k) + ' của bạn đặt ở nhà kia. Tới đó, hoặc mở tab 💼 Nghề bấm Dời về đây nhé'); return true;
   }
-  function moveBase(p) { // dời cả bếp, chuồng, quán về căn đang đứng, miễn phí, mẻ đang làm vẫn chạy
-    const i = standing(p); if (i < 0 || !core.playing() || i === baseOf(p)) return;
-    p.nha = i; touch(p); toast(p, '🚚 Đã dời bếp, chuồng và quán về nhà này', 'win');
+  const put = (p, k) => { const i = standing(p); if (!KEYS.some((x) => x !== k && owns(p, x))) p.nha = i; p.cho[k] = i; touch(p); }; // món đầu tiên sắm ở đâu thì đó là căn chính
+  function moveBase(p, m) { // dời một món (m.k) hoặc dời hết về căn đang đứng, miễn phí, mẻ đang làm vẫn chạy
+    const i = standing(p), k = m && m.k; if (i < 0 || !core.playing()) return;
+    if (k !== undefined) { if (!KEYS.includes(k) || !owns(p, k) || baseOf(p, k) === i) return; p.cho[k] = i; touch(p); return toast(p, '🚚 Đã dời ' + nameOf(k) + ' về nhà này', 'win'); }
+    if (baseOf(p) === i && Object.values(places(p)).every((x) => x === i)) return;
+    p.nha = i; p.cho = {}; touch(p); toast(p, '🚚 Đã dời bếp, chuồng và quán về nhà này', 'win');
   }
   const touch = (p) => lotsOf(p).forEach(mark);
 
   /* ---------- bếp, xưởng tại nhà ---------- */
   function buyStation(p, m) {
-    if (!own(V.HOME_ST, m.id) || !core.playing() || needHome(p) || p.home[m.id]) return;
+    if (!own(V.HOME_ST, m.id) || !core.playing() || p.home[m.id] || needHome(p, m.id)) return;
     const price = V.HOME_ST[m.id]; if (!pay(p, price)) return toast(p, `💸 Cần ${fmt(price)}`);
-    p.home[m.id] = 1; toast(p, `${V.STATIONS[m.id]} đã đặt ở nhà bạn!`, 'win');
+    p.home[m.id] = 1; put(p, m.id); toast(p, `${V.STATIONS[m.id]} đã đặt ở nhà bạn!`, 'win');
   }
   function newGame(st) { // đề mini-game cho một mẻ làm ở nhà
     if (st === 'bep') return { k: 'lua', a: 15 + Math.floor(Math.random() * 60) };
@@ -59,11 +65,11 @@ module.exports = (vil) => { // vil: { time, today, has, give, take, itemName, te
   }
 
   /* ---------- chuồng trại sau nhà ---------- */
-  const penOf = (p, m) => (own(V.PENS, m.id) && core.playing() && !needHome(p) ? V.PENS[m.id] : null);
+  const penOf = (p, m) => (own(V.PENS, m.id) && core.playing() && !needHome(p, m.id) ? V.PENS[m.id] : null);
   function penBuy(p, m) {
     const d = penOf(p, m); if (!d || p.pens[m.id]) return;
     if (!pay(p, d.price)) return toast(p, `💸 ${d.n} giá ${fmt(d.price)}`);
-    p.pens[m.id] = { at: 0 }; touch(p); toast(p, `${d.i} Đã dựng ${d.n.toLowerCase()}!`, 'win');
+    p.pens[m.id] = { at: 0 }; put(p, m.id); toast(p, `${d.i} Đã dựng ${d.n.toLowerCase()}!`, 'win');
   }
   function penFeed(p, m) {
     const d = penOf(p, m), x = d && p.pens[m.id]; if (!x || x.at) return;
@@ -80,9 +86,9 @@ module.exports = (vil) => { // vil: { time, today, has, give, take, itemName, te
     toast(p, `🧺 Thu được ${got.map(([k, q]) => itemName(k, q)).join(', ')}`, 'win'); p.stats.pens++; checkAch(p); guard.busyWork(p);
   }
 
-  function penAll(p) { // thu mọi chuồng tới giờ, rồi cho ăn những chuồng đủ đồ ăn
+  function penAll(p) { // thu mọi chuồng ở căn này đã tới giờ, rồi cho ăn những chuồng đủ đồ ăn
     for (const id of Object.keys(p.pens || {})) {
-      const x = p.pens[id], d = V.PENS[id]; if (!d) continue;
+      const x = p.pens[id], d = V.PENS[id]; if (!d || !homeLv(p, id)) continue;
       if (x.at && time() >= x.at) penTake(p, { id });
       if (!x.at && Object.entries(d.feed).every(([k, q]) => has(p, k, q))) penFeed(p, { id });
     }
@@ -91,12 +97,12 @@ module.exports = (vil) => { // vil: { time, today, has, give, take, itemName, te
   /* ---------- quán trước nhà ---------- */
   const stockOf = (q) => Object.values(q.goods).reduce((a, b) => a + b, 0);
   function quanOpen(p) {
-    if (!core.playing() || needHome(p) || p.quan) return;
+    if (!core.playing() || p.quan || needHome(p, 'quan')) return;
     if (!pay(p, V.QUAN.price)) return toast(p, `💸 Mở quán cần ${fmt(V.QUAN.price)}`);
-    p.quan = { goods: {}, staff: 0 }; touch(p); checkAch(p); toastAll(`🍜 ${p.name} vừa mở quán trước nhà!`);
+    p.quan = { goods: {}, staff: 0 }; put(p, 'quan'); checkAch(p); toastAll(`🍜 ${p.name} vừa mở quán trước nhà!`);
   }
   function quanPut(p, m) {
-    const q = p.quan; if (!q || !V.QUAN.sells.includes(m.id) || !Number.isInteger(m.n) || m.n <= 0 || needHome(p)) return;
+    const q = p.quan; if (!q || !V.QUAN.sells.includes(m.id) || !Number.isInteger(m.n) || m.n <= 0 || needHome(p, 'quan')) return;
     const n = Math.min(m.n, V.QUAN.cap - stockOf(q)); if (n <= 0) return toast(p, `Quán chỉ để được ${V.QUAN.cap} món`);
     if (!take(p, m.id, n)) return toast(p, 'Không đủ hàng');
     q.goods[m.id] = (q.goods[m.id] || 0) + n; touch(p); toast(p, `🍜 Bày ${itemName(m.id, n)} ra quán`);
@@ -115,7 +121,7 @@ module.exports = (vil) => { // vil: { time, today, has, give, take, itemName, te
   function quanBuy(p, m) { // bạn bè ghé mua mang về
     const q = players.get(m.who);
     if (!q || q === p || !q.quan || !own(q.quan.goods, m.id) || !core.playing()) return;
-    const l = lots()[p.inside !== null && p.inside !== undefined ? p.inside : V.lotAt(p.x, p.y)]; if (!l || l !== lots()[baseOf(q)]) return toast(p, 'Tới tận quán mới mua được');
+    const l = lots()[p.inside !== null && p.inside !== undefined ? p.inside : V.lotAt(p.x, p.y)]; if (!l || l !== lots()[baseOf(q, 'quan')]) return toast(p, 'Tới tận quán mới mua được');
     const price = dishPrice(m.id), over = price - V.item(m.id).v;
     if (!guard.canGive(p, over, q)) return;
     if (!pay(p, price)) return toast(p, '💸 Không đủ tiền');
@@ -127,7 +133,7 @@ module.exports = (vil) => { // vil: { time, today, has, give, take, itemName, te
   function serve(t) { // khách máy: chủ đứng ở nhà thì đông và có tiền boa, vắng thì phải có phụ quán
     for (const p of players.values()) {
       const q = p.quan; if (!q) continue;
-      const here = !!p.ws && !!homeLv(p), ids = core.houseOf(p) ? Object.keys(q.goods) : []; // bán nhà rồi thì quán đóng
+      const here = !!p.ws && !!homeLv(p, 'quan'), ids = core.houseOf(p) ? Object.keys(q.goods) : []; // bán nhà rồi thì quán đóng
       if (!ids.length || (!here && q.staff <= time())) { p.quanNext = 0; continue; }
       const wait = () => t + rnd(...(here ? V.QUAN.here : V.QUAN.away)) * 1000;
       if (!p.quanNext) { p.quanNext = wait(); continue; }
@@ -215,7 +221,7 @@ module.exports = (vil) => { // vil: { time, today, has, give, take, itemName, te
   }
 
   return {
-    earn, homeLv, baseOf, score, newGame, serve, weekly, refill,
+    earn, homeLv, baseOf, places, KEYS, score, newGame, serve, weekly, refill,
     get orders() { return orders; },
     get week() { return week; },
     set week(w) { week = w; },
