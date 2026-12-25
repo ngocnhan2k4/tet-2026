@@ -1006,6 +1006,13 @@ test('CG2', 'Tài khoản mới chỉ chuyển cho người khác tối đa 200k
   n.born = Date.now() - 2 * 864e5; ok(G.guard.young(n), 'chưa chơi gì vẫn là mới'); n.stats.games = 20; ok(!G.guard.young(n)); vh.v_shop(n, { who: o.id, id: 'dao', n: 1, price: 700 * K }); eq(n.money, 3600 * K);
   const q = G.playerFromDoc({ _id: 'x', username: 'x', village: G.village.snap({ ...n, vday: { day: '2026-12-24', out: 5 } }) }); eq(q.vday.out, 5, 'lưu hạn mức');
 });
+test('CG10', 'Một người nhận từ các tài khoản mới tối đa 300k mỗi ngày, dù họ lập bao nhiêu tài khoản; bạn cũ chơi với nhau thì không giới hạn', async () => {
+  const o = await acc('gom_tien', 'choque'), old = await acc('ban_cu', 'choque'), n = []; for (let i = 0; i < 4; i++) n.push(await newbie('phu_' + i, 'choque')); eq(S.GUARD.NEW_IN, 300 * K); G.rps.open();
+  const lose = (x, amt) => { G.rps.open(); x.lastInvite = o.lastInvite = 0; G.rps.invite(x, { to: o.id, amount: amt }); G.rps.answer(o, { ok: true }); G.rps.pickHand(x, { v: 0 }); G.rps.pickHand(o, { v: 1 }); };
+  let m = o.money; for (const x of n) { lose(x, 100 * K); lose(x, 100 * K); } eq(o.money - m, 300 * K, 'dồn từ 4 tài khoản'); eq(o.vday.inn, 300 * K); G.rps.open(); o.lastInvite = 0; G.rps.invite(o, { to: n[3].id, amount: 50 * K }); eq(G.rps.duels.size, 0, 'thách ngược cũng không');
+  n[3].bag = { rau: 1 }; vh.v_gift(n[3], { to: o.id, id: 'rau' }); eq(n[3].bag.rau, 1, 'tặng đồ'); m = o.money; lose(old, 500 * K); eq(o.money - m, 500 * K, 'bạn cũ'); eq(o.vday.inn, 300 * K);
+  const q = G.playerFromDoc({ _id: 'x', username: 'x', village: G.village.snap({ ...o }) }); eq(q.vday.inn, 300 * K, 'lưu lại'); o.vday = { day: '2020-01-01', inn: 300 * K }; m = o.money; lose(n[3], 100 * K); eq(o.money - m, 100 * K, 'sang ngày mới');
+});
 test('CG3', 'Ông Địa: 5 lần đầu mỗi ngày phát đủ, sau đó 50k mỗi 3 phút; heo đất tối đa 1tr mỗi ngày', async () => {
   const a = await acc('an_xin', 'ongdia'); for (let i = 0; i < 5; i++) { a.money = 0; a.lastBeg = 0; G.beg(a); eq(a.money, 150 * K); } a.money = 0; a.lastBeg = Date.now() - 61000; G.beg(a); eq(a.money, 0, 'chờ 3 phút'); a.lastBeg = 0; G.beg(a); eq(a.money, 50 * K);
   eq(G.playerFromDoc({ _id: 'y', username: 'y', daily: a.daily }).daily.beg, 6); a.daily.pig = S.PIG_DAY; a.owned = ['heo_dat']; a.equip.acc = 'heo_dat'; a.lastAct = Date.now(); const m = a.money; G.openMarket(); G.gameTick(Date.now() + 1e6, 0); eq(a.money, m);

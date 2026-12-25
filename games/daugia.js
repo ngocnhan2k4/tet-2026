@@ -36,8 +36,9 @@ module.exports = (vil) => { // vil: { time, has, give, take, itemName, tell }
     const seller = players.get(a.seller);
     // tài khoản mới: tính cả phần trả vượt giá trị ở các phiên khác đang dẫn đầu, kẻo dồn tiền qua nhiều phiên cùng lúc
     const lead = list.reduce((s, x) => s + (x !== a && x.by === p.token ? Math.max(0, x.amt - worth(x)) : 0), 0);
-    if (!guard.canGive(p, Math.max(0, m.amt - worth(a)) + lead)) return;
-    if (seller && !guard.canGive(seller, worth(a) - m.amt)) return toast(p, 'Người gửi là tài khoản mới, chưa bán rẻ hơn giá trị được');
+    const over = m.amt - worth(a), wait = list.reduce((s, x) => s + (x !== a && x.by && x.seller === a.seller && guard.young(players.get(x.by) || p) ? Math.max(0, x.amt - worth(x)) : 0), 0);
+    if (!guard.canGive(p, Math.max(0, over) + lead) || !guard.canGive(p, over, seller, wait)) return;
+    if (seller && !guard.canGive(seller, -over, p)) return toast(p, 'Người gửi là tài khoản mới, chưa bán rẻ hơn giá trị được');
     if (!pay(p, m.amt)) return toast(p, '💸 Không đủ tiền trả giá');
     refund(a, `📦 ${p.name} trả cao hơn bạn ${itemName(a.item, a.n)}`);
     a.by = p.token; a.amt = m.amt; a.until = Math.max(a.until, time() + V.AUCTION.extra); dirty = true;

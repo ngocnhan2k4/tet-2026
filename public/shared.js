@@ -208,7 +208,7 @@
     EVENT_NAMES: { lixi: '🧧 Ông Địa rải lộc', nien: '👹 Niên thú tới', congan: '👮 Công an kiểm tra', sale: '🏷️ Phiên chợ giảm giá', santa: '🎅 Ông già Noel rải quà', snow: '⛄ Đại chiến ném tuyết' },
     NIEN_RANGE: 120,
     // chống gian (lib/guard.js): tài khoản dưới 1 ngày hoặc chơi chưa đủ 20 lượt thì chỉ chuyển cho người khác tối đa 200k mỗi ngày
-    GUARD: { NEW_MS: 24 * 3600e3, NEW_ACT: 20, NEW_OUT: 200 * K, LOG_MIN: 100 * K, WORK: [60, 90], REACT_N: 12, REACT_SPREAD: 60, REST_MS: 10 * 60000 },
+    GUARD: { NEW_MS: 24 * 3600e3, NEW_ACT: 20, NEW_OUT: 200 * K, NEW_IN: 300 * K, LOG_MIN: 100 * K, WORK: [60, 90], REACT_N: 12, REACT_SPREAD: 60, REST_MS: 10 * 60000 },
     CHAT_KEEP: 60, // số câu giữ lại trong khung chat chung
     FEEDBACK_LIMIT: 5, // góp ý mỗi người mỗi ngày
     LOOKS: {

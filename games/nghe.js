@@ -117,7 +117,7 @@ module.exports = (vil) => { // vil: { time, today, has, give, take, itemName, te
     if (!q || q === p || !q.quan || !own(q.quan.goods, m.id) || !core.playing()) return;
     const l = lots()[p.inside !== null && p.inside !== undefined ? p.inside : V.lotAt(p.x, p.y)]; if (!l || l !== lots()[baseOf(q)]) return toast(p, 'Tới tận quán mới mua được');
     const price = dishPrice(m.id), over = price - V.item(m.id).v;
-    if (!guard.canGive(p, over)) return;
+    if (!guard.canGive(p, over, q)) return;
     if (!pay(p, price)) return toast(p, '💸 Không đủ tiền');
     guard.gave(p, q, over, 'mua ở quán');
     if (!--q.quan.goods[m.id]) delete q.quan.goods[m.id];

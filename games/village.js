@@ -127,7 +127,7 @@ function buyListed(p, m) {
   if (!l.sale || !old || old === p) return;
   if (m.price !== l.sale) return toast(p, 'Chủ nhà vừa đổi giá, xem lại nhé');
   if (!canOwn(p, i)) return toast(p, ownLimit(i));
-  const over = l.sale - value(i); if (!guard.canGive(p, over) ) return; if (!guard.canGive(old, -over)) return toast(p, 'Chủ đất là tài khoản mới, chưa bán rẻ hơn giá trị được'); // giá cao hơn giá trị là người mua cho người bán, thấp hơn thì ngược lại
+  const over = l.sale - value(i); if (!guard.canGive(p, over, old)) return; if (!guard.canGive(old, -over, p)) return toast(p, 'Chủ đất là tài khoản mới, chưa bán rẻ hơn giá trị được'); // giá cao hơn giá trị là người mua cho người bán, thấp hơn thì ngược lại
   if (!pay(p, l.sale)) return toast(p, '💸 Không đủ tiền');
   const amt = l.sale; if (over > 0) guard.gave(p, old, over, 'mua đất giá cao'); else guard.gave(old, p, -over, 'bán đất giá rẻ'); old.money += amt; tell(old, `🏡 ${p.name} mua ${V.LOTS[i].name} của bạn: +${fmt(amt)}`, 'win');
   handOver(i, p); toastAll(`🏡 ${p.name} mua lại ${V.LOTS[i].name} giá ${fmt(amt)}!`); P.checkAch(p);
@@ -144,7 +144,7 @@ function rentIn(p, m) {
   if (!l.rent || !own || own === p || rented(l)) return;
   if (m.price !== l.rent.price) return toast(p, 'Chủ đất vừa đổi giá, xem lại nhé');
   if (L.some((x, k) => !V.LOTS[k].field && rented(x) && x.rent.tenant === p.token)) return toast(p, 'Mỗi lúc chỉ thuê được một mảnh vườn');
-  if (!guard.canGive(p, l.rent.price)) return;
+  if (!guard.canGive(p, l.rent.price, own)) return;
   if (!pay(p, l.rent.price)) return toast(p, '💸 Không đủ tiền');
   clearPlots(i); takeEggs(l, own);
   own.money += l.rent.price; guard.gave(p, own, l.rent.price, 'thuê vườn'); l.rent.tenant = p.token; l.rent.until = time() + V.RENT_MS; mark(i);
@@ -381,14 +381,14 @@ function shopAt(p, m) { // mua ở sạp người khác, chủ vắng nhà vẫn
   if (!inZone(p, 'choque')) return;
   const g = q.stall.goods.find((x) => x.id === m.id); if (!g || g.n < n) return toast(p, 'Hết hàng mất rồi');
   if (g.price !== m.price) return toast(p, 'Chủ sạp vừa đổi giá, xem lại nhé');
-  const over = (g.price - V.item(m.id).v) * n; if (!guard.canGive(p, over)) return; if (!guard.canGive(q, -over)) return toast(p, 'Sạp của tài khoản mới, hôm nay chưa bán rẻ thêm được');
+  const over = (g.price - V.item(m.id).v) * n; if (!guard.canGive(p, over, q)) return; if (!guard.canGive(q, -over, p)) return toast(p, 'Sạp của tài khoản mới, hôm nay chưa bán rẻ thêm được');
   if (!pay(p, g.price * n)) return toast(p, '💸 Không đủ tiền');
   if (over > 0) guard.gave(p, q, over, 'mua sạp giá cao'); else guard.gave(q, p, -over, 'bán sạp giá rẻ');
   give(p, m.id, n); toast(p, `🧺 Mua ${itemName(m.id, n)} của ${q.name}: -${fmt(g.price * n)}`); sold(q, g, n, p.name);
 }
 function gift(p, m) {
   const q = players.get(m.to); if (!q || q === p || !q.ws || !V.item(m.id) || !near(p, q, 80)) return;
-  if (!guard.canGive(p, V.item(m.id).v) || !take(p, m.id)) return;
+  if (!guard.canGive(p, V.item(m.id).v, q) || !take(p, m.id)) return;
   give(q, m.id); guard.gave(p, q, V.item(m.id).v, 'tặng ' + V.item(m.id).n); let bonus = '';
   if (p.username && q.username && !(p.vday.day === day() && (p.vday.pals || []).includes(q.token)) && daily(p, 'gift', V.GIFT_DAY)) { (p.vday.pals = p.vday.pals || []).push(q.token); p.money += V.GIFT; q.money += V.GIFT; bonus = `, cả hai được ${fmt(V.GIFT)}`; }
   toast(p, `🎁 Tặng ${q.name} ${itemName(m.id)}${bonus}`, 'win'); toast(q, `🎁 ${p.name} tặng bạn ${itemName(m.id)}${bonus}`, 'win');
@@ -550,7 +550,7 @@ function cleanPlayer(d) { // đọc phần của làng trong bản ghi người 
   if (v.quan && typeof v.quan === 'object') { o.quan = { goods: {}, staff: int(v.quan.staff), away: v.quan.away && int(v.quan.away.n) ? { n: int(v.quan.away.n), got: int(v.quan.away.got) } : null }; for (const k of V.QUAN.sells) if (v.quan.goods && int(v.quan.goods[k])) o.quan.goods[k] = Math.min(V.QUAN.cap, int(v.quan.goods[k])); }
   if (v.stall && Array.isArray(v.stall.goods)) { const g = v.stall.goods.filter((x) => x && V.item(x.id) && int(x.n) && int(x.price)).map((x) => ({ id: x.id, n: int(x.n), price: int(x.price) })); if (g.length && V.SPOTS[v.stall.spot]) o.stall = { spot: v.stall.spot, goods: g }; }
   if (Array.isArray(v.mail)) o.mail = v.mail.filter((x) => typeof x === 'string').slice(-20);
-  if (v.vday && typeof v.vday.day === 'string') o.vday = { day: v.vday.day, help: int(v.vday.help), gift: int(v.vday.gift), xong: int(v.vday.xong), deal: int(v.vday.deal), out: int(v.vday.out), pals: Array.isArray(v.vday.pals) ? v.vday.pals.filter((x) => typeof x === 'string') : [], extra: int(v.vday.extra), hearts: int(v.vday.hearts), dl: (Array.isArray(v.vday.dl) ? v.vday.dl : []).filter(isN).slice(-9), hx: Object.fromEntries(Object.entries(v.vday.hx || {}).filter(([k]) => V.HX[k]).map(([k, n]) => [k, int(n)])), sold: Object.fromEntries(Object.entries(v.vday.sold || {}).filter(([k]) => V.item(k)).map(([k, n]) => [k, int(n)])) };
+  if (v.vday && typeof v.vday.day === 'string') o.vday = { day: v.vday.day, help: int(v.vday.help), gift: int(v.vday.gift), xong: int(v.vday.xong), deal: int(v.vday.deal), out: int(v.vday.out), inn: int(v.vday.inn), pals: Array.isArray(v.vday.pals) ? v.vday.pals.filter((x) => typeof x === 'string') : [], extra: int(v.vday.extra), hearts: int(v.vday.hearts), dl: (Array.isArray(v.vday.dl) ? v.vday.dl : []).filter(isN).slice(-9), hx: Object.fromEntries(Object.entries(v.vday.hx || {}).filter(([k]) => V.HX[k]).map(([k, n]) => [k, int(n)])), sold: Object.fromEntries(Object.entries(v.vday.sold || {}).filter(([k]) => V.item(k)).map(([k, n]) => [k, int(n)])) };
   return o;
 }
 const snap = (p) => ({ bag: p.bag, jobs: p.jobs, home: p.home, pens: p.pens, nha: p.nha, quan: p.quan, tho: p.tho, stall: p.stall, mail: p.mail, vday: p.vday });

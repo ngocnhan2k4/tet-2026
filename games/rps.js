@@ -21,7 +21,7 @@ function invite(p, m) {
   if (now() - (p.lastInvite || 0) < 2000) return toast(p, 'Từ từ, vài giây nữa hãy thách tiếp'); // chống bấm liên tục làm phiền người khác
   if (p.money < amt) return toast(p, '💸 Không đủ tiền cược!');
   if (q.money < amt) return toast(p, `${q.name} không đủ ${fmt(amt)}, cược nhỏ hơn đi!`);
-  if (!guard.canGive(p, amt)) return; if (guard.young(q) && !guard.canGive(q, amt)) return toast(p, `${q.name} là tài khoản mới, cược nhỏ hơn nhé`);
+  if (!guard.canGive(p, amt, q)) return; if (guard.young(q) && !guard.canGive(q, amt, p)) return toast(p, `${q.name} là tài khoản mới, hôm nay không cược mức này được`);
   p.lastInvite = now();
   const d = { a: p.token, b: q.token, amt, phase: 'invite', until: now() + INVITE, picks: {}, tie: 0, win: null, paid: true };
   duels.set(d.a, d); duels.set(d.b, d);
@@ -31,7 +31,7 @@ function answer(p, m) {
   const d = duels.get(p.token); if (!d || d.phase !== 'invite') return;
   const a = players.get(d.a), b = players.get(d.b);
   if (!m.ok || p.token !== d.b) { close(d); toast(a, p === a ? 'Đã huỷ lời thách đấu' : `🙅 ${p.name} không chơi, sợ rồi!`); if (p === a) toast(b, `${a.name} rút lời thách đấu`); return; }
-  if (![a, b].every((x) => guard.canGive(x, d.amt))) return close(d);
+  if (!guard.canGive(a, d.amt, b) || !guard.canGive(b, d.amt, a)) return close(d);
   if (a.money < d.amt || b.money < d.amt) { close(d); for (const x of [a, b]) toast(x, 'Có người không đủ tiền, huỷ trận'); return; }
   a.money -= d.amt; b.money -= d.amt; d.paid = false;
   d.phase = 'pick'; d.until = now() + PICK;
