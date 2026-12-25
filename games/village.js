@@ -171,6 +171,23 @@ function build(p, m) {
   for (const q of online()) if (atLot(q, i)) put(q, V.gate(i)); // không để ai kẹt trong tường
   P.checkAch(p);
 }
+// Dời nhà sang lô trống khác của mình: nhà, lầu, đồ bày, kiểu dáng, gà, tim, sổ lưu bút, bếp, chuồng và quán đi theo; đất, cây và người làm ở lại lô cũ
+const HOUSE = ['lv', 'up', 'roof', 'name', 'hens', 'eggAt', 'decor', 'xong', 'hearts', 'book', ...STYLES];
+function moveHouse(p, m) {
+  const i = lotNo(m), j = lotNo({ lot: m.to }); if (i < 0 || j < 0 || i === j || !playing()) return; const a = L[i], b = L[j];
+  if (a.owner !== p.token || b.owner !== p.token || !a.lv) return;
+  if (b.lv) return toast(p, 'Lô kia đã có nhà rồi, chỉ dời sang đất trống được');
+  if (rented(a) || rented(b)) return toast(p, 'Đang có người thuê, chờ hết hạn đã');
+  if (!atLot(p, i) && !atLot(p, j)) return toast(p, 'Về tận đất của mình mới dời nhà được');
+  if (!pay(p, V.MOVE_HOUSE)) return toast(p, `💸 Dời nhà cần ${fmt(V.MOVE_HOUSE)}`);
+  for (const q of online()) if (q.inside === i) leave(q);
+  for (const k of HOUSE) [a[k], b[k]] = [b[k], a[k]]; // đổi chỗ cho nhau: cổng, rào đã làm ở lô trống không mất
+  const o = V.LOTS[i], n = V.LOTS[j], room = V.roomX(j) - V.roomX(i);
+  for (const d of b.decor) if (floorOf(d)) d.x += room; else { d.x += n.x - o.x; d.y += n.y - o.y; }
+  a.sale = b.sale = 0; if (p.nha === i) p.nha = j; for (const k in p.cho) if (p.cho[k] === i) p.cho[k] = j;
+  mark(i); mark(j); toastAll(`🚚 ${p.name} vừa dời nhà sang ${n.name}!`, 'big');
+  for (const q of online()) for (const k of [i, j]) if (atLot(q, k)) put(q, V.gate(k));
+}
 function clearStairs(i, p) { // đồ nằm chỗ cầu thang thì trả về túi chủ nhà
   const l = L[i]; if (!l.up) return;
   l.decor = l.decor.filter((d) => { const f = floorOf(d); if (!f || !V.byStairs(i, l.lv, f === 2, d.x, d.y)) return true; give(p, d.id); toast(p, `📦 ${itemName(d.id)} vướng cầu thang nên đã cất vào túi`); return false; });
@@ -611,7 +628,7 @@ module.exports = {
   pending() { return 0; }, pub() { return null; },
   me(p) { const t = core.now(); return { vil: { bag: p.bag, jobs: p.jobs, inside: p.inside, deal: p.vday.day === day() && p.vday.deal ? 1 : 0, sold: p.vday.day === day() ? p.vday.sold || {} : {}, extra: p.vday.day === day() ? p.vday.extra || 0 : 0, home: p.home, pens: p.pens, nha: N.baseOf(p), cho: N.places(p), quan: p.quan, tho: p.tho, offer: p.offer || null, hx: p.vday.day === day() ? p.vday.hx || {} : {}, orders: N.orders, feast: N.feast(p), auctions: D.pub(), day: day(), fish: p.fish ? (t >= p.fish.at ? 2 : 1) : 0, chop: p.chop ? Math.max(1, p.chop - t) : 0, quiz: guard.quizPub(p) } }; },
   handlers: {
-    v_land: buyLand, v_bid: bid, v_sell: sellLand, v_list: listLand, v_buy: buyListed, v_rent: setRent, v_rentin: rentIn, v_field: rentField, v_build: build, v_roof: roof, v_style: style, v_name: rename, v_book: bookWrite, v_unbook: bookErase,
+    v_land: buyLand, v_bid: bid, v_sell: sellLand, v_list: listLand, v_buy: buyListed, v_rent: setRent, v_rentin: rentIn, v_field: rentField, v_build: build, v_roof: roof, v_style: style, v_name: rename, v_movehouse: moveHouse, v_book: bookWrite, v_unbook: bookErase,
     v_plant: plant, v_water: water, v_harvest: harvest, v_hen: hen, v_egg: egg, v_enter: enter, v_exit: leave, v_lau: addFloor, v_stairs: climb, v_place: place, v_pick: pickUp, v_turn: turn, v_move: move,
     v_haggle: haggleAnswer, v_quiz: guard.answer, v_cast: cast, v_pull: pull, v_chop: chop, v_craft: craft, v_collect: collect, v_furn: buyFurn,
     v_trade: trade, v_hx: hangXen, v_stock: stock, v_unstock: unstock, v_shop: shopAt, v_gift: gift, v_go: travel, ...N.handlers, ...D.handlers, ...H.handlers,

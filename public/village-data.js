@@ -26,6 +26,7 @@
     NAME_MAX: 18, // tên nhà
     YARD_DECOR: 12,
     ROOFS: ['#b5452c', '#2f6f8f', '#3f7d4a', '#7a3f8f', '#d9a02a', '#3a3f4a'],
+    MOVE_HOUSE: 2000 * K, // dời nhà sang lô khác của mình
     PLOTS: 6, FRONT_PLOTS: 8,
     WATER_CUT: 0.2, // tưới một lần thì mau lớn hơn 20%
     HEN: 200 * K, EGG_MS: 15 * MIN, EGG_CAP: 8, // mỗi con để dành tối đa 8 trứng
