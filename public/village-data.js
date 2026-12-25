@@ -47,8 +47,8 @@
     go: { n: 'Gỗ', i: '🪵', v: 2 * K }, la: { n: 'Lá dong', i: '🍃', v: 1 * K },
     giay: { n: 'Giấy màu', i: '📜', v: 2 * K },
     trung_vit: { n: 'Trứng vịt', i: '🪺', v: 30 * K }, thit: { n: 'Thịt heo', i: '🥩', v: 100 * K }, ca_tra: { n: 'Cá tra', i: '🎏', v: 35 * K }, mat: { n: 'Mật ong', i: '🍯', v: 150 * K },
-    long_den: { n: 'Lồng đèn', i: '🏮', v: 30 * K }, cau_doi: { n: 'Câu đối', i: '🧧', v: 17 * K }, non_la: { n: 'Nón lá', i: '👒', v: 22 * K }, hop_qua: { n: 'Hộp quà Tết', i: '🎁', v: 76 * K },
-    banh: { n: 'Bánh chưng', i: '🟩', v: 50 * K }, mut: { n: 'Mứt gừng', i: '🍬', v: 58 * K }, nem: { n: 'Nem rán', i: '🌯', v: 45 * K }, ca_kho: { n: 'Cá kho', i: '🍲', v: 30 * K },
+    long_den: { n: 'Lồng đèn', i: '🏮', v: 38 * K }, cau_doi: { n: 'Câu đối', i: '🧧', v: 21 * K }, non_la: { n: 'Nón lá', i: '👒', v: 28 * K }, hop_qua: { n: 'Hộp quà Tết', i: '🎁', v: 95 * K },
+    banh: { n: 'Bánh chưng', i: '🟩', v: 63 * K }, mut: { n: 'Mứt gừng', i: '🍬', v: 73 * K }, nem: { n: 'Nem rán', i: '🌯', v: 56 * K }, ca_kho: { n: 'Cá kho', i: '🍲', v: 38 * K },
   };
   // đồ bày nhà: out = để ngoài sân, còn lại để trong nhà
   V.FURN = {
@@ -77,8 +77,8 @@
   for (const [id, f] of Object.entries(V.FURN)) if (f.go) V.CRAFT[id] = { st: 'moc', need: { go: f.go }, ms: Math.round(f.go / 8) * MIN };
 
   // ---- cô Năm hàng xén ở chợ quê ----
-  // Nguyên liệu đắt gấp 2,5 lần giá thương lái: mua về làm bánh, đóng đồ rồi bán lại cho máy luôn lỗ (test CN2 canh chỗ này).
-  V.HX = { rau: 2.5, nep: 2.5, gung: 2.5, trung: 2.5, ca_chep: 2.5, la: 2.5, go: 2.5, giay: 2.5, banh: 1.5, mut: 1.5 };
+  // Nguyên liệu đắt gấp 2,5 tới 4 lần giá thương lái (v7.16 tăng cùng lúc với giá món tự làm): mua về làm bánh, đóng đồ rồi bán lại cho máy luôn lỗ (test CN2 canh chỗ này).
+  V.HX = { rau: 2.5, nep: 3, gung: 2.6, trung: 2.5, ca_chep: 3, la: 4, go: 3, giay: 3, banh: 1.5, mut: 1.5 };
   // ---- giá thương lái: lên xuống theo ngày; một món bán càng nhiều trong ngày càng rẻ ----
   V.SWING = 0.2; // giá ngày dao động ±20%
   V.SELL_FULL = 30; V.SELL_STEP = 0.02; V.SELL_FLOOR = 0.4;
