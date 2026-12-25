@@ -38,20 +38,20 @@
     STALL_BAND: [0.5, 2], STALL_FEE: 0.05, STALL_SLOTS: 6, STALL_MAX: 99, NPC_BAND: 1.3,
     BAIT: 1 * K, BITE: [7000, 18000], BITE_WIN: 1800, CHOP_MS: 12000,
     CRAFT_MAX: 20, TRAVEL_MS: 5000,
-    FIELD: { price: 100 * K, ms: 24 * 60 * MIN, crops: ['rau', 'nep', 'gung', 'dua'], tree: 2 }, // ruộng làng cho thuê ở Đồng lúa: mỗi người một thửa, đào mai gộp lại tối đa `tree` luống
+    FIELD: { price: 100 * K, ms: 24 * 60 * MIN, crops: ['rau', 'nep', 'gung', 'trai_dua', 'dua'], tree: 2 }, // ruộng làng cho thuê ở Đồng lúa: mỗi người một thửa, đào mai gộp lại tối đa `tree` luống
     FURN_MARKUP: 2, // mua đồ nội thất ở xưởng đắt gấp đôi giá trị, tự đóng thì rẻ hơn nhiều
   };
   // ---- vật phẩm trong túi: v = giá thương lái thu mua ----
   V.GOODS = {
     rau: { n: 'Rau cải', i: '🥬', v: 6 * K }, nep: { n: 'Nếp', i: '🌾', v: 12 * K }, gung: { n: 'Gừng', i: '🫚', v: 18 * K },
-    dua: { n: 'Dưa hấu', i: '🍉', v: 40 * K }, dao: { n: 'Chậu đào', i: '🌸', v: 600 * K }, mai: { n: 'Chậu mai', i: '🌼', v: 600 * K },
+    trai_dua: { n: 'Trái dừa', i: '🥥', v: 28 * K }, dua: { n: 'Dưa hấu', i: '🍉', v: 40 * K }, dao: { n: 'Chậu đào', i: '🌸', v: 600 * K }, mai: { n: 'Chậu mai', i: '🌼', v: 600 * K },
     trung: { n: 'Trứng gà', i: '🥚', v: 8 * K },
     ca_ro: { n: 'Cá rô', i: '🐟', v: 3 * K }, ca_chep: { n: 'Cá chép', i: '🐠', v: 6 * K }, tom: { n: 'Tôm càng', i: '🦐', v: 10 * K }, ca_loc: { n: 'Cá lóc', i: '🐡', v: 18 * K }, ca_vang: { n: 'Cá chép vàng', i: '✨', v: 100 * K },
     go: { n: 'Gỗ', i: '🪵', v: 2 * K }, la: { n: 'Lá dong', i: '🍃', v: 1 * K },
     giay: { n: 'Giấy màu', i: '📜', v: 2 * K },
     trung_vit: { n: 'Trứng vịt', i: '🪺', v: 30 * K }, thit: { n: 'Thịt heo', i: '🥩', v: 100 * K }, ca_tra: { n: 'Cá tra', i: '🎏', v: 35 * K }, mat: { n: 'Mật ong', i: '🍯', v: 150 * K },
     long_den: { n: 'Lồng đèn', i: '🏮', v: 38 * K }, cau_doi: { n: 'Câu đối', i: '🧧', v: 21 * K }, non_la: { n: 'Nón lá', i: '👒', v: 28 * K }, hop_qua: { n: 'Hộp quà Tết', i: '🎁', v: 95 * K },
-    banh: { n: 'Bánh chưng', i: '🟩', v: 63 * K }, mut: { n: 'Mứt gừng', i: '🍬', v: 73 * K }, nem: { n: 'Nem rán', i: '🌯', v: 56 * K }, ca_kho: { n: 'Cá kho', i: '🍲', v: 38 * K },
+    banh: { n: 'Bánh chưng', i: '🟩', v: 63 * K }, mut: { n: 'Mứt gừng', i: '🍬', v: 73 * K }, mut_dua: { n: 'Mứt dừa', i: '🍥', v: 93 * K }, thit_kho: { n: 'Thịt kho hột vịt', i: '🥘', v: 195 * K }, nem: { n: 'Nem rán', i: '🌯', v: 56 * K }, ca_kho: { n: 'Cá kho', i: '🍲', v: 38 * K },
   };
   // đồ bày nhà: out = để ngoài sân, còn lại để trong nhà
   V.FURN = {
@@ -66,7 +66,7 @@
   // ---- cây trồng: seed = giá giống, ms = lớn trong bao lâu, y = thu được mấy cái ----
   V.CROPS = {
     rau: { seed: 5 * K, ms: 10 * MIN, y: 3 }, nep: { seed: 8 * K, ms: 20 * MIN, y: 3 }, gung: { seed: 10 * K, ms: 30 * MIN, y: 3 },
-    dua: { seed: 30 * K, ms: 60 * MIN, y: 3 }, dao: { seed: 150 * K, ms: 480 * MIN, y: 1 }, mai: { seed: 150 * K, ms: 480 * MIN, y: 1 },
+    trai_dua: { seed: 20 * K, ms: 45 * MIN, y: 3 }, dua: { seed: 30 * K, ms: 60 * MIN, y: 3 }, dao: { seed: 150 * K, ms: 480 * MIN, y: 1 }, mai: { seed: 150 * K, ms: 480 * MIN, y: 1 },
   };
   V.HAND = { ms: 8 * 60 * MIN, gone: 3 * 24 * 60 * MIN }; // người làm: tối đa 8 giờ mỗi ngày, chủ đi quá 3 ngày thì nghỉ
   V.handShare = (c) => { const x = V.CROPS[c], all = x.y * V.item(c).v; return (all - x.seed) / 2 / all; }; // phần nông sản chủ được: nửa tiền lời
@@ -78,15 +78,15 @@
   // ---- nghề: ba bếp / xưởng, mỗi nơi làm một mẻ một lúc ----
   V.STATIONS = { bep: '🔥 Bếp củi', lo: '🍯 Lò mứt', moc: '🪚 Xưởng mộc', nghe: '🏮 Bàn thủ công' };
   V.CRAFT = {
-    banh: { st: 'bep', need: { nep: 2, la: 2 }, ms: 4 * MIN }, nem: { st: 'bep', need: { trung: 2, rau: 2 }, ms: 3 * MIN }, ca_kho: { st: 'bep', need: { ca_chep: 3 }, ms: 3 * MIN },
-    mut: { st: 'lo', need: { gung: 2 }, ms: 4 * MIN },
+    banh: { st: 'bep', need: { nep: 2, la: 2 }, ms: 4 * MIN }, nem: { st: 'bep', need: { trung: 2, rau: 2 }, ms: 3 * MIN }, ca_kho: { st: 'bep', need: { ca_chep: 3 }, ms: 3 * MIN }, thit_kho: { st: 'bep', need: { thit: 1, trung_vit: 2 }, ms: 4 * MIN },
+    mut: { st: 'lo', need: { gung: 2 }, ms: 4 * MIN }, mut_dua: { st: 'lo', need: { trai_dua: 2 }, ms: 4 * MIN },
     long_den: { st: 'nghe', need: { go: 4, giay: 4 }, ms: 3 * MIN }, cau_doi: { st: 'nghe', need: { giay: 2, la: 4 }, ms: 2 * MIN }, non_la: { st: 'nghe', need: { la: 6, go: 2 }, ms: 3 * MIN }, hop_qua: { st: 'nghe', need: { mut: 1, la: 2, giay: 1 }, ms: 2 * MIN },
   };
   for (const [id, f] of Object.entries(V.FURN)) if (f.go) V.CRAFT[id] = { st: 'moc', need: { go: f.go }, ms: Math.round(f.go / 8) * MIN };
 
   // ---- cô Năm hàng xén ở chợ quê ----
   // Nguyên liệu đắt gấp 2,5 tới 4 lần giá thương lái (v7.16 tăng cùng lúc với giá món tự làm): mua về làm bánh, đóng đồ rồi bán lại cho máy luôn lỗ (test CN2 canh chỗ này).
-  V.HX = { rau: 2.5, nep: 3, gung: 2.6, trung: 2.5, ca_chep: 3, la: 4, go: 3, giay: 3, banh: 1.5, mut: 1.5 };
+  V.HX = { rau: 2.5, nep: 3, gung: 2.6, trai_dua: 2.6, trung: 2.5, trung_vit: 2.5, thit: 2.5, ca_chep: 3, la: 4, go: 3, giay: 3, banh: 1.5, mut: 1.5 };
   // ---- giá thương lái: lên xuống theo ngày; một món bán càng nhiều trong ngày càng rẻ ----
   V.SWING = 0.2; // giá ngày dao động ±20%
   V.SELL_FULL = 30; V.SELL_STEP = 0.02; V.SELL_FLOOR = 0.4;
@@ -104,7 +104,7 @@
     ca: { n: 'Ao cá', i: '🐟', price: 1500 * K, feed: { rau: 4 }, ms: 30 * MIN, out: { ca_tra: 8 } },
     ong: { n: 'Tổ ong', i: '🐝', price: 3000 * K, feed: {}, ms: 60 * MIN, out: { mat: 4 } },
   };
-  V.QUAN = { price: 3000 * K, cap: 40, markup: 1.3, tip: 0.1, wage: 100 * K, wageMs: 60 * MIN, here: [40, 70], away: [60, 90], sells: ['banh', 'mut', 'nem', 'ca_kho', 'long_den', 'cau_doi', 'non_la', 'hop_qua'] };
+  V.QUAN = { price: 3000 * K, cap: 40, markup: 1.3, tip: 0.1, wage: 100 * K, wageMs: 60 * MIN, here: [40, 70], away: [60, 90], sells: ['banh', 'mut', 'mut_dua', 'nem', 'ca_kho', 'long_den', 'cau_doi', 'non_la', 'hop_qua'] };
   V.HAGGLE = { every: [90, 180], wait: 30, over: 1.8, cut: [0.8, 0.95], max: 1.3, qty: 3, keep: 0.4 }; // khách mặc cả ở sạp
   V.AUCTION = { ms: 10 * MIN, extra: MIN, step: 0.1, fee: 0.1, max: 12, qty: 99, start: [0.5, 2], top: 3 }; // đấu giá đồ: trả tối đa 3 lần giá trị
   V.ORDER = { count: 6, ms: 15 * MIN, perHour: 3, markup: 1.4, pool: ['banh', 'nem', 'ca_kho', 'long_den', 'cau_doi', 'non_la', 'trung', 'trung_vit', 'thit', 'ca_tra', 'mat', 'dua'] };

@@ -35,6 +35,7 @@ function crop(g, c, x, z, st) {
   if (c === 'rau') for (const a of [-.22, .22]) for (const b of [-.22, .22]) { g.ico(x + a, .16, z + b, .17 * k, '#5cb84a', { d: 0, sy: .8 }); if (ripe) g.ico(x + a, .22, z + b, .1, '#c8f0a0', { d: 0 }); }
   else if (c === 'nep') for (let i = 0; i < 12; i++) { const a = x - .33 + (i % 4) * .22, b = z - .28 + Math.floor(i / 4) * .28; g.cone(a, .08, b, .05, .6 * k, ripe ? '#e0b83a' : '#7cc05c', { seg: 4 }); if (ripe) g.sph(a + .05, .62, b, .05, '#f0cc50', { sy: 1.8, seg: 5 }); }
   else if (c === 'gung') for (let i = 0; i < 8; i++) { const a = x - .3 + (i % 4) * .2, b = z + (i > 3 ? .2 : -.2); g.cone(a, .08, b, .07, .5 * k, '#3f9b45', { seg: 3 }); if (ripe) g.sph(a, .11, b + .08, .07, '#d9a45a', { sx: 1.4, seg: 6 }); }
+  else if (c === 'trai_dua') { g.cyl(x, .05, z, .045, .07, .55 * k, '#9a7448', { seg: 7 }); for (let i = 0; i < 7; i++) { const a = i * .9, y = .05 + .55 * k; g.bar(x, y, z, x + Math.cos(a) * .22 * k, y + .1 * k, z + Math.sin(a) * .22 * k, .035, '#4c9443'); g.bar(x + Math.cos(a) * .22 * k, y + .1 * k, z + Math.sin(a) * .22 * k, x + Math.cos(a) * .42 * k, y - .06 * k, z + Math.sin(a) * .42 * k, .03, '#5cb84a'); } if (ripe) for (let i = 0; i < 3; i++) g.sph(x + Math.cos(i * 2.1) * .1, .5, z + Math.sin(i * 2.1) * .1, .075, '#7a4a26', { seg: 8 }); }
   else if (c === 'dua') { for (let i = 0; i < 7; i++) g.ico(x + Math.cos(i * .9) * .28, .13, z + Math.sin(i * .9) * .28, .13 * k, '#4c9443', { d: 0, sy: .5 }); if (st > 1) for (const [a, b] of [[-.18, .1], [.2, -.12], [.08, .24]]) { const r = ripe ? .17 : .08; g.sph(x + a, .08 + r, z + b, r, '#2f7d3a', { sx: 1.2 }); g.tor(x + a, .08 + r, z + b, r * .98, r * .1, '#174f22', { ry: 1.57 }); } }
   else { const f = c === 'mai' ? ['#ffd23f', '#ffc21f'] : ['#ff9ebb', '#ff7ba3']; g.cyl(x, .05, z, .2, .15, .22, '#a4502f'); g.cyl(x, .25, z, .03, .05, .5 * k, '#6b4630', { seg: 6 }); for (let i = 0; i < 6; i++) { const a = i * 1.05, r = .28 * k, y = .35 + (.35 + (i % 3) * .16) * k; g.bar(x, .3 + .2 * k, z, x + Math.cos(a) * r, y, z + Math.sin(a) * r, .02, '#6b4630'); g.ico(x + Math.cos(a) * r, y, z + Math.sin(a) * r, (ripe ? .16 : .09), ripe ? f[i % 2] : '#7cc05c', { d: 0 }); } }
 }
@@ -162,7 +163,7 @@ function buildRoom(i, up) {
 }
 
 /* ---- sạp hàng ở chợ quê ---- */
-const GCOL = { rau: '#5cb84a', nep: '#f0e0b0', gung: '#d9a45a', dua: '#2f7d3a', dao: '#ff8fb1', mai: '#ffd23f', trung: '#f6e2c8', ca_ro: '#8a9aa8', ca_chep: '#ff8a3a', tom: '#ff9a7a', ca_loc: '#4a5560', ca_vang: '#ffd23f', go: '#8a5a30', la: '#3f8339', banh: '#4c9443', mut: '#f0c060', nem: '#c98a40', ca_kho: '#8a4a24' };
+const GCOL = { rau: '#5cb84a', nep: '#f0e0b0', gung: '#d9a45a', trai_dua: '#7a4a26', mut_dua: '#fbe3ea', thit_kho: '#a8541f', dua: '#2f7d3a', dao: '#ff8fb1', mai: '#ffd23f', trung: '#f6e2c8', ca_ro: '#8a9aa8', ca_chep: '#ff8a3a', tom: '#ff9a7a', ca_loc: '#4a5560', ca_vang: '#ffd23f', go: '#8a5a30', la: '#3f8339', banh: '#4c9443', mut: '#f0c060', nem: '#c98a40', ca_kho: '#8a4a24' };
 function buildStall(k) {
   const s = stalls[k], old = stallMesh[k]; if (old) dispose(old.m); delete stallMesh[k]; if (!s) return;
   const p = V.SPOTS[s.spot], g = new E.Geo(), c = ['#e63946', '#2a9d8f', '#e9a020', '#3a63c4', '#7a3f8f', '#ff7a1f'][s.spot % 6], x = p.x, z = p.y;
