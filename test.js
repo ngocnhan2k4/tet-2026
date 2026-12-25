@@ -992,10 +992,10 @@ test('CG8', 'Chat dồn dập hoặc lặp một câu thì tự khoá 1 phút', 
 
 // ---------- XE. Xe cộ, trả lại đồ mua lầm (v7.0) ----------
 const xeAt = async (n, id) => { const p = await acc(n); Object.assign(p, S.V ? { x: S.SPAWN.x, y: 27.5 * 16 } : {}); if (id) { p.owned.push(id); p.equip.xe = id; } return p; };
-test('XE1', 'Lái xe: phải có xe, ở ngoài khu chơi; vào khu thì gửi xe; xe chỉ nhanh đúng mức', async () => {
+test('XE1', 'Lái xe: phải có xe; vào khu vui chơi vẫn giữ xe, lái và chơi được; xe chỉ nhanh đúng mức', async () => {
   const a = await xeAt('lai_a'); ok(!Object.values(S.ZONES).some((r) => a.x >= r.x && a.x < r.x + r.w && a.y >= r.y && a.y < r.y + r.h)); G.HANDLERS.xe(a, {}); ok(!a.drive, 'chưa có xe');
   a.owned.push('xe_may'); a.equip.xe = 'xe_may'; G.HANDLERS.xe(a, {}); ok(a.drive); a.walk = 0; a.walkAt = Date.now() - 100; const x = a.x; G.HANDLERS.pos(a, { x: x + 17, y: a.y, dir: 'right' }); eq(a.x, x + 17, 'nhanh hơn đi bộ'); a.walk = 0; a.walkAt = Date.now() - 100; G.HANDLERS.pos(a, { x: x + 60, y: a.y, dir: 'right' }); eq(a.x, x + 17, 'không nhanh quá');
-  at(a, 'shop'); G.xe.tick(); ok(!a.drive); G.HANDLERS.xe(a, {}); ok(!a.drive, 'trong khu thì không lái'); at(a, 'nhalang'); G.HANDLERS.xe(a, {}); G.xe.tick(); ok(a.drive, 'trong làng lái được');
+  for (const z of ['shop', 'baucua', 'banca', 'race', 'nhalang']) { at(a, z); G.xe.tick(); ok(a.drive, 'không mất xe ở ' + z); } at(a, 'shop'); a.money = 1000 * K; G.buy(a, 'non_la'); ok(a.owned.includes('non_la'), 'ngồi xe vẫn mua được'); G.HANDLERS.xe(a, {}); ok(!a.drive); G.HANDLERS.xe(a, {}); ok(a.drive, 'nổ máy ngay trong khu');
 });
 test('XE2', 'Chở bạn: đủ ghế thì thôi, người ngồi đi theo xe, dừng xe thì xuống, tháo xe hay rớt mạng cũng vậy', async () => {
   const a = await xeAt('lai_b', 'xe_may'), b = await xeAt('khach_b'), c = await xeAt('khach_c'); G.HANDLERS.xe_ride(b, { id: a.id }); ok(!b.ride, 'xe chưa nổ máy'); G.HANDLERS.xe(a, {}); G.HANDLERS.xe_ride(b, { id: a.id }); G.HANDLERS.xe_ride(c, { id: a.id }); ok(b.ride === a); ok(!c.ride, 'hết chỗ');
