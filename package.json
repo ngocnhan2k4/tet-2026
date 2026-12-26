@@ -1,6 +1,6 @@
 {
   "name": "cho-tet",
-  "version": "7.29.2",
+  "version": "7.29.3",
   "private": true,
   "description": "Party game Tết nhiều người chơi trên trình duyệt",
   "main": "server.js",

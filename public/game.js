@@ -42,7 +42,7 @@ function resize() {
 }
 addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 200)); resize();
 
-let ws = null, joined = false, myId = null, everWelcomed = false, kicked = false;
+let ws = null, joined = false, myId = null, everWelcomed = false, kicked = false, lastIn = 0;
 let session = store.get('chotet_session'), user = null;
 try { user = JSON.parse(store.get('chotet_user') || 'null'); } catch { }
 let st = null, ME = null;
@@ -163,10 +163,13 @@ function sendMsg(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o));
 function connect() {
   ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host);
   ws.onopen = () => {
+    lastIn = Date.now();
     $('#conn').classList.add('hidden');
     sendMsg({ t: 'join', session, name: myName, look });
   };
+  lastIn = Date.now();
   ws.onmessage = (ev) => {
+    lastIn = Date.now();
     let m; try { m = JSON.parse(ev.data); } catch { return; }
     if (m.t === 'auth_fail') { // phiên hết hạn hoặc bị đăng xuất
       clearSession(); kicked = true; try { ws.close(); } catch { }
@@ -220,6 +223,13 @@ function connect() {
     setTimeout(() => { if (joined && !kicked) connect(); }, 1500);
   };
 }
+// Đường mạng đứng mà ổ cắm vẫn báo "mở": máy chủ gửi hơn chục tin mỗi giây, nên 8 giây im re là đã đứt, bỏ ổ cũ nối lại ngay
+setInterval(() => {
+  if (!joined || kicked || !ws || ws.readyState !== 1 || document.hidden || Date.now() - lastIn < 8000) return;
+  const old = ws; old.onopen = old.onmessage = old.onclose = null; try { old.close(); } catch { }
+  $('#conn').classList.remove('hidden'); connect();
+}, 2000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) lastIn = Date.now(); }); // vừa quay lại tab thì cho vài giây nhận tin dồn
 
 /* =================== INPUT =================== */
 const keys = {};
