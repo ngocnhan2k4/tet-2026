@@ -3,6 +3,7 @@
 const V = S.V, T = S.TILE;
 let E, scene, river, lots = [], stalls = {}, stallMesh = {}, room = null, henGeo = null, checkAt = 0, vilNow = () => Date.now();
 
+import { buildDanh } from './danhlam3d.js';
 const SOIL = '#7a4f2e', WET = '#54341e', WOOD = '#9a6334', DARK = '#6b4226';
 function post(g, x, z, h = 2.3, c = '#c1121f') { g.cyl(x, 0, z, .09, .11, h, c, { seg: 8 }); g.sph(x, h + .05, z, .11, '#ffd23f', { seg: 8 }); }
 
@@ -192,7 +193,7 @@ function outskirts(G, gl) { // ngoại ô: đồng lúa phía tây, hồ sen và
   const { THREE, Geo, rnd, pickR } = E;
   V.GRID.forEach((row, z0) => row.forEach((ch, i) => { const x = i + V.X0 + .5, z = z0 + .5;
     if (ch === 'u') { const g = G(x, z); for (let k = 0; k < 3; k++) { const a = x + rnd(-.42, .42), b = z + rnd(-.42, .42), h = rnd(.4, .62); g.cone(a, 0, b, .07, h, pickR(['#9fbf4a', '#b9c24a', '#d6c04a']), { seg: 4 }); } }
-    else if (ch === 'w' && z < 60 && rnd() < .4) { const g = G(x, z), a = rnd(-.25, .25); g.cyl(x + a, .01, z, .34, .34, .03, pickR(['#4c9443', '#5ba54c', '#3f8339']), { seg: 9 }); if (rnd() < .45) { g.sph(x + a, .24, z, .12, '#ffd6e4', { seg: 7 }); for (let k = 0; k < 5; k++) g.ico(x + a + Math.cos(k * 1.26) * .13, .2, z + Math.sin(k * 1.26) * .13, .1, pickR(['#ff8fb1', '#ffb3c9']), { d: 0, sy: 1.3 }); } }
+    else if (ch === 'w' && z < 60 && (x < 106 || (x < 123 && z < 34)) && rnd() < .4) { const g = G(x, z), a = rnd(-.25, .25); g.cyl(x + a, .01, z, .34, .34, .03, pickR(['#4c9443', '#5ba54c', '#3f8339']), { seg: 9 }); if (rnd() < .45) { g.sph(x + a, .24, z, .12, '#ffd6e4', { seg: 7 }); for (let k = 0; k < 5; k++) g.ico(x + a + Math.cos(k * 1.26) * .13, .2, z + Math.sin(k * 1.26) * .13, .1, pickR(['#ff8fb1', '#ffb3c9']), { d: 0, sy: 1.3 }); } }
   }));
   for (const p of V.PROPS) { const x = p.x + .5, z = p.y + .5, g = G(x, z);
     if (p.k === 'bunhin') { g.cyl(x, 0, z, .04, .05, 1.5, WOOD, { seg: 6 }); g.box(x, 1.02, z, 1.2, .07, .07, WOOD); g.box(x, .62, z, .46, .55, .22, '#3a63c4'); g.sph(x, 1.35, z, .19, '#e9c48a', { seg: 8 }); g.cone(x, 1.44, z, .4, .26, '#e6cf8a', { seg: 10 }); }
@@ -207,7 +208,7 @@ function outskirts(G, gl) { // ngoại ô: đồng lúa phía tây, hồ sen và
     const g = G(x, z), dx = turn ? 0 : 1.5, dz = turn ? 1.5 : 0; post(g, x - dx, z - dz, 2.7); post(g, x + dx, z + dz, 2.7);
     const tex = E.canvasTex(256, 56, (c, w, h) => { c.fillStyle = '#7a0f14'; c.fillRect(0, 0, w, h); c.strokeStyle = '#ffd23f'; c.lineWidth = 5; c.strokeRect(4, 4, w - 8, h - 8); c.fillStyle = '#ffe08a'; c.font = '900 32px "Segoe UI",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, w / 2, h / 2 + 2); });
     for (const s of [0, 1]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(2.9, .64), new THREE.MeshLambertMaterial({ map: tex })); m.position.set(x, 2.35, z); m.rotation.y = s * Math.PI + (turn ? Math.PI / 2 : 0); scene.add(m); } };
-  sign(-31, 33, 'ĐỒNG LÚA', 1); sign(74.5, 33, 'HỒ SEN', 1); sign(90, 52.6, 'CHÙA LÀNG', 0);
+  sign(104.6, 33, 'DANH LAM', 1); sign(-31, 33, 'ĐỒNG LÚA', 1); sign(74.5, 33, 'HỒ SEN', 1); sign(90, 52.6, 'CHÙA LÀNG', 0);
 }
 function build(env) {
   E = env; scene = E.scene; const { THREE, Geo, rnd, pickR } = E, W = V.X1 - V.X0, H = V.Y1 - V.Y0, chunks = new Map();
@@ -235,7 +236,7 @@ function build(env) {
   for (const p of V.SPOTS) { const g = G(p.x, p.y); g.box(p.x, 0, p.y, 2.8, .62, .8, '#a8743a'); g.box(p.x, .62, p.y, 2.95, .07, .95, '#c08a4e'); for (let k = 0; k < 6; k++) g.box(p.x - 1.2 + k * .48, .1, p.y + .41, .05, .42, .02, DARK); }
   { const g = G(26, 59); g.box(25.4, 0, 59.4, 1, .55, 2, '#7a4a24'); for (let k = 0; k < 6; k++) g.sph(25.2 + (k % 2) * .4, .68, 58.7 + Math.floor(k / 2) * .6, .2, ['#e9c48a', '#5cb84a', '#ff8a3a'][k % 3], { sy: .7 }); }
   { const g = G(3, 59); g.box(2.8, 0, 59.4, 1, .55, 2, '#7a4a24'); g.box(2.8, .55, 59.4, 1.1, .05, 2.1, '#c1272d'); for (let k = 0; k < 8; k++) g.sph(2.6 + (k % 2) * .4, .7, 58.6 + Math.floor(k / 2) * .53, .17, ['#5cb84a', '#f6e2c8', '#d9a45a', '#4c9443', '#ff8a3a'][k % 5], { sy: .7 }); } // sạp cô Năm hàng xén
-  outskirts(G, gl);
+  outskirts(G, gl); buildDanh({ E, G, gl, post, WOOD, DARK });
   for (const g of chunks.values()) scene.add(g.build());
   lots = V.LOTS.map(() => ({ d: null, dirty: false, roomDirty: false, plantKey: '' }));
 }

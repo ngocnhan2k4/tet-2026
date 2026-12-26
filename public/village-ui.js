@@ -291,6 +291,7 @@ const Vil = (() => {
     if (z === 'rung') return v.chop ? [`🪓 Đang đốn... ${Math.ceil(v.chop / 1000)}s`, null, 'wait'] : ['🪓 Kiếm củi, hái lá', { t: 'v_chop' }];
     if (z === 'hosen') return v.chop ? [`🪷 Đang hái... ${Math.ceil(v.chop / 1000)}s`, null, 'wait'] : ['🪷 Hái sen', { t: 'v_chop' }];
     if (z === 'chua') return v.chua ? null : [`🙏 Thắp hương ${sh(V.HUONG)}`, { t: 'v_huong' }];
+    const dl = !z && V.danhAt(me.x, me.y); if (dl) return (v.trip || {})[dl.id] === v.day ? null : [`📮 Đóng dấu ${dl.n}`, { t: 'v_dau' }];
     if (z !== 'lot') return null; const i = lotHere(), l = L[i];
     if (l.lv && near(V.door(i), 1.5)) return ['🚪 Vào nhà', { t: 'v_enter', lot: i }];
     if (ripe(l)) return ['🧺 Thu hoạch', { t: 'v_harvest', lot: i }]; if ((l.o || rented(l)) && dry(l)) return [farmer(l) === myId ? '💧 Tưới vườn' : '💧 Tưới hộ', { t: 'v_water', lot: i }]; return null;
@@ -335,7 +336,7 @@ const Vil = (() => {
     if (!mapBase) { mapBase = document.createElement('canvas'); mapBase.width = (V.X1 - V.X0) * 8; mapBase.height = 624; const b = mapBase.getContext('2d'); for (let j = 0; j < 78; j++) for (let i = V.X0; i < V.X1; i++) { const ch = S.tile(i, j); b.fillStyle = ({ '#': '#3f7d3a', ',': '#e2c295', w: '#4aa8d0', u: '#c6c650', b: '#b07a40', S: '#a5432a', '=': '#d49c5e', g: '#4c9443', t: '#4c9443', x: '#a8743a', m: '#ffd23f', d: '#ff8fb1' })[ch] || ('cXCK'.includes(ch) ? '#8e1420' : '#8cc46a'); b.fillRect(P(i), j * Q, Q, Q); } }
     x.drawImage(mapBase, 0, 0); x.textAlign = 'center'; x.textBaseline = 'middle';
     V.LOTS.forEach((o, i) => { const l = L[i]; if (!l) return; if (o.field) { const r = rented(l); x.fillStyle = r ? (farmer(l) === myId ? '#3fbf5f' : '#c9404a') : 'rgba(255,255,255,.35)'; x.fillRect(P(o.x) + 5, o.y * Q + 5, 70, 54); if (i === mapSel) { x.strokeStyle = '#7a0f14'; x.lineWidth = 6; x.strokeRect(P(o.x) + 5, o.y * Q + 5, 70, 54); } x.fillStyle = r ? '#fff' : '#5a3420'; x.font = '800 15px "Segoe UI",sans-serif'; x.fillText(r ? l.rent.tn.slice(0, 8) : '🌾 ' + (i - 29), P(o.x) + 40, o.y * Q + 32, 64); return; } x.fillStyle = mine(i) ? '#3fbf5f' : l.o ? '#c9404a' : o.front ? '#ffd86a' : '#f4f0e6'; x.fillRect(P(o.x) + 2, o.y * Q + 2, 68, 68); if (i === mapSel) { x.strokeStyle = '#7a0f14'; x.lineWidth = 6; x.strokeRect(P(o.x) + 3, o.y * Q + 3, 66, 66); } x.fillStyle = l.o ? '#fff' : '#5a3420'; if (l.lv) { x.font = `${24 + l.lv * 5}px sans-serif`; x.fillText(['', '🛖', '🏠', '🏯'][l.lv], P(o.x) + 36, o.y * Q + 28); } x.font = '800 15px "Segoe UI",sans-serif'; x.fillText(l.o ? l.on.slice(0, 8) : l.auc ? '🔨 ' + sh(l.auc.amt) : l.lv ? '' : o.front ? '⭐ ' + (i + 1) : i - 7, P(o.x) + 36, o.y * Q + (l.lv ? 58 : 36), 64); if (l.sale) { x.fillStyle = '#fff'; x.fillText('BÁN', P(o.x) + 36, o.y * Q + 12); } });
-    x.font = '900 22px "Segoe UI",sans-serif'; x.lineWidth = 5; x.strokeStyle = '#3a0508'; for (const [t, a, b] of [['CHỢ TẾT', 22, 26], ['CHỢ QUÊ', 14.5, 59.5], ['NHÀ LÀNG', 35, 59.5], ['XƯỞNG NGHỀ', 54.5, 59.5], ['RỪNG TRE', -16, 59.5], ['BẾN SÔNG', 22, 70], ['ĐỒNG LÚA', -46, 33], ['HỒ SEN', 90, 13], ['CHÙA LÀNG', 90, 40]]) { x.strokeText(t, P(a), b * Q); x.fillStyle = '#ffe08a'; x.fillText(t, P(a), b * Q); }
+    x.font = '900 22px "Segoe UI",sans-serif'; x.lineWidth = 5; x.strokeStyle = '#3a0508'; for (const [t, a, b] of [['CHỢ TẾT', 22, 26], ['CHỢ QUÊ', 14.5, 59.5], ['NHÀ LÀNG', 35, 59.5], ['XƯỞNG NGHỀ', 54.5, 59.5], ['RỪNG TRE', -16, 59.5], ['BẾN SÔNG', 22, 70], ['ĐỒNG LÚA', -46, 33], ['HỒ SEN', 90, 13], ['CHÙA LÀNG', 90, 40], ['DANH LAM', 132, 31]]) { x.strokeText(t, P(a), b * Q); x.fillStyle = '#ffe08a'; x.fillText(t, P(a), b * Q); }
     const dot = (px, py, col, r) => { x.beginPath(); x.arc(P(px / T), py / T * Q, r, 0, 7); x.fillStyle = col; x.fill(); x.lineWidth = 3; x.strokeStyle = '#fff'; x.stroke(); }; for (const p of st.players) if (p.id !== myId && p.y < 78 * T) dot(p.x, p.y, '#3a63c4', 6);
     const v = my().inside, m = v !== null && v !== undefined ? { x: V.door(v).x * T, y: V.door(v).y * T } : me; dot(m.x, m.y, '#e01e2a', 9);
   }
@@ -371,6 +372,7 @@ const Vil = (() => {
 
   /* ---- chữ trên cảnh ---- */
   const SG = [['🧺 CHỢ QUÊ', 14.5, 59.4, 3.2], ['🏛️ NHÀ LÀNG', 35, 58, 4.7], ['🔨 XƯỞNG NGHỀ', 54.5, 58, 4], ['🎋 RỪNG TRE', -16, 60, 4], ['🎣 BẾN SÔNG', 22, 66, 2.6], ['🏡 RA LÀNG', 16.5, 52.5, 4], ['🏡 RA LÀNG', .5, 28, 3.6], ['🏡 RA LÀNG', 43.5, 28, 3.6]];
+  SG.push(['🪷 CHÙA MỘT CỘT', 114.5, 16, 5.6], ['🐢 THÁP RÙA', 134, 12.5, 5.6], ['⛰️ VỊNH HẠ LONG', 150, 13, 6.6], ['🏮 CHÙA CẦU', 114.5, 48, 4.2], ['🏯 NGỌ MÔN', 133.5, 45, 6.6], ['🕰️ CHỢ BẾN THÀNH', 150, 45, 7.4]);
   const NPC = [['Bác trưởng làng', 35, 60], ['Chú Tư thợ mộc', 56.4, 59.4], ['Cô thương lái', 24.4, 59.4], ['Cô Năm hàng xén', 3.9, 59.4], ['Sư thầy', 92.4, 42.8]];
   function overlay(P, base) {
     if (me.y > V.ROOM_Y * T - 40) return;

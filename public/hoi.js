@@ -7,14 +7,17 @@ const Hoi = (() => {
 
   /* ---- cửa sổ chính ---- */
   function hoiModal() {
-    const tabs = [['vui', '🎆 Đèn, pháo, ảnh'], ['oaq', '♟️ Ô ăn quan'], ['ca', '🎣 Sổ cá']];
+    const tabs = [['vui', '🎆 Đèn, pháo, ảnh'], ['oaq', '♟️ Ô ăn quan'], ['ca', '🎣 Sổ cá'], ['dau', '📮 Sổ dấu']];
     let h = `<h2>🎪 VUI HỘI</h2><div class="tabs mtabs">${tabs.map(([k, l]) => `<button class="tab ${tab === k ? 'on' : ''}" data-hoi="tab" data-k="${k}">${l}</button>`).join('')}</div><div class="mscroll">`;
     if (tab === 'vui') h += `<h4>🏮 Thả đèn trời <small>${sh(H.DEN)}</small></h4><p>Viết một điều ước, đèn bay lên cho cả chợ cùng thấy.</p><input id="hWish" type="text" maxlength="${H.WISH}" placeholder="VD: Năm mới cả nhà mạnh khoẻ" aria-label="Điều ước"><div class="vbtns">${B('🏮 Thả đèn', 'den', 'green')}</div>
       <h4>🎆 Bắn pháo hoa <small>${sh(H.PHAO)}</small></h4><p>Một dàn pháo bắn ngay chỗ bạn đứng, ai ở gần cũng xem được.</p><div class="vbtns">${B('🎆 Bắn pháo hoa', 'phao', 'green')}</div>
       <h4>📸 Chụp ảnh khoe</h4><p>Chụp góc đang nhìn, đóng khung chợ Tết để gửi bạn bè. Miễn phí.</p><div class="vbtns">${B('📸 Chụp ảnh', 'chup', 'green')}</div>`;
     else if (tab === 'oaq') h += `<p>Trò chơi dân gian: bốc dân một ô rồi rải mỗi ô một quân. Rải hết mà ô kế trống, ô sau nữa có quân thì ăn cả ô đó. Quan 10 điểm, dân 1 điểm. Hết hai quan thì ai nhiều điểm hơn là thắng.</p><p class="sub3">Không ăn tiền. Thắng máy từ mức vừa thì ván đầu trong ngày được ${sh(S.OAQ.reward)}.</p>
       <h4>Đánh với máy</h4><div class="vbtns">${S.OAQ.BOTS.map((b, i) => B(`${b.name} · ${['dễ', 'vừa', 'khó'][i]}`, 'bot', i === 1 ? 'green' : '', `data-i="${i}"`)).join('')}</div><h4>Đánh với bạn</h4><p>Đứng gần ai thì trên tên người đó có nút ♟️ để rủ.</p>`;
-    else {
+    else if (tab === 'dau') {
+      const tr = ME.vil.trip || {}, today = ME.vil.day; h += `<p>Ghé khu Danh lam ở phía đông, tới bục vàng trước mỗi nơi để đóng dấu. Lần đầu được ${sh(V.TRIP.first)} mỗi nơi, đủ ${V.DANH.length} dấu thưởng ${sh(V.TRIP.all)}. Những ngày sau ghé lại được ${sh(V.TRIP.again)}.</p>` +
+        V.DANH.map((d) => `<div class="quest ${tr[d.id] ? 'done' : ''}"><div><b>${tr[d.id] ? d.i : '⬜'} ${d.n}</b><small style="display:block">${d.o}${tr[d.id] ? '. ' + d.s : ''}</small></div><div class="qr"><b>${tr[d.id] === today ? 'hôm nay' : tr[d.id] ? 'đã ghé' : 'chưa tới'}</b></div></div>`).join('') + `<div class="vbtns"><button class="btn sm green" data-msg='{"t":"v_go","to":"danhlam"}'>🏯 Tới khu Danh lam</button></div>`;
+    } else {
       const mine = ME.prog.stats; h += `<p>Con to nhất bạn từng câu ở bến sông và kỷ lục của cả chợ. Câu đủ 5 loài thì được danh hiệu "${S.ACHIEVEMENTS.su_ngu.name}".</p>` + Object.keys(V.FISH_G).map((id) => {
         const g = mine['w_' + id] || 0, k = kl && kl[id], x = V.item(id); return `<div class="quest ${g ? 'done' : ''}"><div><b>${g ? x.i : '❔'} ${x.n}</b><small style="display:block">${k ? `👑 ${esc(k.n)}: ${V.kg(k.g)}` : kl ? 'Chưa ai ghi kỷ lục' : '...'}</small></div><div class="qr"><b>${g ? V.kg(g) : 'chưa có'}</b></div></div>`;
       }).join('') + `<div class="vbtns"><button class="btn sm green" data-msg='{"t":"v_go","to":"ben"}'>🎣 Ra bến sông</button></div>`;
@@ -30,6 +33,7 @@ const Hoi = (() => {
     paint(`<h2>${esc(p.name)}</h2><p class="center">${p.title ? `🎖️ ${esc(p.title)} · ` : ''}${p.on ? '<i class="dot"></i> đang trong chợ' : p.seen ? 'ghé lần cuối ' + new Date(p.seen).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }) : 'đang vắng'}</p><div class="mscroll">
       <div class="row"><span>💰 Tài sản</span><b>${fmt(p.nw)}</b></div>${p.split ? [['💵 Tiền mặt', 'cash'], ['🚗 Xe', 'xe'], ['👘 Đồ mặc, thú cưng', 'gear'], ['🏡 Nhà đất, hàng trong túi', 'vil']].filter(([, k]) => p.split[k]).map(([t, k]) => `<div class="row part"><span>${t}</span><span>${fmt(p.split[k])}</span></div>`).join('') + '<p class="note12">Xe, đồ và nhà đất tính nửa giá mua, vì bán lại chỉ được chừng đó.</p>' : ''}<div class="row"><span>🎲 Ván đã chơi</span><b>${p.games.toLocaleString('vi-VN')}</b></div><div class="row"><span>🎣 Cá đã câu</span><b>${p.nfish.toLocaleString('vi-VN')}</b></div><div class="row"><span>🌾 Nông sản</span><b>${p.crops.toLocaleString('vi-VN')}</b></div><div class="row"><span>♟️ Thắng ô ăn quan</span><b>${p.oaq}</b></div>
       ${wear.length ? `<h4>👘 Đang mặc</h4><p>${wear.join(' · ')}</p>` : ''}${p.own.length ? '<h4>🏡 Nhà đất</h4>' + p.own.map((o) => `<div class="row"><span>${o.nm ? `<b>${esc(o.nm)}</b> · ` : ''}${V.LOTS[o.i].name}, ${o.lv ? V.HOUSES[o.lv].name.toLowerCase() + (o.up ? ' có lầu' : '') : 'đất trống'} ❤️ ${o.hb}</span><button class="btn sm green" data-msg='{"t":"v_go","lot":${o.i}}'>Ghé chơi</button></div>`).join('') : ''}
+      ${p.dau && p.dau.length ? `<h4>📮 Dấu danh thắng ${p.dau.length}/${V.DANH.length}</h4><p>${V.DANH.filter((d) => p.dau.includes(d.id)).map((d) => `${d.i} ${d.n}`).join(' · ')}</p>` : ''}
       ${fish.length ? '<h4>🐟 Con cá to nhất</h4><p>' + fish.map(([id, g]) => `${V.item(id).i} ${V.item(id).n} ${V.kg(g)}`).join(' · ') + '</p>' : ''}
       <h4>🏅 Thành tựu ${p.ach.length}</h4><p>${p.ach.filter((id) => S.ACHIEVEMENTS[id]).map((id) => S.ACHIEVEMENTS[id].name).join(' · ') || 'Chưa có'}</p></div>${near ? `<div class="vbtns">${B('♟️ Rủ đánh ô ăn quan', 'inv', 'green', `data-id="${p.id}"`)}</div>` : ''}`);
   }

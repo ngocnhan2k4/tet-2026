@@ -186,6 +186,8 @@ async function verifyPassword(pw, salt, hash) {
 // IP thật của khách. Trên Render, Cloudflare tự ghi cf-connecting-ip; phần đầu x-forwarded-for thì ai cũng giả được để né giới hạn.
 function clientIp(req) {
   const h = req.headers;
+  const from = req.socket.remoteAddress || '?';
+  if (h['x-real-ip'] && /^(::ffff:)?127\.|^::1$/.test(from)) return String(h['x-real-ip']).trim(); // nginx trên cùng máy ghi IP thật vào đây (đè lên thứ khách tự gửi)
   return String((process.env.RENDER && (h['cf-connecting-ip'] || String(h['x-forwarded-for'] || '').split(',').pop())) || req.socket.remoteAddress || '?').trim();
 }
 const SIGNUP_LIMIT = 20; // tài khoản mới mỗi giờ mỗi IP (cả nhóm bạn chung wifi vẫn đủ)
@@ -618,7 +620,7 @@ async function main() {
     console.error('[!] Promise lỗi không bắt:', e);
     TG.notify(`⚠️ <b>Lỗi không bắt được</b> (${TG.where()})\n<code>${TG.esc((e && e.stack) || e).slice(0, 1500)}</code>`, { key: 'unhandled', everyMs: 60000 });
   });
-  server.listen(PORT, '0.0.0.0', () => {
+  server.listen(PORT, process.env.HOST || '0.0.0.0', () => {
     console.log('\n  🧧  CHỢ TẾT đã mở cửa!\n');
     console.log(`  💾 MongoDB: database "${process.env.MONGODB_DB || 'chotet'}", ${docs.length} tài khoản`);
     console.log(`  📨 Telegram: ${TG.enabled() ? 'bật' : 'tắt (chưa điền TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID)'}`);
@@ -643,7 +645,7 @@ module.exports = {
   ...pick(race, ['raceNew', 'raceBet', 'raceItem', 'raceTick', 'racePayout']),
   ...pick(cards, ['tables', 'KINDS', 'xdTotal', 'xdEval', 'xdCompare', 'caoEval', 'caoCompare', 'tblNew', 'cdBet', 'cdUndo', 'cdDeal', 'cdHit', 'cdStand', 'cdShowdown', 'cdTick']),
   buy: shop.buy, sell: shop.sell, equip: shop.equip, beg: shop.beg, shop, thaydo, daga, loto, boc: bocGame, banca, rps, events, noel, village, changePassword,
-  openMarket, pendingFor, topList, short, fmt, feedback, HANDLERS, tienlen, chatLog, board, admin, safeName, syncOnce, loadChat, broadcast, gameTick, guard, xe, hoi, oaq, taxi,
+  openMarket, pendingFor, topList, short, fmt, feedback, HANDLERS, tienlen, chatLog, board, admin, safeName, syncOnce, loadChat, broadcast, gameTick, guard, xe, hoi, oaq, taxi, clientIp,
   useStore, signup, login, logout, userFromSession, playerFromDoc, snapshot, syncDirty, flushWrites, verifyPassword, server, startLoops, stopLoops, clientConfig,
   get phase() { return core.state.phase; }, set phase(v) { core.state.phase = v; },
   get bc() { return baucua.bc; }, get race() { return race.race; },

@@ -35,7 +35,7 @@ function profile(p, m) { // chỉ những gì ai trong chợ cũng thấy đư�
   const q = players.get(m.id); if (!q || !q.username || slow(p, 'lastProf', 300)) return;
   const lots = require('./village').lots, own = lots.map((l, i) => [l, i]).filter(([l]) => l.owner === q.token).map(([l, i]) => ({ i, lv: l.lv, up: l.up, nm: l.name, hb: l.hearts.length }));
   const fish = {}; for (const id of Object.keys(V.FISH_G)) if (q.stats['w_' + id]) fish[id] = q.stats['w_' + id];
-  send(p, { t: 'hoi', k: 'prof', d: { id: q.id, name: q.name, title: q.title, on: !!q.ws, nw: core.netWorth(q), look: q.look, equip: q.equip, ach: q.ach, own, fish, games: q.stats.games, nfish: q.stats.fish, crops: q.stats.crops, oaq: q.stats.oaqWins, seen: q.ws ? 0 : q.lastSeen || 0, split: q === p ? split(p) : undefined } });
+  send(p, { t: 'hoi', k: 'prof', d: { id: q.id, name: q.name, title: q.title, on: !!q.ws, nw: core.netWorth(q), look: q.look, equip: q.equip, ach: q.ach, own, fish, games: q.stats.games, nfish: q.stats.fish, crops: q.stats.crops, oaq: q.stats.oaqWins, dau: V.DANH.filter((x) => q.trip && q.trip[x.id]).map((x) => x.id), seen: q.ws ? 0 : q.lastSeen || 0, split: q === p ? split(p) : undefined } });
 }
 module.exports = {
   lantern, fireworks, records, profile,

@@ -1125,7 +1125,16 @@ test('HS1', 'Hồ sen và chùa làng: hái sen phải đứng yên ở đình, 
   const a = await acc('sen_a', 'choque'); let t = setNow('2027-03-01T10:00:00'); vh.v_chop(a, {}); ok(!a.chop); at(a, 'hosen'); a.moving = false; vh.v_chop(a, {}); ok(a.chop); a.moving = true; G.village.tick(t); ok(!a.chop, 'đi thì bỏ dở'); a.moving = false; vh.v_chop(a, {}); t = setNow(t + V.SEN.ms + 1); G.village.tick(t); ok(a.bag.sen >= 1); ok(!a.bag.go, 'hồ sen không ra gỗ');
   ok(V.item('tra_sen').v > 5 * V.item('sen').v); at(a, 'chua'); const m = a.money; vh.v_huong(a, {}); eq(a.money, m - V.HUONG); eq(a.stats.huong, 1); vh.v_huong(a, {}); eq(a.stats.huong, 1, 'mỗi ngày một lần'); ok(G.village.me(a).vil.chua); setNow('2027-03-02T10:00:00'); vh.v_huong(a, {}); eq(a.stats.huong, 2); for (const [id] of V.LOC) ok(V.item(id), id);
 });
-test('TS1', 'Hồ sơ của mình ghi rõ tài sản gồm những gì, cộng lại đúng tổng; người khác không xem được', async () => {
+test('IP1', 'IP thật của khách: chỉ tin nginx trên cùng máy, khách từ ngoài tự ghi thì bỏ qua', () => {
+  const ip = (from, h = {}) => G.clientIp({ headers: h, socket: { remoteAddress: from } });
+  eq(ip('127.0.0.1', { 'x-real-ip': '1.2.3.4' }), '1.2.3.4'); eq(ip('::ffff:127.0.0.1', { 'x-real-ip': '1.2.3.4' }), '1.2.3.4'); eq(ip('9.9.9.9', { 'x-real-ip': '1.2.3.4' }), '9.9.9.9'); eq(ip('9.9.9.9'), '9.9.9.9');
+});
+test('DL1', 'Danh lam: phải tới bục mới đóng dấu, mỗi nơi mỗi ngày một lần, đủ bộ có thưởng và thành tựu, tắt máy chủ mở lại vẫn còn', async () => {
+  const a = await acc('phuot_a'), X = V.TRIP; let m = a.money; setNow('2027-03-01T10:00:00'); vh.v_dau(a, {}); eq(a.money, m); eq(Object.keys(a.trip).length, 0);
+  for (const d of V.DANH) { ok(!S.solidAt(d.x * 16, d.y * 16), d.id); spot(a, d); vh.v_dau(a, {}); vh.v_dau(a, {}); } eq(a.money, m + V.DANH.length * X.first + X.all); ok(a.ach.includes('phuot')); eq(G.playerFromDoc(JSON.parse(JSON.stringify(G.snapshot(a)))).trip.halong, a.trip.halong);
+  m = a.money; setNow('2027-03-02T10:00:00'); for (const d of V.DANH) { spot(a, d); vh.v_dau(a, {}); } eq(a.money, m + V.DANH.length * X.again, 'ngày sau chỉ còn tiền ghé lại, không thưởng đủ bộ lần nữa');
+});
+test('TS9', 'Hồ sơ của mình ghi rõ tài sản gồm những gì, cộng lại đúng tổng; người khác không xem được', async () => {
   const a = await acc('ts_a'), b = await acc('ts_b'); a.owned.push('xe_hoi', 'non_la'); a.bag.rau = 10; G.HANDLERS.prof(a, { id: a.id }); const q = a.msgs.filter((x) => x.k === 'prof').pop().d; eq(q.split.xe, S.ITEMS.xe_hoi.price / 2); eq(q.split.cash + q.split.xe + q.split.gear + q.split.vil, q.nw); G.HANDLERS.prof(b, { id: a.id }); eq(b.msgs.filter((x) => x.k === 'prof').pop().d.split, undefined);
 });
 test('XE4', 'Xe đạp: chở được bạn, nhanh hơn đi bộ nhưng chậm hơn xe máy', async () => {
