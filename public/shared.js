@@ -128,7 +128,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '7.28', list: ['🌐 Chợ có địa chỉ mới dễ nhớ: https://chotet.site (đăng nhập lại bằng tên và mật khẩu cũ)', '🆕 Mở khu 🏯 Danh lam phía đông làng: 6 danh thắng, đóng đủ dấu có thưởng (xem 🎪 Vui hội, Sổ dấu)', '🆕 Lái xe rồi bấm 🚕 Đón khách để chạy xe kiếm tiền', '🆕 🪷 Hồ sen hái được sen làm trà, 🛕 Chùa làng thắp hương có lộc. Ruộng thuê được 2 thửa, hết hạn vẫn giữ cây non'] },
+    NEWS: { v: '7.29', list: ['🤝 Bấm 📤 Rủ bạn để gửi link mời: bạn mới vào chơi đủ 3 ngày thì bạn được 300k, họ được 200k'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -238,6 +238,7 @@
     QUICK_CHAT: ['Chúc mừng năm mới!', 'Năm mới phát tài!', 'Lì xì đi nào 🧧', 'Oẳn tù tì không?', 'Tất tay luôn!', 'Hên quá trời ơi!', 'Xui dễ sợ 😭', 'Bao giờ cưới?'],
     SALE_OFF: 0.2,
     EVENT_NAMES: { lixi: '🧧 Ông Địa rải lộc', nien: '👹 Niên thú tới', congan: '👮 Công an kiểm tra', sale: '🏷️ Phiên chợ giảm giá', santa: '🎅 Ông già Noel rải quà', snow: '⛄ Đại chiến ném tuyết', keoco: '💪 Kéo co', dovui: '❓ Đố vui Tết' },
+    MOI: { days: 3, inviter: 300000, friend: 200000, max: 10 }, // rủ bạn: bạn mới điểm danh đủ số ngày này thì cả hai được quà; mỗi người nhận tối đa `max` lần
     NIEN_RANGE: 120,
     // chống gian (lib/guard.js): tài khoản dưới 1 ngày hoặc chơi chưa đủ 20 lượt thì chỉ chuyển cho người khác tối đa 200k mỗi ngày
     GUARD: { NEW_MS: 24 * 3600e3, NEW_ACT: 20, NEW_OUT: 200 * K, NEW_IN: 300 * K, LOG_MIN: 100 * K, WORK: [60, 90], REACT_N: 12, REACT_SPREAD: 60, REST_MS: 10 * 60000 },

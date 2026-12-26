@@ -157,6 +157,7 @@ function playerFromDoc(d) {
   p.money = isNum(d.money) ? Math.max(0, Math.round(d.money)) : S.START_MONEY;
   p.owned = Array.isArray(d.owned) ? [...new Set(d.owned.filter((id) => S.ITEMS[id]))] : [];
   for (const slot of S.SLOTS) { const id = d.equip && d.equip[slot]; p.equip[slot] = id && p.owned.includes(id) && S.ITEMS[id].slot === slot ? id : null; }
+  p.moi = d.moi && typeof d.moi.by === 'string' ? { by: d.moi.by, days: num(d.moi.days), done: !!d.moi.done } : null; p.moiN = num(d.moiN);
   p.lastSeen = d.lastSeen || 0; p.born = d.createdAt ? +new Date(d.createdAt) || 0 : 0;
   p.daily = cleanDaily(d.daily);
   if (d.stats && typeof d.stats === 'object') for (const k of Object.keys(p.stats)) p.stats[k] = Math.max(0, num(d.stats[k]));
@@ -204,7 +205,7 @@ async function newSession(userId) {
   return token;
 }
 const normName = (u) => (typeof u === 'string' ? u.trim().toLowerCase() : '');
-async function signup(username, password, ip = 'local') {
+async function signup(username, password, ip = 'local', ref = '') {
   if (rateLimited(ip)) return { ok: false, error: 'Thử quá nhiều lần, đợi 1 phút rồi thử lại.' };
   username = normName(username);
   if (!USERNAME_RE.test(username)) return { ok: false, error: 'Tên đăng nhập 3–20 ký tự, chỉ gồm chữ thường không dấu, số và dấu _' };
@@ -217,6 +218,9 @@ async function signup(username, password, ip = 'local') {
     look: { skin: 0, hair: 0, shirt: 0, pants: 0 }, money: S.START_MONEY, owned: [], equip: { hat: null, shirt: null, acc: null, chu: null },
     createdAt: new Date(), lastSeen: Date.now(),
   };
+  // người rủ: phải là tài khoản có thật và không vào cùng địa chỉ mạng (chặn tự rủ mình bằng nick phụ)
+  const by = ref ? [...players.values()].find((x) => x.username === normName(ref)) : null;
+  if (by && by.ip !== ip) doc.moi = { by: by.id, days: 0, done: false };
   try { await store.createUser(doc); } catch (e) { if (e && e.code === 'dup') return { ok: false, error: 'Tên đăng nhập đã có người dùng' }; throw e; }
   made.push(now()); newAccs.set(ip, made);
   const p = playerFromDoc(doc); p.synced = true; players.set(id, p); markSaved(p);
@@ -296,13 +300,25 @@ async function handleApi(req, res, p) {
   try {
     if (!store) out = { ok: false, error: 'Máy chủ chưa sẵn sàng' };
     else if (!body || typeof body !== 'object') out = { ok: false, error: 'Dữ liệu không hợp lệ' };
-    else if (p === '/api/signup') out = await signup(body.username, body.password, ip);
+    else if (p === '/api/signup') out = await signup(body.username, body.password, ip, body.ref);
     else if (p === '/api/login') out = await login(body.username, body.password, ip);
     else if (p === '/api/password') out = await changePassword(body.session, body.old, body.new, ip);
     else if (p === '/api/logout') out = await logout(body.session);
     else { res.writeHead(404); return res.end(); }
   } catch (e) { console.error('[!] Lỗi API:', e.message); out = { ok: false, error: 'Lỗi máy chủ, thử lại sau' }; }
   sendJson(res, out.ok ? 200 : 400, out);
+}
+
+// ---------- rủ bạn ----------
+function checkin(p) { const had = P.ensureDay(p).claimed; P.claimLixi(p); if (!had && p.daily.claimed) invited(p); }
+function invited(p) { // gọi sau mỗi lần người được rủ điểm danh
+  const m = p.moi, C = S.MOI; if (!m || m.done) return;
+  if (++m.days < C.days) return toast(p, `🤝 Điểm danh thêm ${C.days - m.days} ngày nữa là bạn và người rủ bạn cùng có quà`);
+  m.done = true; const q = players.get(m.by); if (!q || (q.moiN || 0) >= C.max) return;
+  q.moiN = (q.moiN || 0) + 1; q.money += C.inviter; p.money += C.friend;
+  toast(p, `🤝 Đủ ${C.days} ngày: bạn được ${fmt(C.friend)}, ${q.name} cũng có quà`, 'win');
+  const text = `🤝 ${p.name} do bạn rủ đã vào chợ đủ ${C.days} ngày: bạn được ${fmt(C.inviter)}`;
+  if (q.ws) toast(q, text, 'win'); else { q.mail.push(text); if (q.mail.length > 20) q.mail.splice(0, q.mail.length - 20); }
 }
 
 // ---------- góp ý ----------
@@ -330,7 +346,7 @@ async function feedback(p, m) {
 function snapshot(p) {
   return {
     displayName: p.name, look: p.look, money: p.money + pendingFor(p.token), owned: p.owned, equip: p.equip, lastSeen: p.lastSeen || 0,
-    daily: p.daily, stats: p.stats, ach: p.ach, title: p.title, wtitles: p.wtitles, season: p.season, tutorial: p.tutorial, village: village.snap(p), mute: p.mute, ban: p.ban,
+    daily: p.daily, stats: p.stats, ach: p.ach, title: p.title, wtitles: p.wtitles, season: p.season, tutorial: p.tutorial, moi: p.moi, moiN: p.moiN, village: village.snap(p), mute: p.mute, ban: p.ban,
   };
 }
 function markSaved(p) { p._saved = JSON.stringify(snapshot(p)); }
@@ -438,7 +454,7 @@ const CORE_HANDLERS = {
   },
   board(p) { if (now() - (p.lastBoard || 0) < 800) return; p.lastBoard = now(); send(p, { t: 'board', d: board.data }); },
   tutorial(p) { p.tutorial = true; },
-  lixi(p) { P.claimLixi(p); },
+  lixi(p) { checkin(p); },
   title(p, m) { P.setTitle(p, m.title); },
   feedback(p, m) { feedback(p, m).catch((e) => console.error('[!] Lỗi góp ý:', e.message)); },
 };
@@ -471,7 +487,7 @@ wss.on('connection', (ws, req) => {
         if (p.ws && p.ws !== ws) { // máy mới đá máy cũ
           try { p.ws.send(JSON.stringify({ t: 'kicked' })); p.ws.close(4001, 'kicked'); } catch { }
         }
-        me = p; me.ws = ws; me.lastSeen = me.lastAct = now();
+        me = p; me.ws = ws; me.ip = ip; me.lastSeen = me.lastAct = now();
         if (cleanText(m.name, 16)) me.name = safeName(me, m.name);
         if (m.look) me.look = cleanLook(m.look);
         P.ensureDay(me);
@@ -644,7 +660,7 @@ module.exports = {
   ...pick(baucua, ['bcNew', 'bcBet', 'bcUndo', 'bcTick', 'bcPayout']),
   ...pick(race, ['raceNew', 'raceBet', 'raceItem', 'raceTick', 'racePayout']),
   ...pick(cards, ['tables', 'KINDS', 'xdTotal', 'xdEval', 'xdCompare', 'caoEval', 'caoCompare', 'tblNew', 'cdBet', 'cdUndo', 'cdDeal', 'cdHit', 'cdStand', 'cdShowdown', 'cdTick']),
-  buy: shop.buy, sell: shop.sell, equip: shop.equip, beg: shop.beg, shop, thaydo, daga, loto, boc: bocGame, banca, rps, events, noel, village, changePassword,
+  buy: shop.buy, sell: shop.sell, equip: shop.equip, beg: shop.beg, shop, thaydo, daga, loto, boc: bocGame, banca, rps, events, noel, village, changePassword, lixi: checkin,
   openMarket, pendingFor, topList, short, fmt, feedback, HANDLERS, tienlen, chatLog, board, admin, safeName, syncOnce, loadChat, broadcast, gameTick, guard, xe, hoi, oaq, taxi, clientIp,
   useStore, signup, login, logout, userFromSession, playerFromDoc, snapshot, syncDirty, flushWrites, verifyPassword, server, startLoops, stopLoops, clientConfig,
   get phase() { return core.state.phase; }, set phase(v) { core.state.phase = v; },

@@ -86,7 +86,8 @@ async function doLogout() {
   let mode = 'login';
   const setMode = (m) => {
     mode = m;
-    document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('on', t.dataset.tab === m));
+    const ruLink = new URLSearchParams(location.search).get('ru'); if (ruLink && /^[a-z0-9_]{3,20}$/.test(ruLink)) store.set('chotet_ru', ruLink); // vào bằng link mời
+  document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('on', t.dataset.tab === m));
     $('#aPass2Wrap').classList.toggle('hidden', m !== 'signup');
     $('#aPass').autocomplete = m === 'signup' ? 'new-password' : 'current-password';
     $('#authBtn').textContent = m === 'signup' ? 'TẠO TÀI KHOẢN ▶' : 'ĐĂNG NHẬP ▶';
@@ -105,7 +106,7 @@ async function doLogout() {
     if (mode === 'signup' && password !== $('#aPass2').value) return ($('#authErr').textContent = 'Hai lần nhập mật khẩu không khớp');
     const btn = $('#authBtn'); btn.disabled = true; $('#authErr').textContent = '';
     try {
-      const r = await fetch('/api/' + mode, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password }) });
+      const r = await fetch('/api/' + mode, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username, password, ref: mode === 'signup' ? store.get('chotet_ru') || undefined : undefined }) });
       const d = await r.json();
       if (!d.ok) { $('#authErr').textContent = d.error || 'Có lỗi, thử lại'; return; }
       session = d.session; user = d.user;
@@ -982,8 +983,9 @@ $('#questBtn').addEventListener('click', () => openModal('quest'));
 $('#setBtn').addEventListener('click', () => openModal('settings'));
 $('#fbBtn').addEventListener('click', () => openModal('feedback'));
 $('#shareBtn').addEventListener('click', async () => { // điện thoại mở bảng chia sẻ (Zalo, Messenger...), máy tính thì chép link
-  const data = { title: 'Chợ Tết', text: 'Vào chợ Tết chơi với tui nè!', url: location.origin + '/' };
-  try { if (navigator.share) await navigator.share(data); else { await navigator.clipboard.writeText(data.url); addFeed('📤 Đã chép link chợ, gửi cho bạn bè nhé', 'win'); } } catch (e) { if (e.name !== 'AbortError') addFeed('📤 Gửi bạn bè link này nhé: ' + data.url); }
+  let ru = ''; try { ru = JSON.parse(store.get('chotet_user')).username || ''; } catch { }
+  const data = { title: 'Chợ Tết', text: 'Vào chợ Tết chơi với tui nè!', url: location.origin + '/' + (ru ? '?ru=' + encodeURIComponent(ru) : '') };
+  try { if (navigator.share) await navigator.share(data); else { await navigator.clipboard.writeText(data.url); addFeed(`📤 Đã chép link mời. Bạn mới vào chơi đủ ${S.MOI.days} ngày thì bạn được ${fmt(S.MOI.inviter)}, họ được ${fmt(S.MOI.friend)}`, 'win'); } } catch (e) { if (e.name !== 'AbortError') addFeed('📤 Gửi bạn bè link này nhé: ' + data.url); }
   Analytics.log('share', {});
 });
 $('#modal').addEventListener('click', (e) => { if (e.target.id === 'modal') closeModal(); });
@@ -994,6 +996,7 @@ function moneyGuide() {
   const lo = (id) => V.item(id).v, pens = Object.values(V.PENS).map((d) => `${d.n.toLowerCase()} ${sh(d.price)}`).join(', ');
   return '<p class="center">Tiền ảo để vui. Làm việc thì chắc ăn, cờ bạc thì hên xui và về lâu dài thường lỗ.</p><h4>Chưa có vốn</h4>' +
     li('🧧 Điểm danh và nhiệm vụ', 'Mỗi ngày ở tab Hôm nay.') + li('🎣 Câu cá, 🪓 kiếm củi, 🪷 hái sen', 'Ra Bến sông, Rừng tre, đình giữa Hồ sen rồi bán cho thương lái ở Chợ quê.') +
+    li('📮 Đóng dấu danh thắng', `Đi khu Danh lam phía đông: ${fmt(V.TRIP.first)} mỗi nơi lần đầu, đủ ${V.DANH.length} dấu thưởng thêm ${fmt(V.TRIP.all)}.`) + li('🤝 Rủ bạn', `Bấm 📤 Rủ bạn để lấy link mời. Bạn mới điểm danh đủ ${S.MOI.days} ngày thì bạn được ${fmt(S.MOI.inviter)}, họ được ${fmt(S.MOI.friend)} (tối đa ${S.MOI.max} người).`) +
     '<h4>Có vốn thì làm ăn</h4>' + li('🚕 Chạy xe chở khách', 'Có xe máy hay xe hơi thì lái xe rồi bấm Đón khách. Chở nhanh có thêm tiền boa, xe hơi được cước cao hơn.') + li('🌱 Trồng trọt', `Mua đất ${sh(V.LAND)}. Rau cải bán ${sh(lo('rau'))}, chậu mai ${sh(lo('mai'))}.`) + li('🐖 Chuồng trại', `Xây nhà rồi dựng ${pens}.<br>` + Object.entries(V.PENS).map(([id, d]) => { const r = V.penRate(id); return `${d.i} lãi chừng ${sh(Math.round(r.hour / 1000) * 1000)} một giờ, hoàn vốn ${r.payback.toFixed(1).replace('.', ',')} giờ`; }).join('<br>') + '<br>Tính theo giá gốc và thu đúng giờ.') +
     li('🍳 Bếp và thủ công', `Nấu ở Xưởng nghề hoặc sắm bếp ở nhà, làm khéo được thêm ${V.SKILL_BONUS * 100}%.`) + li('🍜 Quán trước nhà', `Mở ${sh(V.QUAN.price)}, bán giá cao hơn thương lái ${Math.round((V.QUAN.markup - 1) * 100)}%.`) +
     li('📋 Đơn đặt hàng', `Ở Chợ quê, trả cao hơn thương lái ${Math.round((V.ORDER.markup - 1) * 100)}%, mỗi giờ ${V.ORDER.perHour} đơn.`) + li('🎋 Mâm cỗ làng', `Mỗi ngày cả chợ góp một món ở Chợ quê, tab Đơn. Đủ mâm thì người góp được thêm ${sh(V.FEAST.bonus)}.`) + li('⛱️ Sạp và 📦 đấu giá', 'Tự đặt giá bán cho bà con; đứng trông sạp thì có khách mặc cả.') + li('🏅 Nhà đẹp', `Top 3 mỗi tuần được ${V.SCORE.prize.map(sh).join(', ')}.`) +

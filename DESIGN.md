@@ -446,6 +446,7 @@ Quy tắc: thêm hoặc sửa luật thì phải thêm hoặc sửa ca tương �
 | Độ mượt | DC1 | Người khác đi được nối đều giữa các lần nhận vị trí, đứng lại đúng chỗ, dịch chuyển xa thì nhảy ngay |
 | Người làm | NL1–NL2 | Chủ vắng mới làm, chủ được đúng nửa phần lời, không trừ tiền mặt; tối đa 8 giờ mỗi ngày, vắng 3 ngày thì nghỉ; máy chủ ngủ vẫn tính đủ; bán đất, cho thuê, lưu rồi nạp lại đều đúng |
 | Taxi, hồ sen, chùa, hồ sơ tài sản | TX1–TX2, HS1, TS9 | Đón rồi chở tới nơi mới có tiền, tính trong mức chung mỗi ngày, xe hơi 1 đến 2,5 triệu một giờ; hái sen phải đứng yên; thắp hương mỗi ngày một lần; tài sản cộng đúng tổng, người khác không xem được phần chi tiết |
+| Rủ bạn | MB1 | Đủ ngày mới có quà, một lần, không tính nick cùng mạng, lưu qua khởi động lại |
 | Danh lam, IP khách | DL1, IP1 | Phải tới bục mới đóng dấu, mỗi nơi mỗi ngày một lần, thưởng đủ bộ một lần; chỉ tin IP do nginx trên cùng máy ghi |
 | Ruộng làng | RU1–RU2 | Ra tận nơi mới thuê, đúng giá, mỗi người tối đa 2 thửa (thửa thứ hai 200k); đào mai gộp lại tối đa 2 luống mỗi thửa, không mua hay xây được; gia hạn, hết hạn giữ cây non tới khi chín, lưu rồi nạp lại đều đúng |
 | Ngoại ô | NM1 | Đồng lúa, đình giữa hồ, chùa đi bộ tới được; không lọt ra ngoài bờ; lô đất cũ giữ nguyên chỗ; lái xe được ở cả ba nơi |
@@ -608,6 +609,7 @@ Bản mới nhất là v7.28.0 (26/12/2026): khu Danh lam, địa chỉ https://
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 26/12/2026 | v7.29.0 | **Rủ bạn có quà** (`S.MOI`): link mời `?ru=tên`, bạn mới điểm danh đủ 3 ngày thì người rủ được 300k, bạn mới 200k, mỗi người tối đa 10 lần; cùng địa chỉ mạng thì không tính. Tab Kiếm tiền thêm đóng dấu và rủ bạn. Ca test MB1. |
 | 26/12/2026 | v7.28.2 | Sửa sau khi chơi thật: chỗ tới khu Danh lam không còn bị cây che, câu đối trước thầy đồ không che nhân vật, cửa sổ hẹp không còn nút đè lên khung chat và bảng chơi. |
 | 26/12/2026 | v7.28.1 | Người mới: nút VÀO CHỢ luôn thấy được trên điện thoại cầm ngang, không còn bị dội thông báo của các bản cũ. Ca test NW1. |
 | 26/12/2026 | v7.28.0 | Mở rộng bản đồ sang đông: **khu Danh lam** 6 danh thắng, sổ dấu, thành tựu Phượt thủ, nhiệm vụ ngày. Tên miền **chotet.site** có HTTPS qua nginx (`tools/https.sh`), server đọc IP thật từ nginx, thêm biến `HOST`. Ca test DL1, IP1. |

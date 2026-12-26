@@ -1134,6 +1134,15 @@ test('DL1', 'Danh lam: phải tới bục mới đóng dấu, mỗi nơi mỗi n
   for (const d of V.DANH) { ok(!S.solidAt(d.x * 16, d.y * 16), d.id); spot(a, d); vh.v_dau(a, {}); vh.v_dau(a, {}); } ok([0, 70000].includes(a.money - m - V.DANH.length * X.first - X.all), 'thưởng đóng dấu, có thể kèm nhiệm vụ ngày'); ok(a.ach.includes('phuot')); eq(G.playerFromDoc(JSON.parse(JSON.stringify(G.snapshot(a)))).trip.halong, a.trip.halong);
   m = a.money; setNow('2027-03-02T10:00:00'); for (const d of V.DANH) { spot(a, d); vh.v_dau(a, {}); } ok([0, 70000].includes(a.money - m - V.DANH.length * X.again), 'ngày sau chỉ còn tiền ghé lại, không thưởng đủ bộ lần nữa');
 });
+test('MB1', 'Rủ bạn: chỉ tính tài khoản khác địa chỉ mạng, đủ 3 ngày điểm danh thì cả hai có quà một lần, tắt máy chủ mở lại vẫn nhớ', async () => {
+  const C = S.MOI, host = await acc('moi_chu'); host.ip = '9.9.9.1';
+  const join = async (name, at) => { const r = await G.signup(name, 'matkhau1', at, 'moi_chu'); ok(r.ok, r.error); return G.players.get(r.user.id); };
+  eq((await join('moi_phu', '9.9.9.1')).moi, undefined || null, 'cùng mạng thì không tính');
+  const f = await join('moi_ban', '9.9.9.2'); eq(f.moi.by, host.id);
+  const h0 = host.money, f0 = f.money; let lixi = 0;
+  for (const d of ['2027-04-01', '2027-04-02', '2027-04-03', '2027-04-04']) { setNow(d + 'T10:00:00'); const a = f.money; G.lixi(f); G.lixi(f); lixi += f.money - a; if (d === '2027-04-02') { eq(host.money, h0, 'chưa đủ ngày'); eq(G.playerFromDoc({ ...G.snapshot(f), _id: f.id, username: f.username }).moi.days, 2); } }
+  eq(host.money, h0 + C.inviter); eq(f.money, f0 + lixi); ok(f.moi.done); eq(host.moiN, 1);
+});
 test('NW1', 'Tin bản mới: người cũ nghe một lần, người vừa lập tài khoản không bị dội tin', async () => {
   const said = async (name, born) => { const p = await acc(name), got = []; p.born = born; p.news = ''; p.ws = { readyState: 1, send: (s) => got.push(s), close() {} }; VL.welcome(p); VL.welcome(p); eq(p.news, S.NEWS.v); return got.filter((s) => S.NEWS.list.some((x) => s.includes(x))).length; };
   eq(await said('tin_cu', 0), S.NEWS.list.length); eq(await said('tin_moi', Date.now()), 0);
