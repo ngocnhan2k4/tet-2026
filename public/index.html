@@ -7,6 +7,18 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#7a0f14">
 <title>Chợ Tết</title>
+<script>
+// Mạng chập chờn có lúc làm một file đứng giữa chừng, trang sẽ chờ mãi. 15 giây không tải thêm được file nào thì tự tải lại, tối đa 3 lần.
+(function () {
+  var K = 'taiLai', n = 0, had = -1, at = Date.now(); try { n = +sessionStorage.getItem(K) || 0; } catch (e) { return; }
+  var t = setInterval(function () {
+    if (window.World3D) { clearInterval(t); try { sessionStorage.removeItem(K); } catch (e) { } return; }
+    var c = performance.getEntriesByType('resource').length; if (c !== had || document.hidden) { had = c; at = Date.now(); return; }
+    if (Date.now() - at < 15000) return;
+    clearInterval(t); if (n < 3) { try { sessionStorage.setItem(K, n + 1); } catch (e) { return; } location.reload(); }
+  }, 1000);
+})();
+</script>
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="logo.png">
 <link rel="apple-touch-icon" href="logo.png">
