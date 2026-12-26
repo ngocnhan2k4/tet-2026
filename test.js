@@ -21,7 +21,7 @@ function eq(actual, expected, what = '') {
 function ok(cond, what) { if (!cond) throw new Error(what); }
 function reset() {
   G.players.clear(); G.phase = 'playing'; G.tables.xidach = null; G.tables.cao = null; mem = new MemoryStore(); G.useStore(mem);
-  G.core.clock.now = () => Date.now(); G.P.season.closed.clear(); G.P.season.week = ''; G.P.season.last = null; G.shop.market.day = ''; G.village.reset();
+  G.core.clock.now = () => Date.now(); G.P.season.closed.clear(); G.P.season.week = ''; G.P.season.last = null; G.shop.market.day = ''; G.village.reset(); G.oaq.open();
   delete process.env.TELEGRAM_BOT_TOKEN; delete process.env.TELEGRAM_CHAT_ID;
 }
 const VN = (s) => Date.parse(s + '+07:00'); // giờ Việt Nam → ms
