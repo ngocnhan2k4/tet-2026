@@ -428,7 +428,7 @@ const CORE_HANDLERS = {
   },
   chat(p, m) { // vừa hiện bong bóng trên đầu, vừa vào khung chat chung của cả chợ
     if (admin.isAdmin(p) && typeof m.text === 'string' && m.text.trim()[0] === '/') return admin.command(p, m.text.trim(), CHAT);
-    const s = cleanText(m.text, 80); if (!s || now() - (p.lastChat || 0) < 700) return;
+    const s = cleanText(m.text, admin.isAdmin(p) ? 200 : 80); if (!s || now() - (p.lastChat || 0) < 700) return; // quản lý thông báo dài được, khớp ô nhập
     p.lastChat = now();
     const low = s.toLowerCase(); p.talks = (p.talks || []).filter((x) => now() - x.at < 20000); // nói dồn hoặc lặp lại một câu thì tự khoá 1 phút
     if (!admin.isAdmin(p) && p.mute <= now()) { p.talks.push({ at: now(), s: low }); if (p.talks.length > 10 || p.talks.filter((x) => x.s === low).length > 3) { p.mute = now() + 60000; p.talks = []; return toast(p, '🔇 Từ từ thôi! Bạn nói dồn dập quá nên bị khoá chat 1 phút', 'lose'); } }
