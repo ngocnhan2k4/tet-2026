@@ -99,7 +99,10 @@ const Hoi = (() => {
     const b = e.target.closest('[data-hoi]'); if (!b || !joined) return; const a = b.dataset.hoi, i = +b.dataset.i; if (a === 'tug') { tug(); b.blur(); return; } Sound.play('click');
     if (a === 'tab') { tab = b.dataset.k; if (tab === 'ca') sendMsg({ t: 'kyluc' }); hoiModal(); }
     else if (a === 'den') sendWish(); else if (a === 'phao') { sendMsg({ t: 'hoi_phao' }); closeModal(); Analytics.log('hoi', { act: 'phao' }); }
-    else if (a === 'chup') { closeModal(); want = true; } else if (a === 'share') navigator.share({ files: [shot.file], title: 'Chợ Tết' }).catch(() => { });
+    else if (a === 'chup') { closeModal(); want = true; } else if (a === 'share') { // kèm link mời: người nhận bấm vào được ngay, người gửi được tính là rủ
+      let ru = ''; try { ru = JSON.parse(store.get('chotet_user')).username || ''; } catch { }
+      navigator.share({ files: [shot.file], title: 'Chợ Tết', text: `Vào chợ Tết chơi với tui nè! ${location.origin}/${ru ? '?ru=' + encodeURIComponent(ru) : ''}` }).catch(() => { });
+    }
     else if (a === 'bot') { closeModal(); sendMsg({ t: 'oq_bot', lv: i }); Analytics.log('oaq', { lv: i }); } else if (a === 'inv') { closeModal(); sendMsg({ t: 'oq_inv', to: b.dataset.id }); }
     else if (a === 'yes' || a === 'no') { sendMsg({ t: 'oq_ans', ok: a === 'yes' }); if (modalKind === 'oaq') closeModal(); } else if (a === 'board') openModal('oaq');
     else if (a === 'pick') { pick = pick === i ? -1 : i; draw(); } else if (a === 'go') { if (pick >= 0) sendMsg({ t: 'oq_go', i: pick, dir: +b.dataset.d }); pick = -1; draw(); }
