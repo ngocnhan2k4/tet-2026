@@ -3,6 +3,7 @@
 //   node tools/soi-cho.js            tổng quan
 //   node tools/soi-cho.js gopy 10 0  10 góp ý mới nhất, bỏ qua 0 cái đầu
 //   node tools/soi-cho.js chat 20    20 câu chat gần nhất
+//   node tools/soi-cho.js nguoi hild  túi đồ, kho người làm, đất của một người (tra khi có người báo mất đồ)
 //   node tools/soi-cho.js tien 15    15 khoản chuyển tiền gần nhất
 const path = require('path');
 try { process.loadEnvFile(path.join(__dirname, '..', '.env')); } catch { }
@@ -18,6 +19,14 @@ const clean = (s) => String(s).replace(/[\u0000-\u001f\u007f-\u009f]+/g, ' '); /
   const db = cl.db(process.env.MONGODB_DB || 'chotet');
   if (cmd === 'gopy') for (const f of await db.collection('feedback').find({}).sort({ at: -1 }).skip(skip).limit(n).toArray()) console.log(`[${when(f.at)}] ${f.kind} ${f.username}${f.zone ? ' @' + f.zone : ''}: ${clean(f.text)}`);
   else if (cmd === 'chat') { const d = await db.collection('meta').findOne({ _id: 'chat' }); for (const c of ((d && d.list) || []).slice(-n)) console.log(`[${when(c.at)}] ${clean(c.n)}: ${clean(c.s)}`); }
+  else if (cmd === 'nguoi') {
+    const p = await db.collection('players').findOne({ username: String(a || '').toLowerCase() }, { projection: { passHash: 0, salt: 0 } }); if (!p) console.log('Không có ai tên đó');
+    else {
+      const v = p.village || {}, ls = (o) => Object.entries(o || {}).map(([k, x]) => k + ':' + x).join(' ') || '-';
+      console.log(`${p.username} · ${short(p.money || 0)} · có ${(p.owned || []).join(' ')}`); console.log('Túi: ' + ls(v.bag)); console.log('Người làm: ' + (v.tho ? `lô ${v.tho.lot} ${v.tho.c} · kho ${ls(v.tho.kho)}` : '-')); for (const x of (v.mail || []).slice(-6)) console.log('Thư: ' + clean(x));
+      for (const l of await db.collection('meta').find({ _id: /^lot:/, $or: [{ owner: p._id }, { 'rent.tenant': p._id }] }).toArray()) console.log(`${l._id} cấp ${l.lv}${l.up ? ' lầu' : ''}${l.rent ? ' thuê tới ' + when(l.rent.until) : ''} cây: ${(l.plots || []).map((x) => (x ? x.c + (x.h ? '*' : '') + '@' + when(x.at) : '.')).join(' ')}`);
+    }
+  }
   else if (cmd === 'tien') for (const x of await db.collection('logs').find({}).sort({ at: -1 }).limit(n).toArray()) console.log(`[${when(x.at)}] ${x.fromName} > ${x.toName}: ${short(x.amt)} (${clean(x.kind)})`);
   else {
     const now = Date.now(), ps = await db.collection('players').find({}, { projection: { username: 1, money: 1, lastSeen: 1, createdAt: 1, 'stats.games': 1 } }).toArray(), seen = (h) => ps.filter((p) => now - (p.lastSeen || 0) < h * 36e5).length;
