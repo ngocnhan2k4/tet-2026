@@ -437,7 +437,8 @@ function buildActors() {
     put(makeChar({ skin: 1, hair: 3, shirt: 4, pants: 3 }, { shirt: 'ao_dai_rong', hat: 'khan_dong' }), 35, 0, 60), put(makeChar({ skin: 2, hair: 0, shirt: 2, pants: 2 }, { shirt: 'ao_ba_ba' }), 56.4, 0, 59.4), put(makeChar({ skin: 1, hair: 4, shirt: 3, pants: 0 }, { shirt: 'ao_tu_than', hat: 'non_la' }), 24.4, 0, 59.4),
     put(makeChar({ skin: 1, hair: 3, shirt: 2, pants: 0 }, { shirt: 'vest', acc: 'kinh_ram', hat: 'khan_dong' }), 40, .12, 45), // 9: ông Cường
     put(makeChar({ skin: 2, hair: 4, shirt: 1, pants: 0 }, { shirt: 'ao_ba_ba', hat: 'non_la' }), 3.9, 0, 59.4), // 10: cô Năm hàng xén
-    put(makeChar({ skin: 2, hair: 0, shirt: 4, pants: 2 }, { shirt: 'ao_ba_ba', hat: 'khan_dong', acc: 'quat' }), 39.6, 0, 34.75)]; // 11: chú Bảy tiến lên
+    put(makeChar({ skin: 2, hair: 0, shirt: 4, pants: 2 }, { shirt: 'ao_ba_ba', hat: 'khan_dong', acc: 'quat' }), 39.6, 0, 34.75), // 11: chú Bảy tiến lên
+    put(makeChar({ skin: 1, hair: 3, shirt: 3, pants: 2 }, { shirt: 'ao_ba_ba' }), 92.4, 0, 42.8)]; // 12: sư thầy
   PATHS.forEach((p, i) => { const c = makeChar({ skin: i % 3, hair: i % 5, shirt: (i * 2) % 6, pants: i % 4 }, { hat: [null, 'non_la', null, 'khan_dong', 'non_la', null, null][i % 7], shirt: ['ao_ba_ba', null, 'ao_dai_do', null, 'ao_tu_than', null, 'ao_dai_vang'][i % 7], acc: ['canh_mai', null, null, 'canh_dao', null, 'quat', null][i % 7] }); scene.add(c); WALKERS.push({ c, p, u: i * .13, to: 1, v: .9 + i * .07, wait: 0, say: '', sayT: 0, next: 4 + i * 5 }); });
   // xúc xắc bầu cua + bát
   const faceT = S.FACES.map((_, i) => new THREE.MeshLambertMaterial({ map: canvasTex(160, 160, (x) => { x.fillStyle = '#fffdf5'; x.fillRect(0, 0, 160, 160); x.strokeStyle = '#d9b26a'; x.lineWidth = 5; x.strokeRect(5, 5, 150, 150); window.drawFace(x, i, 12, 12, 17); }) }));
@@ -539,6 +540,7 @@ function vehicles(f, dt, time) {
     const ry = e.c.userData.ry; e.v.position.set(x, go ? Math.abs(Math.sin(time * 16)) * .015 : 0, z); e.v.rotation.y = ry; sit(e.c, p.xe, 0, x, z, ry); used[p.id] = { n: 1, k: p.xe, x, z, ry };
   }
   for (const { p, e } of all) { const c = p.ride && used[p.ride]; if (c && c.n < SEATS[c.k].length) sit(e.c, c.k, c.n++, c.x, c.z, c.ry); }
+  if (D.fare && D.fare.ride) { const c = used[f.myId]; D.fare.c.visible = !!c && c.n < SEATS[c.k].length; if (D.fare.c.visible) sit(D.fare.c, c.k, c.n++, c.x, c.z, c.ry); }
 }
 function getChar(id, look, eq) {
   const k = JSON.stringify([look, eq && [eq.hat, eq.shirt, eq.acc]]); let e = charCache.get(id);
@@ -582,6 +584,10 @@ function frame(f) { // f: { time, dt, me, players, myId, st, sky:{dark,a,c}, cel
     const dx = p.x / T - e.x, dz = p.y / T - e.z; animChar(e.c, dt, { moving: p.moving || Math.hypot(dx, dz) > .06, face: Math.hypot(dx, dz) > .06 ? Math.atan2(dx, dz) : DIR[p.dir], emote: p.emote, stun: f.stunned(p.id) }); if (e.jump) { const k = (performance.now() - e.jump) / 550; if (k < 1) hop(e.c, k); else e.jump = 0; } work(e.c, p.act, time);
   }
   if (f.joined) { const e = getChar('me', f.me.look, f.me.equip); e.c.position.set(mx, 0, mz); animChar(e.c, dt, { moving: f.me.moving, face: f.me.face, emote: f.me.emote, stun: f.stunned(f.myId) }); if (e.jump) { const k = (performance.now() - e.jump) / 550; if (k < 1) hop(e.c, k); else e.jump = 0; } work(e.c, f.me.act, time, f.me.bite); }
+  D.fare = null; if (f.joined && f.taxi && f.taxi.x !== undefined) { // khách gọi xe: đứng vẫy ở chỗ đón, lên xe thì ngồi ghế sau
+    const q = f.taxi, k = q.who.length + q.who.charCodeAt(0), e = D.fare = getChar('khach', { skin: k % 3, hair: k % 5, shirt: k % 6, pants: k % 4 }, { hat: ['non_la', null, 'khan_dong'][k % 3], shirt: ['ao_ba_ba', 'ao_dai_do', null][k % 3] });
+    e.ride = q.ph === 'ride'; if (!e.ride) { e.c.position.set(q.x / T, 0, q.y / T); seen(e.c, q.x / T, q.y / T); animChar(e.c, dt, { moving: false, face: Math.atan2(mx - q.x / T, mz - q.y / T), emote: 0 }); }
+  }
   for (const [id, e] of charCache) if (!e.seen) { drop(e.c); dropXe(e); charCache.delete(id); }
   vehicles(f, dt, time); petsTick(f, dt, time); lansTick(dt, time);
   // ---- khách chợ ----

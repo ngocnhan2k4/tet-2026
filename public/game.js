@@ -394,7 +394,7 @@ function render(time, dt) {
   W3.frame({
     time, dt, joined, myId, st, celebrate, players: plist, sky: skyAt(d.getHours() + d.getMinutes() / 60), petals: !settings.low, sideW,
     me: { x: me.x, y: me.y, face: me.face, moving: me.moving, turn: me.turn, side: me.side, ride: me.ride, look, equip: (ME && ME.equip) || {}, emote: mine ? mine.emote : -1, act: mine ? mine.act : 0, bite: !!(ME && ME.vil && ME.vil.fish === 2) },
-    stunned: (id) => (stuns[id] || 0) > performance.now(), onPop: () => Sound.play('pop', 120),
+    taxi: ME && ME.taxi, stunned: (id) => (stuns[id] || 0) > performance.now(), onPop: () => Sound.play('pop', 120),
   });
   drawOverlay(time, dt, plist, mine); Hoi.snap();
   autoScale(dt); autoLow(dt);
@@ -478,6 +478,7 @@ function drawOverlay(time, dt, plist, mine) {
   if (ev && ev.kind === 'santa') { const p = P(ev.x, ev.y, 2.5); if (p.vis) text('🎅 ÔNG GIÀ NOEL', p.x, p.y, base + 2, '#ffd9d9', '#7a0f14'); }
   // mũi tên chỉ đường tới bao lì xì gần nhất hoặc Niên thú
   let tgt = null; if (ev && ev.kind === 'nien') tgt = ev; else if (ev && ev.drops) { if (ev.kind === 'santa') tgt = ev; let b = 1e9; for (const [, x, y] of ev.drops) { const q = Math.hypot(x - me.x, y - me.y); if (q < b) { b = q; tgt = { x, y }; } } }
+  const tx = ME && ME.taxi; if (tx && tx.x !== undefined) { const p = P(tx.x, tx.y, tx.ph === 'go' ? 1.9 : 1.2); if (p.vis) pill(tx.ph === 'go' ? '🙋 ' + tx.who : '📍 Trả khách ở đây', p.x, p.y, base + 1, '#5a080c', '#ffd23f', '#7a0f14'); if (!tgt) tgt = tx; }
   if (tgt) { const dx = tgt.x - me.x, dy = tgt.y - me.y, l = Math.hypot(dx, dy); if (l > 70) { const a = P(me.x + dx / l * 14, me.y + dy / l * 14, .1), b = P(me.x + dx / l * 26, me.y + dy / l * 26, .1); ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(Math.atan2(b.y - a.y, b.x - a.x)); ctx.beginPath(); ctx.moveTo(16, 0); ctx.lineTo(-10, -12); ctx.lineTo(-4, 0); ctx.lineTo(-10, 12); ctx.closePath(); ctx.fillStyle = '#ffd23f'; ctx.strokeStyle = '#5a080c'; ctx.lineWidth = 3; ctx.stroke(); ctx.fill(); ctx.restore(); text(Math.round(l / T) + ' bước', b.x, b.y - 14, 12, '#ffe9a8', '#1c0508', 800, 3); } }
   for (let i = floats.length - 1; i >= 0; i--) { const f = floats[i]; f.t += dt; if (f.t > 1.6) { floats.splice(i, 1); continue; } const p = P(f.x, f.y, f.h + f.t * .8); if (!p.vis) continue; ctx.globalAlpha = Math.min(1, (1.6 - f.t) * 2); text(f.txt, p.x, p.y, base + 5, f.col); ctx.globalAlpha = 1; }
   drawCelebration(time);
@@ -546,7 +547,7 @@ function renderSide() {
   const z = currentZone();
   const zb = $('#zoneBtn');
   if (z !== mobZone) { mobOpen = false; mobZone = z; }
-  if (!z || z === 'ben' || z === 'rung') { side.classList.add('hidden'); sideKey = ''; zb.classList.add('hidden'); document.body.classList.remove('sideopen'); return; }
+  if (!z || ['ben', 'rung', 'hosen', 'chua'].includes(z)) { side.classList.add('hidden'); sideKey = ''; zb.classList.add('hidden'); document.body.classList.remove('sideopen'); return; }
   if (IS_MOBILE && !mobOpen) { // điện thoại: chỉ hiện nút, bấm mới mở bảng
     side.classList.add('hidden'); sideKey = ''; document.body.classList.remove('sideopen');
     zb.classList.remove('hidden'); zb.textContent = zoneBtnLabel(z); zb.classList.toggle('alert', zoneAlert(z));
@@ -832,6 +833,9 @@ function renderSocial() {
   const rp = ME.rps, ev = st.ev, mp = mySelf(), cb = $('#carBtn'), xeQ = q && !mp.ride && !mp.xe && S.XE[q.xe] && bd <= S.XE_REACH && st.players.filter((p) => p.ride === q.id).length < S.XE[q.xe].seats - 1;
   cb.classList.toggle('hidden', !ME.equip.xe && !mp.ride); cb.classList.toggle('on', !!(mp.xe || mp.ride)); cb.title = mp.ride ? 'Xuống xe (G)' : mp.xe ? 'Cất xe (G)' : 'Lái xe (G)'; cb.textContent = ME.equip.xe === 'xe_dap' && !mp.ride ? '🚲' : ME.equip.xe === 'xe_may' && !mp.ride ? '🛵' : '🚗';
   setHTML($('#near'), q && !rp && !(IS_MOBILE && mobOpen) ? `<button class="nm" data-hoi="prof" data-id="${q.id}" title="Xem hồ sơ">${esc(q.name)}</button>${!ME.oaq ? `<button class="btn sm" data-hoi="inv" data-id="${q.id}" title="Rủ đánh ô ăn quan" aria-label="Rủ đánh ô ăn quan">♟️</button>` : ''}${xeQ ? `<button class="btn sm green" data-act="xeride" data-id="${q.id}">🛵 Lên xe</button>` : ''}<button class="btn sm" data-act="rpsamt" title="Đổi mức cược">${sh(selChip)} ⇅</button><button class="btn sm green" data-act="rpsinv" data-id="${q.id}" ${bd > S.RPS_RANGE ? 'disabled title="Lại gần hơn"' : ''}>✊ Oẳn tù tì</button><button class="btn sm red" data-act="prank" data-id="${q.id}">${st.noel ? '⛄ Ném tuyết' + (IS_MOBILE ? '' : ' (F)') : '🧨 Trêu'}</button><button class="btn sm" data-ui='{"gift":"${q.id}"}' title="Tặng quà">🎁</button>` : '');
+  // chạy taxi: chỉ hiện khi đang lái xe máy, xe hơi
+  const tx = ME.taxi, can = S.V.TAXI.k[mp.xe];
+  setHTML($('#taxi'), !can || (IS_MOBILE && mobOpen) ? '' : !tx ? '<button class="btn sm green" data-act="taxi">🚕 Đón khách</button>' : `<span>${tx.ph === 'wait' ? '🚕 Đang chờ khách gọi...' : tx.ph === 'go' ? `🙋 Đón <b>${esc(tx.who)}</b> ở ${esc(tx.n)}` : `🚕 Chở <b>${esc(tx.who)}</b> tới ${esc(tx.n)}`}${tx.fare ? ` · <b class="price">${sh(tx.fare)}</b>` : ''}</span><button class="btn sm red" data-act="taxi">Nghỉ</button>`);
   // oẳn tù tì
   let h = '';
   if (rp) {
@@ -935,6 +939,7 @@ document.addEventListener('click', (e) => {
     case 'rpsok': sendMsg({ t: 'rps_answer', ok: true }); break;
     case 'rpsno': sendMsg({ t: 'rps_answer', ok: false }); break;
     case 'rpspick': sendMsg({ t: 'rps_pick', v: i }); break;
+    case 'taxi': sendMsg({ t: 'taxi' }); break;
     case 'xeride': sendMsg({ t: 'xe_ride', id: b.dataset.id }); break;
     case 'prank': sendMsg({ t: 'prank', to: b.dataset.id }); break;
     case 'evhit': throwAtNien(); break;
@@ -988,11 +993,11 @@ function moneyGuide() {
   const V = S.V, li = (t, d) => `<div class="quest"><div><b>${t}</b><small style="display:block">${d}</small></div></div>`;
   const lo = (id) => V.item(id).v, pens = Object.values(V.PENS).map((d) => `${d.n.toLowerCase()} ${sh(d.price)}`).join(', ');
   return '<p class="center">Tiền ảo để vui. Làm việc thì chắc ăn, cờ bạc thì hên xui và về lâu dài thường lỗ.</p><h4>Chưa có vốn</h4>' +
-    li('🧧 Điểm danh và nhiệm vụ', 'Mỗi ngày ở tab Hôm nay.') + li('🎣 Câu cá, 🪓 kiếm củi', 'Ra Bến sông, Rừng tre rồi bán cho thương lái ở Chợ quê.') +
-    '<h4>Có vốn thì làm ăn</h4>' + li('🌱 Trồng trọt', `Mua đất ${sh(V.LAND)}. Rau cải bán ${sh(lo('rau'))}, chậu mai ${sh(lo('mai'))}.`) + li('🐖 Chuồng trại', `Xây nhà rồi dựng ${pens}.<br>` + Object.entries(V.PENS).map(([id, d]) => { const r = V.penRate(id); return `${d.i} lãi chừng ${sh(Math.round(r.hour / 1000) * 1000)} một giờ, hoàn vốn ${r.payback.toFixed(1).replace('.', ',')} giờ`; }).join('<br>') + '<br>Tính theo giá gốc và thu đúng giờ.') +
+    li('🧧 Điểm danh và nhiệm vụ', 'Mỗi ngày ở tab Hôm nay.') + li('🎣 Câu cá, 🪓 kiếm củi, 🪷 hái sen', 'Ra Bến sông, Rừng tre, đình giữa Hồ sen rồi bán cho thương lái ở Chợ quê.') +
+    '<h4>Có vốn thì làm ăn</h4>' + li('🚕 Chạy xe chở khách', 'Có xe máy hay xe hơi thì lái xe rồi bấm Đón khách. Chở nhanh có thêm tiền boa, xe hơi được cước cao hơn.') + li('🌱 Trồng trọt', `Mua đất ${sh(V.LAND)}. Rau cải bán ${sh(lo('rau'))}, chậu mai ${sh(lo('mai'))}.`) + li('🐖 Chuồng trại', `Xây nhà rồi dựng ${pens}.<br>` + Object.entries(V.PENS).map(([id, d]) => { const r = V.penRate(id); return `${d.i} lãi chừng ${sh(Math.round(r.hour / 1000) * 1000)} một giờ, hoàn vốn ${r.payback.toFixed(1).replace('.', ',')} giờ`; }).join('<br>') + '<br>Tính theo giá gốc và thu đúng giờ.') +
     li('🍳 Bếp và thủ công', `Nấu ở Xưởng nghề hoặc sắm bếp ở nhà, làm khéo được thêm ${V.SKILL_BONUS * 100}%.`) + li('🍜 Quán trước nhà', `Mở ${sh(V.QUAN.price)}, bán giá cao hơn thương lái ${Math.round((V.QUAN.markup - 1) * 100)}%.`) +
     li('📋 Đơn đặt hàng', `Ở Chợ quê, trả cao hơn thương lái ${Math.round((V.ORDER.markup - 1) * 100)}%, mỗi giờ ${V.ORDER.perHour} đơn.`) + li('🎋 Mâm cỗ làng', `Mỗi ngày cả chợ góp một món ở Chợ quê, tab Đơn. Đủ mâm thì người góp được thêm ${sh(V.FEAST.bonus)}.`) + li('⛱️ Sạp và 📦 đấu giá', 'Tự đặt giá bán cho bà con; đứng trông sạp thì có khách mặc cả.') + li('🏅 Nhà đẹp', `Top 3 mỗi tuần được ${V.SCORE.prize.map(sh).join(', ')}.`) +
-    `<h4>Để không ai làm giàu quá nhanh</h4><p class="sub3">Một món bán cho thương lái quá ${V.SELL_FULL} cái trong ngày thì rẻ dần, thấp nhất còn ${V.SELL_FLOOR * 100}%. Quán, đơn hàng và thưởng khéo tay quá ${sh(V.EXTRA_CAP)} một ngày chỉ còn ${V.EXTRA_OVER * 100}%. Cô Năm bán mỗi thứ tối đa ${V.HX_DAY} cái một ngày.</p>`;
+    `<h4>Để không ai làm giàu quá nhanh</h4><p class="sub3">Một món bán cho thương lái quá ${V.SELL_FULL} cái trong ngày thì rẻ dần, thấp nhất còn ${V.SELL_FLOOR * 100}%. Quán, đơn hàng, chạy xe và thưởng khéo tay quá ${sh(V.EXTRA_CAP)} một ngày chỉ còn ${V.EXTRA_OVER * 100}%. Cô Năm bán mỗi thứ tối đa ${V.HX_DAY} cái một ngày.</p>`;
 }
 function renderQuestModal() {
   const pr = ME && ME.prog; if (!pr) return;

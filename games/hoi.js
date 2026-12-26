@@ -27,11 +27,15 @@ function records() { // con to nhất của từng loài, tính trên mọi ngư
   const o = {}; for (const id of Object.keys(V.FISH_G)) for (const p of players.values()) { const g = p.username ? p.stats['w_' + id] : 0; if (g && (!o[id] || g > o[id].g)) o[id] = { n: p.name, g }; }
   return o;
 }
+function split(p) { // tài sản của mình gồm những gì (chỉ gửi cho chính người đó)
+  const half = (f) => p.owned.reduce((s, id) => s + (S.ITEMS[id] && f(S.ITEMS[id]) ? Math.floor(S.ITEMS[id].price / 2) : 0), 0);
+  const o = { cash: p.money, xe: half((i) => i.slot === 'xe'), gear: half((i) => i.slot !== 'xe') }; o.vil = core.netWorth(p) - o.cash - o.xe - o.gear; return o;
+}
 function profile(p, m) { // chỉ những gì ai trong chợ cũng thấy được: tên hiển thị, đồ mặc, tài sản, thành tựu, nhà, kỷ lục cá
   const q = players.get(m.id); if (!q || !q.username || slow(p, 'lastProf', 300)) return;
   const lots = require('./village').lots, own = lots.map((l, i) => [l, i]).filter(([l]) => l.owner === q.token).map(([l, i]) => ({ i, lv: l.lv, up: l.up, nm: l.name, hb: l.hearts.length }));
   const fish = {}; for (const id of Object.keys(V.FISH_G)) if (q.stats['w_' + id]) fish[id] = q.stats['w_' + id];
-  send(p, { t: 'hoi', k: 'prof', d: { id: q.id, name: q.name, title: q.title, on: !!q.ws, nw: core.netWorth(q), look: q.look, equip: q.equip, ach: q.ach, own, fish, games: q.stats.games, nfish: q.stats.fish, crops: q.stats.crops, oaq: q.stats.oaqWins, seen: q.ws ? 0 : q.lastSeen || 0 } });
+  send(p, { t: 'hoi', k: 'prof', d: { id: q.id, name: q.name, title: q.title, on: !!q.ws, nw: core.netWorth(q), look: q.look, equip: q.equip, ach: q.ach, own, fish, games: q.stats.games, nfish: q.stats.fish, crops: q.stats.crops, oaq: q.stats.oaqWins, seen: q.ws ? 0 : q.lastSeen || 0, split: q === p ? split(p) : undefined } });
 }
 module.exports = {
   lantern, fireworks, records, profile,

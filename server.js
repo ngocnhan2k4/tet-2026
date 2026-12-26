@@ -38,7 +38,8 @@ const guard = require('./lib/guard');
 const xe = require('./games/xe');
 const hoi = require('./games/hoi');
 const oaq = require('./games/oaq');
-const GAMES = [baucua, race, cards, tienlen, shop, thaydo, daga, loto, bocGame, banca, rps, events, noel, village, xe, hoi, oaq];
+const taxi = require('./games/taxi');
+const GAMES = [baucua, race, cards, tienlen, shop, thaydo, daga, loto, bocGame, banca, rps, events, noel, village, xe, taxi, hoi, oaq];
 
 const PORT = Number(process.env.PORT) || 3979;
 const IS_MAIN = require.main === module; // false khi test.js require file này
@@ -60,6 +61,7 @@ const server = http.createServer((req, res) => {
   if (!fp.startsWith(PUB + path.sep)) { res.writeHead(403); return res.end(); }
   loadFile(fp, (err, f) => {
     if (err) { res.writeHead(404); return res.end('404'); }
+    if (p === '/index.html') f = withOrigin(f, req);
     const { data, type } = f;
     const head = { 'Content-Type': type, 'Cache-Control': p.startsWith('/vendor/') ? 'public, max-age=604800' : 'no-cache', ETag: f.tag }; // thư viện 3D ít đổi: máy khách giữ 1 tuần
     if (req.headers['if-none-match'] === f.tag) { res.writeHead(304, head); return res.end(); } // máy khách đã có bản này
@@ -81,6 +83,16 @@ function loadFile(fp, cb) {
       zlib.gzip(data, { level: 9 }, (e3, z) => { if (!e3) f.gz = z; done(); });
     });
   });
+}
+// Ảnh và link xem trước khi chia sẻ (thẻ og:) phải là địa chỉ đầy đủ: lấy theo tên miền khách đang mở, đổi nhà cung cấp cũng không phải sửa
+let shared = { from: null, origin: '', f: null };
+function withOrigin(f, req) {
+  const host = String(req.headers.host || ''), origin = /^[a-z0-9.-]{1,120}(:\d{1,5})?$/i.test(host) ? `${req.headers['x-forwarded-proto'] === 'https' ? 'https' : 'http'}://${host}` : '';
+  if (shared.from !== f || shared.origin !== origin) {
+    const data = Buffer.from(f.data.toString('utf8').replaceAll('%ORIGIN%', origin));
+    shared = { from: f, origin, f: { ...f, data, gz: zlib.gzipSync(data), tag: '"' + crypto.createHash('sha1').update(data).digest('base64url').slice(0, 16) + '"' } };
+  }
+  return shared.f;
 }
 function sendJson(res, code, obj) {
   res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
@@ -513,7 +525,7 @@ function broadcast(t) {
     phase: core.state.phase, top: cacheTop, week: { key: S.vnWeek(core.time()), top: cacheWeek, last: P.season.last },
     players: online().map((p) => ({
       id: p.id, name: p.name, x: Math.round(p.x), y: Math.round(p.y), dir: p.dir, moving: p.moving, title: p.title,
-      chat: p.chatUntil > t ? p.chat : '', emote: p.emoteUntil > t ? p.emote : -1, act: p.fish ? 1 : p.chop ? 2 : 0, xe: p.drive ? p.equip.xe : 0, ride: p.ride ? p.ride.id : 0,
+      chat: p.chatUntil > t ? p.chat : '', emote: p.emoteUntil > t ? p.emote : -1, act: p.fish ? 1 : p.chop && p.chopAt === 'rung' ? 2 : 0, xe: p.drive ? p.equip.xe : 0, ride: p.ride ? p.ride.id : 0,
     })),
     who: Object.fromEntries(online().map((p) => [p.id, { look: p.look, equip: p.equip, money: p.money, nw: netWorth(p) }])), // phần ít đổi của từng người, máy khách ghép vào players
     bc: baucua.pub(t), race: race.pub(t), cards: cards.pub(t), daga: daga.pub(t), shop: shop.pub(t), loto: loto.pub(t), banca: banca.pub(), ev: events.pub(t), noel: noel.pub(),
@@ -631,7 +643,7 @@ module.exports = {
   ...pick(race, ['raceNew', 'raceBet', 'raceItem', 'raceTick', 'racePayout']),
   ...pick(cards, ['tables', 'KINDS', 'xdTotal', 'xdEval', 'xdCompare', 'caoEval', 'caoCompare', 'tblNew', 'cdBet', 'cdUndo', 'cdDeal', 'cdHit', 'cdStand', 'cdShowdown', 'cdTick']),
   buy: shop.buy, sell: shop.sell, equip: shop.equip, beg: shop.beg, shop, thaydo, daga, loto, boc: bocGame, banca, rps, events, noel, village, changePassword,
-  openMarket, pendingFor, topList, short, fmt, feedback, HANDLERS, tienlen, chatLog, board, admin, safeName, syncOnce, loadChat, broadcast, gameTick, guard, xe, hoi, oaq,
+  openMarket, pendingFor, topList, short, fmt, feedback, HANDLERS, tienlen, chatLog, board, admin, safeName, syncOnce, loadChat, broadcast, gameTick, guard, xe, hoi, oaq, taxi,
   useStore, signup, login, logout, userFromSession, playerFromDoc, snapshot, syncDirty, flushWrites, verifyPassword, server, startLoops, stopLoops, clientConfig,
   get phase() { return core.state.phase; }, set phase(v) { core.state.phase = v; },
   get bc() { return baucua.bc; }, get race() { return race.race; },

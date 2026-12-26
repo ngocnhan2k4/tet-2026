@@ -1,4 +1,4 @@
-CHỢ TẾT v7.26 - game 3D nhiều người, có tài khoản, lưu tiền ở MongoDB
+CHỢ TẾT v7.27 - game 3D nhiều người, có tài khoản, lưu tiền ở MongoDB
 Tiền trong game là tiền ảo để vui: không nạp, không rút, không đổi thưởng.
 Mọi trò đều hên xui thật, không ai bịp được.
 
@@ -7,7 +7,7 @@ Mọi trò đều hên xui thật, không ai bịp được.
 2. MongoDB Atlas:
    - Database → Connect → Drivers → copy chuỗi kết nối mongodb+srv://...
    - Security → Network Access → Add IP Address → "Allow access from anywhere" (0.0.0.0/0).
-     Cần bước này vì Render gói Free không có IP cố định.
+     Hoặc chỉ cho phép IP của máy chạy game.
 3. Copy file .env.example thành .env rồi điền MONGODB_URI (và MONGODB_DB nếu muốn tên khác "chotet").
    File .env chứa mật khẩu database, KHÔNG commit lên GitHub (.gitignore đã chặn).
 4. (Không bắt buộc) Cảnh báo Telegram: điền TELEGRAM_BOT_TOKEN và TELEGRAM_CHAT_ID (cách lấy ghi trong .env.example).
@@ -30,7 +30,7 @@ Mọi trò đều hên xui thật, không ai bịp được.
    Điện thoại: cầm ngang, kéo joystick góc trái để đi, tới khu nào bấm nút nổi góc phải để chơi.
    Đứng gần người khác thì hiện nút Oẳn tù tì và Trêu. Máy bị giật: bật "Chế độ máy yếu" trong ⚙.
    Nút 📜 nhiệm vụ & lì xì, ⚙ cài đặt (âm lượng, chế độ máy yếu, đổi mật khẩu), 📮 góp ý.
-   Ra làng: bấm 🗺️ để xem bản đồ và đi nhanh. Hai bên làng có đồng lúa, hồ sen, chùa làng để chạy xe dạo chơi. Chưa có đất thì ra Đồng lúa thuê ruộng 100k một ngày để trồng trọt. Tới Nhà làng hoặc ra lô đất trống để mua đất, xây nhà, trồng cây.
+   Ra làng: bấm 🗺️ để xem bản đồ và đi nhanh. Hai bên làng có đồng lúa, hồ sen, chùa làng để chạy xe dạo chơi. Có xe máy, xe hơi thì bấm 🚕 Đón khách để chở khách lấy cước; hồ sen hái được sen, chùa thắp hương có lộc. Chưa có đất thì ra Đồng lúa thuê ruộng 100k một ngày để trồng trọt. Tới Nhà làng hoặc ra lô đất trống để mua đất, xây nhà, trồng cây.
    Ở nhà (mục Nghề trên lô đất): nấu bếp, làm thủ công, nuôi vịt heo cá ong, mở quán. Chợ quê có đơn đặt hàng.
    Chợ quê, tab Đơn còn có 🎋 Mâm cỗ làng: cả chợ cùng góp một món mỗi ngày, đủ mâm thì có lì xì.
    Nhà làng, mục 📦 Đấu giá đồ: gửi đồ trong túi, ai trả cao nhất khi hết giờ thì được.
@@ -54,7 +54,9 @@ Không vào được từ máy khác? -> Kiểm tra cùng mạng wifi, và tư�
    Render đọc render.yaml: Node, gói Free, region Singapore, health check /healthz.
 3. Vào dịch vụ "chotet" → Environment → điền MONGODB_URI (giống trong .env) → Save. Render tự deploy lại.
    Muốn có Telegram / Firebase thì điền thêm các biến TELEGRAM_* / FIREBASE_* ở cùng chỗ.
-4. Có link https://chotet.onrender.com (tên có thể khác nếu bị trùng). Mỗi lần push lên main, Render tự deploy.
+4. Mỗi lần push lên main, Render tự deploy.
+
+BẢN ĐANG CHẠY: AWS Lightsail, xem mục "Chạy trên AWS Lightsail" trong DESIGN.md
 Giới hạn gói Free:
 - 15 phút không ai vào thì server ngủ; người vào đầu tiên sau đó chờ khoảng 1 phút.
 - Tiền không mất khi server ngủ hay deploy lại, vì đã lưu ở MongoDB.

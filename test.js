@@ -862,7 +862,7 @@ test('CN1', 'Cô Năm hàng xén: trừ đúng tiền, chỉ bán ở chợ quê
 test('CN2', 'Không có vòng lời: mua của cô Năm rồi bán lại, nấu hay đóng đồ đem bán cho máy đều lỗ', () => {
   const best = (id) => V.item(id).v * Math.max(1, V.NPC_BAND * (1 - V.STALL_FEE)); // giá cao nhất mà máy chịu mua
   for (const id in V.HX) ok(V.hxPrice(id) > best(id), 'bán lại ' + id); ok(V.HX_DEAL > best('ghe') / V.item('ghe').v, 'hàng hời');
-  for (const [id, c] of Object.entries(V.CRAFT)) { const need = Object.entries(c.need); ok(need.every(([k]) => V.HX[k]), 'đủ nguyên liệu ' + id); ok(need.reduce((s, [k, q]) => s + V.hxPrice(k) * q, 0) > best(id), 'làm ' + id); }
+  for (const [id, c] of Object.entries(V.CRAFT)) { const need = Object.entries(c.need); if (need.some(([k]) => k === 'sen')) { ok(!V.HX.sen, 'sen chỉ tự hái, không mua được nên không có vòng lời'); continue; } ok(need.every(([k]) => V.HX[k]), 'đủ nguyên liệu ' + id); ok(need.reduce((s, [k, q]) => s + V.hxPrice(k) * q, 0) > best(id), 'làm ' + id); }
   const seen = new Set(); for (let i = 0; i < Object.keys(V.FURN).length; i++) seen.add(V.hxDeal(Date.UTC(2026, 11, 24 + i, 5))); eq(seen.size, Object.keys(V.FURN).length, 'lần lượt đủ mọi món'); eq(V.hxDeal(Date.UTC(2026, 11, 24, 16, 59)), V.hxDeal(Date.UTC(2026, 11, 24, 1))); ok(V.hxDeal(Date.UTC(2026, 11, 24, 17)) !== V.hxDeal(Date.UTC(2026, 11, 24, 16)), 'đổi lúc 0h giờ VN');
 });
 
@@ -937,22 +937,22 @@ test('TS1', 'Tài sản tính cả cây đang trồng: gieo xong tính nửa ti�
   const a = await acc('ts_a'), b = await acc('ts_b'), nw = G.core.netWorth, R = 34, C = V.CROPS.dao; a.money = b.money = 5000 * K; const t = setNow('2027-03-01T10:00:00'); spot(a, V.gate(R)); vh.v_field(a, { lot: R }); const m = a.money, w = nw(a), wb = nw(b);
   vh.v_plant(a, { lot: R, c: 'dao' }); eq(m - a.money, 2 * C.seed); eq(nw(a), w - C.seed, 'mất nửa tiền giống thôi'); eq(nw(b), wb); setNow(t + C.ms + 1); const chin = nw(a); eq(chin, a.money + 2 * C.y * V.item('dao').v / 2); vh.v_harvest(a, { lot: R }); eq(a.bag.dao, 2); eq(nw(a), chin, 'hái về vẫn vậy');
 });
-test('RU1', 'Thuê ruộng làng: phải ra tận nơi, đúng giá, mỗi người một thửa, đào mai tối đa 2 luống, không mua được làm đất riêng', async () => {
+test('RU1', 'Thuê ruộng làng: phải ra tận nơi, đúng giá, mỗi người tối đa hai thửa, thửa thứ hai giá gấp đôi, đào mai tối đa 2 luống, không mua được làm đất riêng', async () => {
   const R = 30, F = V.FIELD, a = await acc('ruong_a'), b = await acc('ruong_b'); a.money = b.money = 1000 * K; setNow('2027-03-01T10:00:00'); at(a, 'choque'); vh.v_field(a, { lot: R }); eq(a.money, 1000 * K, 'đứng xa');
   spot(a, V.gate(R)); spot(b, V.gate(R)); vh.v_field(a, { lot: LO }); vh.v_land(a, { lot: R }); vh.v_rentin(a, { lot: R, price: F.price }); vh.v_rent(a, { lot: R, price: 0 }); eq(a.money, 1000 * K); eq(VL.lots[R].owner, null);
   vh.v_plant(a, { lot: R, c: 'rau' }); eq(a.money, 1000 * K, 'chưa thuê thì không trồng'); vh.v_field(a, { lot: R }); eq(a.money, 900 * K); eq(VL.farmer(VL.lots[R]), a.token); vh.v_field(b, { lot: R }); eq(b.money, 1000 * K, 'có người thuê');
-  spot(a, V.gate(R + 1)); vh.v_field(a, { lot: R + 1 }); eq(a.money, 900 * K, 'một thửa thôi'); spot(a, V.gate(R)); 
+  spot(a, V.gate(R + 1)); vh.v_field(a, { lot: R + 1 }); eq(a.money, 700 * K, 'thửa thứ hai 200k'); eq(VL.cleanLot(R + 1, JSON.parse(JSON.stringify(VL.lots[R + 1]))).rent.price, F.more); spot(a, V.gate(R + 2)); vh.v_field(a, { lot: R + 2 }); eq(a.money, 700 * K, 'không có thửa thứ ba'); a.money = 900 * K; spot(a, V.gate(R)); 
   const C = V.CROPS, big = () => VL.lots[R].plots.filter((x) => x && 'dao mai'.includes(x.c)).length, wipe = () => { VL.lots[R].plots = VL.lots[R].plots.map(() => null); a.money = 900 * K; }; eq(F.tree, 2); a.money = 9000 * K; vh.v_plant(a, { lot: R, c: 'dao' }); eq(big(), 2, 'gieo hết cũng chỉ 2 luống'); eq(a.money, 9000 * K - 2 * C.dao.seed); for (const c of ['dao', 'mai']) { vh.v_plant(a, { lot: R, c }); vh.v_plant(a, { lot: R, c, one: 1 }); } eq(big(), 2); eq(a.money, 9000 * K - 2 * C.dao.seed, 'quá số luống thì không trừ tiền');
   wipe(); a.money = 9000 * K; vh.v_plant(a, { lot: R, c: 'dao', one: 1 }); vh.v_plant(a, { lot: R, c: 'mai' }); eq(VL.lots[R].plots.filter(Boolean).map((x) => x.c).join(), 'dao,mai', 'gộp chung đào và mai'); vh.v_plant(a, { lot: R, c: 'rau' }); eq(VL.lots[R].plots.filter((x) => x && x.c === 'rau').length, 4); wipe();
   vh.v_plant(a, { lot: R, c: 'dua' }); eq(a.money, 900 * K - 6 * V.CROPS.dua.seed); vh.v_plant(b, { lot: R, c: 'rau' }); vh.v_harvest(b, { lot: R }); vh.v_water(b, { lot: R }); eq(b.money, 1000 * K + V.HELP, 'tưới hộ'); vh.v_build(a, { lot: R }); vh.v_hen(a, { lot: R }); vh.v_sell(a, { lot: R }); vh.v_enter(a, { lot: R }); eq(VL.lots[R].lv, 0); eq(a.inside, null);
   setNow('2027-03-01T11:00:00'); vh.v_harvest(b, { lot: R }); ok(!b.bag.dua); vh.v_harvest(a, { lot: R }); eq(a.bag.dua, 18);
 });
-test('RU2', 'Ruộng: gia hạn tối đa trước một ngày, hết hạn trả cây về túi, người khác thuê lại được; tắt máy chủ mở lại vẫn còn', async () => {
+test('RU2', 'Ruộng: gia hạn tối đa trước một ngày, hết hạn giữ cây non tới khi chín rồi trả về túi, người khác thuê lại được; tắt máy chủ mở lại vẫn còn', async () => {
   const R = 33, F = V.FIELD, a = await acc('ruong_c'), b = await acc('ruong_d'); a.money = b.money = 1000 * K; let t = setNow('2027-03-01T10:00:00'); spot(a, V.gate(R)); spot(b, V.gate(R)); vh.v_field(a, { lot: R }); vh.v_field(a, { lot: R }); vh.v_field(a, { lot: R }); eq(a.money, 800 * K, 'trả trước tối đa một ngày'); eq(VL.lots[R].rent.until, t + 2 * F.ms);
   vh.v_plant(a, { lot: R, c: 'rau', one: 1 }); const c = VL.cleanLot(R, JSON.parse(JSON.stringify(VL.lots[R]))); eq(c.rent.tenant, a.token); eq(c.rent.until, t + 2 * F.ms); eq(c.plots[0].c, 'rau'); eq(c.owner, null);
   for (const bad of [null, 5, { rent: { tenant: 'ma' } }, { owner: a.token, lv: 3 }, { rent: { tenant: a.token, until: 'x' }, plots: 7 }]) { const q = VL.cleanLot(R, bad); eq(q.owner, null); eq(q.lv, 0); }
   setNow(t + F.ms + 1); VL.slow(1e6); eq(VL.lots[R].rent.tenant, a.token, 'còn hạn'); vh.v_field(a, { lot: R }); eq(VL.lots[R].rent.until, t + 3 * F.ms, 'gia hạn không mất giờ còn lại'); const m = a.money; setNow(t + 3 * F.ms - 5000); vh.v_plant(a, { lot: R, c: 'nep', one: 1 }); setNow(t + 3 * F.ms + 1);
-  vh.v_plant(a, { lot: R, c: 'rau' }); VL.slow(2e6); eq(VL.lots[R].rent, null); eq(a.bag.rau, 3); eq(a.money, m, 'cây non trả tiền giống'); eq(VL.lots[R].plots.filter(Boolean).length, 0); vh.v_field(b, { lot: R }); eq(VL.farmer(VL.lots[R]), b.token);
+  VL.slow(2e6); ok(VL.lots[R].rent.grace, 'giữ ruộng chờ cây non'); eq(VL.cleanLot(R, JSON.parse(JSON.stringify(VL.lots[R]))).rent.grace, 1); const seed = a.money; vh.v_plant(a, { lot: R, c: 'rau' }); eq(a.money, seed, 'hết hạn thì không trồng thêm'); const ripeAt = Math.max(...VL.lots[R].plots.filter(Boolean).map(V.readyAt)); setNow(ripeAt + 1); VL.slow(3e6); eq(VL.lots[R].rent, null); eq(a.bag.rau, 3); ok(a.bag.nep > 0, 'cây non chín rồi mới về túi'); eq(a.money, m - V.CROPS.nep.seed); eq(VL.lots[R].plots.filter(Boolean).length, 0); vh.v_field(b, { lot: R }); eq(VL.farmer(VL.lots[R]), b.token);
 });
 test('NL1', 'Người làm: chủ vắng mới làm, hái rồi gieo lại, chủ được đúng nửa phần lời, không tốn tiền mặt, tối đa 8 giờ mỗi ngày', async () => {
   const a = await acc('tho_a'), l = landlord(a, LO, 1), ws = a.ws, H = V.HAND, HR = 3600000, sum = () => Object.values(a.tho.kho).reduce((x, y) => x + y, 0); let t = setNow('2027-03-01T08:00:00'); a.lastAct = G.core.now(); a.money = 1000 * K; const tick = (ms) => { setNow(t += ms); VL.slow(1); };
@@ -1109,6 +1109,25 @@ test('CG9', 'Mua lầm: đồ đã phát tác dụng thì không trả nguyên g
   G.buy(a, 'heo_dat'); const t = Date.now() + 1e9, m = a.money; a.lastAct = t; G.gameTick(t, 0.05); eq(a.money, m + S.PIG_INCOME); G.sell(a, 'heo_dat'); eq(a.money, m + S.PIG_INCOME + 200 * K);
 });
 
+test('TX1', 'Chạy taxi: phải lái xe máy hay xe hơi, đón rồi chở tới nơi mới có tiền, chạy nhanh có boa, cước trong mức chung mỗi ngày', async () => {
+  const a = await xeAt('taxi_a'), TX = S.V.TAXI, put = (s) => { a.x = s.x * 16; a.y = s.y * 16; }; let t = setNow('2027-03-01T10:00:00'); const step = (ms) => { t = setNow(t + ms); G.taxi.tick(t); };
+  G.HANDLERS.taxi(a, {}); ok(!a.taxi, 'chưa có xe'); a.owned.push('xe_dap', 'xe_hoi'); a.equip.xe = 'xe_dap'; G.HANDLERS.xe(a, {}); G.HANDLERS.taxi(a, {}); ok(!a.taxi, 'xe đạp không chạy taxi');
+  G.HANDLERS.xe(a, {}); a.equip.xe = 'xe_hoi'; G.HANDLERS.xe(a, {}); G.HANDLERS.taxi(a, {}); eq(a.taxi.ph, 'wait'); step(TX.wait[1] * 1000 + 1); eq(a.taxi.ph, 'go'); let x = a.taxi; ok(Math.hypot(x.a.x - x.b.x, x.a.y - x.b.y) > TX.min); eq(x.fare, G.taxi.fareOf(x.a, x.b, 1)); ok(!('b' in G.taxi.me(a).taxi));
+  const m = a.money; put(x.b); step(10); eq(a.money, m, 'chưa đón thì tới nơi cũng không có tiền'); put(x.a); step(10); eq(x.ph, 'ride'); put(x.b); step(1000); const fare = x.fare; ok(a.money > m + fare, 'có boa'); eq(a.stats.taxis, 1); eq(a.taxi.ph, 'wait'); ok(a.vday.extra >= fare, 'tính vào mức chung');
+  step(30000); x = a.taxi; put(x.a); step(10); put(x.b); const m2 = a.money, f2 = x.fare; step(600000); eq(a.money, m2 + f2, 'chậm thì không boa'); step(30000); const who = a.taxi; eq(who.ph, 'go'); step(TX.patience + 1); eq(a.taxi.ph, 'wait', 'chờ lâu quá khách bỏ đi'); step(30000); put(a.taxi.a); step(10); G.HANDLERS.xe(a, {}); const m3 = a.money; step(10); eq(a.taxi, null, 'dừng xe thì mất khách'); eq(a.money, m3);
+});
+test('TX2', 'Chạy taxi không giàu quá nhanh: xe hơi 1 đến 2,5 triệu một giờ, xe máy ít hơn; mọi điểm đón đều đi tới được', () => {
+  const TX = S.V.TAXI, st = G.taxi.stops(); let sum = 0, tm = 0, sumM = 0, tmM = 0; const D = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
+  for (let i = 0; i < 4000; i++) { const me = st[i % st.length], near = st.filter((s) => D(s, me) > 10 && D(s, me) < TX.reach), a = near[i * 7 % near.length], far = st.filter((s) => D(s, a) > TX.min), b = far[i * 13 % far.length], len = (D(me, a) + D(a, b)) * 1.3, w = (TX.wait[0] + TX.wait[1]) / 2; sum += G.taxi.fareOf(a, b, TX.k.xe_hoi) * (1 + TX.tip); tm += w + len / 5 / S.XE.xe_hoi.v; sumM += G.taxi.fareOf(a, b, TX.k.xe_may) * (1 + TX.tip); tmM += w + len / 5 / S.XE.xe_may.v; }
+  const h = sum / tm * 3600, hm = sumM / tmM * 3600; ok(h > 1e6 && h < 2.5e6, 'xe hơi ' + h); ok(hm > 5e5 && hm < h, 'xe máy ' + hm); for (const s of st) ok(!S.solidAt(s.x * 16, s.y * 16), 'vướng ' + s.n);
+});
+test('HS1', 'Hồ sen và chùa làng: hái sen phải đứng yên ở đình, pha được trà sen; thắp hương mỗi ngày một lần', async () => {
+  const a = await acc('sen_a', 'choque'); let t = setNow('2027-03-01T10:00:00'); vh.v_chop(a, {}); ok(!a.chop); at(a, 'hosen'); a.moving = false; vh.v_chop(a, {}); ok(a.chop); a.moving = true; G.village.tick(t); ok(!a.chop, 'đi thì bỏ dở'); a.moving = false; vh.v_chop(a, {}); t = setNow(t + V.SEN.ms + 1); G.village.tick(t); ok(a.bag.sen >= 1); ok(!a.bag.go, 'hồ sen không ra gỗ');
+  ok(V.item('tra_sen').v > 5 * V.item('sen').v); at(a, 'chua'); const m = a.money; vh.v_huong(a, {}); eq(a.money, m - V.HUONG); eq(a.stats.huong, 1); vh.v_huong(a, {}); eq(a.stats.huong, 1, 'mỗi ngày một lần'); ok(G.village.me(a).vil.chua); setNow('2027-03-02T10:00:00'); vh.v_huong(a, {}); eq(a.stats.huong, 2); for (const [id] of V.LOC) ok(V.item(id), id);
+});
+test('TS1', 'Hồ sơ của mình ghi rõ tài sản gồm những gì, cộng lại đúng tổng; người khác không xem được', async () => {
+  const a = await acc('ts_a'), b = await acc('ts_b'); a.owned.push('xe_hoi', 'non_la'); a.bag.rau = 10; G.HANDLERS.prof(a, { id: a.id }); const q = a.msgs.filter((x) => x.k === 'prof').pop().d; eq(q.split.xe, S.ITEMS.xe_hoi.price / 2); eq(q.split.cash + q.split.xe + q.split.gear + q.split.vil, q.nw); G.HANDLERS.prof(b, { id: a.id }); eq(b.msgs.filter((x) => x.k === 'prof').pop().d.split, undefined);
+});
 test('XE4', 'Xe đạp: chở được bạn, nhanh hơn đi bộ nhưng chậm hơn xe máy', async () => {
   const a = await xeAt('dap_a', 'xe_dap'), b = await xeAt('dap_b'); G.HANDLERS.xe(a, {}); G.HANDLERS.xe_ride(b, { id: a.id }); ok(b.ride === a); ok(S.XE.xe_dap.v > 1 && S.XE.xe_dap.v < S.XE.xe_may.v && S.XE.xe_may.v < S.XE.xe_hoi.v);
 });

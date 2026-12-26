@@ -48,10 +48,10 @@ const Vil = (() => {
 
   /* ---- lô đất ---- */
   function sideField(i) { // ruộng làng cho thuê
-    const l = L[i], F = V.FIELD, me1 = rented(l) && farmer(l) === myId, other = myFields().find((k) => k !== i); let h = `<h3>🌾 ${V.LOTS[i].name.toUpperCase()}</h3>`;
-    if (me1) return h + `<p class="note12">🔑 Bạn đang thuê, còn ${left(l.rent.until)}.</p>` + garden(i, false) + (l.rent.until - now() <= F.ms ? `<div class="vbtns">${B(`🔑 Gia hạn thêm 24 giờ ${sh(F.price)}`, { t: 'v_field', lot: i }, '', ME.money < F.price)}</div>` : '');
+    const l = L[i], F = V.FIELD, me1 = rented(l) && farmer(l) === myId, other = myFields().filter((k) => k !== i), price = other.length ? F.more : F.price; let h = `<h3>🌾 ${V.LOTS[i].name.toUpperCase()}</h3>`;
+    if (me1) return h + (l.rent.grace ? `<p class="note12">⏳ Hết hạn thuê rồi. Ruộng giữ cây non cho bạn tới khi chín, còn ${left(l.rent.until)}. Muốn trồng thêm thì gia hạn.</p>` : `<p class="note12">🔑 Bạn đang thuê, còn ${left(l.rent.until)}.</p>`) + garden(i, false) + (l.rent.until - now() <= F.ms ? `<div class="vbtns">${B(`🔑 Gia hạn thêm 24 giờ ${sh(l.rent.price)}`, { t: 'v_field', lot: i }, '', ME.money < l.rent.price)}</div>` : '');
     if (rented(l)) return h + `<p>🔑 <b>${esc(l.rent.tn)}</b> đang thuê, còn ${left(l.rent.until)}.</p>` + (dry(l) ? `<div class="vbtns">${B(`💧 Tưới hộ (+${sh(V.HELP)})`, { t: 'v_water', lot: i })}</div>` : '');
-    return h + `<p>Ruộng của làng, có ${V.plots(i)} luống trồng rau, nếp, gừng, dưa, và tối đa ${F.tree} luống đào, mai. Không cần có đất cũng thuê được.</p>` + (other !== undefined ? `<p class="note12">Bạn đang thuê ${V.LOTS[other].name} rồi. Mỗi người một thửa.</p>` : `<div class="vbtns">${B(`🌾 Thuê 24 giờ ${sh(F.price)}`, { t: 'v_field', lot: i }, 'green', ME.money < F.price)}</div>`) + '<p class="note12">Hết hạn thì cây chín về túi bạn, cây non được trả tiền giống.</p>';
+    return h + `<p>Ruộng của làng, có ${V.plots(i)} luống trồng rau, nếp, gừng, dưa, và tối đa ${F.tree} luống đào, mai. Không cần có đất cũng thuê được.</p>` + (other.length >= F.max ? `<p class="note12">Bạn đang thuê ${other.map((k) => V.LOTS[k].name).join(' và ')} rồi. Mỗi người tối đa ${F.max} thửa.</p>` : (other.length ? `<p class="note12">Bạn đang thuê ${V.LOTS[other[0]].name}. Thửa thứ hai giá ${sh(F.more)} một ngày.</p>` : '') + `<div class="vbtns">${B(`🌾 Thuê 24 giờ ${sh(price)}`, { t: 'v_field', lot: i }, 'green', ME.money < price)}</div>`) + '<p class="note12">Hết hạn thì cây chín về túi bạn, cây non được giữ tới khi chín.</p>';
   }
   function sideLot(i) {
     if (V.LOTS[i].field) return sideField(i);
@@ -289,6 +289,8 @@ const Vil = (() => {
     if (v.inside !== null && v.inside !== undefined) { const l = L[v.inside], up = V.isUp(me.y); if (l && l.up && near(V.stairs(v.inside, l.lv, up), 1.6)) return [up ? '🪜 Xuống lầu' : '🪜 Lên lầu', { t: 'v_stairs' }]; return l && l.lv && near(V.roomDoor(v.inside, l.lv), 1.3) ? ['🚪 Ra ngoài', { t: 'v_exit' }] : null; }
     if (z === 'ben') return v.fish === 2 ? ['❗ GIẬT CẦN!', { t: 'v_pull' }, 'bite'] : v.fish ? ['🎣 Chờ cá cắn câu...', null, 'wait'] : [`🎣 Thả câu (mồi ${sh(V.BAIT)})`, { t: 'v_cast' }];
     if (z === 'rung') return v.chop ? [`🪓 Đang đốn... ${Math.ceil(v.chop / 1000)}s`, null, 'wait'] : ['🪓 Kiếm củi, hái lá', { t: 'v_chop' }];
+    if (z === 'hosen') return v.chop ? [`🪷 Đang hái... ${Math.ceil(v.chop / 1000)}s`, null, 'wait'] : ['🪷 Hái sen', { t: 'v_chop' }];
+    if (z === 'chua') return v.chua ? null : [`🙏 Thắp hương ${sh(V.HUONG)}`, { t: 'v_huong' }];
     if (z !== 'lot') return null; const i = lotHere(), l = L[i];
     if (l.lv && near(V.door(i), 1.5)) return ['🚪 Vào nhà', { t: 'v_enter', lot: i }];
     if (ripe(l)) return ['🧺 Thu hoạch', { t: 'v_harvest', lot: i }]; if ((l.o || rented(l)) && dry(l)) return [farmer(l) === myId ? '💧 Tưới vườn' : '💧 Tưới hộ', { t: 'v_water', lot: i }]; return null;
@@ -369,7 +371,7 @@ const Vil = (() => {
 
   /* ---- chữ trên cảnh ---- */
   const SG = [['🧺 CHỢ QUÊ', 14.5, 59.4, 3.2], ['🏛️ NHÀ LÀNG', 35, 58, 4.7], ['🔨 XƯỞNG NGHỀ', 54.5, 58, 4], ['🎋 RỪNG TRE', -16, 60, 4], ['🎣 BẾN SÔNG', 22, 66, 2.6], ['🏡 RA LÀNG', 16.5, 52.5, 4], ['🏡 RA LÀNG', .5, 28, 3.6], ['🏡 RA LÀNG', 43.5, 28, 3.6]];
-  const NPC = [['Bác trưởng làng', 35, 60], ['Chú Tư thợ mộc', 56.4, 59.4], ['Cô thương lái', 24.4, 59.4], ['Cô Năm hàng xén', 3.9, 59.4]];
+  const NPC = [['Bác trưởng làng', 35, 60], ['Chú Tư thợ mộc', 56.4, 59.4], ['Cô thương lái', 24.4, 59.4], ['Cô Năm hàng xén', 3.9, 59.4], ['Sư thầy', 92.4, 42.8]];
   function overlay(P, base) {
     if (me.y > V.ROOM_Y * T - 40) return;
     for (const [i, o] of V.LOTS.entries()) { const l = L[i]; if (!l) continue; const p = P((o.x + 3.5) * T, (o.y + (l.lv ? 4 : 5)) * T, l.lv ? [0, 2.5, 3.1, 4.4][l.lv] + (l.up ? 1.65 : 0) : 1.5); if (!p.vis || p.d > 17) continue; ctx.globalAlpha = clamp((17 - p.d) / 4, 0, 1);

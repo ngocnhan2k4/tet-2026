@@ -38,7 +38,12 @@
     STALL_BAND: [0.5, 2], STALL_FEE: 0.05, STALL_SLOTS: 6, STALL_MAX: 99, NPC_BAND: 1.3,
     BAIT: 1 * K, BITE: [7000, 18000], BITE_WIN: 1800, CHOP_MS: 12000,
     CRAFT_MAX: 20, TRAVEL_MS: 5000,
-    FIELD: { price: 100 * K, ms: 24 * 60 * MIN, crops: ['rau', 'nep', 'gung', 'trai_dua', 'dua'], tree: 2 }, // ruộng làng cho thuê ở Đồng lúa: mỗi người một thửa, đào mai gộp lại tối đa `tree` luống
+    FIELD: { price: 100 * K, more: 200 * K, max: 2, ms: 24 * 60 * MIN, crops: ['rau', 'nep', 'gung', 'trai_dua', 'dua'], tree: 2 }, // ruộng làng cho thuê ở Đồng lúa: mỗi người tối đa `max` thửa, thửa thứ hai giá `more`; đào mai gộp lại tối đa `tree` luống mỗi thửa
+    // chạy taxi: k = cước theo loại xe; reach, min tính bằng ô; pace = số ô mỗi giây đi bộ cần có để được boa
+    TAXI: { k: { xe_may: 0.65, xe_hoi: 1 }, base: 6 * K, tile: 115, tip: 0.2, wait: [8, 18], reach: 75, min: 35, near: 2.6, patience: 120000, pace: 2.6, who: ['Bà Tám', 'Chú Sáu', 'Dì Ba', 'Cậu Út', 'Cô Hai', 'Thím Tư', 'Ông Bảy', 'Bé Na', 'Anh shipper', 'Cô giáo Lan'] },
+    SEN: { ms: 12000, two: 0.3 }, // hái sen: 30% được hai bông
+    HUONG: 10 * K, // thắp hương ở chùa làng, mỗi ngày một lần, nhận một phần lộc
+    LOC: [['nep', 4], ['gung', 3], ['trai_dua', 2], ['dua', 2], ['sen', 8], ['banh', 1], ['mut', 1]],
     FURN_MARKUP: 2, // mua đồ nội thất ở xưởng đắt gấp đôi giá trị, tự đóng thì rẻ hơn nhiều
   };
   // ---- vật phẩm trong túi: v = giá thương lái thu mua ----
@@ -48,6 +53,7 @@
     trung: { n: 'Trứng gà', i: '🥚', v: 8 * K },
     ca_ro: { n: 'Cá rô', i: '🐟', v: 3 * K }, ca_chep: { n: 'Cá chép', i: '🐠', v: 6 * K }, tom: { n: 'Tôm càng', i: '🦐', v: 10 * K }, ca_loc: { n: 'Cá lóc', i: '🐡', v: 18 * K }, ca_vang: { n: 'Cá chép vàng', i: '✨', v: 100 * K },
     go: { n: 'Gỗ', i: '🪵', v: 2 * K }, la: { n: 'Lá dong', i: '🍃', v: 1 * K },
+    sen: { n: 'Bông sen', i: '🪷', v: 3 * K }, tra_sen: { n: 'Trà sen', i: '🍵', v: 32 * K },
     giay: { n: 'Giấy màu', i: '📜', v: 2 * K },
     trung_vit: { n: 'Trứng vịt', i: '🪺', v: 30 * K }, thit: { n: 'Thịt heo', i: '🥩', v: 100 * K }, ca_tra: { n: 'Cá tra', i: '🎏', v: 35 * K }, mat: { n: 'Mật ong', i: '🍯', v: 150 * K },
     long_den: { n: 'Lồng đèn', i: '🏮', v: 38 * K }, cau_doi: { n: 'Câu đối', i: '🧧', v: 21 * K }, non_la: { n: 'Nón lá', i: '👒', v: 28 * K }, hop_qua: { n: 'Hộp quà Tết', i: '🎁', v: 95 * K },
@@ -79,7 +85,7 @@
   V.STATIONS = { bep: '🔥 Bếp củi', lo: '🍯 Lò mứt', moc: '🪚 Xưởng mộc', nghe: '🏮 Bàn thủ công' };
   V.CRAFT = {
     banh: { st: 'bep', need: { nep: 2, la: 2 }, ms: 4 * MIN }, nem: { st: 'bep', need: { trung: 2, rau: 2 }, ms: 3 * MIN }, ca_kho: { st: 'bep', need: { ca_chep: 3 }, ms: 3 * MIN }, thit_kho: { st: 'bep', need: { thit: 1, trung_vit: 2 }, ms: 4 * MIN },
-    mut: { st: 'lo', need: { gung: 2 }, ms: 4 * MIN }, mut_dua: { st: 'lo', need: { trai_dua: 2 }, ms: 4 * MIN },
+    mut: { st: 'lo', need: { gung: 2 }, ms: 4 * MIN }, mut_dua: { st: 'lo', need: { trai_dua: 2 }, ms: 4 * MIN }, tra_sen: { st: 'lo', need: { sen: 5 }, ms: 3 * MIN },
     long_den: { st: 'nghe', need: { go: 4, giay: 4 }, ms: 3 * MIN }, cau_doi: { st: 'nghe', need: { giay: 2, la: 4 }, ms: 2 * MIN }, non_la: { st: 'nghe', need: { la: 6, go: 2 }, ms: 3 * MIN }, hop_qua: { st: 'nghe', need: { mut: 1, la: 2, giay: 1 }, ms: 2 * MIN },
   };
   for (const [id, f] of Object.entries(V.FURN)) if (f.go) V.CRAFT[id] = { st: 'moc', need: { go: f.go }, ms: Math.round(f.go / 8) * MIN };
@@ -104,7 +110,7 @@
     ca: { n: 'Ao cá', i: '🐟', price: 1500 * K, feed: { rau: 4 }, ms: 30 * MIN, out: { ca_tra: 8 } },
     ong: { n: 'Tổ ong', i: '🐝', price: 3000 * K, feed: {}, ms: 60 * MIN, out: { mat: 4 } },
   };
-  V.QUAN = { price: 3000 * K, cap: 40, markup: 1.3, tip: 0.1, wage: 100 * K, wageMs: 60 * MIN, here: [40, 70], away: [60, 90], sells: ['banh', 'mut', 'mut_dua', 'nem', 'ca_kho', 'long_den', 'cau_doi', 'non_la', 'hop_qua'] };
+  V.QUAN = { price: 3000 * K, cap: 40, markup: 1.3, tip: 0.1, wage: 100 * K, wageMs: 60 * MIN, here: [40, 70], away: [60, 90], sells: ['banh', 'mut', 'mut_dua', 'tra_sen', 'nem', 'ca_kho', 'long_den', 'cau_doi', 'non_la', 'hop_qua'] };
   V.HAGGLE = { every: [90, 180], wait: 30, over: 1.8, cut: [0.8, 0.95], max: 1.3, qty: 3, keep: 0.4 }; // khách mặc cả ở sạp
   V.AUCTION = { ms: 10 * MIN, extra: MIN, step: 0.1, fee: 0.1, max: 12, qty: 99, start: [0.5, 2], top: 3 }; // đấu giá đồ: trả tối đa 3 lần giá trị
   V.ORDER = { count: 6, ms: 15 * MIN, perHour: 3, markup: 1.4, pool: ['banh', 'nem', 'ca_kho', 'long_den', 'cau_doi', 'non_la', 'trung', 'trung_vit', 'thit', 'ca_tra', 'mat', 'dua'] };
@@ -154,6 +160,7 @@
   Object.assign(S.ZONES, {
     choque: tz(2, 56, 25, 7, 'CHỢ QUÊ'), nhalang: tz(29, 56, 12, 7, 'NHÀ LÀNG'), xuong: tz(47, 56, 15, 7, 'XƯỞNG NGHỀ'),
     rung: tz(-29, 56, 26, 7, 'RỪNG TRE'), ben: tz(-29, 64.5, 102, 5.9, 'BẾN SÔNG'),
+    hosen: tz(86, 13, 8, 19, 'HỒ SEN'), chua: tz(84, 42, 12, 6, 'CHÙA LÀNG'),
   });
 
   // ---- lưới ô của làng ----
@@ -220,6 +227,7 @@
   Object.assign(S.QUESTS, {
     fish: { txt: 'Câu {n} con cá ở bến sông', goal: 5, reward: 70 * K },
     craft: { txt: 'Làm {n} món ở xưởng nghề', goal: 3, reward: 100 * K },
+    sen: { txt: 'Hái sen {n} lần ở đình giữa hồ', goal: 5, reward: 70 * K },
     chop: { txt: 'Kiếm củi, hái lá {n} lần trong rừng', goal: 5, reward: 70 * K },
   });
   Object.assign(S.ACHIEVEMENTS, {
@@ -228,6 +236,7 @@
     ca_than: { name: 'Cá chép hoá rồng', desc: 'Câu được cá chép vàng' }, nghe_nhan: { name: 'Nghệ nhân', desc: 'Làm 50 món ở xưởng' },
     chu_trai: { name: 'Chủ trại', desc: 'Thu chuồng 30 lần' }, chu_quan: { name: 'Chủ quán', desc: 'Mở quán trước nhà' }, dau_bep: { name: 'Đôi tay vàng', desc: 'Làm khéo 10 mẻ' },
     giao_hang: { name: 'Mối ruột', desc: 'Giao 20 đơn đặt hàng' }, gop_co: { name: 'Tấm lòng làng', desc: 'Góp 50 món vào mâm cỗ' }, gia_nhanh: { name: 'Tay đấu giá', desc: 'Thắng 5 phiên đấu giá đồ' },
+    tai_xe: { name: 'Bác tài', desc: 'Chở 30 lượt khách' }, tam_an: { name: 'Tâm an', desc: 'Thắp hương ở chùa làng 7 ngày' },
     tieu_thuong: { name: 'Tiểu thương', desc: 'Bán 50 món ở sạp' }, hang_xom: { name: 'Hàng xóm tốt', desc: 'Tưới cây hộ 30 lần' },
   });
   if (typeof module !== 'undefined' && module.exports) module.exports = S;
