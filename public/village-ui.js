@@ -319,6 +319,7 @@ const Vil = (() => {
     const bag = Object.keys(my().bag), g = giftTo && st.players.find((p) => p.id === giftTo), jobs = Object.entries(my().jobs);
     const h = `<h2>${g ? `🎁 TẶNG ${esc(g.name).toUpperCase()}` : '🎒 TÚI ĐỒ'}</h2><div class="mscroll">${g ? `<p class="center">Bấm vào món muốn tặng. Lần đầu trong ngày với mỗi người, cả hai được ${sh(V.GIFT)}.</p>` : ''}` +
       (bag.length ? `<div class="vgrid big">${bag.map((id) => `<${g ? 'button' : 'div'} class="vi" ${g ? `data-msg='${js({ t: 'v_gift', to: g.id, id })}'` : ''}><b>${it(id).i}</b><small>${it(id).n}</small><small class="price">×${bagN(id)} · ${sh(it(id).v)}</small></${g ? 'button' : 'div'}>`).join('')}</div>` : '<p class="center">Túi trống trơn. Ra làng trồng cây, câu cá, đốn củi nhé!</p>') +
+      (!g && bag.length ? `<p class="center note12">Muốn đổi ra tiền thì đem ra 🧺 Chợ quê: bán cho thương lái, góp mâm cỗ, giao đơn hoặc bày sạp.</p><div class="vbtns"><button class="btn sm green" data-msg='${js({ t: 'v_go', to: 'choque' })}'>🧺 Đi bán</button></div>` : '') +
       (!g && jobs.length ? '<h4>Đang làm ở Xưởng nghề</h4>' + jobs.map(([, j]) => `<div class="row"><span>${nm(j.id)} ×${j.n}</span><span>${j.at <= now() ? '✅ xong rồi' : left(j.at)}</span></div>`).join('') : '') + '</div>';
     if (h !== modalKey) { modalKey = h; $('#modalBody').innerHTML = h; }
   }

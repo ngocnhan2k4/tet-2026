@@ -609,6 +609,7 @@ Bản mới nhất là v7.28.0 (26/12/2026): khu Danh lam, địa chỉ https://
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 26/12/2026 | v7.29.2 | Túi đồ có nút 🧺 Đi bán tới Chợ quê, người mới biết đem cá, rau đi đâu. |
 | 26/12/2026 | v7.29.1 | Tin chat của quản lý không còn bị cắt ở 80 ký tự (ô nhập vốn cho gõ 200). |
 | 26/12/2026 | v7.29.0 | **Rủ bạn có quà** (`S.MOI`): link mời `?ru=tên`, bạn mới điểm danh đủ 3 ngày thì người rủ được 300k, bạn mới 200k, mỗi người tối đa 10 lần; cùng địa chỉ mạng thì không tính. Tab Kiếm tiền thêm đóng dấu và rủ bạn. Ca test MB1. |
 | 26/12/2026 | v7.28.2 | Sửa sau khi chơi thật: chỗ tới khu Danh lam không còn bị cây che, câu đối trước thầy đồ không che nhân vật, cửa sổ hẹp không còn nút đè lên khung chat và bảng chơi. |
