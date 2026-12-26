@@ -506,3 +506,5 @@ body.mobile .oqb { aspect-ratio: 3.7; } body.mobile .oq em { font-size: 20px; } 
 #taxi { position: fixed; z-index: 12; left: 50%; bottom: 150px; transform: translateX(-50%); display: flex; gap: 10px; align-items: center; background: rgba(88,9,14,.92); border: 1px solid #f5c542; border-radius: 14px; padding: 6px 12px; font-size: 14px; white-space: nowrap; max-width: 94vw; } #taxi.hidden { display: none; } #taxi span { overflow: hidden; text-overflow: ellipsis; }
 body.mobile #taxi { bottom: auto; top: calc(44px + env(safe-area-inset-top)); font-size: 12px; padding: 4px 8px; } body.mobile:has(#event:not(.hidden)) #taxi { top: calc(140px + env(safe-area-inset-top)); }
 .row.part { opacity: .85; font-size: 13px; padding-left: 14px; }
+/* cửa sổ hẹp: nút hành động né khung chat; thanh người bên cạnh không đè bảng chơi */
+@media (max-width: 1240px) { body:not(.mobile) #vact { left: 364px; transform: none; } body:not(.mobile):has(#near:not(.hidden)) #side { bottom: 100px; max-height: min(60vh, calc(100vh - 340px)); } }

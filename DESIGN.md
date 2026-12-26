@@ -608,6 +608,7 @@ Bản mới nhất là v7.28.0 (26/12/2026): khu Danh lam, địa chỉ https://
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 26/12/2026 | v7.28.2 | Sửa sau khi chơi thật: chỗ tới khu Danh lam không còn bị cây che, câu đối trước thầy đồ không che nhân vật, cửa sổ hẹp không còn nút đè lên khung chat và bảng chơi. |
 | 26/12/2026 | v7.28.1 | Người mới: nút VÀO CHỢ luôn thấy được trên điện thoại cầm ngang, không còn bị dội thông báo của các bản cũ. Ca test NW1. |
 | 26/12/2026 | v7.28.0 | Mở rộng bản đồ sang đông: **khu Danh lam** 6 danh thắng, sổ dấu, thành tựu Phượt thủ, nhiệm vụ ngày. Tên miền **chotet.site** có HTTPS qua nginx (`tools/https.sh`), server đọc IP thật từ nginx, thêm biến `HOST`. Ca test DL1, IP1. |
 | 26/12/2026 | v7.27.1 | Đo từ ngoài vào Lightsail thấy khoảng 1/6 lượt tải thư viện 3D đứng giữa chừng (tải tại chỗ trên máy chủ thì luôn đủ, do đường mạng). Trang tự tải lại khi 15 giây không nhận thêm file nào, tối đa 3 lần. |
