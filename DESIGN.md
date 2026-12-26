@@ -609,6 +609,7 @@ Bản mới nhất là v7.28.0 (26/12/2026): khu Danh lam, địa chỉ https://
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 26/12/2026 | v7.29.5 | Điện thoại cầm ngang: menu xếp hai cột, nút Rủ bạn không còn bị nút khu vực đè. |
 | 26/12/2026 | v7.29.4 | Biệt phủ ra dáng phủ lớn (hild chê "30 củ mà chả có gì xịn"): nghê đá, thảm đỏ, biển vàng, cờ hội, chậu đào mai, lưỡng long chầu nguyệt trên nóc, đèn đầu đao. Chỉ đổi hình, giá giữ nguyên. |
 | 26/12/2026 | v7.29.3 | Đường mạng đứng (đo được trên chotet.site: kết nối vẫn "mở" mà hơn 20 giây không có tin về, máy chủ còn ứ hàng chờ gửi) thì sau 8 giây im lặng trình duyệt tự bỏ kết nối cũ và nối lại. |
 | 26/12/2026 | v7.29.2 | Túi đồ có nút 🧺 Đi bán tới Chợ quê, người mới biết đem cá, rau đi đâu. |

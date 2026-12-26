@@ -508,3 +508,5 @@ body.mobile #taxi { bottom: auto; top: calc(44px + env(safe-area-inset-top)); fo
 .row.part { opacity: .85; font-size: 13px; padding-left: 14px; }
 /* cửa sổ hẹp: nút hành động né khung chat; thanh người bên cạnh không đè bảng chơi */
 @media (max-width: 1240px) { body:not(.mobile) #vact { left: 364px; transform: none; } body:not(.mobile):has(#near:not(.hidden)) #side { bottom: 100px; max-height: min(60vh, calc(100vh - 340px)); } }
+/* điện thoại cầm ngang thấp: 7 nút menu một cột thì nút Rủ bạn chui xuống dưới nút khu vực, xếp hai cột */
+@media (max-height: 460px) { body.mobile:not(.sideopen) #menuBar { display: grid; grid-template-columns: auto auto; } }
