@@ -173,14 +173,19 @@ module.exports = (vil) => { // vil: { time, today, has, give, take, itemName, te
   let feast = { day: '', got: 0, by: {}, done: false }, dirtyFeast = false;
   function feastNow() {
     const day = S.vnDay(time()); if (feast.day !== day) { feast = { day, got: 0, by: {}, done: false }; dirtyFeast = true; }
-    const F = V.FEAST, k = Math.floor(Date.parse(day) / 864e5); return F.pool[(Number.isFinite(k) ? k : 0) % F.pool.length];
+    const F = V.FEAST, k = Math.floor(Date.parse(day) / 864e5);
+    if (!feast.goal) { // chốt một lần trong ngày, chợ vắng thì mâm nhỏ cho đủ sức góp
+      const n = [...players.values()].filter((p) => p.ws || time() - (p.lastSeen || 0) < 864e5).length;
+      feast.goal = Math.max(Math.min(F.goal, Math.max(F.min, n * F.perHead)), feast.got + 1); dirtyFeast = true;
+    }
+    return F.pool[(Number.isFinite(k) ? k : 0) % F.pool.length];
   }
-  const feastPub = (p) => { const item = feastNow(); return { item, got: feast.got, done: feast.done, mine: feast.by[p.token] || 0, n: Object.keys(feast.by).length }; };
+  const feastPub = (p) => { const item = feastNow(); return { item, goal: feast.goal, got: feast.got, done: feast.done, mine: feast.by[p.token] || 0, n: Object.keys(feast.by).length }; };
   function feastGive(p, m) {
     if (!core.playing()) return; const F = V.FEAST, item = feastNow();
     if (!inZone(p, 'choque')) return toast(p, 'Ra Chợ quê mới góp mâm cỗ được');
     if (feast.done) return toast(p, 'Mâm cỗ hôm nay đủ rồi, mai góp tiếp nhé');
-    const mine = feast.by[p.token] || 0, n = Math.min(Number.isInteger(m.n) && m.n > 0 ? m.n : 0, F.mine - mine, F.goal - feast.got);
+    const mine = feast.by[p.token] || 0, n = Math.min(Number.isInteger(m.n) && m.n > 0 ? m.n : 0, F.mine - mine, feast.goal - feast.got);
     if (mine >= F.mine) return toast(p, `Mỗi người góp tối đa ${F.mine} món một ngày, nhường bà con với`);
     if (!n) return;
     if (guard.blocked(p)) return;
@@ -188,10 +193,10 @@ module.exports = (vil) => { // vil: { time, today, has, give, take, itemName, te
     feast.by[p.token] = mine + n; feast.got += n; dirtyFeast = true;
     const paid = earn(p, Math.round(V.item(item).v * F.markup) * n); p.stats.feast += n; checkAch(p); guard.busyWork(p);
     toast(p, `🎋 Góp ${itemName(item, n)} vào mâm cỗ: +${fmt(paid)}`, 'win');
-    if (feast.got < F.goal) return;
+    if (feast.got < feast.goal) return;
     feast.done = true;
     for (const [tk, c] of Object.entries(feast.by)) { const q = players.get(tk); if (!q || c < F.need || guard.young(q)) continue; q.money += F.bonus; tell(q, `🎋 Mâm cỗ làng đã đủ! Lì xì cho người góp: +${fmt(F.bonus)}`, 'big'); }
-    toastAll(`🎋 Mâm cỗ làng hôm nay đã đủ ${itemName(item, F.goal)}. Cảm ơn bà con!`, 'big');
+    toastAll(`🎋 Mâm cỗ làng hôm nay đã đủ ${itemName(item, feast.goal)}. Cảm ơn bà con!`, 'big');
   }
 
   /* ---------- nhà đẹp: điểm chủ yếu theo đồ bày và kiểu nhà, tim cộng ít ---------- */
@@ -225,7 +230,7 @@ module.exports = (vil) => { // vil: { time, today, has, give, take, itemName, te
     get orders() { return orders; },
     get week() { return week; },
     set week(w) { week = w; },
-    async load(st) { const d = await st.getMeta('home:week'); const f = await st.getMeta('home:feast'); if (!dirtyFeast && f && typeof f.day === 'string') feast = { day: f.day, got: Math.max(0, f.got | 0), by: Object.fromEntries(Object.entries(f.by || {}).filter(([k]) => players.has(k)).map(([k, n]) => [k, Math.max(0, n | 0)])), done: !!f.done }; week = d && typeof d.wk === 'string' ? d.wk : S.vnWeek(time()); dirtyWeek = !d; },
+    async load(st) { const d = await st.getMeta('home:week'); const f = await st.getMeta('home:feast'); if (!dirtyFeast && f && typeof f.day === 'string') feast = { day: f.day, got: Math.max(0, f.got | 0), goal: Math.max(0, f.goal | 0), by: Object.fromEntries(Object.entries(f.by || {}).filter(([k]) => players.has(k)).map(([k, n]) => [k, Math.max(0, n | 0)])), done: !!f.done }; week = d && typeof d.wk === 'string' ? d.wk : S.vnWeek(time()); dirtyWeek = !d; },
     async save(st) {
       if (dirtyFeast) { dirtyFeast = false; writing++; st.setMeta('home:feast', JSON.parse(JSON.stringify(feast))).catch((e) => { dirtyFeast = true; console.error('[!] Lỗi lưu mâm cỗ:', e.message); }).finally(() => { writing--; }); }
       if (!dirtyWeek) return; dirtyWeek = false; writing++; try { await st.setMeta('home:week', { wk: week }); } catch (e) { dirtyWeek = true; console.error('[!] Lỗi lưu tuần nhà đẹp:', e.message); } finally { writing--; } },

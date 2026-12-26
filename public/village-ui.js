@@ -244,8 +244,8 @@ const Vil = (() => {
   }
   function feastBox() {
     const f = my().feast, F = V.FEAST; if (!f) return '';
-    const n = Math.min(bagN(f.item), F.mine - f.mine, F.goal - f.got), pay = Math.round(it(f.item).v * F.markup);
-    return `<div class="vbox">🎋 <b>Mâm cỗ làng hôm nay: ${nm(f.item)}</b> — đã có ${f.got}/${F.goal}<br><small>Mỗi món được ${sh(pay)}. Đủ mâm thì ai góp từ ${F.need} món được lì xì ${sh(F.bonus)}. Bạn đã góp ${f.mine}/${F.mine}.</small>${f.done ? '<p class="okmsg">Hôm nay đủ mâm rồi!</p>' : n > 0 ? `<div class="vbtns">${B(`Góp ${n} món`, { t: 'v_feast', n }, 'green')}</div>` : ''}</div>`;
+    const n = Math.min(bagN(f.item), F.mine - f.mine, f.goal - f.got), pay = Math.round(it(f.item).v * F.markup);
+    return `<div class="vbox">🎋 <b>Mâm cỗ làng hôm nay: ${nm(f.item)}</b> — đã có ${f.got}/${f.goal}<br><small>Mỗi món được ${sh(pay)}. Đủ mâm thì ai góp từ ${F.need} món được lì xì ${sh(F.bonus)}. Bạn đã góp ${f.mine}/${F.mine}.</small>${f.done ? '<p class="okmsg">Hôm nay đủ mâm rồi!</p>' : n > 0 ? `<div class="vbtns">${B(`Góp ${n} món`, { t: 'v_feast', n }, 'green')}</div>` : ''}</div>`;
   }
   function orderTab() {
     const o = my().orders || [];

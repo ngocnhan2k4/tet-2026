@@ -610,6 +610,7 @@ Bản mới nhất là v7.28.0 (26/12/2026): khu Danh lam, địa chỉ https://
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 26/12/2026 | v7.30.1 | Mâm cỗ làng co theo số người vào trong 24 giờ (gấp đôi, từ 16 tới 40): chợ 8 người mà đòi 40 món thì không ngày nào đủ. Thưởng giữ nguyên. Ca test NG16. |
 | 26/12/2026 | v7.30.0 | Lộc phủ: chủ biệt phủ điểm danh được thêm 300k (chủ chợ chốt, hild góp ý biệt phủ 30tr không có lợi ích). Mỗi người và mỗi căn một lần mỗi ngày. |
 | 26/12/2026 | v7.29.5 | Điện thoại cầm ngang: menu xếp hai cột, nút Rủ bạn không còn bị nút khu vực đè. |
 | 26/12/2026 | v7.29.4 | Biệt phủ ra dáng phủ lớn (hild chê "30 củ mà chả có gì xịn"): nghê đá, thảm đỏ, biển vàng, cờ hội, chậu đào mai, lưỡng long chầu nguyệt trên nóc, đèn đầu đao. Chỉ đổi hình, giá giữ nguyên. |

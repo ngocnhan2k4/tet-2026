@@ -1309,10 +1309,17 @@ test('NG12', 'Thu và chăm hết: thu chuồng tới giờ rồi cho ăn lại 
 test('NG13', 'Mâm cỗ làng: góp được trả tiền, có trần mỗi người, đủ mâm thì người góp nhiều được lì xì một lần', async () => {
   setNow('2027-03-01T10:00:00'); const F = V.FEAST, ps = [];
   for (let k = 0; k < 3; k++) { const p = await acc('co_' + k, 'choque'); p.money = 0; ps.push(p); }
-  const item = NG.feast(ps[0]).item; for (const p of ps) p.bag[item] = 30;
+  for (let k = 3; k < 20; k++) await acc('co_' + k); for (const p of G.players.values()) if (p.username.startsWith('co_')) p.lastSeen = G.core.time();
+  const item = NG.feast(ps[0]).item; eq(NG.feast(ps[0]).goal, F.goal, 'đông người thì mâm lớn'); for (const p of ps) p.bag[item] = 30;
   vh.v_feast(ps[0], { n: 30 }); eq(NG.feast(ps[0]).mine, F.mine, 'trần mỗi người'); eq(ps[0].money, Math.round(V.item(item).v * F.markup) * F.mine); vh.v_feast(ps[0], { n: 1 }); eq(ps[0].bag[item], 30 - F.mine);
   vh.v_feast(ps[1], { n: 15 }); const before = ps[0].money; vh.v_feast(ps[2], { n: 15 }); eq(NG.feast(ps[2]).got, F.goal); eq(ps[2].bag[item], 30 - (F.goal - 30), 'chỉ lấy đủ phần còn thiếu'); eq(ps[0].money, before + F.bonus); ok(NG.feast(ps[0]).done);
   vh.v_feast(ps[1], { n: 1 }); eq(ps[1].bag[item], 15, 'đủ rồi thì thôi'); setNow('2027-03-02T10:00:00'); eq(NG.feast(ps[0]).got, 0, 'ngày mới');
+});
+test('NG16', 'Mâm cỗ co theo số người: chợ vắng thì mâm nhỏ, chốt một lần trong ngày, mâm đang góp dở không bị tụt dưới số đã có', async () => {
+  const F = V.FEAST; for (const p of G.players.values()) p.lastSeen = 0; const off = [...G.players.values()].filter((p) => p.ws); const keep = off.map((p) => p.ws); off.forEach((p) => { p.ws = null; });
+  setNow('2027-03-05T10:00:00'); const a = await acc('mam_nho', 'choque'); a.lastSeen = G.core.time(); eq(NG.feast(a).goal, F.min);
+  const item = NG.feast(a).item; a.bag[item] = F.min; vh.v_feast(a, { n: F.mine }); eq(NG.feast(a).got, F.mine); eq(NG.feast(a).goal, F.min); ok(!NG.feast(a).done);
+  off.forEach((p, i) => { p.ws = keep[i]; }); setNow('2027-03-06T10:00:00'); eq(NG.feast(a).got, 0);
 });
 test('NG14', 'Giới hạn giao đơn mỗi giờ còn nguyên sau khi lưu và nạp lại người chơi', async () => {
   const a = await acc('don_luu', 'choque'); setNow('2027-03-01T10:00:00'); a.vday = { day: S.vnDay(G.core.time()), dl: [G.core.time(), G.core.time(), G.core.time()] };

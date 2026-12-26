@@ -117,7 +117,7 @@
   V.AUCTION = { ms: 10 * MIN, extra: MIN, step: 0.1, fee: 0.1, max: 12, qty: 99, start: [0.5, 2], top: 3 }; // đấu giá đồ: trả tối đa 3 lần giá trị
   V.ORDER = { count: 6, ms: 15 * MIN, perHour: 3, markup: 1.4, pool: ['banh', 'nem', 'ca_kho', 'long_den', 'cau_doi', 'non_la', 'trung', 'trung_vit', 'thit', 'ca_tra', 'mat', 'dua'] };
   V.EXTRA_CAP = 5000 * K; V.EXTRA_OVER = 0.2; // quán + đơn hàng + thưởng khéo tay: quá 5 triệu một ngày chỉ còn 20%
-  V.FEAST = { pool: ['banh', 'nem', 'ca_kho', 'mut', 'trung', 'thit', 'ca_tra'], goal: 40, mine: 15, markup: 1.2, need: 5, bonus: 200 * K }; // mâm cỗ làng: cả chợ góp một món mỗi ngày
+  V.FEAST = { pool: ['banh', 'nem', 'ca_kho', 'mut', 'trung', 'thit', 'ca_tra'], goal: 40, min: 16, perHead: 2, mine: 15, /* chỉ tiêu co theo số người vào trong 24 giờ, từ min tới goal */ markup: 1.2, need: 5, bonus: 200 * K }; // mâm cỗ làng: cả chợ góp một món mỗi ngày
   // việc nhà đang chờ: mẻ đã xong, chuồng tới giờ thu, quán hết hàng (o = phần làng của người chơi)
   V.chores = (o, now) => {
     const out = [];
