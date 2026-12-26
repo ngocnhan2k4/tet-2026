@@ -58,6 +58,25 @@ function storey(g, x, z, y, w, wall, post, rail, dc) { // tầng lầu: sàn, th
   g.box(x, y + .58, b, w + .3, .07, .09, rail); for (let n = 0; n <= 14; n++) g.box(x - w / 2 - .1 + n * (w + .2) / 14, y + .14, b, .05, .46, .05, rail);
   for (const s of [-1, 1]) { g.box(x + s * (w / 2 + .12), y + .58, z + 1.6, .07, .07, .8, rail); for (const q of [1.35, 1.65]) g.box(x + s * (w / 2 + .12), y + .14, z + q, .05, .46, .05, rail); g.cyl(x + s * (w / 2 + .02), y + .14, b, .06, .07, 1.5, post, { seg: 8 }); g.sph(x + s * 1.2, y + .28, b - .16, .14, '#4f9b4a', { seg: 7 }); g.sph(x + s * 1.2, y + .4, b - .14, .07, '#ff8fb1', { seg: 6 }); }
 }
+// Biệt phủ 30 củ phải ra dáng: nghê đá, thảm đỏ, biển vàng, cờ hội, đào mai, lưỡng long chầu nguyệt trên nóc
+function manor(g, gl, x, z, h) {
+  g.box(x, .29, z + 1.62, 1.3, .015, .2, '#b3121c'); g.box(x, .205, z + 1.77, 1.3, .015, .2, '#b3121c'); g.box(x, .105, z + 1.97, 1.3, .015, .2, '#b3121c'); g.box(x, .012, z + 2.35, 1.3, .015, .55, '#b3121c');
+  for (const s of [-1, 1]) {
+    const a = x + s * 1.2, b = z + 2.25; // nghê đá
+    g.box(a, 0, b, .5, .34, .55, '#8f8a80'); g.box(a, .34, b - .05, .3, .3, .36, '#d8d2c4'); g.sph(a, .78, b + .06, .19, '#d8d2c4'); g.sph(a, .72, b + .22, .09, '#c4beb4'); g.sph(a, .45, b + .26, .1, '#ffd23f');
+    for (const e of [-.12, .12]) g.cone(a + e, .9, b + .02, .07, .16, '#c4beb4', { seg: 6 });
+    const p = x + s * 1.9; // chậu đào bên trái, mai bên phải
+    g.cyl(p, 0, b, .2, .15, .34, '#1f5f8b', { seg: 10 }); g.cyl(p, .34, b, .04, .06, .5, '#6b4226', { seg: 6 });
+    for (const [u, v, w, r] of [[0, 1.05, 0, .27], [-.2, .88, .05, .16], [.21, .93, -.04, .17]]) g.ico(p + u, v, b + w, r, s < 0 ? '#ff8fb1' : '#ffd23f', { d: 1 });
+    const q = x + s * 2.85; // cờ hội
+    g.cyl(q, 0, z + 1.55, .045, .055, 3.3, '#7a3f1e', { seg: 7 }); g.sph(q, 3.36, z + 1.55, .09, '#ffd23f'); g.box(q - s * .3, 2.45, z + 1.55, .52, .8, .03, '#c1121f'); g.box(q - s * .3, 2.6, z + 1.55, .3, .5, .045, '#ffd23f'); g.box(q - s * .3, 2.33, z + 1.55, .52, .12, .03, '#2f8f4a');
+    gl.sph(x + s * 3.05, 2.12 + h, z + 2.2, .13, '#ff3b2a'); // đèn lồng đầu đao
+    for (let n = 0; n < 4; n++) g.sph(x + s * (.28 + n * .17), 5.02 + h + Math.sin(n * 1.9) * .13 - n * .02, z, .19 - n * .02, '#f2c14e', { seg: 8 }); // thân rồng
+    g.cone(x + s * .28, 5.16 + h, z, .08, .3, '#ffd23f', { seg: 6 });
+  }
+  gl.sph(x, 5.24 + h, z, .27, '#ffb52e'); // mặt nguyệt
+  g.box(x, 1.66, z + 1.8, 1.7, .4, .06, '#5a2f17'); g.box(x, 1.71, z + 1.84, 1.52, .3, .03, '#ffd23f'); for (const u of [-.45, 0, .45]) g.box(x + u, 1.76, z + 1.862, .24, .2, .015, '#7a0f14');
+}
 function house(g, gl, x, z, lv, roof, wall, dc, front, up) { // tâm thân nhà (x, z), bề ngang 5, sâu 3
   const door = (w, h, c1, c2) => { g.box(x, 0, z + 1.5, w + .2, h + .12, .06, c1); g.box(x - w / 4, .04, z + 1.54, w / 2 - .03, h, .05, c2); g.box(x + w / 4, .04, z + 1.54, w / 2 - .03, h, .05, c2); for (const s of [-1, 1]) g.sph(x + s * .08, h * .5, z + 1.59, .035, '#ffd23f', { seg: 6 }); };
   const win = (dx, w = .7) => { g.box(x + dx, .6, z + 1.51, w + .14, .74, .05, '#5a2f17'); g.box(x + dx, .67, z + 1.53, w, .6, .05, '#ffe7a8'); for (let i = -1; i < 2; i++) g.box(x + dx + i * w * .28, .67, z + 1.56, .03, .6, .03, '#5a2f17'); };
@@ -73,6 +92,7 @@ function house(g, gl, x, z, lv, roof, wall, dc, front, up) { // tâm thân nhà 
   }
   g.box(x, 0, z, 5.2, .28, 3.3, '#cfc8ba'); for (const k of [0, 1]) g.box(x, 0, z + 1.75 + k * .2, 1.8, .2 - k * .1, .2, '#cfc8ba'); g.box(x, .28, z, 4.9, 1.7, 2.9, wall || '#fff3d6'); door(1.2, 1.6, '#7a0f14', dc || '#c1272d'); win(-1.6, .9); win(1.6, .9);
   for (const s of [-2.4, -1, 1, 2.4]) { g.cyl(x + s, .28, z + 1.72, .11, .13, 1.75, '#c1121f'); g.sph(x + s, .36, z + 1.72, .16, '#ffd23f', { sy: .5 }); } const h = up ? 1.65 : 0; if (up) storey(g, x, z, 1.98, 4.9, wall || '#fff3d6', '#7a0f14', '#c1121f', dc || '#c1272d'); g.roof(x, 2 + h, z + .1, 6.3, 4.4, 1.2, c, undefined, .7); g.box(x, 2.7 + h, z, 3, 1, 1.7, wall || '#fff3d6'); g.box(x, 2.95 + h, z + .87, 2.2, .4, .04, '#7a0f14'); g.roof(x, 3.65 + h, z, 4, 2.7, 1.2, c, undefined, .62);
+  manor(g, gl, x, z, h);
   for (const s of [-1.7, 1.7]) { gl.sph(x + s, 1.6, z + 1.95, .17, '#ff3b2a'); g.cyl(x + s, 1.76, z + 1.95, .08, .08, .05, '#ffd23f'); g.cone(x + s, 1.3, z + 1.95, .04, .16, '#ffd23f', { seg: 6 }); }
 }
 
