@@ -96,8 +96,8 @@ const Vil = (() => {
     return h + `<p class="note12">Cây lớn cả khi bạn vắng nhà và không bao giờ héo. Tưới thì mau lớn hơn ${V.WATER_CUT * 100}%.</p>`;
   }
   function houseTab(i) {
-    const l = L[i], nx = V.HOUSES[l.lv + 1]; let h = l.lv ? `<p>Đang ở: <b>${V.HOUSES[l.lv].name}${l.up ? ' có lầu' : ''}</b></p><div class="vbtns">${B('🚪 Vào nhà', { t: 'v_enter', lot: i }, 'green')}</div>` : '<p>Chưa có nhà. Xây nhà để nuôi gà, bày đồ và mời bạn tới chơi.</p>';
-    if (nx) h += row(`<b>${l.lv ? 'Nâng lên' : 'Xây'} ${nx.name}</b> <span class="price">${sh(nx.price)}</span>`, B('Xây', { t: 'v_build', lot: i }, 'green', ME.money < nx.price, nx.price), `Phòng ${nx.w}×${nx.h}, bày ${nx.decor} món, nuôi ${nx.hens} gà`);
+    const l = L[i], nx = V.HOUSES[l.lv + 1]; let h = l.lv ? `<p>Đang ở: <b>${V.HOUSES[l.lv].name}${l.up ? ' có lầu' : ''}</b>${l.lv >= 3 ? ` · 🏯 lộc phủ ${sh(V.LOC_PHU)} mỗi ngày điểm danh` : ''}</p><div class="vbtns">${B('🚪 Vào nhà', { t: 'v_enter', lot: i }, 'green')}</div>` : '<p>Chưa có nhà. Xây nhà để nuôi gà, bày đồ và mời bạn tới chơi.</p>';
+    if (nx) h += row(`<b>${l.lv ? 'Nâng lên' : 'Xây'} ${nx.name}</b> <span class="price">${sh(nx.price)}</span>`, B('Xây', { t: 'v_build', lot: i }, 'green', ME.money < nx.price, nx.price), `Phòng ${nx.w}×${nx.h}, bày ${nx.decor} món, nuôi ${nx.hens} gà${l.lv === 2 ? `. 🏯 Lộc phủ: điểm danh mỗi ngày được thêm ${sh(V.LOC_PHU)}` : ''}`);
     if (l.lv && !l.up) h += row(`<b>🪜 Xây thêm lầu</b> <span class="price">${sh(V.LAU.price)}</span>`, B('Xây', { t: 'v_lau', lot: i }, 'green', l.lv < V.LAU.min || ME.money < V.LAU.price, V.LAU.price), l.lv < V.LAU.min ? `Cần ${V.HOUSES[V.LAU.min].name} trở lên` : `Thêm một tầng, một phòng riêng bày ${V.LAU.decor} món`);
     return h + (l.lv ? decorBox(1) : '');
   }

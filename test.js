@@ -1143,6 +1143,13 @@ test('MB1', 'Rủ bạn: chỉ tính tài khoản khác địa chỉ mạng, đ�
   for (const d of ['2027-04-01', '2027-04-02', '2027-04-03', '2027-04-04']) { setNow(d + 'T10:00:00'); const a = f.money; G.lixi(f); G.lixi(f); lixi += f.money - a; if (d === '2027-04-02') { eq(host.money, h0, 'chưa đủ ngày'); eq(G.playerFromDoc({ ...G.snapshot(f), _id: f.id, username: f.username }).moi.days, 2); } }
   eq(host.money, h0 + C.inviter); eq(f.money, f0 + lixi); ok(f.moi.done); eq(host.moiN, 1);
 });
+test('LP1', 'Lộc phủ: chủ biệt phủ điểm danh được thêm mỗi ngày một lần, chuyền nhà sang người khác trong ngày thì không phát nữa', async () => {
+  const a = await acc('loc_a'), b = await acc('loc_b'), house = landlord(a, LO, 2);
+  setNow('2027-05-01T08:00:00'); let m = a.money; G.lixi(a); const base = a.money - m; ok(base < V.LOC_PHU * 2); house.lv = 3; V.levels[LO] = 3;
+  setNow('2027-05-02T08:00:00'); m = a.money; G.lixi(a); G.lixi(a); eq(a.money - m, S.STREAK[1] + V.LOC_PHU, 'chỉ một lần');
+  house.owner = b.token; m = b.money; G.lixi(b); eq(b.money - m, S.STREAK[0], 'căn này hôm nay phát rồi');
+  setNow('2027-05-03T08:00:00'); m = b.money; G.lixi(b); eq(b.money - m, S.STREAK[1] + V.LOC_PHU); house.owner = null; house.lv = 0; V.levels[LO] = 0;
+});
 test('NW1', 'Tin bản mới: người cũ nghe một lần, người vừa lập tài khoản không bị dội tin', async () => {
   const said = async (name, born) => { const p = await acc(name), got = []; p.born = born; p.news = ''; p.ws = { readyState: 1, send: (s) => got.push(s), close() {} }; VL.welcome(p); VL.welcome(p); eq(p.news, S.NEWS.v); return got.filter((s) => S.NEWS.list.some((x) => s.includes(x))).length; };
   eq(await said('tin_cu', 0), S.NEWS.list.length); eq(await said('tin_moi', Date.now()), 0);

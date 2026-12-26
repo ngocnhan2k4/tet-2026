@@ -36,7 +36,7 @@ function daily(p, key, max) {
 
 /* ---------- các lô đất ---------- */
 const STYLES = Object.keys(V.STYLE), YARD = ['gate', 'fence']; // cổng, rào: có đất là làm được; còn lại phải có nhà
-const blank = (roof = 0) => ({ owner: null, lv: 0, up: 0, roof, name: '', ...Object.fromEntries(STYLES.map((k) => [k, 0])), plots: [], hens: 0, eggAt: 0, decor: [], sale: 0, rent: null, auc: null, xong: '', hearts: [], book: [] });
+const blank = (roof = 0) => ({ owner: null, lv: 0, up: 0, roof, name: '', ...Object.fromEntries(STYLES.map((k) => [k, 0])), plots: [], hens: 0, eggAt: 0, decor: [], sale: 0, rent: null, auc: null, xong: '', loc: '', hearts: [], book: [] });
 let L = V.LOTS.map(() => blank());
 const dirty = new Set(), unsent = new Set(); // cần ghi DB / cần gửi cho người chơi
 let ver = 0; // tăng mỗi lần đất đổi
@@ -173,7 +173,7 @@ function build(p, m) {
   P.checkAch(p);
 }
 // Dời nhà sang lô trống khác của mình: nhà, lầu, đồ bày, kiểu dáng, gà, tim, sổ lưu bút, bếp, chuồng và quán đi theo; đất, cây và người làm ở lại lô cũ
-const HOUSE = ['lv', 'up', 'roof', 'name', 'hens', 'eggAt', 'decor', 'xong', 'hearts', 'book', ...STYLES];
+const HOUSE = ['lv', 'up', 'roof', 'name', 'hens', 'eggAt', 'decor', 'xong', 'loc', 'hearts', 'book', ...STYLES];
 function moveHouse(p, m) {
   const i = lotNo(m), j = lotNo({ lot: m.to }); if (i < 0 || j < 0 || i === j || !playing()) return; const a = L[i], b = L[j];
   if (a.owner !== p.token || b.owner !== p.token || !a.lv) return;
@@ -595,7 +595,7 @@ function cleanLot(i, d) {
   l.owner = who(d.owner); l.roof = Number.isInteger(d.roof) && V.ROOFS[d.roof] ? d.roof : 0;
   if (d.auc && who(d.auc.by) && !l.owner) l.auc = { by: d.auc.by, amt: int(d.auc.amt), until: int(d.auc.until) };
   if (!l.owner) return l; // chủ cũ không còn (đã reset chợ) thì đất về làng
-  l.lv = clamp(int(d.lv), 0, 3); l.up = d.up && l.lv >= V.LAU.min ? 1 : 0; l.hens = clamp(int(d.hens), 0, 8); l.eggAt = int(d.eggAt); l.sale = int(d.sale); l.xong = typeof d.xong === 'string' ? d.xong : '';
+  l.lv = clamp(int(d.lv), 0, 3); l.up = d.up && l.lv >= V.LAU.min ? 1 : 0; l.hens = clamp(int(d.hens), 0, 8); l.eggAt = int(d.eggAt); l.sale = int(d.sale); l.xong = typeof d.xong === 'string' ? d.xong : ''; l.loc = typeof d.loc === 'string' ? d.loc : '';
   l.name = core.cleanText(d.name, V.NAME_MAX);
   for (const k of STYLES) l[k] = Number.isInteger(d[k]) && V.STYLE[k][d[k]] ? d[k] : 0;
   if (Array.isArray(d.plots)) l.plots = plots();
@@ -645,6 +645,11 @@ core.extraWorth = (p) => {
   L.forEach((l, i) => { if (l.owner === p.token) { s += value(i) + l.hens * V.HEN; for (const d of l.decor) s += V.FURN[d.id].v; } });
   s = Math.floor(s / 2) + D.worthOf(p); for (const l of L) if (l.auc && l.auc.by === p.token) s += l.auc.amt;
   return s;
+};
+// lộc phủ: căn nào đã phát hôm nay thì thôi, không chuyền nhà qua tay nhau để lĩnh nhiều lần được
+core.locPhu = (p) => {
+  const i = L.findIndex((l) => l.owner === p.token && l.lv >= 3 && l.loc !== day()); if (i < 0) return;
+  L[i].loc = day(); mark(i); p.money += V.LOC_PHU; toast(p, `🏯 Lộc phủ: chủ biệt phủ nhận thêm ${fmt(V.LOC_PHU)}`, 'win');
 };
 core.houseOf = (p) => L.reduce((m, l) => (l.owner === p.token ? Math.max(m, l.lv) : m), 0);
 

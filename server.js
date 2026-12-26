@@ -310,7 +310,7 @@ async function handleApi(req, res, p) {
 }
 
 // ---------- rủ bạn ----------
-function checkin(p) { const had = P.ensureDay(p).claimed; P.claimLixi(p); if (!had && p.daily.claimed) invited(p); }
+function checkin(p) { const had = P.ensureDay(p).claimed; P.claimLixi(p); if (!had && p.daily.claimed) { core.locPhu(p); invited(p); } }
 function invited(p) { // gọi sau mỗi lần người được rủ điểm danh
   const m = p.moi, C = S.MOI; if (!m || m.done) return;
   if (++m.days < C.days) return toast(p, `🤝 Điểm danh thêm ${C.days - m.days} ngày nữa là bạn và người rủ bạn cùng có quà`);

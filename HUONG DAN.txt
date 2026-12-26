@@ -36,6 +36,7 @@ Mọi trò đều hên xui thật, không ai bịp được.
    Nhà làng, mục 📦 Đấu giá đồ: gửi đồ trong túi, ai trả cao nhất khi hết giờ thì được.
    Nút 📜, mục 💰 Kiếm tiền: mọi cách làm ra tiền và các mức giới hạn.
    Bấm 📤 Rủ bạn để gửi link chợ cho bạn bè.
+   Có biệt phủ thì mỗi ngày điểm danh được thêm 300k lộc phủ.
    Nút vàng to giữa màn hình (hoặc phím Space) làm việc chính ở chỗ đang đứng: câu cá, thu hoạch, vào nhà... 🎒 là túi đồ.
    Dịp Noel (23-25/12): tới cây thông mở quà mỗi ngày, bấm F để ném tuyết. 20:30 tối 24 có đại hội Noel.
 6. Tắt server: đóng cửa sổ đen hoặc Ctrl+C. Tiền được ghi vào MongoDB ngay mỗi lần thay đổi.

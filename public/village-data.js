@@ -38,6 +38,7 @@
     STALL_BAND: [0.5, 2], STALL_FEE: 0.05, STALL_SLOTS: 6, STALL_MAX: 99, NPC_BAND: 1.3,
     BAIT: 1 * K, BITE: [7000, 18000], BITE_WIN: 1800, CHOP_MS: 12000,
     CRAFT_MAX: 20, TRAVEL_MS: 5000,
+    LOC_PHU: 300 * K, // chủ biệt phủ điểm danh được thêm, mỗi người và mỗi căn một lần mỗi ngày
     FIELD: { price: 100 * K, more: 200 * K, max: 2, ms: 24 * 60 * MIN, crops: ['rau', 'nep', 'gung', 'trai_dua', 'dua'], tree: 2 }, // ruộng làng cho thuê ở Đồng lúa: mỗi người tối đa `max` thửa, thửa thứ hai giá `more`; đào mai gộp lại tối đa `tree` luống mỗi thửa
     // chạy taxi: k = cước theo loại xe; reach, min tính bằng ô; pace = số ô mỗi giây đi bộ cần có để được boa
     TAXI: { k: { xe_may: 0.65, xe_hoi: 1 }, base: 6 * K, tile: 115, tip: 0.2, wait: [8, 18], reach: 75, min: 35, near: 2.6, patience: 120000, pace: 2.6, who: ['Bà Tám', 'Chú Sáu', 'Dì Ba', 'Cậu Út', 'Cô Hai', 'Thím Tư', 'Ông Bảy', 'Bé Na', 'Anh shipper', 'Cô giáo Lan'] },
