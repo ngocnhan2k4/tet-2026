@@ -570,7 +570,8 @@ function welcome(p) { // gửi trọn bộ khi vừa vào chợ
   core.send(p, o);
   lotsOf(p).forEach((i) => unsent.add('l' + i)); if (p.stall) markStall(p); // tên hiển thị có thể vừa đổi
   if (p.quan && p.quan.away) { tell(p, `🍜 Lúc bạn vắng, quán bán được ${p.quan.away.n} món: +${fmt(p.quan.away.got)}`, 'win'); p.quan.away = null; }
-  if (p.news !== S.NEWS.v) { p.news = S.NEWS.v; for (const x of S.NEWS.list) toast(p, x, 'secret'); } // mỗi bản mới báo một lần
+  // mỗi bản mới báo một lần; người vừa lập tài khoản thì chưa biết bản cũ nên không báo, đỡ che màn hình lúc đang học chơi
+  if (p.news !== S.NEWS.v) { const fresh = !p.news && core.now() - p.born < 36e5; p.news = S.NEWS.v; if (!fresh) for (const x of S.NEWS.list) toast(p, x, 'secret'); }
   if (p.mail.length) { toast(p, `📬 Lúc bạn vắng nhà có ${p.mail.length} tin:`, 'secret'); for (const x of p.mail.slice(-4)) toast(p, x); p.mail = []; }
 }
 

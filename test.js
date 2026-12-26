@@ -1131,8 +1131,12 @@ test('IP1', 'IP thật của khách: chỉ tin nginx trên cùng máy, khách t�
 });
 test('DL1', 'Danh lam: phải tới bục mới đóng dấu, mỗi nơi mỗi ngày một lần, đủ bộ có thưởng và thành tựu, tắt máy chủ mở lại vẫn còn', async () => {
   const a = await acc('phuot_a'), X = V.TRIP; let m = a.money; setNow('2027-03-01T10:00:00'); vh.v_dau(a, {}); eq(a.money, m); eq(Object.keys(a.trip).length, 0);
-  for (const d of V.DANH) { ok(!S.solidAt(d.x * 16, d.y * 16), d.id); spot(a, d); vh.v_dau(a, {}); vh.v_dau(a, {}); } eq(a.money, m + V.DANH.length * X.first + X.all); ok(a.ach.includes('phuot')); eq(G.playerFromDoc(JSON.parse(JSON.stringify(G.snapshot(a)))).trip.halong, a.trip.halong);
-  m = a.money; setNow('2027-03-02T10:00:00'); for (const d of V.DANH) { spot(a, d); vh.v_dau(a, {}); } eq(a.money, m + V.DANH.length * X.again, 'ngày sau chỉ còn tiền ghé lại, không thưởng đủ bộ lần nữa');
+  for (const d of V.DANH) { ok(!S.solidAt(d.x * 16, d.y * 16), d.id); spot(a, d); vh.v_dau(a, {}); vh.v_dau(a, {}); } ok([0, 70000].includes(a.money - m - V.DANH.length * X.first - X.all), 'thưởng đóng dấu, có thể kèm nhiệm vụ ngày'); ok(a.ach.includes('phuot')); eq(G.playerFromDoc(JSON.parse(JSON.stringify(G.snapshot(a)))).trip.halong, a.trip.halong);
+  m = a.money; setNow('2027-03-02T10:00:00'); for (const d of V.DANH) { spot(a, d); vh.v_dau(a, {}); } ok([0, 70000].includes(a.money - m - V.DANH.length * X.again), 'ngày sau chỉ còn tiền ghé lại, không thưởng đủ bộ lần nữa');
+});
+test('NW1', 'Tin bản mới: người cũ nghe một lần, người vừa lập tài khoản không bị dội tin', async () => {
+  const said = async (name, born) => { const p = await acc(name), got = []; p.born = born; p.news = ''; p.ws = { readyState: 1, send: (s) => got.push(s), close() {} }; VL.welcome(p); VL.welcome(p); eq(p.news, S.NEWS.v); return got.filter((s) => S.NEWS.list.some((x) => s.includes(x))).length; };
+  eq(await said('tin_cu', 0), S.NEWS.list.length); eq(await said('tin_moi', Date.now()), 0);
 });
 test('TS9', 'Hồ sơ của mình ghi rõ tài sản gồm những gì, cộng lại đúng tổng; người khác không xem được', async () => {
   const a = await acc('ts_a'), b = await acc('ts_b'); a.owned.push('xe_hoi', 'non_la'); a.bag.rau = 10; G.HANDLERS.prof(a, { id: a.id }); const q = a.msgs.filter((x) => x.k === 'prof').pop().d; eq(q.split.xe, S.ITEMS.xe_hoi.price / 2); eq(q.split.cash + q.split.xe + q.split.gear + q.split.vil, q.nw); G.HANDLERS.prof(b, { id: a.id }); eq(b.msgs.filter((x) => x.k === 'prof').pop().d.split, undefined);

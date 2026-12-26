@@ -475,6 +475,8 @@ body.mobile #carBtn { right: auto; left: calc(290px + env(safe-area-inset-left))
 /* ---- trò khéo tay ---- */
 .vfire { position: relative; height: 34px; margin: 14px 0; background: rgba(0,0,0,.35); border-radius: 8px; overflow: hidden; } .vfire i { position: absolute; top: 0; bottom: 0; background: #3fbf5f; } .vfire b { position: absolute; top: 0; bottom: 0; width: 5px; margin-left: -2px; background: #fff; }
 .vseq { font-size: 30px; letter-spacing: 4px; } .vpick { font-size: 28px; min-width: 60px; min-height: 56px; }
+#joinBtn { position: sticky; bottom: 0; z-index: 2; } /* màn hình thấp vẫn thấy ngay nút vào chợ */
+body.mobile.landscape #join .logo { display: none; } body.mobile.landscape #join h1 { font-size: 24px; margin: 0 0 4px; } body.mobile.landscape #join .preview canvas { height: 110px; width: auto; }
 .joinbox .logo { display: block; margin: 0 auto -4px; border-radius: 18px; }
 /* cửa sổ máy tính hẹp: thu khung chat và tin báo lại để không đè lên bảng bên phải */
 @media (max-width: 780px) { body:not(.mobile) #talk, body:not(.mobile) #feed { width: max(180px, calc(100vw - 424px)); } body:not(.mobile) #side { width: min(388px, calc(100vw - 216px)); } }
