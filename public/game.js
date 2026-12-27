@@ -902,7 +902,7 @@ const TUT = [
   { h: '🎥 Xoay góc nhìn', p: () => (IS_MOBILE ? 'Vuốt trên màn hình để xoay, chụm hai ngón để phóng to thu nhỏ.' : 'Kéo chuột (hoặc phím Q / E) để xoay, lăn chuột để phóng to thu nhỏ.'), ok: () => Math.abs(W3.turned - tut.yaw) > .25 },
   { h: '🎲 Vào một khu chơi', p: () => 'Đi lại gần một bảng tên đỏ bất kỳ. ' + (IS_MOBILE ? 'Rồi bấm nút vàng ở góc phải dưới để mở bảng chơi.' : 'Bảng chơi của khu đó sẽ hiện ra bên phải.'), ok: () => !!currentZone() },
   { h: '🧧 Mẹo nhỏ', p: () => 'Bấm 📜 Nhiệm vụ để điểm danh nhận lì xì mỗi ngày. Hết tiền thì tìm Ông Địa. Gặp người khác thì thách oẳn tù tì. Trò nào cũng hên xui thật, không ai bịp được!' },
-  { h: '🏡 Ra làng lập nghiệp', p: () => 'Quanh chợ là cả ngôi làng: mua đất, xây nhà, trồng cây, câu cá, mở sạp. Bấm 🗺️ Làng để xem bản đồ và đi nhanh.' },
+  { h: '🏡 Ra làng lập nghiệp', p: () => 'Quanh chợ là cả ngôi làng: mua đất, xây nhà, trồng cây, câu cá, mở sạp. Bấm 🗺️ Làng để xem bản đồ và đi nhanh. Quên gì thì bấm ❓ Cách chơi.' },
 ];
 function renderTut() {
   if (tut && TUT[tut.step].ok && TUT[tut.step].ok()) { tut.step++; tut.yaw = W3.turned; Sound.play('coin'); }
@@ -962,6 +962,7 @@ document.addEventListener('click', (e) => {
     case 'emote': sendMsg({ t: 'emote', k: i }); $('#emoBar').classList.add('hidden'); break;
     case 'quick': sendMsg({ t: 'chat', text: S.QUICK_CHAT[i] }); $('#emoBar').classList.add('hidden'); break;
     case 'tutnext': tut.step++; tut.yaw = W3.turned; renderTut(); break;
+    case 'tutagain': closeModal(); if (W3) tut = { step: 0, x: me.x, y: me.y, yaw: W3.turned }; renderTut(); break;
     case 'tutend': e.preventDefault(); tut = null; renderTut(); sendMsg({ t: 'tutorial' }); break;
     case 'que': sendMsg({ t: 'que' }); Analytics.log('xin_que'); break;
     // cửa sổ nhiệm vụ / cài đặt / góp ý
@@ -989,11 +990,26 @@ let modalKind = null, modalKey = '', questTab = 'today', fbKind = 'idea', BOARD 
 function openModal(kind) {
   modalKind = kind; modalKey = '';
   $('#modal').classList.remove('hidden');
-  if (kind === 'quest') renderQuestModal(); else if (kind === 'settings') renderSettings(); else if (kind === 'feedback') renderFeedback(); else if (!Hoi.modal(kind)) Vil.modal(kind);
+  if (kind === 'quest') renderQuestModal(); else if (kind === 'help') helpModal(); else if (kind === 'settings') renderSettings(); else if (kind === 'feedback') renderFeedback(); else if (!Hoi.modal(kind)) Vil.modal(kind);
   Analytics.log('open_panel', { panel: kind });
 }
 function closeModal() { modalKind = null; $('#modal').classList.add('hidden'); $('#modalBody').innerHTML = ''; }
 $('#questBtn').addEventListener('click', () => openModal('quest'));
+$('#helpBtn').addEventListener('click', () => openModal('help'));
+/* Bảng cách chơi: mở lại được bất cứ lúc nào, không như hướng dẫn từng bước chỉ hiện lần đầu */
+function helpModal() {
+  const li = (t, d) => `<div class="quest"><div><b>${t}</b><small style="display:block">${d}</small></div></div>`;
+  const keys = IS_MOBILE ? 'Kéo joystick để đi, vuốt màn hình để xoay, chụm hai ngón để phóng to.' : 'WASD để đi, Space để nhảy, kéo chuột hoặc Q / E để xoay, lăn chuột để phóng to, Enter để chat.';
+  $('#modalBody').innerHTML = '<h2>❓ CÁCH CHƠI</h2><div class="mscroll">' + li('🕹️ Đi lại', keys) +
+    li('🧧 Làm đầu tiên', 'Bấm 📜 Nhiệm vụ để điểm danh nhận lì xì và xem 3 việc hôm nay. Tiền trong game là tiền ảo, không nạp, không rút.') +
+    li('💰 Kiếm tiền chắc ăn', 'Câu cá, kiếm củi, hái sen, rồi mua đất trồng cây, nuôi con, chế biến, bán ở sạp. Xem hết ở 📜 → 💰 Kiếm tiền.') +
+    li('🎲 Khu chơi', 'Lại gần bảng tên đỏ để mở bầu cua, đua con giáp, bài, đá gà, lô tô, bắn cá. Hên xui thật, chơi lâu thường lỗ, xem 📜 → 📊 Tỉ lệ.') +
+    li('🗺️ Làng', 'Bấm 🗺️ Làng để xem bản đồ và đi nhanh tới nhà, ruộng, bến sông, rừng, đền, núi.') +
+    li('🛍️ Shop đồ Tết', 'Quần áo, nón, phụ kiện, xe, thú cưng (gà, mèo, chó, heo, nghé, lân).') +
+    li('👫 Chơi cùng nhau', 'Lại gần người khác để rủ oẳn tù tì, ô ăn quan. Bấm 📤 Rủ bạn để gửi link mời. 📮 Góp ý để nhắn chủ chợ.') +
+    li('🆘 Hết sạch tiền', 'Ra miếu Ông Địa xin lì xì, rồi đi câu hoặc kiếm củi.') +
+    '</div><p class="center"><button class="btn sm" data-act="tutagain">👣 Xem lại hướng dẫn từng bước</button></p>';
+}
 $('#setBtn').addEventListener('click', () => openModal('settings'));
 $('#fbBtn').addEventListener('click', () => openModal('feedback'));
 $('#shareBtn').addEventListener('click', async () => { // điện thoại mở bảng chia sẻ (Zalo, Messenger...), máy tính thì chép link
