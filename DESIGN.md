@@ -610,6 +610,7 @@ Bản mới nhất là v7.28.0 (26/12/2026): khu Danh lam, địa chỉ https://
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 27/12/2026 | v7.31.0 | Còi xe (góp ý của ntpt_): nút 📣 hoặc phím H khi đang lái hay ngồi xe, người ở gần nghe thấy; xe đạp kêu chuông. Ca test XE4. |
 | 26/12/2026 | v7.30.2 | Chia sẻ ảnh chợ Tết kèm link mời, người nhận bấm vào được và tính công rủ bạn. |
 | 26/12/2026 | v7.30.1 | Mâm cỗ làng co theo số người vào trong 24 giờ (gấp đôi, từ 16 tới 40): chợ 8 người mà đòi 40 món thì không ngày nào đủ. Thưởng giữ nguyên. Ca test NG16. |
 | 26/12/2026 | v7.30.0 | Lộc phủ: chủ biệt phủ điểm danh được thêm 300k (chủ chợ chốt, hild góp ý biệt phủ 30tr không có lợi ích). Mỗi người và mỗi căn một lần mỗi ngày. |

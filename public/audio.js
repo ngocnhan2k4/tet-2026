@@ -93,6 +93,10 @@ const Sound = (() => {
     phao(t) { // dây pháo nổ đì đùng
       for (let i = 0; i < 18; i++) { const tt = t + i * 0.055 + Math.random() * 0.04; noise(sfxG, tt, 0.06, 0.5, 'bandpass', 900 + Math.random() * 1400, 0.8); tone(sfxG, 'sine', 180, tt, 0.05, 0.25, { slide: 60 }); }
     },
+    coi(t) { // còi xe: bíp bíp
+      for (const d of [0, 0.2]) { tone(sfxG, 'square', 415, t + d, 0.14, 0.14, { filter: ['lowpass', 2200] }); tone(sfxG, 'square', 523, t + d, 0.14, 0.11, { filter: ['lowpass', 2200] }); }
+    },
+    chuong(t) { for (const d of [0, 0.16]) { tone(sfxG, 'triangle', 2100, t + d, 0.22, 0.2); tone(sfxG, 'sine', 2800, t + d, 0.18, 0.1); } }, // chuông xe đạp
     pop(t) { noise(sfxG, t, 0.25, 0.35, 'lowpass', 1200); tone(sfxG, 'sine', 120, t, 0.2, 0.3, { slide: 40 }); },
     snow(t) { noise(sfxG, t, 0.12, 0.45, 'lowpass', 1500); noise(sfxG, t + 0.03, 0.2, 0.15, 'highpass', 5000); },
     hit(t) { tone(sfxG, 'sine', 160, t, 0.12, 0.4, { slide: 50 }); noise(sfxG, t, 0.08, 0.3, 'lowpass', 900); },

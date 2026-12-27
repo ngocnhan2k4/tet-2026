@@ -23,6 +23,10 @@ function drive(p) {
   if (busy(p)) return toast(p, 'Đang bận tay, chưa lái xe được');
   p.drive = true;
 }
+function horn(p) { // bóp còi: ai ở gần cũng nghe, người ngồi sau bóp cũng được
+  const q = p.drive ? p : p.ride, t = core.now(); if (!q || !kind(q) || t - (p.lastHorn || 0) < 1500) return;
+  p.lastHorn = t; const msg = JSON.stringify({ t: 'fx', k: 'coi', xe: q.equip.xe, x: Math.round(q.x), y: Math.round(q.y) }); for (const o of online()) core.send(o, msg);
+}
 function ride(p, m) {
   const q = online().find((x) => x.id === m.id);
   if (!q || q === p || p.ride || p.drive || !kind(q) || busy(p)) return;
@@ -40,6 +44,6 @@ module.exports = {
       if (p.ride) { p.x = p.ride.x; p.y = p.ride.y; p.dir = p.ride.dir; if (p.ride.moving) p.lastAct = core.now(); }
     }
   },
-  handlers: { xe: drive, xe_ride: ride },
+  handlers: { xe: drive, xe_ride: ride, xe_coi: horn },
   pending() { return 0; }, pub() { return {}; }, me() { return {}; },
 };

@@ -1097,6 +1097,11 @@ test('XE2', 'Chở bạn: đủ ghế thì thôi, người ngồi đi theo xe, d
   a.x += 30; G.xe.tick(); eq(b.x, a.x); G.HANDLERS.pos(b, { x: b.x + 5, y: b.y }); eq(b.x, a.x, 'tự đi thì bỏ qua'); G.HANDLERS.xe(b, {}); ok(!b.ride); ok(b.msgs.some((m) => m.t === 'tp'));
   G.HANDLERS.xe_ride(c, { id: a.id }); G.equip(a, null, 'xe'); G.xe.tick(); ok(!a.drive && !c.ride); G.equip(a, 'xe_may'); G.HANDLERS.xe(a, {}); G.HANDLERS.xe_ride(c, { id: a.id }); a.ws = null; G.xe.tick(); ok(!c.ride);
 });
+test('XE4', 'Còi xe: đang lái hoặc ngồi xe mới bóp được, không bóp dồn dập, cả chợ nhận tin', async () => {
+  const a = await xeAt('coi_a', 'xe_may'), b = await xeAt('coi_b'); const n = () => b.msgs.filter((m) => m.t === 'fx' && m.k === 'coi').length;
+  G.HANDLERS.xe_coi(a, {}); eq(n(), 0, 'chưa nổ máy'); G.HANDLERS.xe(a, {}); G.HANDLERS.xe_coi(a, {}); G.HANDLERS.xe_coi(a, {}); eq(n(), 1); eq(b.msgs.filter((m) => m.k === 'coi').pop().xe, 'xe_may');
+  G.HANDLERS.xe_coi(b, {}); eq(n(), 1, 'người đi bộ không bóp được');
+});
 test('XE3', 'Ngồi xe không nhặt lộc rơi; mua lầm trả trong 3 phút nhận đủ đúng số đã trả, quá giờ hay đồ hiếm thì nửa giá', async () => {
   const a = await xeAt('lai_d', 'xe_may'); G.HANDLERS.xe(a, {}); G.events.start('lixi'); const ev = G.events.state.ev; ev.drops = [{ id: 1, x: a.x, y: a.y, v: 10 * K }, { id: 2, x: 1, y: 1, v: 1 }]; const m = a.money; G.events.tick(Date.now()); eq(a.money, m); a.drive = false; G.events.tick(Date.now()); eq(a.money, m + 10 * K, 'xuống xe thì nhặt được'); G.events.open();
   const b = await acc('mua_lam', 'shop'); G.events.start('sale'); G.buy(b, 'mu_than_tai'); G.events.open(); G.sell(b, 'mu_than_tai'); eq(b.money, 1000 * K, 'nhận đúng giá đã trả, không lời'); G.buy(b, 'mu_than_tai'); b.fresh.mu_than_tai.at -= S.REFUND; G.sell(b, 'mu_than_tai'); eq(b.money, 750 * K);

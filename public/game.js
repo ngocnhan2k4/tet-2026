@@ -247,6 +247,7 @@ addEventListener('keydown', (e) => {
   if (e.repeat) return;
   if (/^Digit[1-6]$/.test(e.code)) sendMsg({ t: 'emote', k: +e.code[5] - 1 });
   if (e.code === 'KeyG' && !e.repeat) sendMsg({ t: 'xe' });
+  if (e.code === 'KeyH' && !e.repeat) sendMsg({ t: 'xe_coi' });
   if (e.code === 'KeyF' && st) { const b = $('#near [data-act=prank]'); if (st.ev && st.ev.kind === 'nien') throwAtNien(); else if (st.ev && st.ev.kind === 'keoco') Hoi.tug(); else if (st.noel && b) b.click(); }
 });
 addEventListener('keyup', (e) => { keys[e.code] = false; });
@@ -842,6 +843,7 @@ function renderSocial() {
   // người gần nhất
   let q = null, bd = S.PRANK_RANGE; for (const p of st.players) if (p.id !== myId) { const d = Math.hypot(p.x - me.x, p.y - me.y); if (d < bd) { bd = d; q = p; } }
   const rp = ME.rps, ev = st.ev, mp = mySelf(), cb = $('#carBtn'), xeQ = q && !mp.ride && !mp.xe && S.XE[q.xe] && bd <= S.XE_REACH && st.players.filter((p) => p.ride === q.id).length < S.XE[q.xe].seats - 1;
+  $('#hornBtn').classList.toggle('hidden', !(mp.xe || mp.ride));
   cb.classList.toggle('hidden', !ME.equip.xe && !mp.ride); cb.classList.toggle('on', !!(mp.xe || mp.ride)); cb.title = mp.ride ? 'Xuống xe (G)' : mp.xe ? 'Cất xe (G)' : 'Lái xe (G)'; cb.textContent = ME.equip.xe === 'xe_dap' && !mp.ride ? '🚲' : ME.equip.xe === 'xe_may' && !mp.ride ? '🛵' : '🚗';
   setHTML($('#near'), q && !rp && !(IS_MOBILE && mobOpen) ? `<button class="nm" data-hoi="prof" data-id="${q.id}" title="Xem hồ sơ">${esc(q.name)}</button>${!ME.oaq ? `<button class="btn sm" data-hoi="inv" data-id="${q.id}" title="Rủ đánh ô ăn quan" aria-label="Rủ đánh ô ăn quan">♟️</button>` : ''}${xeQ ? `<button class="btn sm green" data-act="xeride" data-id="${q.id}">🛵 Lên xe</button>` : ''}<button class="btn sm" data-act="rpsamt" title="Đổi mức cược">${sh(selChip)} ⇅</button><button class="btn sm green" data-act="rpsinv" data-id="${q.id}" ${bd > S.RPS_RANGE ? 'disabled title="Lại gần hơn"' : ''}>✊ Oẳn tù tì</button><button class="btn sm red" data-act="prank" data-id="${q.id}">${st.noel ? '⛄ Ném tuyết' + (IS_MOBILE ? '' : ' (F)') : '🧨 Trêu'}</button><button class="btn sm" data-ui='{"gift":"${q.id}"}' title="Tặng quà">🎁</button>` : '');
   // chạy taxi: chỉ hiện khi đang lái xe máy, xe hơi
@@ -876,11 +878,13 @@ let jumpAt = 0;
 function jump() { // nhảy tại chỗ hoặc khi đang chạy: chỉ là hình ảnh, tường rào vẫn chắn
   const t = performance.now(); if (!joined || !W3 || t - jumpAt < 650 || mySelf().xe || me.ride) return; jumpAt = t; W3.jump('me'); sendMsg({ t: 'jump' }); Sound.play('pop', 90);
 }
+$('#hornBtn').addEventListener('click', (e) => { sendMsg({ t: 'xe_coi' }); e.currentTarget.blur(); });
 $('#carBtn').addEventListener('click', (e) => { sendMsg({ t: 'xe' }); e.currentTarget.blur(); });
 $('#jumpBtn').addEventListener('click', (e) => { jump(); e.currentTarget.blur(); });
 function onFx(m) { // pháo ném trêu người, pháo ném Niên thú
   const id = (v) => (v === myId ? 'me' : v); if (!W3) return;
   if (m.k === 'jump') return W3.jump(id(m.from));
+  if (m.k === 'coi') { if (Math.hypot(m.x - me.x, m.y - me.y) < 16 * S.TILE) Sound.play(m.xe === 'xe_dap' ? 'chuong' : 'coi', 250); return; }
   if (m.k === 'den') return W3.lantern(m.x, m.y, m.s); if (m.k === 'phaohoa') return W3.fireworks(m.x, m.y);
   if (m.k === 'phao') W3.cracker(id(m.from), id(m.to), () => { stuns[m.to] = performance.now() + 700; const o = m.to === myId ? me : W3.posOf(m.to); if (o && Math.hypot(o.x - me.x, o.y - me.y) < 260) Sound.play('phao', 300); });
   else if (m.k === 'tuyet') W3.cracker(id(m.from), id(m.to), () => { stuns[m.to] = performance.now() + 500; const o = m.to === myId ? me : W3.posOf(m.to); if (!o) return; if (m.from === myId) floatText(o.x, o.y, 1.9, 'TRÚNG!', '#dff1ff'); if (Math.hypot(o.x - me.x, o.y - me.y) < 260) Sound.play('snow', 120); }, true);
