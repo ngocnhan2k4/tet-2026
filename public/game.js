@@ -1035,7 +1035,8 @@ function moneyGuide() {
 function renderQuestModal() {
   const pr = ME && ME.prog; if (!pr) return;
   const key = questTab + JSON.stringify(pr) + JSON.stringify(st.week);
-  if (key === modalKey) return; modalKey = key;
+  if (key === modalKey) return;
+  const old = modalKey.startsWith(questTab + '{') && $('#modalBody .mscroll'), y = old ? old.scrollTop : 0; modalKey = key; // cùng tab thì giữ chỗ đang cuộn
   const achs = Object.entries(S.ACHIEVEMENTS).filter(([id, a]) => !a.old || pr.ach.includes(id)); // thành tựu thời trò bịp: chỉ ai có mới thấy
   const tabs = [['today', '📜 Hôm nay'], ['ach', `🏅 Thành tựu ${pr.ach.length}/${achs.length}`], ['title', '🎖️ Danh hiệu'], ['week', '🔥 BXH tuần'], ['money', '💰 Kiếm tiền'], ['fair', '📊 Tỉ lệ']];
   let h = `<h2>📜 NHIỆM VỤ & THÀNH TỰU</h2><div class="tabs mtabs">${tabs.map(([k, l]) => `<button class="tab ${questTab === k ? 'on' : ''}" data-act="qtab" data-tab="${k}">${l}</button>`).join('')}</div><div class="mscroll">`;
@@ -1075,6 +1076,7 @@ function renderQuestModal() {
   }
   h += `</div>`;
   $('#modalBody').innerHTML = h;
+  const sc = $('#modalBody .mscroll'); if (sc) sc.scrollTop = y;
 }
 function renderSettings() {
   $('#modalBody').innerHTML = `<h2>⚙ CÀI ĐẶT</h2><p class="sub3 center">Lưu riêng trên máy này.</p>

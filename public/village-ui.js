@@ -315,20 +315,22 @@ const Vil = (() => {
   }
 
   /* ---- cửa sổ: túi đồ, bản đồ, nhập giá ---- */
+  // vẽ lại bảng mà giữ nguyên chỗ đang cuộn: bảng có đồng hồ đếm nên cứ mỗi giây lại vẽ một lần
+  const scrollAt = () => { const s = $('#modalBody .mscroll'); return s ? s.scrollTop : 0; }, scrollTo = (y) => { const s = $('#modalBody .mscroll'); if (s) s.scrollTop = y; };
   function bagModal() {
     const bag = Object.keys(my().bag), g = giftTo && st.players.find((p) => p.id === giftTo), jobs = Object.entries(my().jobs);
     const h = `<h2>${g ? `🎁 TẶNG ${esc(g.name).toUpperCase()}` : '🎒 TÚI ĐỒ'}</h2><div class="mscroll">${g ? `<p class="center">Bấm vào món muốn tặng. Lần đầu trong ngày với mỗi người, cả hai được ${sh(V.GIFT)}.</p>` : ''}` +
       (bag.length ? `<div class="vgrid big">${bag.map((id) => `<${g ? 'button' : 'div'} class="vi" ${g ? `data-msg='${js({ t: 'v_gift', to: g.id, id })}'` : ''}><b>${it(id).i}</b><small>${it(id).n}</small><small class="price">×${bagN(id)} · ${sh(it(id).v)}</small></${g ? 'button' : 'div'}>`).join('')}</div>` : '<p class="center">Túi trống trơn. Ra làng trồng cây, câu cá, đốn củi nhé!</p>') +
       (!g && bag.length ? `<p class="center note12">Muốn đổi ra tiền thì đem ra 🧺 Chợ quê: bán cho thương lái, góp mâm cỗ, giao đơn hoặc bày sạp.</p><div class="vbtns"><button class="btn sm green" data-msg='${js({ t: 'v_go', to: 'choque' })}'>🧺 Đi bán</button></div>` : '') +
       (!g && jobs.length ? '<h4>Đang làm ở Xưởng nghề</h4>' + jobs.map(([, j]) => `<div class="row"><span>${nm(j.id)} ×${j.n}</span><span>${j.at <= now() ? '✅ xong rồi' : left(j.at)}</span></div>`).join('') : '') + '</div>';
-    if (h !== modalKey) { modalKey = h; $('#modalBody').innerHTML = h; }
+    if (h !== modalKey) { const y = modalKey ? scrollAt() : 0; modalKey = h; $('#modalBody').innerHTML = h; scrollTo(y); }
   }
   let mapAt = 0;
   function mapModal() {
     const own = myLots(), i = mapSel, l = L[i];
     const info = l && V.LOTS[i].field ? `<b>${V.LOTS[i].name}</b> · ${rented(l) ? (farmer(l) === myId ? 'bạn đang thuê' : esc(l.rent.tn) + ' đang thuê') : `cho thuê ${sh(V.FIELD.price)} một ngày`} ${B('Tới đây', { t: 'v_go', lot: i }, 'green')}` : l ? `<b>${V.LOTS[i].name}</b> · ${l.o ? (mine(i) ? 'của bạn' : 'chủ: ' + esc(l.on)) + (l.lv ? ', ' + V.HOUSES[l.lv].name.toLowerCase() : '') + (l.sale ? `, đang bán ${sh(l.sale)}` : '') : V.LOTS[i].front ? (l.auc ? `đang đấu giá ${sh(l.auc.amt)}` : `chờ đấu giá từ ${sh(V.FRONT_MIN)}`) : `đất trống ${sh(V.LAND)}`} ${B('Tới đây', { t: 'v_go', lot: i }, 'green')}` : 'Bấm vào một lô đất để xem và tới đó.';
     const h = `<h2>🗺️ BẢN ĐỒ LÀNG</h2><div class="mscroll vmapwrap"><div class="vgo">${own.length ? B('🏡 Về nhà', { t: 'v_go', to: 'home' }, 'green') : ''}${Object.entries(V.SPOT_GO).map(([k, p]) => B(p.n, { t: 'v_go', to: k })).join('')}</div><div class="vmapx"><canvas id="vmap" width="${(V.X1 - V.X0) * 8}" height="624"></canvas></div><p class="center" id="vinfo">${info}</p>${own.concat(myFields()).map((k) => { const q = L[k], r = ripe(q), n = q.pl.filter(Boolean).length; return `<div class="row"><span>${V.LOTS[k].field ? '🌾' : '🏡'} ${V.LOTS[k].name}</span><span>${r ? `🧺 ${r} luống chín` : n ? `🌱 ${n} luống đang lớn` : 'vườn trống'}${eggs(q) ? ` · 🥚 ${eggs(q)}` : ''}</span></div>`; }).join('')}<p class="note12 center">⬜ đất trống · 🟨 mặt tiền · 🌾 ruộng cho thuê · 🟥 có chủ · 🟩 của bạn</p></div>`;
-    if (h !== modalKey) { modalKey = h; $('#modalBody').innerHTML = h; mapDirty = true; $('#vmap').addEventListener('click', (e) => { const r = e.target.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * (V.X1 - V.X0) + V.X0, y = (e.clientY - r.top) / r.height * 78; mapSel = V.lotAt(x * T, y * T); mapModal(); }); }
+    if (h !== modalKey) { const y = modalKey ? scrollAt() : 0; modalKey = h; $('#modalBody').innerHTML = h; scrollTo(y); mapDirty = true; $('#vmap').addEventListener('click', (e) => { const r = e.target.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * (V.X1 - V.X0) + V.X0, y = (e.clientY - r.top) / r.height * 78; mapSel = V.lotAt(x * T, y * T); mapModal(); }); }
     if (mapDirty || Date.now() - mapAt > 400) { mapDirty = false; mapAt = Date.now(); drawMap($('#vmap')); }
   }
   let mapBase = null;
