@@ -101,11 +101,12 @@ const Vil = (() => {
     if (l.lv && !l.up) h += row(`<b>🪜 Xây thêm lầu</b> <span class="price">${sh(V.LAU.price)}</span>`, B('Xây', { t: 'v_lau', lot: i }, 'green', l.lv < V.LAU.min || ME.money < V.LAU.price, V.LAU.price), l.lv < V.LAU.min ? `Cần ${V.HOUSES[V.LAU.min].name} trở lên` : `Thêm một tầng, một phòng riêng bày ${V.LAU.decor} món`);
     return h + (l.lv ? decorBox(1) : '');
   }
-  const PAY1 = '<p class="note12">👀 Xem thử miễn phí, 10 giây rồi về như cũ, chỉ mình bạn thấy. Đổi sang kiểu khác thì trả tiền lại. Kiểu đang dùng đi theo căn nhà khi bán.</p>';
+  const PAY1 = '<p class="note12">👀 Xem thử miễn phí, 10 giây rồi về như cũ, chỉ mình bạn thấy. Kiểu đã mua thì đổi lại không tốn tiền. Kiểu đang dùng đi theo căn nhà khi bán.</p>';
   function styleRows(i, k, title) { // danh sách kiểu của một mục: xem thử rồi mới trả tiền
     const l = L[i], cur = l[V.STYLE_KEY[k]] || 0, on = pv && pv.i === i && pv.k === k ? pv.v : -1;
     return `<h4>${title}</h4>` + V.STYLE[k].map((s, v) => { const c = Array.isArray(s.c) ? `linear-gradient(135deg,${s.c[0]} 50%,${s.d || s.c[1]} 50%)` : s.c && s.c2 ? `linear-gradient(135deg,${s.c} 50%,${s.c2} 50%)` : s.c;
-      return `<div class="${on === v ? 'vtry' : ''}">` + row(`${c ? `<i class="vchip" style="background:${c}"></i>` : ''}<b>${s.n}</b> <span class="price">${s.p ? sh(s.p) : 'miễn phí'}</span>`, v === cur ? '<small>Đang dùng</small>' : (on === v ? U('Thôi', { pvend: 1 }) : U('👀 Xem', { pv: [i, k, v] })) + B('Đổi', { t: 'v_style', lot: i, k, v }, 'green', ME.money < s.p)) + '</div>'; }).join('');
+      const got = (l.hd || []).includes(`${k}:${v}`);
+      return `<div class="${on === v ? 'vtry' : ''}">` + row(`${c ? `<i class="vchip" style="background:${c}"></i>` : ''}<b>${s.n}</b> <span class="price">${got ? 'đã mua' : s.p ? sh(s.p) : 'miễn phí'}</span>`, v === cur ? '<small>Đang dùng</small>' : (on === v ? U('Thôi', { pvend: 1 }) : U('👀 Xem', { pv: [i, k, v] })) + B('Đổi', { t: 'v_style', lot: i, k, v }, 'green', !got && ME.money < s.p)) + '</div>'; }).join('');
   }
   function styleTab(i) {
     const l = L[i], list = l.lv ? [['wall', 'Tường'], ['door', 'Cửa'], ['front', 'Hiên'], ['gate', 'Cổng'], ['fence', 'Rào']] : [['gate', 'Cổng'], ['fence', 'Rào']]; if (l.lv) list.splice(1, 0, ['mai', 'Mái']);

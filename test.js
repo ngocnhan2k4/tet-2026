@@ -874,6 +874,13 @@ test('NH1', 'Kiểu nhà: chủ đất đổi được tường, cổng, rào; t
   go(b, 'wall', 2); eq(l().wall, 4, 'người khác không sơn được'); a.money = 1000; go(a, 'wall', 2); eq(l().wall, 4, 'thiếu tiền'); go(a, 'wall', 0); eq(l().wall, 0, 'về màu gốc miễn phí'); eq(a.money, 1000); go(a, 'gate', 0); go(a, 'gate', 1); eq(l().gate, 0);
   const pub = VL.lotPub(LO); eq(pub.fn, 2); eq(pub.wl, 0); G.syncDirty(); await G.flushWrites(); VL.reset(); await VL.load(mem); eq(VL.lots[LO].fence, 2); const bad = VL.cleanLot(LO, { owner: a.token, lv: 1, wall: 99, gate: 'x', fence: -1 }); eq(bad.wall + bad.gate + bad.fence, 0);
 });
+test('NH9', 'Kiểu nhà đã mua thì đổi lại không tốn tiền, còn giữ sau khi nạp lại và dời nhà; dữ liệu lạ bị bỏ', async () => {
+  const a = await acc('giu_a'); landlord(a, LO, 0); a.money = 50000 * K; vh.v_build(a, { lot: LO }); const go = (v) => vh.v_style(a, { lot: LO, k: 'wall', v }), l = () => VL.lots[LO];
+  go(1); go(2); const m = a.money; go(1); eq(l().wall, 1); go(0); go(2); eq(l().wall, 2); eq(a.money, m, 'đã mua thì không trừ nữa'); go(3); eq(a.money, m - V.STYLE.wall[3].p, 'kiểu mới vẫn trả');
+  l().had.length = 0; go(1); go(3); eq(l().wall, 3); eq(a.money, m - V.STYLE.wall[3].p - V.STYLE.wall[1].p, 'kiểu đang dùng từ trước cũng được kể là đã trả');
+  G.syncDirty(); await G.flushWrites(); VL.reset(); await VL.load(mem); ok(VL.lots[LO].had.includes('wall:1')); eq(VL.lotPub(LO).hd.length, 2);
+  eq(VL.cleanLot(LO, { owner: a.token, lv: 1, had: ['wall:1', 'wall:1', 'wall:99', 'owner:1', '__proto__:0', 7, null] }).had.join(), 'wall:1');
+});
 test('NH3', 'Sửa nhà: cửa, mặt nhà, tường và sàn bên trong; có nhà mới làm được, trừ đúng tiền, lưu lại, bán thì đi theo nhà', async () => {
   const a = await acc('sua_a'), b = await acc('sua_b'); landlord(a, LO, 0); a.money = 50000 * K; const go = (p, k, v) => vh.v_style(p, { lot: LO, k, v }), ks = ['door', 'front', 'paper', 'floor'];
   for (const k of ks) { go(a, k, 1); eq(VL.lots[LO][k], 0, 'chưa có nhà'); } vh.v_build(a, { lot: LO }); let m = a.money; for (const k of ks) { go(a, k, 2); go(b, k, 1); eq(VL.lots[LO][k], 2); m -= V.STYLE[k][2].p; } eq(a.money, m);
@@ -1097,7 +1104,7 @@ test('XE2', 'Chở bạn: đủ ghế thì thôi, người ngồi đi theo xe, d
   a.x += 30; G.xe.tick(); eq(b.x, a.x); G.HANDLERS.pos(b, { x: b.x + 5, y: b.y }); eq(b.x, a.x, 'tự đi thì bỏ qua'); G.HANDLERS.xe(b, {}); ok(!b.ride); ok(b.msgs.some((m) => m.t === 'tp'));
   G.HANDLERS.xe_ride(c, { id: a.id }); G.equip(a, null, 'xe'); G.xe.tick(); ok(!a.drive && !c.ride); G.equip(a, 'xe_may'); G.HANDLERS.xe(a, {}); G.HANDLERS.xe_ride(c, { id: a.id }); a.ws = null; G.xe.tick(); ok(!c.ride);
 });
-test('NH1', 'Kiểu tóc: được giữ khi nạp lại người chơi, số lạ thì kẹp trong danh sách, tài khoản cũ là kiểu gọn', async () => {
+test('TOC1', 'Kiểu tóc: được giữ khi nạp lại người chơi, số lạ thì kẹp trong danh sách, tài khoản cũ là kiểu gọn', async () => {
   const load = (look) => G.playerFromDoc({ id: 'kt', username: 'kieu_toc', displayName: 'Tóc', look }).look.style;
   eq(load({ style: 2 }), 2); eq(load({ style: 99 }), G.S.LOOKS.style.length - 1); eq(load({ skin: 1 }), 0);
 });

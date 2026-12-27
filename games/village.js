@@ -36,7 +36,7 @@ function daily(p, key, max) {
 
 /* ---------- các lô đất ---------- */
 const STYLES = Object.keys(V.STYLE), YARD = ['gate', 'fence']; // cổng, rào: có đất là làm được; còn lại phải có nhà
-const blank = (roof = 0) => ({ owner: null, lv: 0, up: 0, roof, name: '', ...Object.fromEntries(STYLES.map((k) => [k, 0])), plots: [], hens: 0, eggAt: 0, decor: [], sale: 0, rent: null, auc: null, xong: '', loc: '', hearts: [], book: [] });
+const blank = (roof = 0) => ({ owner: null, lv: 0, up: 0, roof, name: '', ...Object.fromEntries(STYLES.map((k) => [k, 0])), plots: [], hens: 0, eggAt: 0, decor: [], sale: 0, rent: null, auc: null, xong: '', loc: '', hearts: [], book: [], had: [] });
 let L = V.LOTS.map(() => blank());
 const dirty = new Set(), unsent = new Set(); // cần ghi DB / cần gửi cho người chơi
 let ver = 0; // tăng mỗi lần đất đổi
@@ -173,7 +173,7 @@ function build(p, m) {
   P.checkAch(p);
 }
 // Dời nhà sang lô trống khác của mình: nhà, lầu, đồ bày, kiểu dáng, gà, tim, sổ lưu bút, bếp, chuồng và quán đi theo; đất, cây và người làm ở lại lô cũ
-const HOUSE = ['lv', 'up', 'roof', 'name', 'hens', 'eggAt', 'decor', 'xong', 'loc', 'hearts', 'book', ...STYLES];
+const HOUSE = ['lv', 'up', 'roof', 'name', 'hens', 'eggAt', 'decor', 'xong', 'loc', 'hearts', 'book', 'had', ...STYLES];
 function moveHouse(p, m) {
   const i = lotNo(m), j = lotNo({ lot: m.to }); if (i < 0 || j < 0 || i === j || !playing()) return; const a = L[i], b = L[j];
   if (a.owner !== p.token || b.owner !== p.token || !a.lv) return;
@@ -210,8 +210,10 @@ function climb(p) { // lên xuống lầu
 function style(p, m) { // sơn tường, đổi cổng, đổi hàng rào
   const i = lotNo(m), k = STYLES.includes(m.k) ? m.k : null; if (i < 0 || !k || L[i].owner !== p.token || !playing() || !Number.isInteger(m.v)) return;
   const s = V.STYLE[k][m.v]; if (!s || L[i][k] === m.v) return; if (!YARD.includes(k) && !L[i].lv) return toast(p, 'Xây nhà rồi mới sửa sang được');
-  if (s.p && !pay(p, s.p)) return toast(p, `💸 ${s.n} giá ${fmt(s.p)}`);
-  L[i][k] = m.v; mark(i); toast(p, `🎨 Đã đổi: ${s.n}`, 'win');
+  // kiểu đã trả tiền thì giữ lại theo nhà (L[i].had): đổi qua đổi lại không tính tiền nữa. Kiểu đang dùng cũng kể là đã trả
+  const had = L[i].had, keep = (v) => { if (V.STYLE[k][v].p && !had.includes(`${k}:${v}`)) had.push(`${k}:${v}`); };
+  if (s.p && !had.includes(`${k}:${m.v}`) && !pay(p, s.p)) return toast(p, `💸 ${s.n} giá ${fmt(s.p)}`);
+  keep(L[i][k]); keep(m.v); L[i][k] = m.v; mark(i); toast(p, `🎨 Đã đổi: ${s.n}`, 'win');
 }
 function rename(p, m) { // đặt tên nhà, để trống là bỏ tên
   const i = lotNo(m); if (i < 0 || L[i].owner !== p.token || !playing() || typeof m.name !== 'string') return; const s = core.cleanText(m.name, V.NAME_MAX);
@@ -554,7 +556,7 @@ function lotPub(i) {
   const l = L[i];
   const q = players.get(l.owner);
   const at = (k) => !!q && l.lv > 0 && N.baseOf(q, k) === i, quan = q && q.quan && at('quan') ? q.quan : null;
-  return { pn: q ? Object.keys(q.pens || {}).filter(at) : [], sq: quan ? 1 : 0, sc: N.score(i), hb: l.hearts, bk: l.book, qg: quan ? quan.goods : null, o: l.owner, on: nm(l.owner), lv: l.lv, up: l.up, rf: l.roof, nm: l.name, ...Object.fromEntries(STYLES.map((k) => [V.STYLE_KEY[k], l[k]])), pl: Array.from({ length: V.plots(i) }, (_, k) => { const x = l.plots[k]; return x ? { c: x.c, at: x.at, w: x.w, by: x.by, ...(x.h ? { h: 1 } : {}) } : null; }), h: l.hens, ea: l.eggAt, d: l.decor, sale: l.sale, rent: l.rent && { ...l.rent, tn: nm(l.rent.tenant) }, auc: l.auc && { ...l.auc, n: nm(l.auc.by) } };
+  return { pn: q ? Object.keys(q.pens || {}).filter(at) : [], sq: quan ? 1 : 0, sc: N.score(i), hb: l.hearts, bk: l.book, qg: quan ? quan.goods : null, o: l.owner, on: nm(l.owner), hd: l.had, lv: l.lv, up: l.up, rf: l.roof, nm: l.name, ...Object.fromEntries(STYLES.map((k) => [V.STYLE_KEY[k], l[k]])), pl: Array.from({ length: V.plots(i) }, (_, k) => { const x = l.plots[k]; return x ? { c: x.c, at: x.at, w: x.w, by: x.by, ...(x.h ? { h: 1 } : {}) } : null; }), h: l.hens, ea: l.eggAt, d: l.decor, sale: l.sale, rent: l.rent && { ...l.rent, tn: nm(l.rent.tenant) }, auc: l.auc && { ...l.auc, n: nm(l.auc.by) } };
 }
 const stallPub = (id) => { const p = stallOf(id); return p ? { n: p.name, spot: p.stall.spot, g: p.stall.goods } : null; };
 function push() {
@@ -598,6 +600,7 @@ function cleanLot(i, d) {
   l.lv = clamp(int(d.lv), 0, 3); l.up = d.up && l.lv >= V.LAU.min ? 1 : 0; l.hens = clamp(int(d.hens), 0, 8); l.eggAt = int(d.eggAt); l.sale = int(d.sale); l.xong = typeof d.xong === 'string' ? d.xong : ''; l.loc = typeof d.loc === 'string' ? d.loc : '';
   l.name = core.cleanText(d.name, V.NAME_MAX);
   for (const k of STYLES) l[k] = Number.isInteger(d[k]) && V.STYLE[k][d[k]] ? d[k] : 0;
+  if (Array.isArray(d.had)) l.had = [...new Set(d.had.filter((x) => { const [k, v] = String(x).split(':'); return STYLES.includes(k) && V.STYLE[k][v] && String(x) === `${k}:${Number(v)}`; }))];
   if (Array.isArray(d.plots)) l.plots = plots();
   if (Array.isArray(d.hearts)) l.hearts = d.hearts.filter(who).slice(0, 200);
   if (Array.isArray(d.book)) l.book = d.book.filter((x) => x && who(x.i) && typeof x.s === 'string').slice(0, V.BOOK.max).map((x) => ({ i: x.i, n: core.cleanText(x.n, 16), s: core.cleanText(x.s, V.BOOK.len), at: int(x.at) }));
