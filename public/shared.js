@@ -128,7 +128,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '7.30', list: ['🏯 Chủ biệt phủ có lộc: điểm danh mỗi ngày được thêm 300k'] },
+    NEWS: { v: '7.33', list: ['💇 Đổi kiểu tóc (dài, búi, đuôi ngựa) ở màn hình vào chợ', '❓ Nút Cách chơi cho người mới', '📣 Xe có còi: bấm nút còi hoặc phím H'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -249,6 +249,7 @@
       hair: ['#1d1a1a', '#5a3a22', '#d0a23a', '#c9c9d1', '#b8323a'],
       shirt: ['#e63946', '#2a9d8f', '#457b9d', '#f4a261', '#8e44ad', '#2b2d42'],
       pants: ['#2b2d42', '#3d5a80', '#6b4f3a', '#111111'],
+      style: ['Gọn', 'Dài', 'Búi', 'Đuôi ngựa'], // kiểu tóc; ba kiểu sau có hàng mi
     },
   };
   S.fmt = (n) => Math.round(n).toLocaleString('vi-VN') + 'đ';

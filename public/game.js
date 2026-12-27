@@ -47,7 +47,7 @@ let session = store.get('chotet_session'), user = null;
 try { user = JSON.parse(store.get('chotet_user') || 'null'); } catch { }
 let st = null, ME = null;
 const me = { x: S.SPAWN.x, y: S.SPAWN.y, dir: 'down', face: 0, moving: false };
-let look = { skin: 0, hair: 0, shirt: 0, pants: 0 };
+let look = { skin: 0, hair: 0, shirt: 0, pants: 0, style: 0 };
 let myName = '';
 const stuns = {}; // id -> đứng khựng vì pháo tới lúc nào
 let selChip = 50000;
@@ -122,11 +122,11 @@ async function doLogout() {
   if (session && user) showLook(); else showAuth();
 })();
 (function setupJoin() {
-  const labels = { skin: 'Da', hair: 'Tóc', shirt: 'Áo', pants: 'Quần' };
+  const labels = { style: 'Kiểu', skin: 'Da', hair: 'Tóc', shirt: 'Áo', pants: 'Quần' };
   const wrap = $('#pickers');
   for (const k of Object.keys(labels)) {
     const row = document.createElement('div'); row.className = 'pick';
-    row.innerHTML = `<span>${labels[k]}</span>` + S.LOOKS[k].map((col, i) => `<div class="sw" data-k="${k}" data-i="${i}" style="background:${col}"></div>`).join('');
+    row.innerHTML = `<span>${labels[k]}</span>` + S.LOOKS[k].map((col, i) => k === 'style' ? `<div class="sw txt" data-k="${k}" data-i="${i}">${col}</div>` : `<div class="sw" data-k="${k}" data-i="${i}" style="background:${col}"></div>`).join('');
     wrap.appendChild(row);
   }
   const mark = () => wrap.querySelectorAll('.sw').forEach((el) => el.classList.toggle('on', look[el.dataset.k] === +el.dataset.i));

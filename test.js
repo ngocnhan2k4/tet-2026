@@ -1097,7 +1097,11 @@ test('XE2', 'Chở bạn: đủ ghế thì thôi, người ngồi đi theo xe, d
   a.x += 30; G.xe.tick(); eq(b.x, a.x); G.HANDLERS.pos(b, { x: b.x + 5, y: b.y }); eq(b.x, a.x, 'tự đi thì bỏ qua'); G.HANDLERS.xe(b, {}); ok(!b.ride); ok(b.msgs.some((m) => m.t === 'tp'));
   G.HANDLERS.xe_ride(c, { id: a.id }); G.equip(a, null, 'xe'); G.xe.tick(); ok(!a.drive && !c.ride); G.equip(a, 'xe_may'); G.HANDLERS.xe(a, {}); G.HANDLERS.xe_ride(c, { id: a.id }); a.ws = null; G.xe.tick(); ok(!c.ride);
 });
-test('XE4', 'Còi xe: đang lái hoặc ngồi xe mới bóp được, không bóp dồn dập, cả chợ nhận tin', async () => {
+test('NH1', 'Kiểu tóc: được giữ khi nạp lại người chơi, số lạ thì kẹp trong danh sách, tài khoản cũ là kiểu gọn', async () => {
+  const load = (look) => G.playerFromDoc({ id: 'kt', username: 'kieu_toc', displayName: 'Tóc', look }).look.style;
+  eq(load({ style: 2 }), 2); eq(load({ style: 99 }), G.S.LOOKS.style.length - 1); eq(load({ skin: 1 }), 0);
+});
+test('XE9', 'Còi xe: đang lái hoặc ngồi xe mới bóp được, không bóp dồn dập, cả chợ nhận tin', async () => {
   const a = await xeAt('coi_a', 'xe_may'), b = await xeAt('coi_b'); const n = () => b.msgs.filter((m) => m.t === 'fx' && m.k === 'coi').length;
   G.HANDLERS.xe_coi(a, {}); eq(n(), 0, 'chưa nổ máy'); G.HANDLERS.xe(a, {}); G.HANDLERS.xe_coi(a, {}); G.HANDLERS.xe_coi(a, {}); eq(n(), 1); eq(b.msgs.filter((m) => m.k === 'coi').pop().xe, 'xe_may');
   G.HANDLERS.xe_coi(b, {}); eq(n(), 1, 'người đi bộ không bóp được');

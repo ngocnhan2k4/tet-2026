@@ -512,3 +512,7 @@ body.mobile #taxi { bottom: auto; top: calc(44px + env(safe-area-inset-top)); fo
 @media (max-height: 460px) { body.mobile:not(.sideopen) #menuBar { display: grid; grid-template-columns: auto auto; } }
 #hornBtn { position: fixed; z-index: 11; right: 136px; bottom: 8px; width: 34px; height: 34px; font-size: 18px; line-height: 1; border-radius: 50%; border: 1.5px solid #f5c542; background: rgba(88,9,14,.9); cursor: pointer; }
 body.mobile #hornBtn { right: auto; left: calc(350px + env(safe-area-inset-left)); bottom: calc(92px + env(safe-area-inset-bottom)); width: 52px; height: 52px; font-size: 26px; }
+.pick .sw.txt { width: auto; padding: 0 8px; border-radius: 14px; background: rgba(255,243,214,.15); color: #fff3d6; font-size: 13px; line-height: 24px; white-space: nowrap; }
+.pick .sw.txt.on { background: #f5c542; color: #4a0a0e; font-weight: 700; }
+body.mobile.landscape #lookStep .pick { margin: 1px 0; } body.mobile.landscape #lookStep .pick .sw { width: 22px; height: 22px; } body.mobile.landscape #lookStep .pick .sw.txt { width: auto; line-height: 18px; } body.mobile.landscape #lookStep input { padding-top: 4px; padding-bottom: 4px; margin-bottom: 2px; }
+@media (max-height: 640px) { body:not(.mobile) #menuBar { display: grid; grid-template-columns: auto auto; } body:not(.mobile) #menuBar button { width: auto; } body:not(.mobile) #menuBar button span { display: none; } }

@@ -123,6 +123,10 @@ function makeChar(look = {}, eq = {}) {
     b.sph(0, 0, 0, .27, skin, { sy: .96, seg: 22 });
     b.sph(0, .055, -.03, .285, hair, { sy: .92, seg: 20 }); b.sph(0, -.03, .055, .262, skin, { sy: .86, seg: 22 }); // tóc ôm sau, mặt chồi ra trước
     b.sph(-.13, .16, .17, .1, hair, { sy: .6, seg: 10 }); b.sph(.06, .18, .18, .12, hair, { sy: .55, seg: 10 });
+    if (look.style === 1) { b.sph(0, -.13, -.12, .25, hair, { sy: 1.25, sz: .7, seg: 16 }); for (const s of [-1, 1]) b.sph(s * .24, -.13, .02, .085, hair, { sy: 2.1, seg: 10 }); }
+    else if (look.style === 2) { b.sph(0, .27, -.12, .14, hair, { seg: 14 }); b.tor(0, .22, -.11, .09, .022, '#d3202c', { rx: Math.PI / 2 - .4 }); }
+    else if (look.style === 3) { b.sph(0, .1, -.3, .09, hair, { seg: 12 }); b.sph(0, -.09, -.37, .09, hair, { sy: 2.1, seg: 12 }); b.sph(0, .04, -.34, .05, '#d3202c', { sy: .7, seg: 8 }); }
+    if (look.style) for (const s of [-1, 1]) b.box(s * .112, .036, .3, .062, .014, .012, '#1a1210');
     for (const s of [-1, 1]) {
       b.sph(s * .1, -.02, .295, .036, '#1a1210', { sy: 1.35, sz: .5, seg: 10 }); b.sph(s * .09, .005, .312, .012, '#ffffff', { seg: 6 });
       b.sph(s * .165, -.09, .255, .04, '#f08a86', { sy: .6, sz: .4, seg: 8 }); b.sph(s * .27, -.02, 0, .05, skin, { seg: 8 });

@@ -122,7 +122,7 @@ function newPlayer(token) {
   };
 }
 function cleanLook(l) {
-  const o = { skin: 0, hair: 0, shirt: 0, pants: 0 };
+  const o = { skin: 0, hair: 0, shirt: 0, pants: 0, style: 0 };
   if (l && typeof l === 'object') for (const k of Object.keys(o)) {
     const v = l[k] | 0; o[k] = clamp(v, 0, S.LOOKS[k].length - 1);
   }

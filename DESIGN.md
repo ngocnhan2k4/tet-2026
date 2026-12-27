@@ -610,6 +610,7 @@ Bản mới nhất là v7.28.0 (26/12/2026): khu Danh lam, địa chỉ https://
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 27/12/2026 | v7.33.0 | Kiểu tóc nhân vật (góp ý của notfounduser): gọn, dài, búi, đuôi ngựa; ba kiểu sau có hàng mi. Đổi ở màn hình chọn nhân vật. Ca test NH1. |
 | 27/12/2026 | v7.32.0 | Nút ❓ Cách chơi (góp ý của notfounduser): bảng hướng dẫn cho người mới, mở lại được hướng dẫn từng bước. |
 | 27/12/2026 | v7.31.0 | Còi xe (góp ý của ntpt_): nút 📣 hoặc phím H khi đang lái hay ngồi xe, người ở gần nghe thấy; xe đạp kêu chuông. Ca test XE4. |
 | 26/12/2026 | v7.30.2 | Chia sẻ ảnh chợ Tết kèm link mời, người nhận bấm vào được và tính công rủ bạn. |
