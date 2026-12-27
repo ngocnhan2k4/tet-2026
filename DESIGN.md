@@ -610,6 +610,7 @@ Bản mới nhất là v7.28.0 (26/12/2026): khu Danh lam, địa chỉ https://
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 27/12/2026 | v7.35.0 | Đua thuyền ở Bến sông (góp ý của quindayne): không cược, tối đa 6 thuyền, thiếu người thì có thuyền máy; nhất 100k, chèo đủ 20 cái được 20k, mỗi ngày tối đa 3 lần. Ca test DT1. |
 | 27/12/2026 | v7.34.0 | Theo notfounduser: kiểu tường, cổng, rào, cửa... đã trả tiền thì giữ theo căn nhà, đổi qua lại không tốn tiền. Ca test NH9. |
 | 27/12/2026 | v7.33.1 | Theo ntpt_ (cuộn túi đồ bị lỗi): túi đồ, bản đồ, nhiệm vụ vẽ lại theo đồng hồ thì giữ nguyên chỗ đang cuộn, không nhảy về đầu. |
 | 27/12/2026 | v7.33.0 | Kiểu tóc nhân vật (góp ý của notfounduser): gọn, dài, búi, đuôi ngựa; ba kiểu sau có hàng mi. Đổi ở màn hình chọn nhân vật. Ca test NH1. |

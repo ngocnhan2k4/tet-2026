@@ -285,7 +285,22 @@ const Vil = (() => {
   }
 
   /* ---- nút hành động to giữa màn hình (phím Space) ---- */
+  const rowing = () => { const r = st && st.thuyen; return r && r.ph === 'dua' && r.boats.some((b) => b.i === myId); };
+  function boat() { // đua thuyền: bảng làn đua hiện cho người đứng ở bến và người đang chèo
+    const r = st && st.thuyen, mine = r && r.boats.some((b) => b.i === myId), el = $('#boat');
+    let h = '';
+    if ((mine || currentZone() === 'ben') && !(IS_MOBILE && mobOpen)) {
+      if (!r) h = `<button class="btn sm green" data-msg='${js({ t: 'th_mo' })}'>🚣 Mở đua thuyền</button>`;
+      else if (r.ph === 'nghi') h = '';
+      else {
+        const lanes = r.boats.map((b) => `<div class="lane${b.i === myId ? ' me' : ''}"><small>${esc(b.n)}</small><div><i style="left:${Math.round((b.x / r.goal) * 100)}%">🚣</i></div></div>`).join('');
+        h = `<b>${r.ph === 'cho' ? `🥁 Xuất phát sau ${r.left}s` : r.ph === 'dua' ? (mine ? '🚣 Chèo lẹ! (nút CHÈO hoặc Space)' : '🚣 Đang đua') : r.win ? `🏆 ${esc(r.win)} về nhất!` : 'Không ai chèo cả'}</b>${lanes}${r.ph === 'cho' && !mine ? `<button class="btn sm green" data-msg='${js({ t: 'th_vao' })}'>Lên thuyền</button>` : ''}`;
+      }
+    }
+    if (el._h !== h) { el._h = h; el.innerHTML = h; } el.classList.toggle('hidden', !h);
+  }
   function action() {
+    if (rowing()) return ['🚣 CHÈO!', { t: 'th_cheo' }, 'bite'];
     const v = my(), z = currentZone(), near = (p, d) => Math.hypot(me.x / T - p.x, me.y / T - p.y) < d;
     if (v.inside !== null && v.inside !== undefined) { const l = L[v.inside], up = V.isUp(me.y); if (l && l.up && near(V.stairs(v.inside, l.lv, up), 1.6)) return [up ? '🪜 Xuống lầu' : '🪜 Lên lầu', { t: 'v_stairs' }]; return l && l.lv && near(V.roomDoor(v.inside, l.lv), 1.3) ? ['🚪 Ra ngoài', { t: 'v_exit' }] : null; }
     if (z === 'ben') return v.fish === 2 ? ['❗ GIẬT CẦN!', { t: 'v_pull' }, 'bite'] : v.fish ? ['🎣 Chờ cá cắn câu...', null, 'wait'] : [`🎣 Thả câu (mồi ${sh(V.BAIT)})`, { t: 'v_cast' }];
@@ -307,7 +322,7 @@ const Vil = (() => {
     el.innerHTML = `<b>🍵 Bà Tám hỏi thăm</b><p>Làm hăng quá! Chỉ giúp bà <b>${esc(q.q)}</b> nào:</p><div class="vbtns">${q.o.map((x, i) => `<button class="btn" data-msg='${js({ t: 'v_quiz', i })}'>${x}</button>`).join('')}</div>`;
   }
   function onState() { // gọi mỗi lần có trạng thái mới
-    quiz();
+    quiz(); boat();
     flush(); if (W3 && W3.mark) W3.mark(picked()); const el = $('#vact'), a = !(IS_MOBILE && mobOpen) && !modalKind && !(ME.rps) && action(), k = a ? a[0] + (a[2] || '') : '';
     if (k !== actKey) { actKey = k; el.className = a ? a[2] || '' : 'hidden'; el.innerHTML = a ? a[0] + (IS_MOBILE || !a[1] ? '' : ' <kbd>Space</kbd>') : ''; }
     const bite = my().fish === 2; if (bite && !wasBite) { Sound.play('notify'); if (navigator.vibrate) navigator.vibrate(120); } wasBite = bite;

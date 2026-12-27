@@ -1005,6 +1005,7 @@ function helpModal() {
     li('💰 Kiếm tiền chắc ăn', 'Câu cá, kiếm củi, hái sen, rồi mua đất trồng cây, nuôi con, chế biến, bán ở sạp. Xem hết ở 📜 → 💰 Kiếm tiền.') +
     li('🎲 Khu chơi', 'Lại gần bảng tên đỏ để mở bầu cua, đua con giáp, bài, đá gà, lô tô, bắn cá. Hên xui thật, chơi lâu thường lỗ, xem 📜 → 📊 Tỉ lệ.') +
     li('🗺️ Làng', 'Bấm 🗺️ Làng để xem bản đồ và đi nhanh tới nhà, ruộng, bến sông, rừng, đền, núi.') +
+    li('🚣 Đua thuyền', 'Ra Bến sông bấm Mở đua thuyền, rủ người khác lên, rồi bấm CHÈO thật nhanh. Không cược tiền, thắng có thưởng.') +
     li('🛍️ Shop đồ Tết', 'Quần áo, nón, phụ kiện, xe, thú cưng (gà, mèo, chó, heo, nghé, lân).') +
     li('👫 Chơi cùng nhau', 'Lại gần người khác để rủ oẳn tù tì, ô ăn quan. Bấm 📤 Rủ bạn để gửi link mời. 📮 Góp ý để nhắn chủ chợ.') +
     li('🆘 Hết sạch tiền', 'Ra miếu Ông Địa xin lì xì, rồi đi câu hoặc kiếm củi.') +

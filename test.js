@@ -1108,6 +1108,15 @@ test('TOC1', 'Kiểu tóc: được giữ khi nạp lại người chơi, số l
   const load = (look) => G.playerFromDoc({ id: 'kt', username: 'kieu_toc', displayName: 'Tóc', look }).look.style;
   eq(load({ style: 2 }), 2); eq(load({ style: 99 }), G.S.LOOKS.style.length - 1); eq(load({ skin: 1 }), 0);
 });
+test('DT1', 'Đua thuyền: mở ở Bến sông, bấm nhanh hơn nhịp không tính, về nhất được thưởng, mỗi ngày tối đa 3 lần', async () => {
+  const T = G.thuyen, h = G.HANDLERS, a = await acc('cheo_a', 'ben'), b = await acc('cheo_b', 'ben'), c = await acc('cheo_c', 'shop'); T.open(); G.events.open();
+  h.th_mo(c, {}); eq(T.state.ph, 'idle', 'ngoài bến không mở được'); h.th_mo(a, {}); eq(T.state.ph, 'cho'); h.th_vao(b, {}); h.th_vao(b, {}); h.th_vao(c, {}); eq(T.state.boats.length, 2);
+  h.th_cheo(a, {}); eq(T.state.boats[0].x, 0, 'chưa đánh trống'); T.tick(T.state.until, 0); eq(T.state.ph, 'dua'); eq(T.state.boats.length, 3, 'thiếu người thì có thuyền máy');
+  h.th_cheo(a, {}); h.th_cheo(a, {}); eq(T.state.boats[0].x, 1, 'bấm dồn chỉ tính một'); const race = () => { const me = T.state.boats[0]; while (T.state.ph === 'dua') { me.last = 0; h.th_cheo(a, {}); } };
+  const m = a.money, mb = b.money; race(); eq(T.state.ph, 'xong'); eq(a.money, m + T.C.WIN); eq(b.money, mb, 'không chèo thì không có thưởng'); eq(T.pub(Date.now()).win, a.name);
+  for (let i = 0; i < 3; i++) { T.open(); h.th_mo(a, {}); T.tick(T.state.until, 0); race(); } eq(a.money, m + 3 * T.C.WIN, 'quá 3 lần một ngày thì thôi');
+  T.open(); h.th_mo(a, {}); T.tick(T.state.until, 0); T.tick(T.state.until, .2); eq(T.state.ph, 'xong', 'hết giờ thì dừng'); T.tick(T.state.until, .2); eq(T.state.ph, 'nghi'); h.th_mo(a, {}); eq(T.state.ph, 'nghi'); T.tick(T.state.until, .2); eq(T.pub(Date.now()), null);
+});
 test('XE9', 'Còi xe: đang lái hoặc ngồi xe mới bóp được, không bóp dồn dập, cả chợ nhận tin', async () => {
   const a = await xeAt('coi_a', 'xe_may'), b = await xeAt('coi_b'); const n = () => b.msgs.filter((m) => m.t === 'fx' && m.k === 'coi').length;
   G.HANDLERS.xe_coi(a, {}); eq(n(), 0, 'chưa nổ máy'); G.HANDLERS.xe(a, {}); G.HANDLERS.xe_coi(a, {}); G.HANDLERS.xe_coi(a, {}); eq(n(), 1); eq(b.msgs.filter((m) => m.k === 'coi').pop().xe, 'xe_may');
