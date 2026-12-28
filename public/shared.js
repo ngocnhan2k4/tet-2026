@@ -128,7 +128,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '7.35', list: ['🚣 Đua thuyền ở Bến sông: rủ nhau chèo, về nhất được thưởng','💇 Đổi kiểu tóc (dài, búi, đuôi ngựa) ở màn hình vào chợ', '❓ Nút Cách chơi cho người mới', '📣 Xe có còi: bấm nút còi hoặc phím H'] },
+    NEWS: { v: '7.37', list: ['🐃 Hội chọi trâu ở Đồng lúa: chọn trâu rồi hò cổ vũ','🚣 Đua thuyền ở Bến sông: rủ nhau chèo, về nhất được thưởng','💇 Đổi kiểu tóc (dài, búi, đuôi ngựa) ở màn hình vào chợ', '❓ Nút Cách chơi cho người mới', '📣 Xe có còi: bấm nút còi hoặc phím H'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },

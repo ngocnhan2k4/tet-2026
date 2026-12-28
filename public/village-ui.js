@@ -288,6 +288,18 @@ const Vil = (() => {
 
   /* ---- nút hành động to giữa màn hình (phím Space) ---- */
   const rowing = () => { const r = st && st.thuyen; return r && r.ph === 'dua' && r.boats.some((b) => b.i === myId); };
+  const herding = () => { const r = st && st.trau; return r && r.ph === 'dau' && r.fans.some((x) => x.i === myId); };
+  const atField = () => Math.hypot(me.x / T - V.SPOT_GO.dong.x, me.y / T - V.SPOT_GO.dong.y) < 10;
+  function trauHtml() { // chọi trâu: hai trâu húc nhau trên một vạch, hiện cho người ở Đồng lúa và người đang cổ vũ
+    const r = st && st.trau, mine = r && r.fans.find((x) => x.i === myId);
+    if (!(mine || atField())) return '';
+    const pick = (t) => `<div class="vbtns">${[0, 1].map((s) => `<button class="btn sm ${s ? 'blue' : 'red'}" data-msg='${js({ t, side: s })}'>${s ? '🔵 Trâu Xanh' : '🔴 Trâu Đỏ'}</button>`).join('')}</div>`;
+    if (!r) return `<b>🐃 Mở hội chọi trâu, bạn cổ vũ trâu nào?</b>${pick('ct_mo')}`;
+    if (r.ph === 'nghi') return '';
+    const fans = (s) => r.fans.filter((x) => x.s === s).map((x) => esc(x.n)).join(', ') || 'dân làng';
+    const head = r.ph === 'cho' ? `🥁 Vào trận sau ${r.left}s` : r.ph === 'dau' ? (mine ? '📣 Hò lên! (nút HÒ hoặc Space)' : '🐃 Đang húc nhau') : `🏆 ${r.win ? 'Trâu Xanh' : 'Trâu Đỏ'} thắng!`;
+    return `<b>${head}</b><div class="ring"><i style="left:${50 + r.pos * .42}%"><span class="do">🐃</span><span class="xanh">🐃</span></i></div><small>🔴 ${fans(0)}</small><small>🔵 ${fans(1)}</small>${r.ph === 'cho' ? pick('ct_phe') : ''}`;
+  }
   function boat() { // đua thuyền: bảng làn đua hiện cho người đứng ở bến và người đang chèo
     const r = st && st.thuyen, mine = r && r.boats.some((b) => b.i === myId), el = $('#boat');
     let h = '';
@@ -299,9 +311,11 @@ const Vil = (() => {
         h = `<b>${r.ph === 'cho' ? `🥁 Xuất phát sau ${r.left}s` : r.ph === 'dua' ? (mine ? '🚣 Chèo lẹ! (nút CHÈO hoặc Space)' : '🚣 Đang đua') : r.win ? `🏆 ${esc(r.win)} về nhất!` : 'Không ai chèo cả'}</b>${lanes}${r.ph === 'cho' && !mine ? `<button class="btn sm green" data-msg='${js({ t: 'th_vao' })}'>Lên thuyền</button>` : ''}`;
       }
     }
+    if (!h && !(IS_MOBILE && mobOpen)) h = trauHtml();
     if (el._h !== h) { el._h = h; el.innerHTML = h; } el.classList.toggle('hidden', !h);
   }
   function action() {
+    if (herding()) return ['📣 HÒ DÔ!', { t: 'ct_ho' }, 'bite'];
     if (rowing()) return ['🚣 CHÈO!', { t: 'th_cheo' }, 'bite'];
     const v = my(), z = currentZone(), near = (p, d) => Math.hypot(me.x / T - p.x, me.y / T - p.y) < d;
     if (v.inside !== null && v.inside !== undefined) { const l = L[v.inside], up = V.isUp(me.y); if (l && l.up && near(V.stairs(v.inside, l.lv, up), 1.6)) return [up ? '🪜 Xuống lầu' : '🪜 Lên lầu', { t: 'v_stairs' }]; return l && l.lv && near(V.roomDoor(v.inside, l.lv), 1.3) ? ['🚪 Ra ngoài', { t: 'v_exit' }] : null; }

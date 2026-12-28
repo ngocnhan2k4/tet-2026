@@ -1108,6 +1108,16 @@ test('TOC1', 'Kiểu tóc: được giữ khi nạp lại người chơi, số l
   const load = (look) => G.playerFromDoc({ id: 'kt', username: 'kieu_toc', displayName: 'Tóc', look }).look.style;
   eq(load({ style: 2 }), 2); eq(load({ style: 99 }), G.S.LOOKS.style.length - 1); eq(load({ skin: 1 }), 0);
 });
+test('CT1', 'Chọi trâu: mở ở Đồng lúa, hò dồn chỉ tính một, phe thắng được thưởng, đứng xem thì không, mỗi ngày tối đa 3 lần', async () => {
+  const T = G.choitrau, h = G.HANDLERS, a = await acc('ho_a'), b = await acc('ho_b'), c = await acc('ho_c', 'shop'), s = V.SPOT_GO.dong; T.open(); G.events.open();
+  for (const p of [a, b]) { p.x = s.x * S.TILE; p.y = s.y * S.TILE; }
+  h.ct_mo(c, { side: 0 }); eq(T.state.ph, 'idle', 'ở xa không mở được'); h.ct_mo(a, { side: 0 }); h.ct_phe(b, { side: 0 }); h.ct_phe(b, { side: 1 }); h.ct_phe(c, { side: 0 }); eq(T.state.fans.length, 2); eq(T.state.fans[1].side, 1, 'đổi phe được trước trận');
+  h.ct_ho(a, {}); eq(T.state.pos, 0, 'chưa vào trận'); T.tick(T.state.until, 0); eq(T.state.ph, 'dau'); h.ct_phe(b, { side: 0 }); eq(T.state.fans[1].side, 1, 'vào trận rồi không đổi');
+  h.ct_ho(a, {}); h.ct_ho(a, {}); eq(T.state.pos, T.C.PUSH, 'hò dồn chỉ tính một');
+  const all = () => { const f = T.state.fans[0]; while (T.state.ph === 'dau') { f.last = 0; h.ct_ho(a, {}); } }, m = a.money, mb = b.money; all(); eq(T.state.win, 0); eq(a.money, m + T.C.WIN); eq(b.money, mb);
+  for (let i = 0; i < 3; i++) { T.open(); h.ct_mo(a, {}); T.tick(T.state.until, 0); all(); } eq(a.money, m + 3 * T.C.WIN, 'quá 3 lần một ngày thì thôi');
+  T.open(); h.ct_mo(a, {}); T.tick(T.state.until, 0); T.tick(T.state.until, .2); eq(T.state.ph, 'xong', 'hết giờ thì phân thắng bại'); ok(T.state.win === 0 || T.state.win === 1); T.tick(T.state.until, .2); eq(T.state.ph, 'nghi'); T.tick(T.state.until, .2); eq(T.pub(Date.now()), null);
+});
 test('DT1', 'Đua thuyền: mở ở Bến sông, bấm nhanh hơn nhịp không tính, về nhất được thưởng, mỗi ngày tối đa 3 lần', async () => {
   const T = G.thuyen, h = G.HANDLERS, a = await acc('cheo_a', 'ben'), b = await acc('cheo_b', 'ben'), c = await acc('cheo_c', 'shop'); T.open(); G.events.open();
   h.th_mo(c, {}); eq(T.state.ph, 'idle', 'ngoài bến không mở được'); h.th_mo(a, {}); eq(T.state.ph, 'cho'); h.th_vao(b, {}); h.th_vao(b, {}); h.th_vao(c, {}); eq(T.state.boats.length, 2);

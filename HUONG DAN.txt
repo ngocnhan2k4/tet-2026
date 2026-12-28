@@ -35,6 +35,7 @@ Mọi trò đều hên xui thật, không ai bịp được.
    Chợ quê, tab Đơn còn có 🎋 Mâm cỗ làng: cả chợ cùng góp một món mỗi ngày, đủ mâm thì có lì xì.
    Nhà làng, mục 📦 Đấu giá đồ: gửi đồ trong túi, ai trả cao nhất khi hết giờ thì được.
    Nút 📜, mục 💰 Kiếm tiền: mọi cách làm ra tiền và các mức giới hạn.
+   Ra Đồng lúa mở hội chọi trâu: chọn trâu rồi bấm HÒ hoặc Space, không mất tiền.
    Ra Bến sông mở đua thuyền: chèo bằng nút CHÈO hoặc Space, không mất tiền, về nhất được thưởng.
    Chưa biết làm gì thì bấm ❓ Cách chơi (xem lại được cả hướng dẫn từng bước).
    Đang lái xe thì bấm 📣 hoặc phím H để bóp còi.
