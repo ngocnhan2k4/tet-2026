@@ -990,12 +990,20 @@ let modalKind = null, modalKey = '', questTab = 'today', fbKind = 'idea', BOARD 
 function openModal(kind) {
   modalKind = kind; modalKey = '';
   $('#modal').classList.remove('hidden');
-  if (kind === 'quest') renderQuestModal(); else if (kind === 'help') helpModal(); else if (kind === 'settings') renderSettings(); else if (kind === 'feedback') renderFeedback(); else if (!Hoi.modal(kind)) Vil.modal(kind);
+  if (kind === 'quest') renderQuestModal(); else if (kind === 'help') helpModal(); else if (kind === 'coffee') coffeeModal(); else if (kind === 'settings') renderSettings(); else if (kind === 'feedback') renderFeedback(); else if (!Hoi.modal(kind)) Vil.modal(kind);
   Analytics.log('open_panel', { panel: kind });
 }
 function closeModal() { modalKind = null; $('#modal').classList.add('hidden'); $('#modalBody').innerHTML = ''; }
 $('#questBtn').addEventListener('click', () => openModal('quest'));
 $('#helpBtn').addEventListener('click', () => openModal('help'));
+const donateOn = /^0\d{9}$/.test(S.DONATE.momo) && !!S.DONATE.qr;
+$('#coffeeBtn').classList.toggle('hidden', !donateOn);
+$('#coffeeBtn').addEventListener('click', () => openModal('coffee'));
+function coffeeModal() {
+  $('#modalBody').innerHTML = `<h2>☕ Mời chủ chợ ly cà phê</h2><p>Quét bằng MoMo, tiền góp vào quỹ giải ${S.GIAI.name}.</p>
+    <p><img class="momoQr" src="${S.DONATE.qr}" alt="Mã QR MoMo"></p><p>MoMo: <b>${S.DONATE.momo}</b></p>
+    <p><small>Hoàn toàn tự nguyện. Ủng hộ không được cộng tiền, đồ hay lợi thế nào trong game, và không ảnh hưởng xếp hạng.</small></p>`;
+}
 /* Bảng cách chơi: mở lại được bất cứ lúc nào, không như hướng dẫn từng bước chỉ hiện lần đầu */
 function helpModal() {
   const li = (t, d) => `<div class="quest"><div><b>${t}</b><small style="display:block">${d}</small></div></div>`;

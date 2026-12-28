@@ -172,7 +172,8 @@ function playerFromDoc(d) {
   return p;
 }
 const publicUser = (p) => ({ id: p.id, username: p.username, displayName: p.name, look: p.look });
-const pendingFor = (token) => GAMES.reduce((s, g) => s + g.pending(token), 0); // tiền đang treo ở các ván chưa trả
+const pendingFor = (token) => GAMES.reduce((s, g) => s + g.pending(token), 0);
+core.pendingFor = (token) => pendingFor(token); // giải Tết cộng cả tiền đang đặt // tiền đang treo ở các ván chưa trả
 function openMarket() { core.state.phase = 'playing'; for (const g of GAMES) g.open(); }
 
 // ---------- tài khoản: đăng ký / đăng nhập / phiên ----------

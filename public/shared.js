@@ -20,7 +20,7 @@
     BEG_LIMIT: 200000,
     BEG_COOLDOWN: 60000,
     PIG_INCOME: 3000, // heo đất, mỗi 10 giây
-    BEG_FULL: 5, BEG_LESS: 50000, BEG_LESS_CD: 3 * 60000, // mỗi ngày 5 lần đầu phát đủ, sau đó phát 50k mỗi 3 phút: vẫn cứu người cháy túi nhưng không thành nghề
+    BEG_MAX: 15, BEG_FULL: 5, BEG_LESS: 50000, BEG_LESS_CD: 3 * 60000, // mỗi ngày 5 lần đầu phát đủ, sau đó phát 50k mỗi 3 phút: vẫn cứu người cháy túi nhưng không thành nghề
     PIG_DAY: 1000000, // heo đất ra tối đa 1tr mỗi ngày
     PIG_IDLE: 5 * 60000, // đứng yên không làm gì quá 5 phút thì heo ngủ, không ra tiền
     ZONES: {
@@ -121,6 +121,8 @@
     RARE_STOCK: 3, // mỗi món hiếm chỉ có 3 cái cho cả server mỗi đợt
     // giải thật do chủ chợ trao: hết tối mùng 5 máy chủ tự chốt top tài sản (lib/giai.js)
     GIAI: { id: 'giai_tet_2027', name: 'Giải Phú Ông Chợ Tết', at: '2027-02-10T23:59:00+07:00', prizes: [300000, 200000, 100000], ranks: ['🥇 Phú Ông', '🥈 Bá Hộ', '🥉 Thương Gia'] },
+    // mời chủ chợ ly cà phê, góp vào quỹ giải; nút chỉ hiện khi có đủ số MoMo (10 số) và ảnh QR trong public/
+    DONATE: { momo: '0389277541', qr: '' },
     TET_SALE: { from: '2027-01-31', to: '2027-02-10' }, // 23 tháng Chạp → mùng 5 Tết (giờ VN)
     // ---- Noel ghé chợ (giờ VN) ----
     NOEL: { from: '2026-12-23', to: '2026-12-25', tree: { x: 18.5 * T, y: 17.5 * T }, range: 56 },
@@ -243,7 +245,7 @@
     MOI: { days: 3, inviter: 300000, friend: 200000, max: 10 }, // rủ bạn: bạn mới điểm danh đủ số ngày này thì cả hai được quà; mỗi người nhận tối đa `max` lần
     NIEN_RANGE: 120,
     // chống gian (lib/guard.js): tài khoản dưới 1 ngày hoặc chơi chưa đủ 20 lượt thì chỉ chuyển cho người khác tối đa 200k mỗi ngày
-    GUARD: { NEW_MS: 24 * 3600e3, NEW_ACT: 20, NEW_OUT: 200 * K, NEW_IN: 300 * K, LOG_MIN: 100 * K, WORK: [60, 90], REACT_N: 12, REACT_SPREAD: 60, REST_MS: 10 * 60000 },
+    GUARD: { NEW_MS: 24 * 3600e3, NEW_ACT: 20, NEW_OUT: 200 * K, NEW_IN: 300 * K, LOG_MIN: 20 * K, WORK: [60, 90], REACT_N: 12, REACT_SPREAD: 60, REST_MS: 10 * 60000 },
     CHAT_KEEP: 60, // số câu giữ lại trong khung chat chung
     FEEDBACK_LIMIT: 5, // góp ý mỗi người mỗi ngày
     LOOKS: {

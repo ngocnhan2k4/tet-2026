@@ -1113,6 +1113,13 @@ test('LOI1', 'Lỗi từ máy người chơi: ghi một dòng sạch, mỗi IP t
   try { const t = 7200000 * 5000; for (let i = 0; i < 8; i++) G.clientError('1.1.1.1', { m: 'hỏng\nrồi', s: 'game.js:1' }, t); eq(G.clientError('2.2.2.2', { m: 5 }, t).skip, true); G.clientError('1.1.1.1', { m: 'giờ sau' }, t + 3600000); } finally { console.log = log; }
   eq(got.length, 6); ok(got[0].startsWith('[!loi] hỏng rồi @ game.js:1'));
 });
+test('AN1', 'Kẽ hở: mua đồ rồi xin Ông Địa rồi trả lại thì bị chặn; xin tối đa 15 lần một ngày; tiến độ mời bạn được lưu', async () => {
+  const a = await acc('an_a'), h = G.HANDLERS, z = S.ZONES.ongdia; G.events.open(); a.x = z.x + z.w / 2; a.y = z.y + z.h / 2;
+  a.money = 0; a.owned = ['xe_dap']; a.fresh = { xe_dap: { at: G.core.now(), paid: 1000000 } }; h.beg(a, {}); eq(a.money, 0, 'đồ còn trả lại được');
+  a.owned = []; a.fresh = {}; PG.ensureDay(a).beg = S.BEG_MAX; a.lastBeg = 0; h.beg(a, {}); eq(a.money, 0, 'hết lượt trong ngày');
+  PG.ensureDay(a).beg = 0; a.lastBeg = 0; h.beg(a, {}); ok(a.money > 0);
+  const f = require('fs').readFileSync('lib/store.js', 'utf8'); ok(/PLAYER_FIELDS = \[[^\]]*'moi', 'moiN'/.test(f));
+});
 test('GI1', 'Giải Tết: trước hạn không chốt, đúng hạn chốt top không gồm quản lý, đã chốt thì không ghi đè', async () => {
   const Gi = G.giai, st = G.core.store, a = await acc('giai_a'), b = await acc('giai_b'), ad = await acc('admin'); await Gi.load(st); eq(Gi.result, null);
   a.money = 9e9; b.money = 8e9; ad.money = 99e9; Gi.tick(Gi.AT - 1000); eq(Gi.result, null, 'chưa tới giờ'); Gi.tick(Gi.AT + 50); await new Promise((r) => setTimeout(r, 50));
