@@ -636,8 +636,27 @@ function frame(f) { // f: { time, dt, me, players, myId, st, sky:{dark,a,c}, cel
   renderer.render(scene, camera);
 }
 let diceKey = '', diceT = 0, raceWon = -1, lotoWon = -1, dgWon = -1;
+// Hai trâu chọi ngoài Đồng lúa: lúc rảnh đứng gầm ghè, vào trận thì húc nhau, lấn theo tiếng hò
+let bulls = null, bullPos = 0;
+function bullsTick(st, dt, time) {
+  const at = S.V.SPOT_GO.dong, x0 = at.x, z0 = at.y - 3.2;
+  if (!bulls) bulls = [['#e63946', 1], ['#2f8fe0', -1]].map(([color, face]) => {
+    const g = makePet('pet_trau'), b = new Geo(); b.box(0, .66, -.08, .5, .05, .42, color); b.box(0, .34, -.08, .52, .34, .03, color); g.add(b.build());
+    g.scale.setScalar(2.3); g.rotation.y = face * Math.PI / 2; scene.add(g); return g;
+  });
+  const r = st.trau, fight = r && r.ph === 'dau', done = r && r.ph === 'xong';
+  bullPos = lerp(bullPos, r && r.ph !== 'nghi' ? r.pos / 100 * 2.4 : 0, Math.min(1, dt * 6));
+  bulls.forEach((g, i) => {
+    const face = i ? -1 : 1, lost = done && r.win !== i, gap = fight ? 1.25 + Math.abs(Math.sin(time * 7)) * .18 : lost ? 2.6 : done ? 1.5 : 2.1;
+    g.position.set(x0 + bullPos - face * gap, done && !lost ? Math.abs(Math.sin(time * 8)) * .35 : 0, z0);
+    g.rotation.x = fight ? .12 + Math.sin(time * 14 + i) * .05 : lost ? -.08 : 0;
+    g.userData.legs.forEach((l, k) => { l.rotation.x = fight ? Math.sin(time * 14 + i + (k === 0 || k === 3 ? 0 : Math.PI)) * .7 : 0; });
+    if (fight && Math.random() < dt * 12) spark(g.position.x - face * .8, .1, z0 + Math.random() - .5, -face * (1 + Math.random()), .8, Math.random() - .5, '#c9a46a', .45, 1);
+  });
+}
 function games(f) {
   const { st, dt, time } = f;
+  bullsTick(st, dt, time);
   // bầu cua: bát úp lắc, mở ra thấy mặt
   const bc = st.bc; if (bc) {
     const roll = bc.phase === 'roll', res = bc.phase === 'result' && bc.dice;
