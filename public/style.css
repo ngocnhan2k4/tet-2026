@@ -520,3 +520,4 @@ body.mobile.landscape #lookStep .pick { margin: 1px 0; } body.mobile.landscape #
 #boat .lane { display: flex; align-items: center; gap: 6px; } #boat .lane small { width: 76px; text-align: right; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } #boat .lane.me small { color: #ffd75e; font-weight: 700; }
 #boat .lane div { position: relative; width: 200px; height: 20px; border-radius: 10px; background: #1d5a7a; } #boat .lane i { position: absolute; top: 0; font-style: normal; transform: translateX(-50%) scaleX(-1); transition: left .25s linear; }
 body.mobile #boat { bottom: auto; top: calc(44px + env(safe-area-inset-top)); font-size: 11px; padding: 4px 8px; } body.mobile #boat .lane small { width: 58px; } body.mobile #boat .lane div { width: 130px; height: 16px; } body.mobile #boat .lane i { top: -2px; }
+.qn { display: inline-block; min-width: 22px; text-align: center; }

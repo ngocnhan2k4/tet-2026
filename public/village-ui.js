@@ -5,6 +5,8 @@ const Vil = (() => {
   const now = () => Date.now() + off, my = () => (ME && ME.vil) || { bag: {}, jobs: {}, inside: null };
   const js = (o) => esc(JSON.stringify(o));
   const B = (label, msg, cls = '', dis = false, cost = 0) => `<button class="btn sm ${cls}" data-msg='${js(msg)}' ${cost >= 1e6 ? `data-sure="Chắc chưa? -${sh(cost)}"` : ''} ${dis ? 'disabled' : ''}>${label}</button>`; // nút gửi thẳng lệnh lên server
+  const qn = {}; // số lượng đang chọn khi bán, nấu (nhớ theo món)
+  const stepper = (key, max) => { const n = Math.max(1, Math.min(qn[key] || 1, max)); return [n, max > 1 ? U('−', { qk: key, qv: n - 1 }) + `<b class="qn">${n}</b>` + U('+', { qk: key, qv: Math.min(max, n + 1) }) + (max > 10 ? U('+10', { qk: key, qv: Math.min(max, n + 10) }) : '') : '']; };
   const U = (label, ui, cls = '') => `<button class="btn sm ${cls}" data-ui='${js(ui)}'>${label}</button>`; // nút chỉ đổi giao diện
   const left = (ts) => `<i class="vt" data-until="${ts}">${dur(ts - now())}</i>`; // đồng hồ đếm ngược, tự chạy mà không vẽ lại bảng
   function dur(ms) { const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return h ? `${h}g${String(m).padStart(2, '0')}p` : `${m}:${String(s % 60).padStart(2, '0')}`; }
@@ -158,7 +160,7 @@ const Vil = (() => {
   /* ---- chợ quê ---- */
   function sideChoQue() {
     const [c, t] = tabs('cho', [['ban', '💰 Bán'], ['hx', '🛒 Cô Năm'], ['mua', '🧺 Dạo sạp'], ['sap', '⛱️ Sạp tôi'], ['don', '📋 Đơn']]); let h = '<h3>🧺 CHỢ QUÊ</h3>' + t; const bag = Object.keys(my().bag), sp = ST[myId];
-    if (c === 'ban') h += `<p class="note12">Giá đổi mỗi ngày (📈 cao, 📉 thấp). Một món bán quá ${V.SELL_FULL} cái trong ngày thì rẻ dần, thấp nhất còn ${V.SELL_FLOOR * 100}%.</p>` + (bag.length ? bag.map((id) => { const d = my().day, sold = (my().sold || {})[id] || 0, k = V.dayK(id, d); return row(`<b>${nm(id)}</b> ×${bagN(id)} <span class="price">${sh(V.sellPrice(id, d, sold))}</span> ${k > 1.02 ? '📈' : k < 0.98 ? '📉' : ''}`, B('Bán 1', { t: 'v_trade', id, n: 1 }) + B('Bán hết ' + sh(V.sellTotal(id, d, sold, bagN(id))), { t: 'v_trade', id, n: bagN(id) }, 'green'), sold ? `Hôm nay đã bán ${sold}` : ''); }).join('') : '<p>Túi trống. Trồng cây, câu cá hoặc đốn củi để có hàng bán.</p>');
+    if (c === 'ban') h += `<p class="note12">Giá đổi mỗi ngày (📈 cao, 📉 thấp). Một món bán quá ${V.SELL_FULL} cái trong ngày thì rẻ dần, thấp nhất còn ${V.SELL_FLOOR * 100}%.</p>` + (bag.length ? bag.map((id) => { const d = my().day, sold = (my().sold || {})[id] || 0, k = V.dayK(id, d); return row(`<b>${nm(id)}</b> ×${bagN(id)} <span class="price">${sh(V.sellPrice(id, d, sold))}</span> ${k > 1.02 ? '📈' : k < 0.98 ? '📉' : ''}`, ((([n, s]) => s + B(`Bán ${n}`, { t: 'v_trade', id, n }))(stepper('s_' + id, bagN(id)))) + B('Bán hết ' + sh(V.sellTotal(id, d, sold, bagN(id))), { t: 'v_trade', id, n: bagN(id) }, 'green'), sold ? `Hôm nay đã bán ${sold}` : ''); }).join('') : '<p>Túi trống. Trồng cây, câu cá hoặc đốn củi để có hàng bán.</p>');
     else if (c === 'don') h += orderTab();
     else if (c === 'hx') {
       const d = V.hxDeal(now()), f = V.FURN[d], pr = f.v * V.HX_DEAL, got = my().deal, buy = (id, n) => B('Mua ' + n, { t: 'v_hx', id, n }, n > 1 ? 'green' : '', ME.money < V.hxPrice(id) * n);
@@ -190,14 +192,14 @@ const Vil = (() => {
     const [c, t] = tabs('xuong', [['bep', '🔥 Bếp'], ['lo', '🍯 Mứt'], ['moc', '🪚 Mộc'], ['mua', '🛋️ Mua đồ']]); let h = '<h3>🔨 XƯỞNG NGHỀ</h3>' + t;
     if (c === 'mua') return h + '<p class="note12">Đồ có gỗ thì tự đóng rẻ hơn. Bán lại chỉ được nửa giá.</p>' + Object.entries(V.FURN).map(([id, f]) => row(`<b>${nm(id)}</b> <span class="price">${sh(f.v * V.FURN_MARKUP)}</span>`, B('Mua', { t: 'v_furn', id }, '', ME.money < f.v * V.FURN_MARKUP, f.v * V.FURN_MARKUP), f.out ? 'Bày ngoài sân' : 'Bày trong nhà')).join('');
     const j = my().jobs[c]; if (j && j.g) h += gameBtn(c, j); if (j) h += `<div class="vbox"><b>${nm(j.id)} ×${j.n}</b> ${j.at <= now() ? B('✅ Lấy về', { t: 'v_collect', st: c }, 'green') : `đang làm, còn ${left(j.at)}`}</div>`;
-    return h + Object.entries(V.CRAFT).filter(([, x]) => x.st === c).map(([id, x]) => { const max = Math.min(V.CRAFT_MAX, ...Object.entries(x.need).map(([k, q]) => Math.floor(bagN(k) / q))); return row(`<b>${nm(id)}</b> <span class="price">${sh(it(id).v)}</span>`, j ? '' : B('×1', { t: 'v_craft', id, n: 1 }, '', max < 1) + (max > 1 ? B('×' + max, { t: 'v_craft', id, n: max }, 'green') : ''), Object.entries(x.need).map(([k, q]) => `<span class="${bagN(k) >= q ? '' : 'neg'}">${it(k).i} ${it(k).n} ${bagN(k)}/${q}</span>`).join(' · ') + ` · ${span(x.ms)}`); }).join('') + '<p class="note12">Mỗi nơi làm một mẻ, chín rồi quay lại lấy lúc nào cũng được.</p>';
+    return h + Object.entries(V.CRAFT).filter(([, x]) => x.st === c).map(([id, x]) => { const max = Math.min(V.CRAFT_MAX, ...Object.entries(x.need).map(([k, q]) => Math.floor(bagN(k) / q))); return row(`<b>${nm(id)}</b> <span class="price">${sh(it(id).v)}</span>`, j ? '' : (([n, s]) => s + B(`Làm ×${n}`, { t: 'v_craft', id, n }, '', max < 1))(stepper('c_' + id, max)) + (max > 1 ? B('×' + max, { t: 'v_craft', id, n: max }, 'green') : ''), Object.entries(x.need).map(([k, q]) => `<span class="${bagN(k) >= q ? '' : 'neg'}">${it(k).i} ${it(k).n} ${bagN(k)}/${q}</span>`).join(' · ') + ` · ${span(x.ms)}`); }).join('') + '<p class="note12">Mỗi nơi làm một mẻ, chín rồi quay lại lấy lúc nào cũng được.</p>';
   }
 
   /* ---- nghề ở nhà, quán, đơn hàng, nhà đẹp (v7.2) ---- */
   const atHomeOf = (i) => mine(i) && L[i].lv > 0;
   const gameBtn = (st, j) => (j && j.g ? U('🎮 Làm khéo (+' + V.SKILL_BONUS * 100 + '%)', { mini: st }, 'green') : j && j.q ? '<small>👏 sẽ có thưởng</small>' : '');
   function craftList(st, j, speed) {
-    return Object.entries(V.CRAFT).filter(([, x]) => x.st === st).map(([id, x]) => { const max = Math.min(V.CRAFT_MAX, ...Object.entries(x.need).map(([k, q]) => Math.floor(bagN(k) / q))); return row(`<b>${nm(id)}</b> <span class="price">${sh(it(id).v)}</span>`, j ? '' : B('×1', { t: 'v_craft', id, n: 1 }, '', max < 1) + (max > 1 ? B('×' + max, { t: 'v_craft', id, n: max }, 'green') : ''), Object.entries(x.need).map(([k, q]) => `<span class="${bagN(k) >= q ? '' : 'neg'}">${it(k).i} ${it(k).n} ${bagN(k)}/${q}</span>`).join(' · ') + ` · ${span(x.ms * speed)}`); }).join('');
+    return Object.entries(V.CRAFT).filter(([, x]) => x.st === st).map(([id, x]) => { const max = Math.min(V.CRAFT_MAX, ...Object.entries(x.need).map(([k, q]) => Math.floor(bagN(k) / q))); return row(`<b>${nm(id)}</b> <span class="price">${sh(it(id).v)}</span>`, j ? '' : (([n, s]) => s + B(`Làm ×${n}`, { t: 'v_craft', id, n }, '', max < 1))(stepper('c_' + id, max)) + (max > 1 ? B('×' + max, { t: 'v_craft', id, n: max }, 'green') : ''), Object.entries(x.need).map(([k, q]) => `<span class="${bagN(k) >= q ? '' : 'neg'}">${it(k).i} ${it(k).n} ${bagN(k)}/${q}</span>`).join(' · ') + ` · ${span(x.ms * speed)}`); }).join('');
   }
   const jobBox = (st, j) => (j ? `<div class="vbox"><b>${nm(j.id)} ×${j.n}</b> ${j.at <= now() ? B('✅ Lấy về', { t: 'v_collect', st }, 'green') : `đang làm, còn ${left(j.at)}`} ${gameBtn(st, j)}</div>` : '');
   function ngheTab(i) {
@@ -382,6 +384,7 @@ const Vil = (() => {
     if (m) { const o = JSON.parse(m.dataset.msg); if (o.t === 'v_place') fresh = { i: lotHere(), n: L[lotHere()].d.length, id: o.id, at: Date.now() }; sendMsg(o); Analytics.log('village', { act: o.t }); if (o.t === 'v_go') closeModal(); m.blur(); return; }
     const o = JSON.parse(u.dataset.ui); u.blur();
     if (o.nd) return nudge(...o.nd); if ('sel' in o) { sel = o.sel < 0 || (sel && sel.k === o.sel) ? null : { i: lotHere(), k: o.sel, id: L[lotHere()].d[o.sel].id }; sideKey = ''; return renderSide(); }
+    if ('qk' in o) { qn[o.qk] = Math.max(1, o.qv); sideKey = ''; return renderSide(); }
     if (o.pv) return preview(...o.pv); if (o.pvend) return endPreview();
     if (o.tab) { if (pv) endPreview(); tab[o.tab] = o.to; sideKey = ''; renderSide(); } else if ('bidbox' in o) { tab.bid = tab.bid === o.bidbox ? -1 : o.bidbox; sideKey = ''; renderSide(); }
     else if (o.open) openModal(o.open); else if (o.mini) { mini = { st: o.mini }; openModal('mini'); } else if (o.gift) { openModal('bag'); giftTo = o.gift; modalKey = ''; bagModal(); }

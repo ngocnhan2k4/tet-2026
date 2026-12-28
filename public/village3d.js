@@ -52,6 +52,12 @@ function facade(g, gl, x, z, lv, k) { // trang trí mặt nhà, treo ngay dướ
   else if (k === 4) for (let n = 0; n < 6; n++) { const px = x - w + .25 + n * (w * 2 - .5) / 5; g.bar(px, y + .1, zz, px, y - .05, zz, .012, '#5a3420'); gl.sph(px, y - .22, zz, .15, n % 2 ? '#ffb02e' : '#ff3b2a', { seg: 10 }); g.cyl(px, y - .1, zz, .07, .07, .05, '#ffd23f', { seg: 8 }); g.cone(px, y - .46, zz, .035, .13, '#ffd23f', { seg: 5 }); }
   else if (k === 5) { for (let n = 0; n <= 24; n++) { const t = n / 24 * 2 - 1; gl.sph(x + t * w, y - .05 - Math.abs(Math.sin(n * Math.PI / 6)) * .16, zz, .055, LED[n % 5], { seg: 6 }); } for (const s of [-1, 1]) for (let n = 1; n < 7; n++) gl.sph(x + s * w, y - .05 - n * .2, zz, .055, LED[(n + 2) % 5], { seg: 6 }); }
 }
+function flowerPath(g, x, z) { // hàng rào hoa hai bên lối từ cửa ra cổng (nguoibian góp ý); (x, z) là tâm nhà
+  for (const s of [-1, 1]) { const a = x + s * .95;
+    g.bar(a, .34, z + 2.8, a, .34, z + 5.6, .025, '#8a5a32');
+    for (let n = 0; n <= 7; n++) g.box(a, 0, z + 2.8 + n * .4, .07, .42, .07, '#8a5a32');
+    for (let n = 0; n < 14; n++) { const b = z + 2.9 + n * .2; g.ico(a, .22 + (n % 2) * .05, b, .13, n % 3 ? '#4f9b4a' : '#3f8a45', { d: 0 }); g.ico(a + s * (n % 2 ? .05 : -.05), .38 + (n % 3) * .05, b, .08, ['#ff5d8f', '#ffd23f', '#ff7a1f', '#ffffff', '#e63946'][n % 5], { d: 0 }); } }
+}
 function storey(g, x, z, y, w, wall, post, rail, dc) { // tầng lầu: sàn, thân nhà, ban công có lan can
   g.box(x, y, z + .2, w + .4, .14, 3.7, '#cfc8ba'); g.box(x, y + .14, z - .1, w, 1.5, 2.6, wall);
   const f = z + 1.2, b = z + 1.98; g.box(x, y + .14, f + .01, 1.1, 1.22, .06, post); for (const s of [-1, 1]) { g.box(x + s * .25, y + .16, f + .05, .47, 1.14, .04, dc); g.sph(x + s * .07, y + .7, f + .09, .03, '#ffd23f', { seg: 6 }); g.box(x + s * 1.55, y + .5, f + .01, .94, .8, .05, post); g.box(x + s * 1.55, y + .57, f + .03, .8, .66, .05, '#ffe7a8'); g.box(x + s * 1.55, y + .57, f + .06, .04, .66, .03, post); }
@@ -80,7 +86,7 @@ function manor(g, gl, x, z, h) {
 function house(g, gl, x, z, lv, roof, wall, dc, front, up) { // tâm thân nhà (x, z), bề ngang 5, sâu 3
   const door = (w, h, c1, c2) => { g.box(x, 0, z + 1.5, w + .2, h + .12, .06, c1); g.box(x - w / 4, .04, z + 1.54, w / 2 - .03, h, .05, c2); g.box(x + w / 4, .04, z + 1.54, w / 2 - .03, h, .05, c2); for (const s of [-1, 1]) g.sph(x + s * .08, h * .5, z + 1.59, .035, '#ffd23f', { seg: 6 }); };
   const win = (dx, w = .7) => { g.box(x + dx, .6, z + 1.51, w + .14, .74, .05, '#5a2f17'); g.box(x + dx, .67, z + 1.53, w, .6, .05, '#ffe7a8'); for (let i = -1; i < 2; i++) g.box(x + dx + i * w * .28, .67, z + 1.56, .03, .6, .03, '#5a2f17'); };
-  facade(g, gl, x, z, lv, front);
+  facade(g, gl, x, z, lv, front); if (front === 6) flowerPath(g, x, z);
   if (lv === 1) {
     g.box(x, 0, z, 4.6, 1.5, 2.9, wall || '#d9b676'); for (let i = 0; i < 9; i++) g.box(x - 2.2 + i * .55, 0, z + 1.46, .06, 1.5, .04, '#a8803f'); door(.9, 1.2, '#7a4a24', dc || '#a8743a'); win(-1.45); win(1.45);
     for (let k = 0; k < 6; k++) { const w = 1 - k * .17; g.box(x, 1.42 + k * .22, z, 5.5 - k * .32, .24, 4 * w, k % 2 ? '#c9a255' : '#b89045', { jit: .02 }); } g.bar(x - 2.05, 2.76, z, x + 2.05, 2.76, z, .1, '#9a7434'); return;
