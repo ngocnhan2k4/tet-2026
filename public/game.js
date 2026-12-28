@@ -996,12 +996,12 @@ function openModal(kind) {
 function closeModal() { modalKind = null; $('#modal').classList.add('hidden'); $('#modalBody').innerHTML = ''; }
 $('#questBtn').addEventListener('click', () => openModal('quest'));
 $('#helpBtn').addEventListener('click', () => openModal('help'));
-const donateOn = /^0\d{9}$/.test(S.DONATE.momo) && !!S.DONATE.qr;
+const donateOn = !!S.DONATE.qr;
 $('#coffeeBtn').classList.toggle('hidden', !donateOn);
 $('#coffeeBtn').addEventListener('click', () => openModal('coffee'));
 function coffeeModal() {
   $('#modalBody').innerHTML = `<h2>☕ Mời chủ chợ ly cà phê</h2><p>Quét bằng MoMo, tiền góp vào quỹ giải ${S.GIAI.name}.</p>
-    <p><img class="momoQr" src="${S.DONATE.qr}" alt="Mã QR MoMo"></p><p>MoMo: <b>${S.DONATE.momo}</b></p>
+    <p><img class="momoQr" src="${S.DONATE.qr}" alt="Mã QR MoMo"></p><p>Người nhận: <b>${S.DONATE.name}</b>${S.DONATE.momo ? ` · MoMo ${S.DONATE.momo}` : ''}</p>
     <p><small>Hoàn toàn tự nguyện. Ủng hộ không được cộng tiền, đồ hay lợi thế nào trong game, và không ảnh hưởng xếp hạng.</small></p>`;
 }
 /* Bảng cách chơi: mở lại được bất cứ lúc nào, không như hướng dẫn từng bước chỉ hiện lần đầu */

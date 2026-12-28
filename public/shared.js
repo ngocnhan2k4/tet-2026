@@ -121,8 +121,8 @@
     RARE_STOCK: 3, // mỗi món hiếm chỉ có 3 cái cho cả server mỗi đợt
     // giải thật do chủ chợ trao: hết tối mùng 5 máy chủ tự chốt top tài sản (lib/giai.js)
     GIAI: { id: 'giai_tet_2027', name: 'Giải Phú Ông Chợ Tết', at: '2027-02-10T23:59:00+07:00', prizes: [300000, 200000, 100000], ranks: ['🥇 Phú Ông', '🥈 Bá Hộ', '🥉 Thương Gia'] },
-    // mời chủ chợ ly cà phê, góp vào quỹ giải; nút chỉ hiện khi có đủ số MoMo (10 số) và ảnh QR trong public/
-    DONATE: { momo: '0389277541', qr: '' },
+    // mời chủ chợ ly cà phê, góp vào quỹ giải; nút chỉ hiện khi có ảnh QR trong public/, số MoMo để trống thì không ghi
+    DONATE: { qr: 'momo-qr.png', name: 'TRAN NGOC NHAN', momo: '' },
     TET_SALE: { from: '2027-01-31', to: '2027-02-10' }, // 23 tháng Chạp → mùng 5 Tết (giờ VN)
     // ---- Noel ghé chợ (giờ VN) ----
     NOEL: { from: '2026-12-23', to: '2026-12-25', tree: { x: 18.5 * T, y: 17.5 * T }, range: 56 },
