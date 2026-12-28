@@ -610,6 +610,7 @@ Bản mới nhất là v7.28.0 (26/12/2026): khu Danh lam, địa chỉ https://
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 28/12/2026 | v7.39.0 | Đua thuyền có thuyền 3D trên sông cạnh cầu tàu, có mái chèo, bọt nước và cờ đích. |
 | 28/12/2026 | v7.38.0 | Hai trâu 3D ở Đồng lúa: đứng gầm ghè lúc rảnh, vào trận thì húc nhau và lấn theo tiếng hò, trâu thắng nhảy mừng. |
 | 28/12/2026 | v7.37.1 | Điện thoại: nút hành động (hò, chèo, câu...) chuyển sang góc phải, hết đè lên nút xe và thú cưỡi. |
 | 28/12/2026 | v7.37.0 | Chọi trâu ở Đồng lúa (góp ý của quindayne): không cược, chọn phe rồi hò, tiếng hò tính trung bình đầu người; phe thắng 30k, phe thua hò đủ 20 cái 10k, mỗi ngày tối đa 3 lần. Ca test CT1. |

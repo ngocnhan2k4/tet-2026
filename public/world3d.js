@@ -654,9 +654,36 @@ function bullsTick(st, dt, time) {
     if (fight && Math.random() < dt * 12) spark(g.position.x - face * .8, .1, z0 + Math.random() - .5, -face * (1 + Math.random()), .8, Math.random() - .5, '#c9a46a', .45, 1);
   });
 }
+// Thuyền đua ngoài sông: mỗi người một làn, chỉ hiện khi có cuộc đua
+let fleet = [], fleetX = [];
+const BOAT_COLORS = ['#e63946', '#2f8fe0', '#2fae5f', '#f5a623', '#9b5de5', '#f15bb5'];
+let finishPole = null;
+function boatsTick(st, dt, time) {
+  const r = st.thuyen, list = r ? r.boats : [];
+  if (!finishPole) { // cờ đích, chỉ cắm khi có cuộc đua
+    const b = new Geo(); for (const z of [66.2, 69.9]) b.cyl(29.7, 0, z, .05, .05, 1.3, '#8a6a48'); for (let k = 0; k < 14; k++) b.box(29.7, 1.14, 66.33 + k * .264, .04, .2, .26, k % 2 ? '#ffffff' : '#d3202c');
+    finishPole = b.build(); scene.add(finishPole);
+  }
+  finishPole.visible = !!r;
+  while (fleet.length < list.length) {
+    const i = fleet.length, g = new THREE.Group(), b = new Geo(), c = BOAT_COLORS[i % BOAT_COLORS.length];
+    b.box(0, .02, 0, 1.3, .2, .48, c); b.box(0, .18, 0, 1.1, .06, .36, '#4a2a14'); for (const s of [-1, 1]) b.cone(s * .65, .05, 0, .24, .45, c, { rz: -s * 1.25, seg: 4 });
+    b.cyl(-.1, .2, 0, .13, .16, .3, c, { seg: 8 }); b.sph(-.1, .64, 0, .14, '#f2c49b', { seg: 10 }); b.cone(-.1, .74, 0, .24, .14, '#e8d28a', { seg: 10 }); g.add(b.build());
+    const q = new Geo(); q.bar(0, 0, 0, 0, -.34, .46, .025, '#8a6a48'); q.box(0, -.4, .52, .14, .04, .24, '#8a6a48'); const oar = q.build(); oar.position.set(.05, .45, .12); g.add(oar); g.userData.oar = oar;
+    scene.add(g); fleet.push(g); fleetX.push(0);
+  }
+  fleet.forEach((g, i) => {
+    const b = list[i]; g.visible = !!b; if (!b) { fleetX[i] = 0; return; }
+    const was = fleetX[i]; fleetX[i] = lerp(was, b.x / r.goal, Math.min(1, dt * 6));
+    const go = r.ph === 'dua', moved = go && fleetX[i] - was > .0004;
+    g.position.set(24.2 + fleetX[i] * 4.6, .05 + Math.sin(time * 3 + i * 1.7) * .025, 66.6 + i * .56);
+    g.userData.oar.rotation.x = go ? Math.sin(time * 9 + i) * .5 : 0; g.userData.oar.rotation.y = go ? Math.cos(time * 9 + i) * .6 : 0;
+    if (moved && Math.random() < dt * 14) spark(g.position.x - .8, .15, g.position.z, -1 - Math.random(), .5, Math.random() - .5, '#e8f6ff', .5, 2);
+  });
+}
 function games(f) {
   const { st, dt, time } = f;
-  bullsTick(st, dt, time);
+  bullsTick(st, dt, time); boatsTick(st, dt, time);
   // bầu cua: bát úp lắc, mở ra thấy mặt
   const bc = st.bc; if (bc) {
     const roll = bc.phase === 'roll', res = bc.phase === 'result' && bc.dice;
