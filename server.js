@@ -296,6 +296,16 @@ function readJson(req) {
     req.on('error', () => done(null));
   });
 }
+// Lỗi giao diện từ máy người chơi: chỉ ghi vào nhật ký máy chủ (không kèm IP, tài khoản), chặn spam theo IP và tổng mỗi giờ
+let errHour = 0, errCount = 0; const errBy = new Map();
+function clientError(ip, b, t = now()) {
+  const h = Math.floor(t / 3600000); if (h !== errHour) { errHour = h; errCount = 0; errBy.clear(); }
+  const mine = errBy.get(ip) || 0; if (mine >= 5 || errCount >= 100 || typeof b.m !== 'string') return { ok: true, skip: true };
+  errBy.set(ip, mine + 1); errCount++;
+  const cut = (v, n) => String(v || '').replace(/[\x00-\x1f\x7f]+/g, ' ').slice(0, n);
+  console.log(`[!loi] ${cut(b.m, 200)} @ ${cut(b.s, 120)} · ${cut(b.ua, 120)}`);
+  return { ok: true };
+}
 async function handleApi(req, res, p) {
   const ip = clientIp(req);
   const body = await readJson(req);
@@ -307,6 +317,7 @@ async function handleApi(req, res, p) {
     else if (p === '/api/login') out = await login(body.username, body.password, ip);
     else if (p === '/api/password') out = await changePassword(body.session, body.old, body.new, ip);
     else if (p === '/api/logout') out = await logout(body.session);
+    else if (p === '/api/loi') out = clientError(ip, body);
     else { res.writeHead(404); return res.end(); }
   } catch (e) { console.error('[!] Lỗi API:', e.message); out = { ok: false, error: 'Lỗi máy chủ, thử lại sau' }; }
   sendJson(res, out.ok ? 200 : 400, out);
@@ -666,7 +677,7 @@ module.exports = {
   ...pick(cards, ['tables', 'KINDS', 'xdTotal', 'xdEval', 'xdCompare', 'caoEval', 'caoCompare', 'tblNew', 'cdBet', 'cdUndo', 'cdDeal', 'cdHit', 'cdStand', 'cdShowdown', 'cdTick']),
   buy: shop.buy, sell: shop.sell, equip: shop.equip, beg: shop.beg, shop, thaydo, daga, loto, boc: bocGame, banca, rps, events, noel, village, changePassword, lixi: checkin,
   openMarket, pendingFor, topList, short, fmt, feedback, HANDLERS, tienlen, chatLog, board, admin, safeName, syncOnce, loadChat, broadcast, gameTick, guard, xe, hoi, oaq, taxi, clientIp,
-  thuyen, choitrau, giai, useStore, signup, login, logout, userFromSession, playerFromDoc, snapshot, syncDirty, flushWrites, verifyPassword, server, startLoops, stopLoops, clientConfig,
+  thuyen, choitrau, giai, clientError, useStore, signup, login, logout, userFromSession, playerFromDoc, snapshot, syncDirty, flushWrites, verifyPassword, server, startLoops, stopLoops, clientConfig,
   get phase() { return core.state.phase; }, set phase(v) { core.state.phase = v; },
   get bc() { return baucua.bc; }, get race() { return race.race; },
 };

@@ -1,3 +1,15 @@
+// Lỗi giao diện gửi về máy chủ để chủ chợ biết mà sửa: tối đa 3 lỗi khác nhau mỗi lần mở trang, bỏ lỗi của tiện ích trình duyệt
+(() => {
+  const seen = new Set();
+  const report = (m, s) => {
+    m = String(m || '').slice(0, 200); s = String(s || '').replace(location.origin, '').slice(0, 120);
+    if (!m || m === 'Script error.' || /extension:/.test(s) || seen.has(m) || seen.size >= 3) return;
+    seen.add(m); fetch('/api/loi', { method: 'POST', body: JSON.stringify({ m, s, ua: navigator.userAgent.slice(0, 120) }) }).catch(() => { });
+  };
+  addEventListener('error', (e) => report(e.message, `${e.filename || ''}:${e.lineno || 0}`));
+  addEventListener('unhandledrejection', (e) => report(e.reason && (e.reason.message || e.reason), String(e.reason && e.reason.stack || '').split('\n')[1]));
+})();
+
 'use strict';
 /* Firebase Analytics (Google Analytics 4). Server gửi cấu hình qua /api/config; chưa điền FIREBASE_* thì tắt.
    Đo: lượt vào, đăng ký/đăng nhập, vào khu nào bao lâu, cược ở trò nào, mua đồ, góp ý.
