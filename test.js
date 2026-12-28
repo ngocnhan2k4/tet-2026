@@ -1463,7 +1463,7 @@ test('VH10', 'Đố vui: đáp án không lộ trước, mỗi câu trả lời 
   for (let i = 0; i < 8 && E.state.ev; i++) E.tick(t += D.ASK, 0.1); eq(E.state.ev, null, 'hết 3 câu thì xong');
 });
 test('VH11', 'Thú cưng: mua, mặc, cởi như đồ khác; không cho lợi thế tiền bạc; có thành tựu', async () => {
-  const p = await acc('nuoi_cho', 'shop'); p.money = 3e6; G.buy(p, 'pet_cho'); eq(p.money, 2e6); eq(p.equip.pet, 'pet_cho'); ok(p.ach.includes('ban_nho')); eq(G.snapshot(p).equip.pet, 'pet_cho'); for (const i of Object.values(S.ITEMS)) if (i.slot === 'pet') eq(i.perk, '');
+  const p = await acc('nuoi_cho', 'shop'); p.money = 3e6; PG.ensureDay(p).quests = []; PG.ensureWeek(p).q = []; G.buy(p, 'pet_cho'); // bỏ nhiệm vụ ngẫu nhiên: thưởng của nó làm lệch số tiền eq(p.money, 2e6); eq(p.equip.pet, 'pet_cho'); ok(p.ach.includes('ban_nho')); eq(G.snapshot(p).equip.pet, 'pet_cho'); for (const i of Object.values(S.ITEMS)) if (i.slot === 'pet') eq(i.perk, '');
 });
 
 // ---------- chạy & kết quả ----------
