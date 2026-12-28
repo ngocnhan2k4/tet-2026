@@ -6,6 +6,7 @@ const core = require('../lib/core');
 const TL = require('../public/tienlen');
 const { S, players, now, toast, toastAll, inZone, pay, fmt, playing } = core;
 
+const guard = require('../lib/guard');
 const C = S.TIENLEN, BOTS = ['Bà Sáu', 'Chú Bảy', 'Cậu Út', 'Dì Mận', 'Bác Tám', 'Thím Ba'];
 let tables = [];
 const blank = (b, round = 0) => ({ b, round, phase: 'wait', until: 0, seats: [], turn: 0, last: null, pass: new Set(), rank: [], first: false });
@@ -76,8 +77,13 @@ function act(tb, i, cards, t) {
 function play(p, m) { const x = find(p); if (!x) return; const e = act(x.tb, x.i, m.c === null ? null : m.c || [], now()); if (e) toast(p, e); else { x.s.miss = 0; x.s.auto = false; } }
 function finish(tb, t) {
   const bet = C.BETS[tb.b]; tb.phase = 'result'; tb.until = t + C.RESULT;
+  // phần thắng lấy từ người thật cùng chiếu cũng tính vào giới hạn nhận trong ngày, kẻo tài khoản phụ cố tình thua
+  const lost = (me) => tb.rank.reduce((s, i, r) => s + (tb.seats[i] !== me && man(tb.seats[i]) ? Math.max(0, bet - Math.round(bet * C.PAY[r])) : 0), 0);
   tb.rank.forEach((i, r) => {
     const s = tb.seats[i], p = man(s); s.out = Math.round(bet * C.PAY[r]) - bet; if (!p) return;
+    const human = Math.min(Math.max(0, s.out), lost(s)), over = Math.max(0, human - guard.room(p));
+    if (over) { s.out -= over; toast(p, `🧧 Hôm nay bạn đã nhận đủ tiền từ người khác, phần ${fmt(over)} không được cộng`); }
+    guard.receive(p, human - over);
     p.money += bet + s.out; toast(p, `🃏 Tiến lên: bạn về ${['NHẤT', 'nhì', 'ba', 'bét'][r]} → ${s.out > 0 ? '+' : ''}${fmt(s.out)}`, s.out > 0 ? 'win' : 'lose');
     if (r === 0 && bet >= 200000) toastAll(`🃏 ${p.name} về nhất chiếu tiến lên ${fmt(bet)}!`);
   });

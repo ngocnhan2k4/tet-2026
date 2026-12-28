@@ -1052,12 +1052,12 @@ test('CG2', 'Tài khoản mới chỉ chuyển cho người khác tối đa 200k
   n.born = Date.now() - 2 * 864e5; ok(G.guard.young(n), 'chưa chơi gì vẫn là mới'); n.stats.games = 20; ok(!G.guard.young(n)); vh.v_shop(n, { who: o.id, id: 'dao', n: 1, price: 700 * K }); eq(n.money, 3600 * K);
   const q = G.playerFromDoc({ _id: 'x', username: 'x', village: G.village.snap({ ...n, vday: { day: '2026-12-24', out: 5 } }) }); eq(q.vday.out, 5, 'lưu hạn mức');
 });
-test('CG10', 'Một người nhận từ các tài khoản mới tối đa 300k mỗi ngày, dù họ lập bao nhiêu tài khoản; bạn cũ chơi với nhau thì không giới hạn', async () => {
+test('CG10', 'Một người nhận từ các tài khoản mới tối đa 300k mỗi ngày, dù họ lập bao nhiêu tài khoản; bạn cũ cũng bị giới hạn chung 500k mỗi ngày tới lúc chốt giải', async () => {
   const o = await acc('gom_tien', 'choque'), old = await acc('ban_cu', 'choque'), n = []; for (let i = 0; i < 4; i++) n.push(await newbie('phu_' + i, 'choque')); eq(S.GUARD.NEW_IN, 300 * K);
   const lose = (x, amt) => { if (!G.guard.canGive(x, amt, o)) return; x.money -= amt; o.money += amt; G.guard.gave(x, o, amt, 'thử'); };
   let m = o.money; for (const x of n) { lose(x, 100 * K); lose(x, 100 * K); } eq(o.money - m, 300 * K, 'dồn từ 4 tài khoản'); eq(o.vday.inn, 300 * K);
-  n[3].bag = { rau: 1 }; vh.v_gift(n[3], { to: o.id, id: 'rau' }); eq(n[3].bag.rau, 1, 'tặng đồ'); m = o.money; lose(old, 500 * K); eq(o.money - m, 500 * K, 'bạn cũ'); eq(o.vday.inn, 300 * K);
-  const q = G.playerFromDoc({ _id: 'x', username: 'x', village: G.village.snap({ ...o }) }); eq(q.vday.inn, 300 * K, 'lưu lại'); o.vday = { day: '2020-01-01', inn: 300 * K }; m = o.money; lose(n[3], 100 * K); eq(o.money - m, 100 * K, 'sang ngày mới');
+  n[3].bag = { rau: 1 }; vh.v_gift(n[3], { to: o.id, id: 'rau' }); eq(n[3].bag.rau, 1, 'tặng đồ'); m = o.money; lose(old, 500 * K); eq(o.money - m, 0, 'quá giới hạn ngày'); lose(old, 200 * K); eq(o.money - m, 200 * K, 'bạn cũ'); eq(o.vday.inn, 300 * K);
+  const q = G.playerFromDoc({ _id: 'x', username: 'x', village: G.village.snap({ ...o }) }); eq(q.vday.inn, 300 * K, 'lưu lại'); o.vday = { day: '2020-01-01', inn: 300 * K }; o.daily.got = 0; m = o.money; lose(n[3], 100 * K); eq(o.money - m, 100 * K, 'sang ngày mới');
 });
 test('CG11', 'Oẳn tù tì có tài khoản mới thì chơi cho vui, không ai mất hay được tiền; hai người chơi cũ vẫn cược như thường', async () => {
   const n = await newbie('phu_vui', 'choque'), o = await acc('cu_vui', 'choque'), c = await acc('cu_vui2', 'choque');
@@ -1113,12 +1113,17 @@ test('LOI1', 'Lỗi từ máy người chơi: ghi một dòng sạch, mỗi IP t
   try { const t = 7200000 * 5000; for (let i = 0; i < 8; i++) G.clientError('1.1.1.1', { m: 'hỏng\nrồi', s: 'game.js:1' }, t); eq(G.clientError('2.2.2.2', { m: 5 }, t).skip, true); G.clientError('1.1.1.1', { m: 'giờ sau' }, t + 3600000); } finally { console.log = log; }
   eq(got.length, 6); ok(got[0].startsWith('[!loi] hỏng rồi @ game.js:1'));
 });
-test('AN1', 'Kẽ hở: mua đồ rồi xin Ông Địa rồi trả lại thì bị chặn; xin tối đa 15 lần một ngày; tiến độ mời bạn được lưu', async () => {
+test('KH1', 'Kẽ hở: mua đồ rồi xin Ông Địa rồi trả lại thì bị chặn; xin tối đa 15 lần một ngày; tiến độ mời bạn được lưu', async () => {
   const a = await acc('an_a'), h = G.HANDLERS, z = S.ZONES.ongdia; G.events.open(); a.x = z.x + z.w / 2; a.y = z.y + z.h / 2;
   a.money = 0; a.owned = ['xe_dap']; a.fresh = { xe_dap: { at: G.core.now(), paid: 1000000 } }; h.beg(a, {}); eq(a.money, 0, 'đồ còn trả lại được');
   a.owned = []; a.fresh = {}; PG.ensureDay(a).beg = S.BEG_MAX; a.lastBeg = 0; h.beg(a, {}); eq(a.money, 0, 'hết lượt trong ngày');
   PG.ensureDay(a).beg = 0; a.lastBeg = 0; h.beg(a, {}); ok(a.money > 0);
   const f = require('fs').readFileSync('lib/store.js', 'utf8'); ok(/PLAYER_FIELDS = \[[^\]]*'moi', 'moiN'/.test(f));
+});
+test('KH2', 'Trước giải Tết: mỗi người nhận tối đa 500k một ngày từ người khác; qua hạn thì bỏ giới hạn', async () => {
+  const GD = require('./lib/guard'), a = await acc('an_cho'), b = await acc('an_nhan'), cap = S.GUARD.CAP_IN; setNow('2027-01-05T10:00:00');
+  eq(GD.room(b), cap); ok(GD.canGive(a, cap, b)); GD.gave(a, b, cap - 1000, 'tặng'); eq(GD.room(b), 1000); ok(!GD.canGive(a, 2000, b)); ok(GD.canGive(a, 1000, b)); eq(G.snapshot(b).daily.got, cap - 1000, 'lưu qua khởi động lại');
+  setNow('2027-01-06T10:00:00'); eq(GD.room(b), cap, 'sang ngày mới'); setNow('2027-02-11T10:00:00'); eq(GD.room(b), Infinity); ok(GD.canGive(a, 9e6, b));
 });
 test('GI1', 'Giải Tết: trước hạn không chốt, đúng hạn chốt top không gồm quản lý, đã chốt thì không ghi đè', async () => {
   const Gi = G.giai, st = G.core.store, a = await acc('giai_a'), b = await acc('giai_b'), ad = await acc('admin'); await Gi.load(st); eq(Gi.result, null);

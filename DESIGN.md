@@ -610,8 +610,9 @@ Bản mới nhất là v7.28.0 (26/12/2026): khu Danh lam, địa chỉ https://
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 28/12/2026 | v7.44.0 | Tới lúc chốt giải Tết, mỗi người nhận tối đa 500k một ngày từ người khác (tặng, mua bán lệch giá, đấu giá, oẳn tù tì, tiến lên với người thật). Mua bán đúng giá không tính. Ca test KH2. |
 | 28/12/2026 | v7.43.0 | Bật nút ☕ Mời cà phê với mã QR MoMo của chủ chợ; ủng hộ không đổi lấy lợi thế trong game. |
-| 28/12/2026 | v7.42.0 | Vá kẽ hở trước giải Tết: đồ còn trả lại được tính như tiền khi xin Ông Địa, tối đa 15 lần xin một ngày; tiến độ mời bạn được lưu qua khởi động lại; sổ chuyển tiền ghi từ 20k; bảng giải cộng cả tiền đang đặt. Kèm nút Mời cà phê (ẩn tới khi có ảnh QR). Ca test AN1. |
+| 28/12/2026 | v7.42.0 | Vá kẽ hở trước giải Tết: đồ còn trả lại được tính như tiền khi xin Ông Địa, tối đa 15 lần xin một ngày; tiến độ mời bạn được lưu qua khởi động lại; sổ chuyển tiền ghi từ 20k; bảng giải cộng cả tiền đang đặt. Kèm nút Mời cà phê (ẩn tới khi có ảnh QR). Ca test KH1. |
 | 28/12/2026 | v7.41.0 | Lỗi giao diện trên máy người chơi được gửi về nhật ký máy chủ (`[!loi]`), không kèm IP hay tài khoản, có chặn spam. Ca test LOI1. |
 | 28/12/2026 | v7.40.0 | Giải Phú Ông Chợ Tết (chủ chợ trao thật 300k, 200k, 100k): 23:59 ngày 10/02/2027 (mùng 5) máy chủ tự chốt top tài sản, không tính quản lý, lưu kèm sổ chuyển tiền và mã đối chiếu, không ghi đè; lệnh /giai và `node tools/soi-cho.js giai`. Ca test GI1. |
 | 28/12/2026 | v7.39.0 | Đua thuyền có thuyền 3D trên sông cạnh cầu tàu, có mái chèo, bọt nước và cờ đích. |

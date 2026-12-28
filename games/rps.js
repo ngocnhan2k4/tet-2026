@@ -16,7 +16,7 @@ function close(d) { duels.delete(d.a); duels.delete(d.b); }
 function invite(p, m) {
   const q = players.get(m.to), bet = m.amount | 0;
   if (!playing() || !q || q === p || !q.ws || !S.CHIPS.includes(bet)) return;
-  const fun = guard.young(p) || guard.young(q), amt = fun ? 0 : bet;
+  const full = guard.room(p) < bet || guard.room(q) < bet, fun = guard.young(p) || guard.young(q) || full, amt = fun ? 0 : bet;
   if (!near(p, q, S.RPS_RANGE)) return toast(p, 'Lại gần hơn mới thách đấu được!');
   if (duels.has(p.token)) return toast(p, 'Bạn đang có một trận chưa xong!');
   if (duels.has(q.token)) return toast(p, `${q.name} đang bận oẳn tù tì với người khác`);
@@ -26,7 +26,7 @@ function invite(p, m) {
   p.lastInvite = now();
   const d = { a: p.token, b: q.token, amt, phase: 'invite', until: now() + INVITE, picks: {}, tie: 0, win: null, paid: true };
   duels.set(d.a, d); duels.set(d.b, d);
-  if (fun) toast(p, `🌱 ${guard.young(p) ? 'Bạn' : q.name} là tài khoản mới nên trận này chơi cho vui, không ăn tiền`);
+  if (fun) toast(p, guard.young(p) || guard.young(q) ? `🌱 ${guard.young(p) ? 'Bạn' : q.name} là tài khoản mới nên trận này chơi cho vui, không ăn tiền` : `🧧 Hôm nay ${guard.room(p) < bet ? 'bạn' : q.name} đã nhận đủ tiền từ người khác nên trận này chơi cho vui`);
   toast(q, `✊ ${p.name} thách bạn oẳn tù tì ${fun ? 'cho vui' : fmt(amt)}!`, 'secret');
 }
 function answer(p, m) {

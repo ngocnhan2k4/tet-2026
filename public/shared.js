@@ -245,7 +245,7 @@
     MOI: { days: 3, inviter: 300000, friend: 200000, max: 10 }, // rủ bạn: bạn mới điểm danh đủ số ngày này thì cả hai được quà; mỗi người nhận tối đa `max` lần
     NIEN_RANGE: 120,
     // chống gian (lib/guard.js): tài khoản dưới 1 ngày hoặc chơi chưa đủ 20 lượt thì chỉ chuyển cho người khác tối đa 200k mỗi ngày
-    GUARD: { NEW_MS: 24 * 3600e3, NEW_ACT: 20, NEW_OUT: 200 * K, NEW_IN: 300 * K, LOG_MIN: 20 * K, WORK: [60, 90], REACT_N: 12, REACT_SPREAD: 60, REST_MS: 10 * 60000 },
+    GUARD: { NEW_MS: 24 * 3600e3, NEW_ACT: 20, NEW_OUT: 200 * K, NEW_IN: 300 * K, LOG_MIN: 20 * K, CAP_IN: 500 * K, WORK: [60, 90], REACT_N: 12, REACT_SPREAD: 60, REST_MS: 10 * 60000 },
     CHAT_KEEP: 60, // số câu giữ lại trong khung chat chung
     FEEDBACK_LIMIT: 5, // góp ý mỗi người mỗi ngày
     LOOKS: {
