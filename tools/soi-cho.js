@@ -27,6 +27,15 @@ const clean = (s) => String(s).replace(/[\u0000-\u001f\u007f-\u009f]+/g, ' '); /
       for (const l of await db.collection('meta').find({ _id: /^lot:/, $or: [{ owner: p._id }, { 'rent.tenant': p._id }] }).toArray()) console.log(`${l._id} cấp ${l.lv}${l.up ? ' lầu' : ''}${l.rent ? ' thuê tới ' + when(l.rent.until) : ''} cây: ${(l.plots || []).map((x) => (x ? x.c + (x.h ? '*' : '') + '@' + when(x.at) : '.')).join(' ')}`);
     }
   }
+  else if (cmd === 'giai') { // bằng chứng giải Tết: in bản đã chốt và kiểm lại mã đối chiếu
+    const d = await db.collection('meta').findOne({ _id: 'giai_tet_2027' });
+    if (!d) console.log('Chưa chốt giải');
+    else {
+      const hash = require('crypto').createHash('sha256').update(JSON.stringify({ at: d.at, taken: d.taken, top: d.top.map(({ so, ...x }) => x) })).digest('hex');
+      console.log(`Hạn ${d.at} · chốt lúc ${d.taken} · mã ${d.hash} · ${hash === d.hash ? 'KHỚP' : 'KHÔNG KHỚP'}`);
+      for (const x of d.top) { console.log(`${x.rank}. ${x.name} (${x.username}) · tài sản ${x.nw} · tiền mặt ${x.money} · ${x.games} ván`); for (const l of x.so || []) console.log(`     [${when(l.at)}] ${l.from} > ${l.to}: ${short(l.amt)} ${l.kind || ''}`); }
+    }
+  }
   else if (cmd === 'tien') for (const x of await db.collection('logs').find({}).sort({ at: -1 }).limit(n).toArray()) console.log(`[${when(x.at)}] ${x.fromName} > ${x.toName}: ${short(x.amt)} (${clean(x.kind)})`);
   else {
     const now = Date.now(), ps = await db.collection('players').find({}, { projection: { username: 1, money: 1, lastSeen: 1, createdAt: 1, 'stats.games': 1 } }).toArray(), seen = (h) => ps.filter((p) => now - (p.lastSeen || 0) < h * 36e5).length;

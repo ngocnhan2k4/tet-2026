@@ -34,6 +34,7 @@ const events = require('./games/events');
 const noel = require('./games/noel');
 const board = require('./lib/board');
 const admin = require('./lib/admin');
+const giai = require('./lib/giai');
 const guard = require('./lib/guard');
 const xe = require('./games/xe');
 const hoi = require('./games/hoi');
@@ -525,6 +526,7 @@ let lastTick = now(), lastPig = now(), lastSec = 0;
 let cacheTop = [], cacheWeek = [], cacheAt = 0, cacheRank = new Map();
 const timers = [];
 function gameTick(t, dt) {
+  giai.tick(t);
   if (!core.playing()) return;
   for (const g of GAMES) g.tick(t, dt);
   P.tickSeason();
@@ -612,7 +614,7 @@ async function main() {
   P.season.last = await st.lastSeason();
   shop.loadMarket(await st.getMeta('market'));
   await village.load(st);
-  board.load(await st.getMeta('board')); await loadChat();
+  board.load(await st.getMeta('board')); await loadChat(); await giai.load(st);
   openMarket();
   startLoops();
   let closing = false;
@@ -664,7 +666,7 @@ module.exports = {
   ...pick(cards, ['tables', 'KINDS', 'xdTotal', 'xdEval', 'xdCompare', 'caoEval', 'caoCompare', 'tblNew', 'cdBet', 'cdUndo', 'cdDeal', 'cdHit', 'cdStand', 'cdShowdown', 'cdTick']),
   buy: shop.buy, sell: shop.sell, equip: shop.equip, beg: shop.beg, shop, thaydo, daga, loto, boc: bocGame, banca, rps, events, noel, village, changePassword, lixi: checkin,
   openMarket, pendingFor, topList, short, fmt, feedback, HANDLERS, tienlen, chatLog, board, admin, safeName, syncOnce, loadChat, broadcast, gameTick, guard, xe, hoi, oaq, taxi, clientIp,
-  thuyen, choitrau, useStore, signup, login, logout, userFromSession, playerFromDoc, snapshot, syncDirty, flushWrites, verifyPassword, server, startLoops, stopLoops, clientConfig,
+  thuyen, choitrau, giai, useStore, signup, login, logout, userFromSession, playerFromDoc, snapshot, syncDirty, flushWrites, verifyPassword, server, startLoops, stopLoops, clientConfig,
   get phase() { return core.state.phase; }, set phase(v) { core.state.phase = v; },
   get bc() { return baucua.bc; }, get race() { return race.race; },
 };

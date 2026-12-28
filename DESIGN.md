@@ -610,6 +610,7 @@ Bản mới nhất là v7.28.0 (26/12/2026): khu Danh lam, địa chỉ https://
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 28/12/2026 | v7.40.0 | Giải Phú Ông Chợ Tết (chủ chợ trao thật 300k, 200k, 100k): 23:59 ngày 10/02/2027 (mùng 5) máy chủ tự chốt top tài sản, không tính quản lý, lưu kèm sổ chuyển tiền và mã đối chiếu, không ghi đè; lệnh /giai và `node tools/soi-cho.js giai`. Ca test GI1. |
 | 28/12/2026 | v7.39.0 | Đua thuyền có thuyền 3D trên sông cạnh cầu tàu, có mái chèo, bọt nước và cờ đích. |
 | 28/12/2026 | v7.38.0 | Hai trâu 3D ở Đồng lúa: đứng gầm ghè lúc rảnh, vào trận thì húc nhau và lấn theo tiếng hò, trâu thắng nhảy mừng. |
 | 28/12/2026 | v7.37.1 | Điện thoại: nút hành động (hò, chèo, câu...) chuyển sang góc phải, hết đè lên nút xe và thú cưỡi. |

@@ -1108,6 +1108,12 @@ test('TOC1', 'Kiểu tóc: được giữ khi nạp lại người chơi, số l
   const load = (look) => G.playerFromDoc({ id: 'kt', username: 'kieu_toc', displayName: 'Tóc', look }).look.style;
   eq(load({ style: 2 }), 2); eq(load({ style: 99 }), G.S.LOOKS.style.length - 1); eq(load({ skin: 1 }), 0);
 });
+test('GI1', 'Giải Tết: trước hạn không chốt, đúng hạn chốt top không gồm quản lý, đã chốt thì không ghi đè', async () => {
+  const Gi = G.giai, st = G.core.store, a = await acc('giai_a'), b = await acc('giai_b'), ad = await acc('admin'); await Gi.load(st); eq(Gi.result, null);
+  a.money = 9e9; b.money = 8e9; ad.money = 99e9; Gi.tick(Gi.AT - 1000); eq(Gi.result, null, 'chưa tới giờ'); Gi.tick(Gi.AT + 50); await new Promise((r) => setTimeout(r, 50));
+  const d = Gi.result; ok(d); eq(d.top[0].username, 'giai_a'); eq(d.top[1].username, 'giai_b'); ok(d.top.every((x) => x.username !== 'admin')); eq(d.hash, Gi.stamp(d)); ok(Array.isArray(d.top[0].so));
+  b.money = 90e9; Gi.tick(Gi.AT + 60000); eq(Gi.result.top[0].username, 'giai_a', 'không ghi đè'); await Gi.load(st); eq(Gi.result.top[0].username, 'giai_a', 'khởi động lại vẫn còn');
+});
 test('CT1', 'Chọi trâu: mở ở Đồng lúa, hò dồn chỉ tính một, phe thắng được thưởng, đứng xem thì không, mỗi ngày tối đa 3 lần', async () => {
   const T = G.choitrau, h = G.HANDLERS, a = await acc('ho_a'), b = await acc('ho_b'), c = await acc('ho_c', 'shop'), s = V.SPOT_GO.dong; T.open(); G.events.open();
   for (const p of [a, b]) { p.x = s.x * S.TILE; p.y = s.y * S.TILE; }
