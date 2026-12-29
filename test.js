@@ -1847,6 +1847,7 @@ test('CG1', 'Cồng chiêng: phải đứng gần dàn cồng, người quanh s�
 });
 
 test('BN10', 'Săn Thuồng Luồng: thanh máu chung, tiền rơi đúng phần hoàn vốn, hạ được chia phiếu theo công, hết giờ thì lặn', async () => {
+  const gop = S.BANCA.HU.map((q) => q.gop); S.BANCA.HU.forEach((q) => { q.gop = 0; }); try { // hũ phiếu có thể nổ giữa chừng làm lệch tổng, tắt tạm
   const B = S.BANCA, R = B.RAID, k = B.FISH.findIndex((f) => f.sp === 'raid'), F = B.FISH[k]; ok(Math.abs(F.nho.reduce((a, [x, q]) => a + x * q, 0) - (B.RTP - B.JACKPOT - B.SIEU)) < 1e-9, 'hoàn vốn như con khác');
   BC.open(); const a = await acc('raid_a', 'banca'), b = await acc('raid_b', 'banca'); for (const p of [a, b]) { p.money = 1e9; PG.ensureDay(p).quests = []; BC.sit(p); p.stats.caVe = 0; p.stats.caCap = 9; } let t = Date.now(), id = 1; BC.raidMo(t); const o = BC.raid(), f = o.f; eq(o.dau, R.MAU + R.THEM);
   t += 3000; const pos = S.fishPos(f, t); ok(pos.x > 380 && pos.x < 580 && pos.y > 230 && pos.y < 300); const ban = (p, n, r) => { for (let i = 0; i < n; i++) { p.bn = null; const m = p.money; BC.shot(p, { b: id, a: 0, bet: K }, t); fixRandom(r); BC.hit(p, { b: id++, f: BC.raid() ? BC.raid().f.i : 0 }, t); Math.random = core0; if (i === 0) ban.d = p.money - m; } }, core0 = Math.random;
@@ -1854,6 +1855,7 @@ test('BN10', 'Săn Thuồng Luồng: thanh máu chung, tiền rơi đúng phần
   ban(a, 96, .9); ban(b, 100, .9); eq(Math.round(o.mau), o.dau - 200); a.bn = null; const n0 = o.mau; fixRandom(.99); BC.skill(a, { k: 'nguloi', bet: K, f: f.i }, t); Math.random = core0; eq(Math.round(n0 - o.mau), B.SKILLS.nguloi.cost, 'ngư lôi trừ đúng số viên');
   const va = a.stats.caVe, vb = b.stats.caVe; ban(b, Math.ceil(o.mau), .9); eq(BC.raid(), null); ok(!BC.fish.has(f.i)); eq(a.stats.caRaid, 1); eq(b.stats.caRaid, 1); ok(b.stats.caVe - vb > a.stats.caVe - va, 'công nhiều được nhiều'); eq(a.stats.caVe - va + b.stats.caVe - vb, 2 * R.VE + 2 * R.CHIA); ok(S.dexHas(a.stats, k));
   BC.raidMo(t); const g = BC.raid(); const w = a.stats.caVe; t += 2000; ban(a, 6, .9); t = g.until + 1; for (const p of [a, b]) BC.seats()[BC.seatOf(p)].last = t; BC.tick(t); eq(BC.raid(), null); ok(!BC.fish.has(g.f.i)); eq(a.stats.caVe - w, R.AN_UI, 'hết giờ có phiếu an ủi'); eq(a.stats.caRaid, 1); BC.open();
+  } finally { S.BANCA.HU.forEach((q, i) => { q.gop = gop[i]; }); }
 });
 
 test('BN11', 'Bảy viên ngọc: nhặt viên còn thiếu, đủ bảy viên thì quay phiếu một lần rồi gom lại, lưu qua khởi động', async () => {
