@@ -812,7 +812,7 @@ const BancaArt = (() => {
     const tailPath = (() => { const p = new Path2D(); p.moveTo(0, -half(0)); for (let x = 8; x <= 232; x += 8) p.lineTo(x, -half(x)); for (let x = 232; x >= 0; x -= 8) p.lineTo(x, half(x)); p.closePath(); return p; })();
     const tail = sprite(0, -44, 234, 44, k, (x) => {
       vol(x, tailPath, lin(x, 0, 0, 232, 0, '#25d0bc', [.3, '#2a9ae0'], [.65, '#7a54e0'], '#e868c8'), {
-        d: 15, shade: 'rgba(30,10,90,.55)', rim: 'rgba(200,255,250,.95)', edge: '#1a2a78', ew: e * 1.2, deco: () => {
+        d: 15, shade: 'rgba(30,10,90,.55)', rim: 'rgba(200,255,250,.95)', edge: '#0e1450', ew: e * 2.2, deco: () => {
           scales(x, null, 6, 236, -34, 34, 17, 'rgba(20,20,110,.6)', 'rgba(215,255,250,.9)');
           x.fillStyle = 'rgba(255,240,150,.85)'; for (let i = 0; i < 24; i++) { x.beginPath(); x.arc(14 + (i * 53) % 205, -18 + (i * 29) % 36, 1.6 + (i % 3) * .6, 0, TAU); x.fill(); }
         },
@@ -821,7 +821,7 @@ const BancaArt = (() => {
     });
     const fluke = sprite(-10, -76, 104, 76, k, (x) => { // vây đuôi hai thuỳ bo tròn, trong mờ
       const F = P('M-6 -8 C20 -18 30 -66 82 -72 C100 -72 100 -56 86 -46 C70 -34 62 -18 66 -6 Q70 0 66 6 C62 18 70 34 86 46 C100 56 100 72 82 72 C30 66 20 18 -6 8 Z');
-      fin(x, F, [-4, 0], [90, 0], 'rgba(150,90,230,.95)', 'rgba(255,180,228,.78)', [[88, -66], [76, -52], [62, -34], [56, -14], [64, 0], [56, 14], [62, 34], [76, 52], [88, 66]], '#7a34a8', e * .9, 'rgba(255,255,255,.7)');
+      fin(x, F, [-4, 0], [90, 0], 'rgba(150,90,230,.95)', 'rgba(255,180,228,.78)', [[88, -66], [76, -52], [62, -34], [56, -14], [64, 0], [56, 14], [62, 34], [76, 52], [88, 66]], '#3c1470', e * 1.9, 'rgba(255,255,255,.7)');
       for (const [a, b, r] of [[60, -48, 3], [74, -58, 2.4], [48, -34, 2], [60, 48, 3], [74, 58, 2.4], [48, 34, 2]]) fill(x, E(a, b, r), '#fff');
     });
     const skirt = sprite(-48, -16, 50, 36, k, (x) => { // vạt lụa vây quanh eo
@@ -832,7 +832,7 @@ const BancaArt = (() => {
       shape(x, P('M4 -46 C16 -46 20 -40 20 -30 L4 -28 C4 -36 4 -40 4 -46 Z'), skin(x, 12, -38, 14), skinEdge, e * .7);
       const body = P('M-14 -30 C-6 -38 8 -36 14 -36 C28 -36 36 -28 34 -18 C36 -8 28 -2 24 4 C22 12 26 18 30 24 C14 30 -12 30 -24 24 C-18 14 -12 10 -12 2 C-12 -10 -22 -18 -14 -30 Z');
       vol(x, body, lin(x, -20, 0, 36, 0, '#e0508a', '#ff8fb8', '#ffc4d8'), {
-        d: 9, shade: 'rgba(130,20,90,.45)', rim: 'rgba(255,245,235,.9)', edge: '#8a2060', ew: e * .9, deco: () => {
+        d: 9, shade: 'rgba(130,20,90,.45)', rim: 'rgba(255,245,235,.9)', edge: '#5a0c40', ew: e * 1.8, deco: () => {
           for (let i = 0; i < 9; i++) stroke(x, P(`M11 -4 L${-20 + i * 7.5} -30`), 'rgba(255,230,240,.55)', e * .9);
           stroke(x, P('M-16 -22 C0 -12 22 -12 36 -24'), '#ffd860', e * 1.8);
           for (const [a, b] of [[-4, 10], [10, 14], [22, 10]]) fill(x, E(a, b, 2.4), '#ffe89a');
@@ -847,10 +847,10 @@ const BancaArt = (() => {
       for (const [cx, cy, a] of [[-10, -28, -.5], [30, -28, .5]]) { const puff = E(cx, cy, 11, 9, a); fill(x, puff, rad(x, cx - 3, cy - 3, 0, 14, 'rgba(255,255,255,.95)', 'rgba(255,180,215,.9)')); stroke(x, puff, '#b04080', e * .8); }
     });
     // đầu: tâm mặt (0,0), mặt nhìn nghiêng nhẹ về +X
-    const EYES = [[-8, 1, 9, 10.2], [15.5, .5, 7.4, 9.6]];
-    const headS = sprite(-48, -58, 46, 36, k, (x) => {
+    const EYES = [[-9.5, -.5, 10.4, 11.8], [16, -1, 8.6, 11]];
+    const headS = sprite(-48, -58, 46, 36, k * 1.6, (x) => {
       const face = P('M-25 -8 C-26 -34 28 -36 28 -7 C29 9 17 23 4 28 C-10 26 -26 12 -25 -8 Z');
-      vol(x, face, skin(x, 4, -2, 30), { d: 7, shade: 'rgba(205,90,70,.22)', rim: 'rgba(255,255,245,.5)', edge: skinEdge, ew: e * .75 });
+      vol(x, face, skin(x, 4, -2, 30), { d: 7, shade: 'rgba(205,90,70,.22)', rim: 'rgba(255,255,245,.5)', edge: '#6a2030', ew: e * 1.35 });
       shape(x, E(-24, 5, 4.2, 6.5, -.2), skin(x, -24, 5, 8), skinEdge, e * .6); fill(x, E(-25, 15, 3.6), rad(x, -26, 14, 0, 4.4, '#fff', '#c8e8ff', '#8a9ad0'));
       for (const [a, b, rx] of [[-15, 13, 8], [22, 12, 5.5]]) fill(x, E(a, b, rx, 5), rad(x, a, b, 0, rx, 'rgba(255,90,120,.62)', 'rgba(255,120,140,0)'));
       for (const [cx, cy, w, h] of EYES) {
@@ -859,16 +859,16 @@ const BancaArt = (() => {
         fill(x, E(cx + 1.4, cy + .8, w * .38, h * .42), '#0e0526');
         fill(x, E(cx + w * .42, cy - h * .28, w * .3, h * .26), '#fff'); fill(x, E(cx - w * .26, cy + h * .46, w * .15), '#fff');
         fill(x, E(cx, cy - h, w * 1.2, h * .36), 'rgba(60,20,70,.28)'); x.restore();
-        stroke(x, P(`M${cx - w - .6} ${cy - 1.5} C${cx - w * .7} ${cy - h * 1.22} ${cx + w * .7} ${cy - h * 1.22} ${cx + w + .8} ${cy - 2.5}`), '#24102e', e * 1.7);
-        stroke(x, P(`M${cx + w} ${cy - 3} q3.5 -1 5 -4.5 M${cx + w * .68} ${cy - h * .82} q2.5 -1.5 3 -4.5`), '#24102e', e * .9);
+        stroke(x, P(`M${cx - w - .6} ${cy - 1.5} C${cx - w * .7} ${cy - h * 1.22} ${cx + w * .7} ${cy - h * 1.22} ${cx + w + .8} ${cy - 2.5}`), '#180820', e * 2.5);
+        stroke(x, P(`M${cx + w} ${cy - 3} q3.5 -1 5 -4.5 M${cx + w * .68} ${cy - h * .82} q2.5 -1.5 3 -4.5`), '#180820', e * 1.4);
         stroke(x, P(`M${cx - w * .6} ${cy + h * .86} Q${cx} ${cy + h * 1.12} ${cx + w * .66} ${cy + h * .8}`), 'rgba(110,40,60,.4)', e * .55);
       }
-      stroke(x, P('M-17 -15 Q-9 -20 0 -16 M11 -16 Q17 -20 24 -15'), '#4a2048', e * .9);
+      stroke(x, P('M-19 -17 Q-10 -23 0 -18 M11 -18 Q18 -22 25 -17'), '#3a1440', e * 1.4);
       stroke(x, P('M5 9 q3 2.5 -.5 4'), 'rgba(180,80,65,.65)', e * .7);
-      const mouth = P('M-4 16.5 Q4 19 13 15.5 Q10 25 4 25 Q-2 24.5 -4 16.5 Z'); fill(x, mouth, '#8a1438'); x.save(); x.clip(mouth); fill(x, E(5, 25, 7, 4), '#ff7a92'); fill(x, P('M-6 14 H16 V18.2 Q5 20.5 -6 18.5 Z'), '#fff'); x.restore(); stroke(x, mouth, '#c0245a', e * .8);
+      const mouth = P('M-8 14.5 Q4 18 17 13 Q13 26.5 4 26.5 Q-5 26 -8 14.5 Z'); fill(x, mouth, '#8a0c30'); x.save(); x.clip(mouth); fill(x, E(5, 26, 8, 5), '#ff7a92'); fill(x, P('M-10 11 H20 V17 Q5 20 -10 17.5 Z'), '#fff'); x.restore(); stroke(x, mouth, '#a80c3c', e * 1.5);
       // tóc mái rẽ lệch, ôm mặt
       const cap = P('M-27 16 C-42 -6 -40 -44 -8 -52 C22 -58 46 -40 37 -8 C36 -1 33 5 29 9 C31 -6 27 -18 20 -24 C14 -12 -2 -7 -14 -10 C-6 -14 0 -20 2 -27 C-6 -18 -14 -13 -21 -12 C-24 -4 -22 6 -27 16 Z');
-      vol(x, cap, lin(x, -12, -56, 22, 8, '#7230b4', '#341468', '#1e0a42'), { d: 7, shade: 'rgba(8,0,30,.45)', rim: 'rgba(196,150,255,.9)', edge: hairEdge, ew: e * .8 });
+      vol(x, cap, lin(x, -12, -56, 22, 8, '#7230b4', '#341468', '#1e0a42'), { d: 7, shade: 'rgba(8,0,30,.45)', rim: 'rgba(196,150,255,.9)', edge: '#14042c', ew: e * 1.3 });
       for (const d of ['M-28 -26 C-14 -48 18 -50 32 -32', 'M-32 -12 C-30 -30 -18 -42 -4 -44', 'M14 -42 C26 -36 33 -27 34 -16']) stroke(x, P(d), 'rgba(205,160,255,.55)', e);
       gloss(x, cap, 6, -40, 27, 6.5, .7, .08);
       // vỏ sò cài tóc và ngọc
@@ -884,36 +884,36 @@ const BancaArt = (() => {
     const hairBack = lin(gc, 20, -130, -130, 10, '#2c1058', [.45, '#4a1e92'], [.8, '#7a34b4'], [1, '#c062c8']);
     return (g, t) => {
       const w = Math.sin(t * 2.1), w2 = Math.sin(t * 2.1 - 1.2), w3 = Math.sin(t * 2.1 - 2.4), bob = Math.sin(t * 1.5) * 5;
-      g.save(); g.scale(.95, .95); g.translate(0, 14 + bob); g.lineCap = g.lineJoin = 'round';
+      g.save(); g.scale(.95, .95); g.translate(0, 36 + bob); g.lineCap = g.lineJoin = 'round';
       glow(g, '120,220,255', 0, -30, 145, .4 + Math.sin(t * 2.4) * .08);
-      const hx = 14, hy = -80; // tâm mặt
+      const hx = 14, hy = -94; // tâm mặt
       // suối tóc phía sau: khối sát đầu, rồi các lọn dài uốn chữ S, gốc dày ngọn mảnh bay theo dòng
-      g.fillStyle = hairBack; g.strokeStyle = 'rgba(44,18,86,.75)'; g.lineWidth = e * .8; g.beginPath();
-      smoothClosed(g, [[hx + 20, hy - 30], [hx - 8, hy - 56], [-44, -126 + w * 3], [-70, -98 + w2 * 5], [-62, -60], [-48, -34], [-24, -22], [-10, -44], [hx + 12, hy + 14]]);
-      g.fill(); g.stroke();
+      g.fillStyle = hairBack; g.strokeStyle = '#1c0838'; g.lineWidth = e * 1.8; g.beginPath();
+      smoothClosed(g, [[hx + 26, hy - 40], [hx - 10, hy - 74], [-56, -150 + w * 3], [-84, -114 + w2 * 5], [-76, -72], [-60, -44], [-30, -28], [-12, -50], [hx + 14, hy + 18]]);
+      g.stroke(); g.fill();
       const strand = (c, lw, a, b, c2, d) => { g.strokeStyle = c; g.lineWidth = lw; g.beginPath(); g.moveTo(a[0], a[1]); g.bezierCurveTo(b[0], b[1], c2[0], c2[1], d[0], d[1]); g.stroke(); };
       for (const [a, b, c, d, wd, col] of [
-        [[hx - 14, hy - 42], [-70, -146 + w * 6], [-108, -66 + w2 * 16], [-172, -96 + w3 * 20], 17, '#46208a'],
-        [[hx - 22, hy - 26], [-66, -100 + w * 7], [-92, -16 + w2 * 17], [-158, -40 + w3 * 24], 19, '#592a9e'],
-        [[hx - 26, hy - 6], [-54, -68 + w * 6], [-66, 22 + w2 * 15], [-132, 6 + w3 * 24], 17, '#4a2290'],
-        [[hx - 24, hy + 10], [-30, -40 + w * 5], [-34, 34 + w2 * 12], [-84, 36 + w3 * 20], 13, '#6a34ac'],
+        [[hx - 18, hy - 54], [-78, -172 + w * 6], [-112, -90 + w2 * 15], [-166, -120 + w3 * 18], 19, '#5326a0'],
+        [[hx - 32, hy - 34], [-76, -120 + w * 7], [-98, -40 + w2 * 16], [-158, -64 + w3 * 22], 21, '#6a30b4'],
+        [[hx - 36, hy - 6], [-68, -82 + w * 6], [-72, 4 + w2 * 14], [-134, -12 + w3 * 22], 18, '#5326a0'],
+        [[hx - 32, hy + 18], [-44, -48 + w * 5], [-42, 20 + w2 * 11], [-90, 22 + w3 * 18], 14, '#7a3cc0'],
       ]) {
         const lock = taper(bez(a, b, c, d), (u) => wd * (1 - u * u) + .8, 22);
-        g.fillStyle = col; g.strokeStyle = 'rgba(34,12,70,.8)'; g.lineWidth = e * 1.2; g.stroke(lock); g.fill(lock);
-        strand('rgba(214,170,255,.6)', 2.6, a, [b[0], b[1] - 6], [c[0], c[1] - 6], d);
+        g.fillStyle = col; g.strokeStyle = '#1c0838'; g.lineWidth = e * 2.4; g.stroke(lock); g.fill(lock);
+        strand('rgba(232,196,255,.8)', 4, a, [b[0], b[1] - 6], [c[0], c[1] - 6], d);
         strand('rgba(20,4,50,.35)', 2, a, [b[0] + 4, b[1] + 8], [c[0] + 2, c[1] + 6], [d[0] + 14, d[1] + 4]);
       }
       // tay sau
       g.strokeStyle = '#b4604a'; g.lineWidth = 11; g.beginPath(); g.moveTo(-6, -26); g.quadraticCurveTo(-30, -4 + w * 3, -46, -14 + w2 * 9); g.stroke(); g.strokeStyle = '#f4b898'; g.lineWidth = 8.6; g.stroke();
       // đuôi uốn chữ S, sóng truyền từ eo ra chóp
-      const spine = bez([8, 20], [24 + w * 8, 80], [-32 + w2 * 18, 122 + w2 * 9], [-106 + w3 * 7, 80 + w3 * 34]);
+      const spine = bez([8, 18], [22 + w * 8, 72], [-28 + w2 * 17, 108 + w2 * 9], [-98 + w3 * 7, 68 + w3 * 32]);
       bend(g, tail, spine, 30);
       const p1 = spine(1), p0 = spine(.93);
       at(g, fluke, p1[0], p1[1], Math.atan2(p1[1] - p0[1], p1[0] - p0[0]) + Math.sin(t * 2.1 - 3.4) * .3, .86, .84 + Math.cos(t * 2.1 - 3.4) * .1);
       at(g, skirt, 6, 30, w * .06);
-      at(g, torso, 1, 1, 0, 1.08);
+      at(g, torso, 1, 1, 0, 1.0);
       // đầu
-      g.save(); g.translate(hx, hy); g.rotate(Math.sin(t * 1.3) * .07); g.scale(1.45, 1.45);
+      g.save(); g.translate(hx, hy); g.rotate(Math.sin(t * 1.3) * .06); g.scale(1.85, 1.85);
       put(g, headS);
       const blinking = (t * .8) % 3.3 < .12, wink = t % 6.2 > 4.6 && t % 6.2 < 5.1;
       if (blinking || wink) for (let i = 0; i < 2; i++) {
@@ -923,16 +923,16 @@ const BancaArt = (() => {
       }
       g.restore();
       // lọn tóc mềm buông trước vai
-      g.fillStyle = '#3a1674'; g.strokeStyle = 'rgba(44,18,86,.8)'; g.lineWidth = e * .7; g.beginPath();
-      smoothClosed(g, [[hx - 28, hy - 6], [hx - 40, hy + 32], [-26 + w2 * 4, -22], [-42 + w3 * 8, -2 + w * 4], [-22 + w3 * 8, 2], [-10 + w2 * 4, -18], [-8, -40], [hx - 24, hy + 20]]);
-      g.fill(); g.stroke();
-      strand('rgba(214,170,255,.55)', 2.2, [hx - 28, hy + 8], [hx - 36, hy + 36], [-14 + w2 * 3, -24], [-32 + w3 * 8, -2]);
+      g.fillStyle = '#46208a'; g.strokeStyle = '#1c0838'; g.lineWidth = e * 1.7; g.beginPath();
+      smoothClosed(g, [[hx - 38, hy - 6], [hx - 52, hy + 40], [-32 + w2 * 4, -24], [-48 + w3 * 8, -2 + w * 4], [-28 + w3 * 8, 2], [-14 + w2 * 4, -20], [-14, -40], [hx - 34, hy + 28]]);
+      g.stroke(); g.fill();
+      strand('rgba(232,196,255,.75)', 3.4, [hx - 38, hy + 8], [hx - 46, hy + 42], [-20 + w2 * 3, -26], [-38 + w3 * 8, -2]);
       // tay trước nâng viên ngọc
-      const ax = 72 + w2 * 4, ay = -30 + w * 6;
+      const ax = 80 + w2 * 4, ay = -26 + w * 6;
       g.strokeStyle = '#b4604a'; g.lineWidth = 11.5; g.beginPath(); g.moveTo(32, -26); g.quadraticCurveTo(40, 4, 50, -4 + w * 2); g.quadraticCurveTo(60, -12, ax - 4, ay + 14); g.stroke(); g.strokeStyle = '#ffd9c0'; g.lineWidth = 9; g.stroke();
       g.fillStyle = '#ffd9c0'; g.strokeStyle = '#b4604a'; g.lineWidth = 1.5; g.beginPath(); g.ellipse(ax, ay + 12, 10, 5.5, -.35, 0, TAU); g.fill(); g.stroke();
       g.beginPath(); g.moveTo(ax + 5, ay + 9); g.quadraticCurveTo(ax + 17, ay + 4, ax + 14, ay - 3); g.stroke();
-      g.strokeStyle = '#ffd860'; g.lineWidth = 3.4; g.beginPath(); g.moveTo(54, -15 + w * 2); g.lineTo(61, -6 + w * 2); g.stroke();
+      g.strokeStyle = '#ffd860'; g.lineWidth = 3.4; g.beginPath(); g.moveTo(54, -14 + w * 2); g.lineTo(62, -6 + w * 2); g.stroke();
       glow(g, '160,235,255', ax + 1, ay - 3, 38 + Math.sin(t * 4) * 5, .9); at(g, pearl, ax + 1, ay - 3);
       sparkle(g, t * .8, 5, 116, 100, 13, '#fff5ff', -10, -4);
       g.strokeStyle = 'rgba(225,250,255,.85)'; g.lineWidth = 1.8; g.fillStyle = 'rgba(200,240,255,.22)';
@@ -1024,7 +1024,7 @@ const BancaArt = (() => {
       g.strokeStyle = '#3a1c04'; g.lineWidth = 15; g.stroke(); g.strokeStyle = '#c8862a'; g.lineWidth = 10; g.stroke(); g.setLineDash([3, 8]); g.strokeStyle = '#ffe0a0'; g.stroke(); g.setLineDash([]);
       at(g, boot, -28, 90, .25 + w * .28); at(g, boot, 38, 92, -.1 - w * .28);
       put(g, body);
-      g.save(); g.translate(8, -52); g.save(); g.scale(.88, .88); g.translate(2, 2); g.rotate(Math.sin(t * 2.1 + 1) * .05); put(g, head); blink(g, t, -13, -8, 8, '#ffc498'); blink(g, t, 13, -8, 8, '#ffc498'); g.restore(); put(g, glass); g.restore();
+      g.save(); g.translate(8, -52); g.save(); g.scale(1.04, 1.04); g.translate(1, 3); g.rotate(Math.sin(t * 2.1 + 1) * .05); put(g, head); blink(g, t, -13, -8, 8, '#ffc498'); blink(g, t, 13, -8, 8, '#ffc498'); g.restore(); put(g, glass); g.restore();
       const iy = 36 + Math.sin(t * 2.1 + 1.6) * 3; glow(g, '255,230,100', 14, iy - 6, 56, .55 + Math.sin(t * 6) * .25); at(g, hands, 12, iy);
       sparkle(g, t * 1.4, 3, 40, 18, 15, '#ffffff', 14, iy - 8);
       g.restore();
@@ -1035,115 +1035,118 @@ const BancaArt = (() => {
     };
   }
 
-  /* ---------- Long Vương ---------- */
+  /* ---------- Long Vương: ít mảng, mảng to, đọc được trên màn hình điện thoại ---------- */
   function dragonKing(k) {
-    const e = 1.3 / k, gold = (x, y0, y1) => lin(x, 0, y0, 0, y1, '#fff8b0', '#ffc418', '#9a5600');
-    const tail = sprite(0, -46, 232, 46, k, (x) => {
-      const p = P('M0 -36 C60 -38 140 -22 230 -6 L230 6 C140 22 60 38 0 36 Z');
-      vol(x, p, lin(x, 0, -38, 0, 38, '#ffe890', [.3, '#1cc8b4'], [.65, '#0c7aa0'], '#06305c'), {
-        d: 13, shade: 'rgba(0,10,50,.55)', rim: 'rgba(255,240,170,.9)', edge: '#042040', ew: e * 1.3, deco: () => {
-          scales(x, null, 0, 234, -12, 42, 26, 'rgba(0,20,60,.55)', 'rgba(150,255,235,.7)');
-          for (let i = 0; i < 15; i++) stroke(x, P(`M${6 + i * 15} -42 q8 13 1 26`), 'rgba(160,100,0,.6)', e * 1.1);
+    const e = 1.3 / k, ink = '#2a0c00', gold = (x, y0, y1) => lin(x, 0, y0, 0, y1, '#fff8b0', '#ffc418', '#a85c00');
+    const halo = sprite(-164, -164, 164, 164, k, (x) => { // hào quang vàng
+      fill(x, E(0, 0, 160), rad(x, 0, 0, 30, 162, 'rgba(255,236,140,.85)', 'rgba(255,200,50,.28)', 'rgba(255,200,50,0)'));
+      for (let i = 0; i < 14; i++) { const a = i / 14 * TAU, p = new Path2D(); p.moveTo(Math.cos(a - .11) * 60, Math.sin(a - .11) * 60); p.lineTo(Math.cos(a) * 162, Math.sin(a) * 162); p.lineTo(Math.cos(a + .11) * 60, Math.sin(a + .11) * 60); p.closePath(); fill(x, p, rad(x, 0, 0, 50, 162, 'rgba(255,250,190,.85)', 'rgba(255,210,60,0)')); }
+    });
+    const tail = sprite(0, -50, 236, 50, k, (x) => { // đuôi rồng vàng
+      const p = P('M0 -40 C60 -42 140 -26 232 -7 L232 7 C140 26 60 42 0 40 Z');
+      vol(x, p, lin(x, 0, 0, 232, 0, '#ffc010', [.6, '#ffd838'], '#ff8a10'), {
+        d: 14, shade: 'rgba(140,40,0,.6)', rim: 'rgba(255,255,210,.95)', edge: ink, ew: e * 2.2, deco: () => {
+          scales(x, null, 0, 236, -42, 42, 28, 'rgba(150,60,0,.75)', 'rgba(255,255,200,.85)');
+          fill(x, P('M0 18 C70 28 150 18 236 5 L236 50 L0 50 Z'), 'rgba(255,248,200,.9)');
         },
       });
-      gloss(x, p, 70, 6, 78, 7, .65, -.08);
+      gloss(x, p, 70, -18, 78, 7, .7, .06);
     });
-    const tfin = sprite(-8, -62, 86, 62, k, (x) => fin(x, P('M-4 -6 C18 -14 28 -56 72 -58 C84 -56 78 -44 68 -36 C58 -24 58 -8 76 0 C58 8 58 24 68 36 C78 44 84 56 72 58 C28 56 18 14 -4 6 Z'), [-4, 0], [76, 0], '#10a8b0', '#ffc040', [[72, -54], [60, -28], [72, 0], [60, 28], [72, 54]], '#043048', e, 'rgba(255,255,210,.7)'));
-    const trident = sprite(-46, -198, 46, 112, k, (x) => {
-      shape(x, P('M-6 -130 L6 -130 L5 96 L-5 96 Z'), lin(x, -6, 0, 6, 0, '#a86000', '#fff0a0', '#9a5600'), '#5a3000', e);
-      const prong = P('M0 -196 L12 -168 L6 -169 L6 -144 C20 -144 26 -152 26 -166 L20 -166 L32 -188 L40 -164 L36 -164 C36 -136 22 -126 9 -126 L-9 -126 C-22 -126 -36 -136 -36 -164 L-40 -164 L-32 -188 L-20 -166 L-26 -166 C-26 -152 -20 -144 -6 -144 L-6 -169 L-12 -168 Z');
-      vol(x, prong, gold(x, -196, -126), { d: 9, shade: 'rgba(140,60,0,.55)', edge: '#5a3000', ew: e * 1.2, rim: 'rgba(255,255,230,.95)' });
-      shape(x, E(0, -126, 11, 10), rad(x, -3, -130, 0, 16, '#ffd0dc', '#ff1844', '#700018'), '#ffd23a', e * 1.5); fill(x, E(-4, -130, 3), '#fff');
-      shape(x, P('M-9 96 L9 96 L0 110 Z'), gold(x, 96, 110), '#5a3000', e);
+    const tfin = sprite(-8, -66, 92, 66, k, (x) => fin(x, P('M-4 -8 C20 -16 30 -60 78 -62 C92 -58 84 -46 72 -38 C62 -26 62 -10 84 0 C62 10 62 26 72 38 C84 46 92 58 78 62 C30 60 20 16 -4 8 Z'), [-4, 0], [84, 0], '#ff7a10', '#e8101c', [[76, -56], [64, -28], [78, 0], [64, 28], [76, 56]], ink, e * 1.8, 'rgba(255,240,160,.85)'));
+    const trident = sprite(-48, -200, 48, 112, k, (x) => {
+      shape(x, P('M-7 -130 L7 -130 L6 96 L-6 96 Z'), lin(x, -7, 0, 7, 0, '#a86000', '#fff0a0', '#9a5600'), ink, e * 1.4);
+      const prong = P('M0 -197 L14 -166 L8 -167 L8 -146 C20 -146 24 -153 24 -164 L17 -164 L32 -190 L44 -160 L38 -162 C38 -134 24 -124 10 -124 L-10 -124 C-24 -124 -38 -134 -38 -162 L-44 -160 L-32 -190 L-17 -164 L-24 -164 C-24 -153 -20 -146 -8 -146 L-8 -167 L-14 -166 Z');
+      vol(x, prong, gold(x, -197, -124), { d: 9, shade: 'rgba(140,60,0,.55)', edge: ink, ew: e * 1.8, rim: 'rgba(255,255,230,.95)' });
+      shape(x, E(0, -126, 13, 12), rad(x, -3, -130, 0, 18, '#ffd0dc', '#ff1844', '#700018'), '#ffe27a', e * 1.5); fill(x, E(-4, -131, 3.5), '#fff');
+      shape(x, P('M-11 96 L11 96 L0 112 Z'), gold(x, 96, 112), ink, e);
     });
-    const torso = sprite(-60, -50, 66, 76, k, (x) => { // long bào: mảng màu lớn, ít hoa văn cho dễ nhìn
-      const B = P('M-40 -34 C-18 -46 24 -46 46 -34 C50 -6 36 18 34 40 C36 54 46 62 52 68 C20 76 -18 76 -48 68 C-40 60 -32 52 -30 40 C-32 18 -48 -8 -40 -34 Z');
-      vol(x, B, lin(x, -46, 0, 52, 0, '#0c1c6a', '#2050c8', '#4a90ee'), {
-        d: 17, shade: 'rgba(0,4,40,.55)', rim: 'rgba(170,225,255,.85)', edge: '#04082e', ew: e * 1.3, deco: () => {
-          fill(x, P('M-12 -46 L18 -46 L13 80 L-9 80 Z'), gold(x, -40, 70));
-          fill(x, P('M-60 58 C-20 70 30 70 70 58 L70 90 L-60 90 Z'), gold(x, 58, 76));
+    const torso = sprite(-60, -50, 66, 84, k, (x) => { // long bào
+      const B = P('M-42 -34 C-18 -46 24 -46 48 -34 C52 -6 38 18 36 40 C38 54 48 64 54 74 C20 82 -18 82 -50 74 C-42 64 -34 54 -32 40 C-34 18 -50 -8 -42 -34 Z');
+      vol(x, B, lin(x, -48, 0, 54, 0, '#141c78', '#2448c8', '#4a8cf0'), {
+        d: 17, shade: 'rgba(0,4,40,.55)', rim: 'rgba(170,225,255,.85)', edge: '#04082e', ew: e * 2, deco: () => {
+          fill(x, P('M-14 -46 L20 -46 L16 90 L-12 90 Z'), gold(x, -40, 80));
+          fill(x, P('M-60 62 C-20 74 30 74 70 62 L70 90 L-60 90 Z'), gold(x, 62, 80));
         },
       });
-      shape(x, P('M-35 30 C-10 42 18 42 37 30 L37 46 C16 58 -12 58 -35 46 Z'), lin(x, 0, 30, 0, 56, '#ff5a48', '#b0061c'), '#5a0008', e * 1.2);
-      shape(x, E(2, 44, 14, 12), rad(x, -3, 40, 0, 19, '#d8fff0', '#10c088', '#035838'), '#ffe27a', e * 2); gloss(x, null, -3, 39, 6, 4, 1);
+      shape(x, P('M-37 32 C-10 44 18 44 39 32 L39 50 C16 62 -12 62 -37 50 Z'), lin(x, 0, 32, 0, 60, '#ff5a48', '#b0061c'), ink, e * 1.5);
+      shape(x, E(2, 48, 17, 15), rad(x, -3, 43, 0, 22, '#d8fff0', '#10c088', '#035838'), '#ffe27a', e * 2.4); gloss(x, null, -4, 42, 7, 5, 1);
     });
-    const pads = sprite(-96, -60, 102, -4, k, (x) => {
+    const pads = sprite(-104, -66, 110, -2, k, (x) => {
       for (const a of [-1, 1]) {
-        const cx = a * 42 + 3, pad = P(`M${cx - a * 24} -40 C${cx - a * 2} -52 ${cx + a * 26} -46 ${cx + a * 46} -52 C${cx + a * 42} -26 ${cx + a * 26} -12 ${cx + a * 8} -12 C${cx - a * 8} -16 ${cx - a * 18} -26 ${cx - a * 24} -40 Z`);
-        vol(x, pad, gold(x, -52, -12), { d: 11, shade: 'rgba(130,60,0,.55)', edge: '#4a2400', ew: e * 1.3, rim: 'rgba(255,255,220,.95)' });
-        stroke(x, P(`M${cx - a * 16} -33 C${cx} -23 ${cx + a * 20} -26 ${cx + a * 36} -40`), '#a86000', e * 1.6);
+        const cx = a * 46 + 3, pad = P(`M${cx - a * 24} -40 C${cx - a * 2} -54 ${cx + a * 26} -48 ${cx + a * 50} -60 C${cx + a * 46} -28 ${cx + a * 30} -8 ${cx + a * 8} -8 C${cx - a * 8} -14 ${cx - a * 18} -26 ${cx - a * 24} -40 Z`);
+        vol(x, pad, gold(x, -58, -8), { d: 12, shade: 'rgba(130,60,0,.55)', edge: ink, ew: e * 1.9, rim: 'rgba(255,255,220,.95)' });
+        shape(x, E(cx + a * 12, -30, 9, 9), rad(x, cx + a * 12 - 3, -33, 0, 13, '#ffd0dc', '#ff1844', '#700018'), ink, e);
       }
     });
-    const head = sprite(-76, -122, 76, 40, k, (x) => {
-      for (const a of [-1, 1]) fin(x, P(`M${a * 26} -12 C${a * 42} -30 ${a * 58} -32 ${a * 66} -28 C${a * 58} -16 ${a * 58} -6 ${a * 64} 4 C${a * 48} 10 ${a * 36} 8 ${a * 26} 4 Z`), [a * 26, 0], [a * 64, -16], '#12a8a8', '#8affe0', [[a * 62, -24], [a * 58, 0]], '#043c48', e);
-      for (const a of [-1, 1]) shape(x, P(`M${a * 14} -44 C${a * 34} -60 ${a * 40} -74 ${a * 40} -88 C${a * 40} -100 ${a * 48} -108 ${a * 60} -108 C${a * 52} -100 ${a * 52} -94 ${a * 52} -88 C${a * 58} -92 ${a * 66} -92 ${a * 72} -88 C${a * 62} -84 ${a * 54} -78 ${a * 50} -72 C${a * 46} -56 ${a * 38} -44 ${a * 28} -34 Z`), lin(x, 0, -108, 0, -36, '#fffce8', '#f0cc68', '#8a5c10'), '#5a3a00', e * 1.2);
-      const face = P('M-32 -24 C-34 -54 34 -54 32 -24 C38 -2 30 18 18 24 C6 30 -6 30 -18 24 C-30 18 -38 -2 -32 -24 Z');
-      vol(x, face, rad(x, 0, -22, 4, 52, '#d4fff4', '#50d8bc', '#147c82'), { d: 10, shade: 'rgba(0,40,60,.45)', rim: 'rgba(230,255,250,.75)', edge: '#04404a', ew: e * 1.2 });
+    const head = sprite(-82, -132, 82, 40, k * 1.35, (x) => {
+      for (const a of [-1, 1]) fin(x, P(`M${a * 26} -12 C${a * 44} -34 ${a * 64} -38 ${a * 76} -34 C${a * 64} -18 ${a * 66} -6 ${a * 74} 8 C${a * 52} 14 ${a * 38} 10 ${a * 26} 4 Z`), [a * 26, 0], [a * 72, -18], '#0c9a9a', '#8affe0', [[a * 72, -30], [a * 68, 4]], '#022c36', e * 1.5);
+      for (const a of [-1, 1]) shape(x, P(`M${a * 12} -46 C${a * 34} -58 ${a * 42} -72 ${a * 40} -92 C${a * 40} -108 ${a * 48} -120 ${a * 64} -122 C${a * 56} -110 ${a * 55} -102 ${a * 55} -96 C${a * 62} -104 ${a * 72} -106 ${a * 79} -100 C${a * 66} -94 ${a * 58} -86 ${a * 56} -74 C${a * 52} -54 ${a * 42} -40 ${a * 28} -32 Z`), lin(x, 0, -122, 0, -36, '#fff6c0', '#ffb818', '#b86800'), ink, e * 1.8);
+      const face = P('M-34 -24 C-36 -56 36 -56 34 -24 C40 -2 32 18 20 26 C7 32 -7 32 -20 26 C-32 18 -40 -2 -34 -24 Z');
+      vol(x, face, rad(x, 0, -22, 4, 54, '#e4fff6', '#5ce6c4', '#10808a'), { d: 9, shade: 'rgba(0,40,60,.4)', rim: 'rgba(240,255,250,.85)', edge: '#022c36', ew: e * 2 });
       for (const a of [-1, 1]) {
-        eye(x, a * 14, -15, 10, '#ff9a00', '#fff080');
-        shape(x, P(`M${a * 3} -27 C${a * 12} -40 ${a * 30} -40 ${a * 50} -46 C${a * 42} -36 ${a * 42} -32 ${a * 44} -26 C${a * 32} -30 ${a * 18} -28 ${a * 5} -20 Z`), lin(x, 0, -46, 0, -20, '#ffffff', '#b8d8ec'), '#38607a', e * .9);
+        eye(x, a * 15, -15, 11.5, '#ff8a00', '#ffe860');
+        shape(x, P(`M${a * 2} -26 C${a * 10} -42 ${a * 32} -42 ${a * 54} -50 C${a * 46} -38 ${a * 46} -34 ${a * 48} -27 C${a * 34} -32 ${a * 18} -30 ${a * 5} -20 Z`), '#ffffff', '#1c4c68', e * 1.3);
       }
-      const nose = P('M-8 -10 C-6 0 -14 2 -13 8 C-12 15 -4 12 0 14 C4 12 12 15 13 8 C14 2 6 0 8 -10 Z'); vol(x, nose, lin(x, 0, -10, 0, 14, '#8af0d8', '#1c968c'), { d: 5, edge: '#04505a', ew: e * .8 }); fill(x, E(-7, 8, 2.4, 1.8), '#04303a'); fill(x, E(7, 8, 2.4, 1.8), '#04303a'); gloss(x, nose, 0, 0, 5, 7, .8);
-      const cr = P('M-30 -42 L-32 -76 L-13 -62 L0 -90 L13 -62 L32 -76 L30 -42 C10 -52 -10 -52 -30 -42 Z');
-      vol(x, cr, gold(x, -90, -42), { d: 9, shade: 'rgba(130,60,0,.55)', rim: 'rgba(255,255,220,.95)', edge: '#4a2400', ew: e * 1.3 });
-      shape(x, P('M-31 -44 C-10 -55 10 -55 31 -44 L30 -36 C10 -46 -10 -46 -30 -36 Z'), lin(x, 0, -54, 0, -36, '#ff5a48', '#a80418'), '#ffd23a', e * 1.3);
-      shape(x, E(0, -62, 9, 11), rad(x, -3, -66, 0, 15, '#d8f8ff', '#1890ff', '#062a80'), '#ffe27a', e * 1.8); fill(x, E(-3, -66, 3), '#fff');
-      for (const [a, b] of [[-32, -76], [0, -90], [32, -76]]) fill(x, E(a, b, 5.5), rad(x, a - 1.5, b - 1.5, 0, 8, '#ffffff', '#ffe8f8', '#c880b0'));
+      const nose = P('M-9 -10 C-7 0 -16 2 -15 9 C-13 17 -4 13 0 15 C4 13 13 17 15 9 C16 2 7 0 9 -10 Z'); vol(x, nose, lin(x, 0, -10, 0, 16, '#a0ffe4', '#189488'), { d: 5, edge: '#022c36', ew: e * 1.2 }); fill(x, E(-7.5, 9, 3, 2.2), '#022c36'); fill(x, E(7.5, 9, 3, 2.2), '#022c36');
+      const cr = P('M-34 -44 L-42 -86 L-18 -68 L0 -104 L18 -68 L42 -86 L34 -44 C12 -55 -12 -55 -34 -44 Z');
+      vol(x, cr, gold(x, -104, -44), { d: 9, shade: 'rgba(130,60,0,.55)', rim: 'rgba(255,255,220,.95)', edge: ink, ew: e * 1.9 });
+      shape(x, P('M-35 -46 C-11 -58 11 -58 35 -46 L33 -37 C11 -48 -11 -48 -33 -37 Z'), lin(x, 0, -56, 0, -37, '#ff5a48', '#a80418'), ink, e * 1.2);
+      shape(x, E(0, -69, 11, 13), rad(x, -3, -74, 0, 18, '#ffd8e0', '#ff1844', '#70001c'), '#fff0a0', e * 1.6); fill(x, E(-3.5, -74, 3.5), '#fff');
+      for (const [a, b] of [[-42, -86], [0, -104], [42, -86]]) shape(x, E(a, b, 7, 7), rad(x, a - 2, b - 2, 0, 10, '#ffffff', '#d8f4ff', '#60b8e0'), ink, e);
     });
-    const orb = sprite(-20, -20, 20, 20, k, (x) => { fill(x, E(0, 0, 16), rad(x, -5, -5, 0, 24, '#ffffff', '#8aeaff', '#1860d0')); gloss(x, null, -5, -6, 6, 4.5, 1); stroke(x, E(0, 0, 16), '#0a3a80', e); });
+    const pearl = sprite(-30, -30, 30, 30, k, (x) => { fill(x, E(0, 0, 25), rad(x, -8, -8, 0, 38, '#ffffff', '#8aeaff', '#1860d0')); gloss(x, null, -8, -9, 9, 7, 1); stroke(x, E(0, 0, 25), '#08285c', e * 1.6); stroke(x, P('M-12 8 C-2 16 12 12 15 0 C16 -8 8 -11 4 -5'), 'rgba(255,255,255,.85)', e * 1.6); });
     const gc = document.createElement('canvas').getContext('2d');
-    const capeG = lin(gc, 0, -60, -150, 100, '#f0204a', '#a80c50', '#4a0c78'), beardG = lin(gc, 0, -6, -40, 96, '#ffffff', '#e8f6ff', '#98c4e0');
+    const capeG = lin(gc, 0, -80, -110, 100, '#ff2a3a', '#c80a3c', '#5c0868'), beardG = lin(gc, 0, 0, 0, 96, '#ffffff', '#f4fcff', '#b4d8f0');
     return (g, t) => {
       const w = Math.sin(t * 2.2), w2 = Math.sin(t * 2.2 - 1.3), w3 = Math.sin(t * 2.2 - 2.6), bob = Math.sin(t * 1.5) * 6;
-      g.save(); g.translate(0, 20 + bob); g.scale(.92, .92); g.rotate(Math.sin(t * 1.1) * .035); g.lineCap = g.lineJoin = 'round';
-      glow(g, '60,190,255', 0, -30, 150, .42 + Math.sin(t * 2.2) * .1);
-      // áo choàng lớn bay theo dòng nước
-      g.fillStyle = capeG; g.strokeStyle = '#ffc830'; g.lineWidth = 4.5; g.beginPath(); g.moveTo(-24, -48);
-      g.bezierCurveTo(-66, -70 + w * 10, -100, -10 + w2 * 18, -156, -34 + w3 * 24);
-      g.bezierCurveTo(-134, 0 + w3 * 16, -146, 34 + w2 * 14, -162, 62 + w3 * 22);
-      g.bezierCurveTo(-120, 50 + w2 * 16, -96, 100 + w * 8, -66, 96 + w2 * 14);
-      g.bezierCurveTo(-44, 70 + w * 8, -20, 70, -8, 50); g.lineTo(34, -44); g.closePath(); g.fill(); g.stroke();
-      g.strokeStyle = 'rgba(255,190,210,.35)'; g.lineWidth = 5; g.beginPath(); g.moveTo(-40, -32); g.bezierCurveTo(-76, -28 + w * 10, -100, 14 + w2 * 16, -140, 4 + w3 * 20); g.moveTo(-34, -6); g.bezierCurveTo(-58, 18 + w * 8, -80, 52 + w2 * 14, -108, 60 + w3 * 16); g.stroke();
-      // đuôi rồng
-      const spine = bez([2, 50], [14 + w * 10, 108], [-46 + w2 * 16, 136 + w2 * 6], [-108 + w3 * 8, 94 + w3 * 30]);
+      g.save(); g.translate(0, 58 + bob); g.scale(.92, .92); g.lineCap = g.lineJoin = 'round';
+      g.save(); g.translate(0, -66); g.rotate(t * .25); g.globalAlpha *= .8 + Math.sin(t * 2.6) * .15; put(g, halo); g.restore();
+      // áo choàng đỏ bay rộng: một mảng lớn làm nền cho dáng vua
+      g.fillStyle = capeG; g.strokeStyle = ink; g.lineWidth = 8; g.beginPath(); g.moveTo(-28, -54);
+      g.bezierCurveTo(-72, -88 + w * 9, -112, -46 + w2 * 16, -154, -70 + w3 * 20);
+      g.bezierCurveTo(-128, -28 + w3 * 14, -152, 12 + w2 * 14, -150, 54 + w3 * 20);
+      g.quadraticCurveTo(-112, 40 + w2 * 12, -96, 78 + w * 8); g.quadraticCurveTo(-62, 54 + w * 8, -30, 82 + w2 * 8);
+      g.quadraticCurveTo(10, 56, 66, 66 + w3 * 10); g.bezierCurveTo(70, 20, 50, -24, 30, -54); g.closePath();
+      g.stroke(); g.fill(); g.strokeStyle = '#ffd030'; g.lineWidth = 4; g.stroke();
+      // đuôi
+      const spine = bez([0, 46], [20 + w * 10, 118], [-58 + w2 * 16, 142 + w2 * 6], [-118 + w3 * 8, 82 + w3 * 28]);
       const p1 = spine(1), p0 = spine(.92);
-      at(g, tfin, p1[0], p1[1], Math.atan2(p1[1] - p0[1], p1[0] - p0[0]) + Math.sin(t * 2.2 - 3.5) * .26, .92);
+      at(g, tfin, p1[0], p1[1], Math.atan2(p1[1] - p0[1], p1[0] - p0[0]) + Math.sin(t * 2.2 - 3.5) * .26, .95);
       bend(g, tail, spine, 28);
       put(g, torso);
-      // hai dải lụa mỏng bay từ đai
-      for (const [dx, ph, len] of [[-20, 0, 1], [22, 1.7, .6]]) {
-        const s = taper(bez([dx, 46], [dx - 30 * len, 58 + Math.sin(t * 2.6 + ph) * 18], [dx - 62 * len, 40 + Math.sin(t * 2.6 + ph - 1.5) * 26], [dx - 116 * len, 70 + Math.sin(t * 2.6 + ph - 3) * 26]), (u) => 7 * Math.sin(Math.min(1, u * .8 + .2) * PI) + .6, 18);
-        g.fillStyle = 'rgba(190,250,255,.62)'; g.strokeStyle = 'rgba(30,120,170,.75)'; g.lineWidth = 1.6; g.fill(s); g.stroke(s);
-      }
-      // tay áo: tay phải giữ đinh ba, tay trái nâng quả cầu nước
-      const R = [84, -2 + w * 5], L = [-70 + w2 * 4, -2 + w2 * 12];
+      // tay áo to: phải cầm đinh ba, trái nâng long châu
+      const R = [96, -4 + w * 5], L = [-96 + w2 * 4, -6 + w2 * 9];
       for (const [a, h] of [[1, R], [-1, L]]) {
-        const fn = bez([a * 38 + 3, -26], [a * 62 + 3, -6], [a * 66, h[1] + 30], [h[0] - a * 8, h[1] + 6]);
-        const sleeve = taper(fn, (u) => 11 + u * u * 12, 12);
-        g.fillStyle = a > 0 ? '#2a60d0' : '#1c3ea0'; g.strokeStyle = '#04082e'; g.lineWidth = 3.4; g.stroke(sleeve); g.fill(sleeve);
-        const c0 = fn(.88), c1 = fn(1), dx = c1[0] - c0[0], dy = c1[1] - c0[1], m = Math.hypot(dx, dy) || 1, nx = -dy / m * 14, ny = dx / m * 14;
-        g.strokeStyle = '#6a3a00'; g.lineWidth = 11; g.beginPath(); g.moveTo(c1[0] + nx, c1[1] + ny); g.lineTo(c1[0] - nx, c1[1] - ny); g.stroke(); g.strokeStyle = '#ffc830'; g.lineWidth = 8; g.stroke();
+        const fn = bez([a * 42 + 3, -24], [a * 68 + 3, -4], [a * 74, h[1] + 30], [h[0] - a * 8, h[1] + 5]);
+        const sleeve = taper(fn, (u) => 12 + u * u * 13, 12);
+        g.fillStyle = a > 0 ? '#2a60e0' : '#2048b8'; g.strokeStyle = '#04082e'; g.lineWidth = 6; g.stroke(sleeve); g.fill(sleeve);
+        const c0 = fn(.86), c1 = fn(1), dx = c1[0] - c0[0], dy = c1[1] - c0[1], m = Math.hypot(dx, dy) || 1, nx = -dy / m * 17, ny = dx / m * 17;
+        g.beginPath(); g.moveTo(c1[0] + nx, c1[1] + ny); g.lineTo(c1[0] - nx, c1[1] - ny); g.strokeStyle = ink; g.lineWidth = 15; g.stroke(); g.strokeStyle = '#ffc830'; g.lineWidth = 9; g.stroke();
       }
-      g.save(); g.translate(R[0] + 6, R[1]); g.rotate(.14 + w2 * .07); glow(g, '130,220,255', 0, -128, 42, .65 + Math.sin(t * 5) * .2); g.scale(.8, .8); put(g, trident); g.restore();
-      for (const [a, h] of [[1, R], [-1, L]]) { g.fillStyle = '#50d8bc'; g.strokeStyle = '#04404a'; g.lineWidth = 2.4; g.beginPath(); g.ellipse(h[0] + (a > 0 ? 6 : 0), h[1], 13, 12, 0, 0, TAU); g.fill(); g.stroke(); }
+      g.save(); g.translate(R[0] + 8, R[1]); g.rotate(.12 + w2 * .06); glow(g, '255,230,120', 0, -156, 50, .7 + Math.sin(t * 5) * .2); g.scale(.92, .92); put(g, trident); g.restore();
+      for (const [a, h] of [[1, R], [-1, L]]) { g.fillStyle = '#5ce6c4'; g.strokeStyle = '#022c36'; g.lineWidth = 4; g.beginPath(); g.ellipse(h[0] + a * 4, h[1], 15, 14, 0, 0, TAU); g.fill(); g.stroke(); }
+      const oy = L[1] - 36 + Math.sin(t * 3) * 5; glow(g, '120,230,255', L[0] - 8, oy, 56, .95); at(g, pearl, L[0] - 8, oy);
       put(g, pads);
-      const oy = L[1] - 36 + Math.sin(t * 3) * 5; glow(g, '90,210,255', L[0] - 8, oy, 40, .85); at(g, orb, L[0] - 8, oy, 0, 1.15);
-      // đầu, râu dài bay theo dòng
-      g.save(); g.translate(2, -58); g.rotate(Math.sin(t * 1.7) * .06);
-      put(g, head); blink(g, t, -14, -15, 10, '#50d8bc'); blink(g, t, 14, -15, 10, '#50d8bc');
-      g.fillStyle = beardG; g.strokeStyle = '#5a8aaa'; g.lineWidth = e * .9; g.beginPath(); g.moveTo(-30, 2);
-      g.bezierCurveTo(-48, 18, -50 + w * 6, 34, -72 + w2 * 12, 46 + w2 * 6); g.quadraticCurveTo(-46 + w * 4, 48, -34, 40);
-      g.bezierCurveTo(-38, 56 + w * 4, -38 + w2 * 10, 74, -54 + w3 * 16, 92); g.quadraticCurveTo(-18 + w2 * 8, 82, -10, 56);
-      g.bezierCurveTo(-4, 70, 0 + w2 * 7, 80, -6 + w3 * 14, 100); g.quadraticCurveTo(22 + w2 * 6, 80, 18, 48);
-      g.bezierCurveTo(30, 40, 38, 22, 30, 2); g.bezierCurveTo(22, 16, 12, 20, 0, 24); g.bezierCurveTo(-12, 20, -22, 16, -30, 2); g.closePath(); g.fill(); g.stroke();
-      g.strokeStyle = 'rgba(90,150,190,.5)'; g.lineWidth = 2; g.beginPath(); g.moveTo(-14, 26); g.bezierCurveTo(-24, 44, -24 + w * 8, 62, -42 + w3 * 14, 80); g.moveTo(4, 30); g.bezierCurveTo(4, 50, 8 + w2 * 6, 66, 0 + w3 * 12, 86); g.stroke();
-      // hai râu rồng mảnh uốn lượn
+      // đầu to, râu trắng một mảng
+      g.save(); g.translate(2, -68); g.rotate(Math.sin(t * 1.7) * .05); g.scale(1.32, 1.32);
+      put(g, head); blink(g, t, -15, -15, 11.5, '#5ce6c4'); blink(g, t, 15, -15, 11.5, '#5ce6c4');
+      g.fillStyle = beardG; g.strokeStyle = '#143c5c'; g.lineWidth = 3.6; g.beginPath(); g.moveTo(-32, 4);
+      g.bezierCurveTo(-52, 20, -56 + w * 5, 40, -52 + w2 * 9, 60 + w2 * 5); g.quadraticCurveTo(-36, 58, -28, 48);
+      g.bezierCurveTo(-28, 68, -16 + w2 * 6, 82, 0 + w3 * 9, 92); g.bezierCurveTo(14 + w2 * 6, 80, 26, 68, 27, 48);
+      g.quadraticCurveTo(34, 58, 48 + w2 * 7, 58 + w3 * 5); g.bezierCurveTo(54, 40, 48, 20, 32, 4);
+      g.quadraticCurveTo(16, 22, 0, 24); g.quadraticCurveTo(-16, 22, -32, 4); g.closePath(); g.fill(); g.stroke();
+      g.strokeStyle = 'rgba(70,130,180,.55)'; g.lineWidth = 2.6; g.beginPath(); g.moveTo(-14, 32); g.quadraticCurveTo(-18, 56, -5 + w3 * 6, 76); g.moveTo(14, 32); g.quadraticCurveTo(18, 52, 9 + w2 * 5, 70); g.stroke();
+      g.fillStyle = '#a80c28'; g.strokeStyle = '#3a0008'; g.lineWidth = 2; g.beginPath(); g.moveTo(-12, 19); g.quadraticCurveTo(0, 36, 12, 19); g.quadraticCurveTo(0, 22, -12, 19); g.fill(); g.stroke();
+      // ria mép và hai râu rồng vàng
       for (const a of [-1, 1]) {
-        const s = taper(bez([a * 4, 12], [a * 40, 0 + w * 8 * a], [a * 52, 40 + w2 * 16], [a * 80 - 8, 22 + w3 * 24]), (u) => 5.5 * (1 - u) + 1, 14);
-        g.fillStyle = '#ffffff'; g.strokeStyle = '#5a8aaa'; g.lineWidth = 1.8; g.stroke(s); g.fill(s);
+        const s = taper(bez([a * 8, 9], [a * 46, -6 + w * 7 * a], [a * 58, 40 + w2 * 13], [a * 84, 14 + w3 * 20]), (u) => 5 * (1 - u) + 1.4, 14);
+        g.strokeStyle = '#4a2400'; g.lineWidth = 3.4; g.stroke(s); g.fillStyle = '#ffd23a'; g.fill(s);
       }
+      g.fillStyle = '#ffffff'; g.strokeStyle = '#143c5c'; g.lineWidth = 2.8; g.beginPath(); g.moveTo(0, 14);
+      for (const a of [1, -1]) { if (a > 0) { g.bezierCurveTo(14, 7, 30, 12, 46, 30 + w2 * 3); g.bezierCurveTo(28, 26, 14, 28, 0, 19); } else { g.bezierCurveTo(-14, 28, -28, 26, -46, 30 + w2 * 3); g.bezierCurveTo(-30, 12, -14, 7, 0, 14); } }
+      g.closePath(); g.fill(); g.stroke();
       g.restore();
-      sparkle(g, t * .8, 4, 130, 110, 15, '#e8fbff', 0, -20);
+      sparkle(g, t * .8, 4, 136, 120, 17, '#fff6c0', 0, -40);
       g.restore();
     };
   }
@@ -1364,7 +1367,7 @@ const BancaArt = (() => {
     return (g, t) => {
       const w = Math.sin(t * 2.2), bob = Math.sin(t * 1.8) * 6;
       glow(g, '255,190,60', 0, 0, 155, .34);
-      g.save(); g.translate(0, 22 + bob); g.rotate(Math.sin(t * 1.3) * .045); g.lineCap = g.lineJoin = 'round';
+      g.save(); g.translate(0, 34 + bob); g.rotate(Math.sin(t * 1.3) * .045); g.lineCap = g.lineJoin = 'round';
       // bong bóng đuôi tàu
       g.strokeStyle = 'rgba(225,250,255,.85)'; g.lineWidth = 2; g.fillStyle = 'rgba(200,240,255,.25)';
       for (let i = 0; i < 6; i++) { const p = (t * .9 + i / 6) % 1; g.beginPath(); g.arc(-130 - p * 56, 40 + Math.sin(i * 2.4 + t * 3) * 10 - p * 30, 3 + p * 9, 0, TAU); g.fill(); g.stroke(); }
@@ -1377,7 +1380,7 @@ const BancaArt = (() => {
       at(g, prop, -124, 40, 0, 1, Math.cos(t * 16) * .9);
       put(g, hatchBack);
       // thuyền trưởng
-      g.save(); g.translate(0, Math.sin(t * 3.6) * 2.5);
+      g.save(); g.translate(22, 6 + Math.sin(t * 3.6) * 2.5); g.scale(1.3, 1.3); g.translate(-22, -6);
       put(g, coat);
       // tay vẫy
       const hx = -34 + w * 8, hy = -46 + Math.cos(t * 4.4) * 7;
@@ -1427,15 +1430,12 @@ const BancaArt = (() => {
       } else if (L === 4) { // một nòng lớn loe miệng, hai cánh gọn, một viên ngọc
         for (const a of [-1, 1]) shape(x, P(`M${a * 10} -18 C${a * 20} -24 ${a * 26} -36 ${a * 28} -46 C${a * 30} -28 ${a * 24} -14 ${a * 11} -8 Z`), gold(x, a * 10, a * 28), '#3a1c00', 1.3);
         tube(0, 25, 19, 45); lip(0, -47, 30); band(0, -39, 22, 4, gold(x, -11, 11)); band(0, -31, 24, 10, gold(x, -12, 12)); gem(x, 0, -25, 6);
-      } else { // đầu rồng vàng ngậm ngọc: nòng trơn, hai hàm, một đôi mắt
-        tube(0, 24, 20, 40); stroke(x, P('M-10.5 -12 Q0 -8 10.5 -12 M-10 -24 Q0 -20 10 -24'), 'rgba(150,80,0,.7)', 1.4);
-        for (const a of [-1, 1]) {
-          const jaw = P(`M${a * 4} -34 C${a * 20} -34 ${a * 23} -49 ${a * 16} -61 C${a * 14} -53 ${a * 9} -53 ${a * 7} -49 C${a * 6} -47 ${a * 5} -45 ${a * 3} -43 Z`);
-          shape(x, jaw, gold(x, a * 3, a * 22), '#5a3000', 1.3);
-          shape(x, P(`M${a * 17} -42 C${a * 27} -40 ${a * 29} -30 ${a * 27} -22 C${a * 23} -29 ${a * 19} -30 ${a * 14} -30 Z`), '#ff5a2a', '#8a1400', 1);
-          fill(x, E(a * 13, -44, 3.6), '#fff'); fill(x, E(a * 12.4, -44.4, 2), '#c8001a');
-        }
-        shape(x, P('M-10 -36 Q0 -30 10 -36 L7 -44 Q0 -40 -7 -44 Z'), gold(x, -10, 10), '#5a3000', 1); gem(x, 0, -23, 6.5);
+      } else { // nòng đầu rồng: cổ và đầu liền một khối, hàm há ngậm ngọc
+        for (const a of [-1, 1]) shape(x, P(`M${a * 13} -36 C${a * 24} -34 ${a * 29} -26 ${a * 29} -15 C${a * 23} -23 ${a * 17} -23 ${a * 11} -22 Z`), '#ff5a2a', '#4a1400', 1.6);
+        const H = P('M-12 6 L-11 -20 C-22 -25 -23 -40 -18 -49 L-22 -63 L-11 -57 C-10 -51 -8 -45 0 -44 C8 -45 10 -51 11 -57 L22 -63 L18 -49 C23 -40 22 -25 11 -20 L12 6 Z');
+        shape(x, H, gold(x, -23, 23), '#4a2400', 2);
+        stroke(x, P('M-10 -13 Q0 -8 10 -13 M-10 -5 Q0 0 10 -5'), '#a86000', 1.8);
+        for (const a of [-1, 1]) { fill(x, E(a * 11, -36, 5.2), '#fff'); stroke(x, E(a * 11, -36, 5.2), '#4a2400', 1.2); fill(x, E(a * 10, -36.5, 2.7), '#c8001a'); stroke(x, P(`M${a * 4} -38 L${a * 18} -45`), '#8a1400', 3); fill(x, E(a * 3.5, -25, 1.8), '#4a2400'); }
       }
       stroke(x, P(`M${L === 3 ? -13 : -4} -8 L${L === 3 ? -12 : -3} -38`), 'rgba(255,255,255,.55)', 2);
       dull(x);
