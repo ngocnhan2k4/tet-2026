@@ -5,6 +5,7 @@ let E, scene, river, lots = [], stalls = {}, stallMesh = {}, room = null, henGeo
 
 import { buildDanh } from './danhlam3d.js';
 import { buildNam, tickNam } from './nam3d.js';
+import { buildTay, tickTay } from './tay3d.js';
 const SOIL = '#7a4f2e', WET = '#54341e', WOOD = '#9a6334', DARK = '#6b4226';
 function post(g, x, z, h = 2.3, c = '#c1121f') { g.cyl(x, 0, z, .09, .11, h, c, { seg: 8 }); g.sph(x, h + .05, z, .11, '#ffd23f', { seg: 8 }); }
 
@@ -213,6 +214,7 @@ function groundTex(y0, y1, Q) { // vẽ mặt đất từ hàng y0 tới y1, Q �
     x.fillStyle = '#d9c08a'; each('w', (a, b, i, j) => { if (j < 60 || (j >= V.NAM_Y && j < V.BIEN_Y)) x.fillRect(a - 6, b - 6, Q + 12, Q + 12); }); x.fillStyle = '#3f9fc8'; each('wb', (a, b, i, j) => { if (j < 60 || j >= V.NAM_Y) x.fillRect(a, b, Q, Q); });
     if (!north) { x.fillStyle = '#ecd59a'; each('s', (a, b) => x.fillRect(a - 1, b - 1, Q + 2, Q + 2)); each('s', (a, b) => { for (let k = 0; k < 3; k++) { x.fillStyle = pickR(['rgba(200,165,95,.45)', 'rgba(255,244,210,.6)']); x.fillRect(a + rnd(Q), b + rnd(Q), rnd(1, 4), 1); } });
       x.fillStyle = '#bdb5a8'; each('q', (a, b) => x.fillRect(a, b, Q, Q)); each('q', (a, b, i, j) => { x.fillStyle = (i + j) % 2 ? '#d6cfc2' : '#c9c1b3'; x.fillRect(a + .5, b + .5, Q - 1, Q - 1); }); x.fillStyle = '#7a9a4a'; each('n', (a, b) => x.fillRect(a, b, Q, Q)); }
+    if (north) { x.fillStyle = '#7fa04e'; each('h', (a, b) => x.fillRect(a, b, Q, Q)); each('h', (a, b) => { for (let k = 0; k < 9; k++) { x.fillStyle = pickR(['rgba(240,160,205,.75)', 'rgba(222,120,175,.6)', 'rgba(252,214,230,.75)']); x.beginPath(); x.arc(a + rnd(Q), b + rnd(Q), rnd(1, 2.6), 0, 7); x.fill(); } }); }
     for (const l of V.LOTS) if (!l.field && l.y >= y0 && l.y < y1) { x.fillStyle = l.front ? 'rgba(255,225,140,.35)' : 'rgba(200,220,140,.35)'; x.fillRect((l.x - V.X0) * Q, (l.y - y0) * Q, 9 * Q, 9 * Q); }
     if (north) { x.fillStyle = '#d9c08a'; x.fillRect(Q, 64.6 * Q, W - 2 * Q, 1.8 * Q); x.fillRect(Q, 73.6 * Q, W - 2 * Q, 1.2 * Q); }
     if (S.noelOpen(Date.now())) { x.fillStyle = 'rgba(238,246,255,.62)'; each('.#t', (a, b) => x.fillRect(a, b, Q, Q)); for (let i = 0; i < 900; i++) { x.fillStyle = 'rgba(244,250,255,.16)'; x.beginPath(); x.arc(rnd(W), rnd(H), rnd(8, 40), 0, 7); x.fill(); } } // dịp Noel phủ tuyết
@@ -237,17 +239,18 @@ function outskirts(G, gl) { // ngoại ô: đồng lúa phía tây, hồ sen và
     const g = G(x, z), dx = turn ? 0 : 1.5, dz = turn ? 1.5 : 0; post(g, x - dx, z - dz, 2.7); post(g, x + dx, z + dz, 2.7);
     const tex = E.canvasTex(256, 56, (c, w, h) => { c.fillStyle = '#7a0f14'; c.fillRect(0, 0, w, h); c.strokeStyle = '#ffd23f'; c.lineWidth = 5; c.strokeRect(4, 4, w - 8, h - 8); c.fillStyle = '#ffe08a'; c.font = '900 32px "Segoe UI",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, w / 2, h / 2 + 2); });
     for (const s of [0, 1]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(2.9, .64), new THREE.MeshLambertMaterial({ map: tex })); m.position.set(x, 2.35, z); m.rotation.y = s * Math.PI + (turn ? Math.PI / 2 : 0); scene.add(m); } };
-  sign(104.6, 33, 'DANH LAM', 1); sign(-31, 33, 'ĐỒNG LÚA', 1); sign(74.5, 33, 'HỒ SEN', 1); sign(90, 52.6, 'CHÙA LÀNG', 0);
+  sign(104.6, 33, 'DANH LAM', 1); sign(-31, 33, 'ĐỒNG LÚA', 1); sign(-61.6, 33, 'VÙNG CAO', 1); sign(74.5, 33, 'HỒ SEN', 1); sign(90, 52.6, 'CHÙA LÀNG', 0);
 }
 function build(env) {
   E = env; scene = E.scene; const { THREE, Geo, rnd, pickR } = E, W = V.X1 - V.X0, H = V.Y1 - V.Y0, chunks = new Map();
   const G = (x, z) => { const k = Math.floor((x + 30) / 21) + ',' + Math.floor(z / 26); if (!chunks.has(k)) chunks.set(k, new Geo()); return chunks.get(k); }, gl = E.gl;
-  for (const [a, b, q] of [[0, V.NAM_Y, 16], [V.NAM_Y, V.Y1, 11]]) { const gr = new THREE.Mesh(new THREE.PlaneGeometry(W, b - a), new THREE.MeshLambertMaterial({ map: groundTex(a, b, q) })); gr.rotation.x = -Math.PI / 2; gr.position.set((V.X0 + V.X1) / 2, -.03, (a + b) / 2); gr.receiveShadow = true; scene.add(gr); }
+  for (const [a, b, q] of [[0, V.NAM_Y, 14], [V.NAM_Y, V.Y1, 10]]) { const gr = new THREE.Mesh(new THREE.PlaneGeometry(W, b - a), new THREE.MeshLambertMaterial({ map: groundTex(a, b, q) })); gr.rotation.x = -Math.PI / 2; gr.position.set((V.X0 + V.X1) / 2, -.03, (a + b) / 2); gr.receiveShadow = true; scene.add(gr); }
   river = new THREE.Mesh(new THREE.PlaneGeometry(W - 2, 8, 96, 5), new THREE.MeshLambertMaterial({ color: '#3f9fc8' })); river.rotation.x = -Math.PI / 2; river.position.set((V.X0 + V.X1) / 2, .03, 70); river.receiveShadow = true; scene.add(river);
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if (V.GRID[j][i] === '#' && j < V.BIEN_Y) { const x = i + V.X0 + .5, z = j + .5, g = G(x, z); g.box(x, 0, z, 1, .5, 1, '#3f7d3a', { jit: .03 }); g.ico(x, .55, z, rnd(.45, .6), pickR(['#4c9443', '#3f8339', '#5ba54c']), { d: 0, sy: .75 }); }
   for (const t of V.TREES) { const x = t.x + .5, z = t.y + .5, g = G(x, z);
     if (t.k === 'tre') { for (let k = 0; k < 6; k++) { const a = k * 1.05, r = .12 + (k % 3) * .12, hh = rnd(1.5, 2.3), x0 = x + Math.cos(a) * r, z0 = z + Math.sin(a) * r, x1 = x + Math.cos(a) * (r + .5), z1 = z + Math.sin(a) * (r + .5); g.bar(x0, 0, z0, x1, hh, z1, .045, k % 2 ? '#8fb04a' : '#a4bf5a'); for (let n = 0; n < 4; n++) g.ico(lerp(x0, x1, .5 + n * .16) + rnd(-.25, .25), hh * (.5 + n * .16), lerp(z0, z1, .5 + n * .16) + rnd(-.25, .25), rnd(.13, .22), pickR(['#58a84a', '#6dbb52', '#4c9443']), { d: 0, sy: .6 }); } }
     else if (t.k === 'dua') { g.bar(x, 0, z, x + .3, 1.6, z, .11, '#8a6a48'); g.bar(x + .3, 1.6, z, x + .75, 3, z, .09, '#8a6a48'); for (let k = 0; k < 8; k++) { const a = k * .785, X = x + .75; g.bar(X, 3, z, X + Math.cos(a) * .7, 3.2, z + Math.sin(a) * .7, .06, '#4c9443'); g.bar(X + Math.cos(a) * .7, 3.2, z + Math.sin(a) * .7, X + Math.cos(a) * 1.35, 2.7, z + Math.sin(a) * 1.35, .045, '#5ba54c'); } for (let k = 0; k < 4; k++) g.sph(x + .75 + Math.cos(k * 1.6) * .16, 2.9, z + Math.sin(k * 1.6) * .16, .12, '#7a9a3a', { seg: 7 }); }
+    else if (t.k === 'dao') { g.cyl(x, 0, z, .09, .16, 1, '#5a3a2a', { seg: 6 }); for (let k = 0; k < 4; k++) { const a = k * 1.6 + x; g.bar(x, .8, z, x + Math.cos(a) * .55, 1.5, z + Math.sin(a) * .55, .05, '#5a3a2a'); g.ico(x + Math.cos(a) * .52, 1.6 + (k % 2) * .28, z + Math.sin(a) * .52, rnd(.4, .56), pickR(['#ff8fb1', '#ffb3c9', '#f77aa2']), { d: 1, jit: .03 }); } g.ico(x, 2.05, z, .5, '#ffc6d8', { d: 1 }); }
     else if (t.k === 'thong') { const s = rnd(.85, 1.2); g.cyl(x, 0, z, .1, .17, 1.2 * s, '#6b4a2e', { seg: 6 }); for (let k = 0; k < 3; k++) g.cone(x, (.75 + k * .72) * s, z, (1 - k * .25) * s, 1.15 * s, pickR(['#2f6b45', '#3a7a4e', '#28603c']), { seg: 7 }); }
     else { g.cyl(x, 0, z, .12, .2, 1.1, '#6b4a2e', { seg: 7 }); for (let k = 0; k < 4; k++) g.ico(x + Math.cos(k * 1.6) * .45, 1.7 + (k % 2) * .35, z + Math.sin(k * 1.6) * .45, rnd(.55, .75), pickR(['#4f8f3f', '#3f7f3f', '#6aa84a'])); } }
   for (let k = 0; k < 145; k++) { const x = rnd(V.X0 + 2, V.X1 - 2), z = k % 2 ? 66 : 74, g = G(x, z); if (V.DOCKS.some((d) => Math.abs(d + 1 - x) < 1.6) && z === 66) continue; if (V.CAU.some((c) => x > c.x - 1 && x < c.x + c.w + 1)) continue; g.ico(x, .02, z, rnd(.2, .36), pickR(['#a8a29a', '#8f8a84', '#bdb7ae']), { d: 0, sy: .6 }); if (k % 5 === 0) for (let n = 0; n < 4; n++) g.cone(x + rnd(-.3, .3), 0, z + rnd(-.2, .2), .03, rnd(.5, .9), '#6dbb52', { seg: 4 }); }
@@ -270,7 +273,7 @@ function build(env) {
     for (let k = 0; k < 7; k++) g.cyl(32.9 + (k % 4) * .2, k > 3 ? .16 : 0, 62.3, .09, .09, .16, '#9a6a3c', { seg: 6 });
     noi = [0, 1, 2, 3, 4].map((k) => { const m = new THREE.Mesh(new THREE.ConeGeometry(.17, .6, 6), new THREE.MeshBasicMaterial({ color: k % 2 ? '#ffd23f' : '#ff7a1f', transparent: true, opacity: .9 })); m.position.set(x + (k - 2) * .2, .2, z + .32 + (k % 2) * .12); m.visible = false; scene.add(m); return m; });
     hoi = [0, 1, 2, 3].map((k) => { const m = new THREE.Mesh(new THREE.SphereGeometry(.22, 7, 6), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false })); m.userData.k = k / 4; m.position.set(x, 1.3, z); m.visible = false; scene.add(m); return m; }); }
-  outskirts(G, gl); buildDanh({ E, G, gl, post, WOOD, DARK }); buildNam({ E, G, gl, post, WOOD, DARK });
+  outskirts(G, gl); buildDanh({ E, G, gl, post, WOOD, DARK }); buildNam({ E, G, gl, post, WOOD, DARK }); buildTay({ E, G, gl, WOOD, DARK });
   for (const g of chunks.values()) scene.add(g.build());
   lots = V.LOTS.map(() => ({ d: null, dirty: false, roomDirty: false, plantKey: '' }));
 }
@@ -284,7 +287,7 @@ function tick(f, camT, low) {
   const { time, dt } = f, far = low ? 28 : 40;
   if (camT.z > V.ROOM_Y - 10) { const i = V.roomAt(camT.x * T, camT.z * T), up = V.isUp(camT.z * T); if (lots[i] && lots[i].d && (!room || room.i !== i || room.up !== up || lots[i].roomDirty)) buildRoom(i, up); return; }
   { const o = window.NOI, on = !!o && o.ph === 'nau' && Math.hypot(31 - camT.x, 61.5 - camT.z) < far; noi.forEach((m, k) => { m.visible = on; if (on) { const s = .35 + o.lua / 75 + Math.sin(time * 11 + k * 1.9) * .13; m.scale.set(.75 + s * .3, s, .75 + s * .3); m.position.y = .05 + s * .3; } }); hoi.forEach((m) => { m.visible = on; if (on) { const u = (time * .35 + m.userData.k) % 1; m.position.set(31 + Math.sin(u * 5 + m.userData.k * 9) * .2, 1.25 + u * 1.7, 61.5); m.scale.setScalar(.6 + u * 1.3); m.material.opacity = .34 * (1 - u); } }); }
-  tickNam(time, dt, camT); if (!low && camT.z > 40 && camT.z < 100) { const p = river.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * .9 + time * 1.4) * .02 + Math.cos(p.getY(i) * 2 + time) * .012); p.needsUpdate = true; }
+  tickNam(time, dt, camT); tickTay(time, camT); if (!low && camT.z > 40 && camT.z < 100) { const p = river.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * .9 + time * 1.4) * .02 + Math.cos(p.getY(i) * 2 + time) * .012); p.needsUpdate = true; }
   let budget = 1; const check = time - checkAt > .5; if (check) checkAt = time; // mỗi khung hình dựng tối đa một lô để khỏi giật
   const order = lots.map((q, i) => [Math.hypot(V.LOTS[i].x + 4.5 - camT.x, V.LOTS[i].y + 4.5 - camT.z), q, i]).sort((a, b) => a[0] - b[0]);
   for (const [d, q, i] of order) {

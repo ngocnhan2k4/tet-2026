@@ -374,7 +374,7 @@ function stamp(p) { // đóng dấu danh thắng: mỗi nơi mỗi ngày một l
   const had = p.trip[d.id], paid = N.earn(p, had ? V.TRIP.again : V.TRIP.first); p.trip[d.id] = day();
   toast(p, `${d.i} ${d.n}: ${d.s}`, 'secret'); toast(p, `📮 Đã đóng dấu ${d.n}: +${fmt(paid)}`, 'win'); P.track(p, 'tour');
   const bo = V.DANH.filter((x) => (x.b || 1) === (d.b || 1)), n = bo.filter((x) => p.trip[x.id]).length;
-  if (!had && n === bo.length) { toast(p, `🏅 Đủ ${n} dấu ${d.b ? 'bờ Nam' : 'khu Danh lam'}: thưởng ${fmt(N.earn(p, d.b ? V.TRIP.all2 : V.TRIP.all))}`, 'win'); P.checkAch(p); }
+  if (!had && n === bo.length) { toast(p, `🏅 Đủ ${n} dấu ${V.BO[d.b || 1][0]}: thưởng ${fmt(N.earn(p, V.TRIP[V.BO[d.b || 1][1]]))}`, 'win'); P.checkAch(p); }
 }
 const WISH = ['Tâm an thì vạn sự an.', 'Gieo nhân lành, gặt quả ngọt.', 'Năm mới bình an, nhà nhà sum họp.', 'Buông bớt lo toan, lòng nhẹ như mây.', 'Có lòng ắt có lộc.', 'Chậm một chút, vui nhiều hơn.'];
 function incense(p) { // thắp hương ở chùa làng: mỗi ngày một lần, sư thầy cho một phần lộc

@@ -100,6 +100,7 @@ const Sound = (() => {
       for (const d of [0, 0.2]) { tone(sfxG, 'square', 415, t + d, 0.14, 0.14, { filter: ['lowpass', 2200] }); tone(sfxG, 'square', 523, t + d, 0.14, 0.11, { filter: ['lowpass', 2200] }); }
     },
     chuong(t) { for (const d of [0, 0.16]) { tone(sfxG, 'triangle', 2100, t + d, 0.22, 0.2); tone(sfxG, 'sine', 2800, t + d, 0.18, 0.1); } }, // chuông xe đạp
+    ...Object.fromEntries([98, 131, 165, 196, 262].map((f, i) => ['cong' + i, (t) => { tone(sfxG, 'sine', f, t, 2.1 - i * .2, .42, { vib: [5, f * .006] }); tone(sfxG, 'sine', f * 2.02, t, 1.4, .16); tone(sfxG, 'triangle', f * 2.98, t, .8, .09); tone(sfxG, 'sine', f * 5.4, t, .25, .05); noise(sfxG, t, .05, .16, 'lowpass', 900); }])), // cồng chiêng
     pop(t) { noise(sfxG, t, 0.25, 0.35, 'lowpass', 1200); tone(sfxG, 'sine', 120, t, 0.2, 0.3, { slide: 40 }); },
     snow(t) { noise(sfxG, t, 0.12, 0.45, 'lowpass', 1500); noise(sfxG, t + 0.03, 0.2, 0.15, 'highpass', 5000); },
     hit(t) { tone(sfxG, 'sine', 160, t, 0.12, 0.4, { slide: 50 }); noise(sfxG, t, 0.08, 0.3, 'lowpass', 900); },

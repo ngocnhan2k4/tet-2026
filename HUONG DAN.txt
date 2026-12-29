@@ -1,4 +1,4 @@
-CHỢ TẾT v7.73 - game 3D nhiều người, có tài khoản, lưu tiền ở MongoDB
+CHỢ TẾT v7.74 - game 3D nhiều người, có tài khoản, lưu tiền ở MongoDB
 Tiền trong game là tiền ảo để vui: không nạp, không rút. Cuối Tết chủ chợ trao Giải Phú Ông Chợ Tết cho 3 người giàu nhất.
 Mọi trò đều hên xui thật, không ai bịp được.
 
@@ -31,6 +31,7 @@ Mọi trò đều hên xui thật, không ai bịp được.
    Đứng gần người khác thì hiện nút Oẳn tù tì và Trêu. Máy bị giật: bật "Chế độ máy yếu" trong ⚙.
    Nút 📜 nhiệm vụ & lì xì, ⚙ cài đặt (âm lượng, chế độ máy yếu, đổi mật khẩu), 📮 góp ý.
    Ra làng: bấm 🗺️ để xem bản đồ và đi nhanh. Hai bên làng có đồng lúa, hồ sen, chùa làng để chạy xe dạo chơi; xa hơn phía đông là khu Danh lam, đóng đủ 6 dấu có thưởng. Có xe máy, xe hơi thì bấm 🚕 Đón khách để chở khách lấy cước; hồ sen hái được sen, chùa thắp hương có lộc. Chưa có đất thì ra Đồng lúa thuê ruộng 100k một ngày để trồng trọt. Tới Nhà làng hoặc ra lô đất trống để mua đất, xây nhà, trồng cây.
+   Vùng cao: đi hết Đồng lúa về phía tây. Có ruộng bậc thang, cột cờ Lũng Cú giữa đồng tam giác mạch, nhà rông, bản nhà sàn, đóng đủ 4 dấu có thưởng. Ở sân nhà rông bấm Đánh cồng chiêng (phím 1 tới 5), người đứng quanh đều nghe; học nhịp với già làng ngày 3 lượt, mỗi nhịp đúng được 10k.
    Bờ Nam: qua Cầu Rồng, Cầu Khỉ hay Cầu Trường Tiền (hoặc đi nhanh trên bản đồ). Có 10 danh thắng để đóng dấu, vòng quay ở phố đi bộ, hái chè, nhặt vỏ sò, câu cá biển, ghe thu mua ở chợ nổi, 9 lô nhà biển và mỗi ngày một kho báu: bấm nút đào để biết nóng hay lạnh.
    Ở nhà (mục Nghề trên lô đất): nấu bếp, làm thủ công, nuôi vịt heo cá ong, mở quán. Chợ quê có đơn đặt hàng.
    Chợ quê, tab Đơn còn có 🎋 Mâm cỗ làng: cả chợ cùng góp một món mỗi ngày, đủ mâm thì có lì xì.
@@ -39,7 +40,7 @@ Mọi trò đều hên xui thật, không ai bịp được.
    Sạp Bắn cá ông Cường: kiểu máy bắn cá siêu thị. Giữ để bắn, đổi mức đạn là đổi súng. F khoá mục tiêu (đạn đuổi theo cá),
    Z quét laser (giá 10 viên), X thả bom (giá 20 viên), C phóng ngư lôi vào một con (giá 15 viên).
    Hạ cá được phiếu quà, bấm nút 🎟️ để đổi súng rồng, súng cá mập, gấu bông, mũ cá mập (chỉ để khoe). Trùm thay phiên nhau: cá chép hoá rồng, nàng tiên cá, Thần Tài lặn biển,
-   Long Vương, hải tặc kho báu, Công chúa Thuỷ Cung, Thần Kim Quy, Cua Hoàng Đế, cá đèn lồng, Tề Thiên Đại Thánh, Thuỷ Tinh, Chằn Tinh, Kình Ngư nhả ngọc.
+   Long Vương, hải tặc kho báu, Công chúa Thuỷ Cung, Thần Kim Quy, Cua Hoàng Đế, cá đèn lồng, Tề Thiên Đại Thánh, Thuỷ Tinh, Chằn Tinh, Kình Ngư nhả ngọc, Hoả Kỳ Lân, Phượng Hoàng lửa. Cá vòng quay hạ được là quay thưởng.
    Thỉnh thoảng có Nhiệm vụ cả bể: cùng hạ đủ số cá trong 60 giây, ai góp sức thì được chọn một trong ba rương phiếu.
    Hội thi mỗi giờ lúc rưỡi (8 giờ 30, 9 giờ 30...), 5 phút đua hạ cá lấy phiếu, đạn to nhỏ điểm như nhau.
    Giờ vàng 12 giờ trưa và 8 giờ tối, trong một tiếng hạ cá được gấp đôi phiếu.

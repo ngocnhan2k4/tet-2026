@@ -1419,8 +1419,9 @@ test('IP1', 'IP thật của khách: chỉ tin nginx trên cùng máy, khách t�
   eq(ip('127.0.0.1', { 'x-real-ip': '1.2.3.4' }), '1.2.3.4'); eq(ip('::ffff:127.0.0.1', { 'x-real-ip': '1.2.3.4' }), '1.2.3.4'); eq(ip('9.9.9.9', { 'x-real-ip': '1.2.3.4' }), '9.9.9.9'); eq(ip('9.9.9.9'), '9.9.9.9');
 });
 test('DL1', 'Danh lam: phải tới bục mới đóng dấu, mỗi nơi mỗi ngày một lần, đủ bộ có thưởng và thành tựu, tắt máy chủ mở lại vẫn còn', async () => {
-  const a = await acc('phuot_a'), X = V.TRIP, DN = V.DANH.filter((d) => !d.b), NAM = V.DANH.filter((d) => d.b); let m = a.money; setNow('2027-03-01T10:00:00'); vh.v_dau(a, {}); eq(a.money, m); eq(Object.keys(a.trip).length, 0);
+  const a = await acc('phuot_a'), X = V.TRIP, DN = V.DANH.filter((d) => !d.b), NAM = V.DANH.filter((d) => d.b === 2), TAY = V.DANH.filter((d) => d.b === 3); let m = a.money; setNow('2027-03-01T10:00:00'); vh.v_dau(a, {}); eq(a.money, m); eq(Object.keys(a.trip).length, 0);
   for (const d of DN) { ok(!S.solidAt(d.x * 16, d.y * 16), d.id); spot(a, d); vh.v_dau(a, {}); vh.v_dau(a, {}); } ok([0, 70000].includes(a.money - m - DN.length * X.first - X.all), 'thưởng đóng dấu, có thể kèm nhiệm vụ ngày'); ok(a.ach.includes('phuot')); ok(!a.ach.includes('xuyen_viet')); m = a.money; for (const d of NAM) { ok(!S.solidAt(d.x * 16, d.y * 16), d.id); ok(V.reach(Math.floor(d.x), Math.floor(d.y)), 'đi bộ tới ' + d.id); spot(a, d); vh.v_dau(a, {}); } ok([0, 70000].includes(a.money - m - NAM.length * X.first - X.all2), 'bộ bờ Nam'); ok(a.ach.includes('xuyen_viet')); eq(G.playerFromDoc(JSON.parse(JSON.stringify(G.snapshot(a)))).trip.halong, a.trip.halong);
+  setNow('2027-03-01T15:00:00'); m = a.money; eq(TAY.length, 4); for (const d of TAY) { ok(!S.solidAt(d.x * 16, d.y * 16), d.id); spot(a, d); vh.v_dau(a, {}); } ok([0, 70000].includes(a.money - m - TAY.length * X.first - X.all3), 'bộ vùng cao'); ok(a.ach.includes('leo_nui'));
   m = a.money; setNow('2027-03-02T10:00:00'); for (const d of V.DANH) { spot(a, d); vh.v_dau(a, {}); } ok([0, 70000].includes(a.money - m - V.DANH.length * X.again), 'ngày sau chỉ còn tiền ghé lại, không thưởng đủ bộ lần nữa');
 });
 test('BN1', 'Bờ Nam: kho báu mỗi ngày một rương, đào đúng chỗ mới có, chỗ chôn luôn đi bộ tới được, tắt máy chủ mở lại không đổi chỗ', async () => {
@@ -1834,6 +1835,14 @@ test('DN1', 'Đập niêu: ngày 5 lượt, trúng mới có quà, đi nhanh qu�
   o = vao(); o.at -= 12000; fixRandom(.5); H.dn_dap(a, { x: o.ds[1][0] + 5, y: o.ds[1][1] }); eq(kq().i, 1); eq(a.money - m0, 50 * K); eq(a.stats.nieu, 1); H.dn_dap(a, { x: o.ds[1][0], y: o.ds[1][1] }); eq(a.money - m0, 50 * K, 'một lượt một cú'); G.core.rnd && 0;
   o = vao(); o.at -= 12000; H.dn_dap(a, { x: C.X0, y: C.Y0 }); eq(kq().i, -1); o = vao(); o.at -= 60000; H.dn_dap(a, { x: o.ds[0][0], y: o.ds[0][1] }); eq(kq().i, -1, 'quá giờ'); o = vao(); o.at -= 9000; H.dn_dap(a, { x: 'a', y: null }); eq(a.daily.nieu, 5); eq(G.playerFromDoc({ _id: 'x', username: 'nieu_x', ...JSON.parse(JSON.stringify(G.snapshot(a))) }).daily.nieu, 5, 'khởi động lại không được thêm lượt');
   eq(vao(), undefined, 'hết lượt'); eq(a.money - m0, 50 * K); setNow('2026-12-31T10:00:00'); ok(vao(), 'ngày mới');
+});
+
+test('CG1', 'Cồng chiêng: phải đứng gần dàn cồng, người quanh sân nghe, đánh đúng nhịp mới có tiền, sai là hết lượt, ngày 3 lượt', async () => {
+  const C = S.CONG, H = G.HANDLERS, a = await acc('cong_a'), b = await acc('cong_b'), Q = G.cong; setNow('2026-12-30T10:00:00'); Q.open(); PG.ensureDay(a).quests = []; const cg = (p) => p.msgs.filter((m) => m.t === 'cg'), go = (i) => { Q.last.delete(a.token); H.cg_go(a, { i }); };
+  ok(!S.solidAt(C.X * 16, C.Y * 16), 'chỗ đứng'); spot(b, { x: C.X + 10, y: C.Y }); go(1); H.cg_hoc(a, {}); eq(cg(b).length, 0, 'xa quá'); eq(a.daily.cong, 0); spot(a, { x: C.X, y: C.Y }); go(1); eq(cg(b).length, 1); H.cg_go(a, { i: 2 }); eq(cg(b).length, 1, 'đánh dồn'); for (const i of [-1, 5, 1.5, 'a', null]) go(i); eq(cg(b).length, 1);
+  const m0 = a.money; H.cg_hoc(a, {}); let o = Q.hoc.get(a.token); eq(o.nhip.length, C.DAU); for (const i of [...o.nhip]) go(i); eq(a.money - m0, C.THUONG); eq(o.nhip.length, C.DAU + 1); go((o.nhip[0] + 1) % 5); eq(cg(a).pop().het, 1); eq(Q.hoc.size, 0); eq(a.money - m0, C.THUONG);
+  H.cg_hoc(a, {}); o = Q.hoc.get(a.token); for (let k = 0; k < C.TOP; k++) for (const i of [...o.nhip]) go(i); eq(a.money - m0, C.THUONG * (C.TOP + 1)); eq(Q.hoc.size, 0); eq(a.stats.cong, C.TOP + 1); eq(cg(a).pop().qua, C.TOP);
+  H.cg_hoc(a, {}); Q.hoc.get(a.token).at -= C.CHO + 1; go(0); eq(Q.hoc.size, 0, 'quá giờ'); H.cg_hoc(a, {}); eq(Q.hoc.size, 0, 'hết lượt'); eq(G.playerFromDoc({ _id: 'x', username: 'cong_x', ...JSON.parse(JSON.stringify(G.snapshot(a))) }).daily.cong, 3); setNow('2026-12-31T10:00:00'); H.cg_hoc(a, {}); eq(Q.hoc.size, 1, 'ngày mới');
 });
 
 // ---------- chạy & kết quả ----------
