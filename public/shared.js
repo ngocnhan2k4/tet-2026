@@ -146,7 +146,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '7.68', list: ['🐓 Gà chiến: nuôi gà của riêng bạn, cho tập mỗi ngày rồi thách đấu cả gà của người đang vắng. Bấm Vui hội, chọn Gà chiến'] },
+    NEWS: { v: '7.68', list: ['-'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -178,6 +178,8 @@
       oaq_win: { txt: 'Thắng {n} ván ô ăn quan (máy mức vừa trở lên, hoặc đánh hết ván với bạn)', goal: 3, reward: 300 * K },
       quiz: { txt: 'Trả lời đúng {n} câu Đố vui Tết', goal: 8, reward: 300 * K },
       keo: { txt: 'Góp sức kéo co {n} trận', goal: 3, reward: 300 * K },
+      ochu_win: { txt: 'Giải {n} ô chữ Tết', goal: 3, reward: 300 * K },
+      gc_win: { txt: 'Gà chiến thắng {n} trận', goal: 15, reward: 300 * K },
     },
     // thành tựu: mở khoá thì được dùng tên làm danh hiệu
     ACHIEVEMENTS: {
