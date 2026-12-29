@@ -55,7 +55,7 @@ const ChoDo = (() => {
     { const u = clamp(ms / (C.COT * C.NHIP), 0, 1); g.fillStyle = 'rgba(0,0,0,.4)'; g.beginPath(); g.roundRect(200, 14, 300, 12, 6); g.fill(); g.fillStyle = 'rgba(10,20,24,.7)'; g.fillRect(200 + 300 * HANG[0] / C.COT, 14, 300 * (HANG[1] - HANG[0]) / C.COT, 12); g.fillStyle = '#ffd23f'; g.beginPath(); g.roundRect(200, 14, Math.max(12, 300 * u), 12, 6); g.fill(); g.font = '18px sans-serif'; g.textAlign = 'center'; g.fillText('🛶', 200 + 300 * u, 28); g.fillText('🏮', 512, 28); }
     if (ms < 0) { chu(ms < -900 ? String(Math.ceil(-(ms + 0) / 1000)) : 'Xuất bến!', W / 2, 230, '#ffe27a', 52); chu(IS_MOBILE ? 'Rê ngón tay lên xuống để lái' : 'Phím ↑ ↓ để lái', W / 2, 270, '#fff', 18); }
   }
-  function lac() { render(); toast('Rớt mạng giữa chuyến nên chưa tính điểm, chuyến này không mất lượt', 'info'); }
+  function lac() { render(); addFeed('🛶 Rớt mạng giữa chuyến nên chưa tính điểm, chuyến này không mất lượt'); }
   function onMsg(m) { if (ME && m.con !== undefined) ME.da = m.con; if (modalKind !== 'chodo') return; if (m.mat) lac(); else if (m.vat) start(m.vat); else if (m.kq) { if (ME.prog && m.kq.pt > (ME.prog.stats.doTop || 0)) ME.prog.stats.doTop = m.kq.pt; render(m.kq); Sound.play(m.kq.pt >= 60 ? 'win' : 'lose'); } }
   document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-da]'); if (b) { Sound.play('click'); sendMsg({ t: 'da_vao' }); Analytics.log('cho_do', {}); } });
   return { open() { render(); }, onMsg, gan, dang: () => o };

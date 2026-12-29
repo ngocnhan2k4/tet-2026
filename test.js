@@ -1996,6 +1996,10 @@ test('BN18', 'Bắn cá: tự bắn ở mọi chế độ nhắm đều chọn �
     eq(chay(), null, 'bể trống'); c.fish = new Map(S.BANCA.FISH.map((f, k) => [k, { i: k, k, dir: 1, y0: 200, y1: 200, a: 0, w: 0, ph: 0, b: 0, d: 20000 }])); const k = chay(); ok(Number.isInteger(k), `nhắm ${nham}`); const f = S.BANCA.FISH[k]; if (nham === 1) ok(f.x <= 12); if (nham === 2) ok(f.x >= 20); if (nham === 3) ok(xong ? S.bnBingo('2026-12-30').includes(k) : D.some((q) => q.k === k)); }
 });
 
+test('MA1', 'Mã trình duyệt và máy chủ không dùng tên biến nào chưa khai báo', () => {
+  const r = require('child_process').spawnSync(process.execPath, ['--expose-internals', __dirname + '/tools/soat-bien.js'], { encoding: 'utf8' }); eq(r.status, 0, (r.stdout + r.stderr).slice(0, 600));
+});
+
 // ---------- chạy & kết quả ----------
 (async () => {
   const [part, of] = (process.argv[2] || '0/1').split('/').map(Number); // node test.js 0/4 … 3/4: chia ra chạy song song cho nhanh
