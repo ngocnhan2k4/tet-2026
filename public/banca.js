@@ -13,7 +13,7 @@ const Banca = (() => {
   const payOf = (f) => (f.xs ? f.xs[0] + '–' + f.xs[f.xs.length - 1] : f.x);
   const inView = (p) => p.u >= 0 && p.u <= 1 && p.x > 8 && p.x < W - 8;
 
-  const TALL = { ngokhong: 1.72, thuytinh: 1.62, chantinh: 1.7 }; // trùm đội mũ cao: tên treo trên đầu, sát mặt nước quá thì đưa xuống chân
+  const TALL = { kylan: 1.42, phuong: 1.5, ngokhong: 1.72, thuytinh: 1.62, chantinh: 1.7 }; // trùm đội mũ cao: tên treo trên đầu, sát mặt nước quá thì đưa xuống chân
   const nameY = (F, y) => { const top = nv ? 98 : 58, up = y - F.r * (TALL[F.id] || 1) - (TALL[F.id] ? 6 : 22); return TALL[F.id] && up < top ? y + F.r * 1.12 + 20 : Math.max(top, up); };
   function drawFish(ctx, id, r, x, y, a, t, alpha = 1) {
     ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); const left = Math.cos(a) < 0;
@@ -77,7 +77,7 @@ const Banca = (() => {
     fx.push({ k: 'txt', txt: '+' + S.short(m.win) + (m.x >= 12 ? '  ×' + m.x : ''), x, y, t: 0, z: own ? 22 + Math.min(20, m.x * .4) : 15, c: own ? '#ffe27a' : '#cfe8f5' });
     const n = Math.min(own ? 34 : 8, 3 + Math.round(m.x * .6)); for (let i = 0; i < n; i++) coins.push({ x: x + rnd(-F.r, F.r) * .5, y: y + rnd(-F.r, F.r) * .5, dx: rnd(-130, 130), dy: rnd(-130, 80), tx: sx(m.by), ty: BASE - 10, t: -i * .022 });
     const st = stacks[m.by] || (stacks[m.by] = []); st.push({ n: clamp(2 + Math.round(Math.sqrt(m.x) * 1.4), 3, 16), amt: m.win, t: 0, gold: m.x >= 20 }); if (st.length > 4) st.shift();
-    if (own) { Sound.play(m.x >= 20 ? 'win' : 'coin', 60); if (m.x >= 30 || F.boss) { big = { x: m.x, win: m.win, name: F.name, xs: F.xs && F.xs.includes(m.x) ? F.xs : null, t: 0 }; shake = 1; shout(m.x >= 90 ? 'Đại thắng!' : 'Trúng lớn!'); Sound.play('ach', 200); Sound.play('phao', 500); } }
+    if (own) { Sound.play(m.x >= 20 ? 'win' : 'coin', 60); if (m.x >= 30 || F.boss || F.sp === 'quay') { big = { x: m.x, win: m.win, name: F.name, xs: F.xs && F.xs.includes(m.x) ? F.xs : null, t: 0 }; shake = 1; shout(m.x >= 90 ? 'Đại thắng!' : 'Trúng lớn!'); Sound.play('ach', 200); Sound.play('phao', 500); } }
     else if (m.x >= 40 && seats[m.by]) banner = { a: `${seats[m.by].name} hạ ${F.name}!`, b: `×${m.x} · ăn ${S.fmt(m.win)}`, t: 0 };
   }
 
@@ -117,7 +117,7 @@ const Banca = (() => {
       if (nv && f.k === nv.k && !f.vua) { const y = p.y - F.r - 9 - Math.abs(Math.sin(t * 5)) * 5; g.fillStyle = '#7dff9a'; g.beginPath(); g.moveTo(p.x - 8, y - 9); g.lineTo(p.x + 8, y - 9); g.lineTo(p.x, y + 2); g.closePath(); g.fill(); line('rgba(4,50,26,.8)', 2); } // con đang cần hạ
       if (f.hurt > .25 && !settings.low && !f.vua) { g.globalCompositeOperation = 'lighter'; drawFish(g, F.id, F.r, p.x + j, p.y + j, p.ang, at2 + f.i, f.hurt * .55); g.globalCompositeOperation = 'source-over'; }
       if (ice) { g.fillStyle = 'rgba(190,235,255,.3)'; g.beginPath(); g.ellipse(p.x, p.y, F.r * 1.3, F.r * .95, 0, 0, TAU); g.fill(); g.strokeStyle = 'rgba(235,250,255,.8)'; g.lineWidth = 2; g.stroke(); }
-      if (F.boss) tag(`${F.name} ×${payOf(F)}`, p.x, nameY(F, p.y), 17, '#ffe27a') /* né biển số hũ trên đỉnh bể */; else if (F.x >= 10) tag(F.sp ? `×${F.x} ${F.sp === 'no' ? '💥' : F.sp === 'set' ? '⚡' : F.sp === 'khoan' ? '🔩' : F.sp === 'xoay' ? '🌀' : F.sp === 'dan' ? '🎁' : '❄'}` : '×' + (F.xs ? '?' : F.x), p.x, p.y - F.r * (F.sp === 'khoan' ? 2.1 : 1) - 12, F.x >= 50 ? 16 : 13, F.x >= 50 ? '#ffe27a' : '#fff');
+      if (F.boss) tag(`${F.name} ×${payOf(F)}`, p.x, nameY(F, p.y), 17, '#ffe27a') /* né biển số hũ trên đỉnh bể */; else if (F.x >= 10) tag(F.sp ? `×${F.sp === 'quay' ? '?' : F.x} ${F.sp === 'no' ? '💥' : F.sp === 'set' ? '⚡' : F.sp === 'khoan' ? '🔩' : F.sp === 'xoay' ? '🌀' : F.sp === 'dan' ? '🎁' : F.sp === 'quay' ? '🎡' : '❄'}` : '×' + (F.xs ? '?' : F.x), p.x, p.y - F.r * (F.sp === 'khoan' ? 2.1 : 1) - 12, F.x >= 50 ? 16 : 13, F.x >= 50 ? '#ffe27a' : '#fff');
     }
     dim(pos, dt, t);
     if (surge) wash(dt, t);

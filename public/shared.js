@@ -146,7 +146,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '7.72', list: ['🏺 Đập niêu đất: bịt mắt đi theo tiếng bà con hô, đập trúng niêu có quà. Bấm Vui hội, chọn Đập niêu'] },
+    NEWS: { v: '7.73', list: ['🐲 Bắn cá có Hoả Kỳ Lân đạp lửa và Phượng Hoàng lửa, vòng quay ăn tới 280 lần', '🎡 Cá vòng quay: hạ được là quay thưởng ×10 tới ×80'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -307,6 +307,9 @@
         { id: 'tiepdan', name: 'Cá tiếp đạn', x: 30, r: 38, d: 21, w: 1.5, y: [130, 380], sp: 'dan', free: 20, tip: 'Ăn ×10 và 20 viên đạn miễn phí' },
         { id: 'mucong', name: 'Mực ống', x: 7, r: 26, d: 14, w: 8, wave: 30 },
         { id: 'mattrang', name: 'Cá mặt trăng', x: 16, r: 38, d: 27, w: 4, y: [140, 360] },
+        { id: 'kylan', name: 'Hoả Kỳ Lân', x: 160, xs: [80, 120, 160, 280], r: 72, d: 32, w: 0, y: [180, 320], wave: 28, boss: 'Linh thú đạp lửa: vòng quay ăn từ 80 tới 280 lần!' },
+        { id: 'phuong', name: 'Phượng Hoàng lửa', x: 115, xs: [60, 90, 120, 190], r: 70, d: 28, w: 0, y: [190, 320], wave: 44, boss: 'Chim lửa bay qua thuỷ cung: vòng quay ăn từ 60 tới 190 lần!' },
+        { id: 'vongquay', name: 'Cá vòng quay', x: 40, xs: [10, 20, 30, 60, 80], r: 42, d: 23, w: 1.5, y: [150, 370], sp: 'quay', tip: 'Hạ được là quay thưởng: ×10, ×20, ×30, ×60 hay ×80' },
       ],
       // PHIẾU QUÀ như máy ngoài siêu thị: hạ cá được phiếu = hệ số × hệ số mức đạn, đem đổi quà ở quầy. Phiếu không đổi ra tiền, quà chỉ để khoe.
       VE: [1, 1.2, 1.5, 2, 2.5, 3], THI: { PHUT: 30, MS: 300000, TRAN: 120, MOC: [[200, 300], [600, 600], [1200, 1000]], HANG: [1000, 600, 300] }, /* hội thi: mỗi giờ lúc rưỡi, 5 phút; điểm là hệ số cá hạ được (một lần tối đa TRAN) nên đạn to nhỏ ngang nhau; MOC [điểm, phiếu], HANG cộng thêm cho ba người đầu khi có từ hai người */
