@@ -4,7 +4,7 @@
 const Banca = (() => {
   const C = S.BANCA, W = C.W, H = C.H, BASE = H - 20, TAU = Math.PI * 2;
   const root = $('#banca'), cv = $('#bnCv'), g = cv.getContext('2d'), stage = cv.parentElement;
-  const DAU = { no: '💥', set: '⚡', khoan: '🔩', xoay: '🌀', dan: '🎁', quay: '🎡', lien3: '🧨', nap: '🔫', nuot: '🍴' }, tre = new Map(); // tre: con dính vụ nổ sau thì chờ tới lượt mới chìm
+  const DAU = { no: '💥', set: '⚡', khoan: '🔩', xoay: '🌀', dan: '🎁', quay: '🎡', lien3: '🧨', nap: '🔫', nuot: '🍴', de: '🍼' }, tre = new Map(); // tre: con dính vụ nổ sau thì chờ tới lượt mới chìm
   const UPRIGHT = { teu: 1, cuoi: 1, ocmuon: 1, thoivang: 1, kynhong: 1, tiendan: 1, laclongquan: 1, cuabom: 1, cuaphao: 1, kraken: 1, auco: 1, saobien: 1, cutcanh: 1, thachsanh: 1, thienloi: 1, tauma: 1, tam: 1, haicau: 1, giong: 1, changhang: 1, ongtao: 1, natra: 1, trai: 1, ngokhong: 1, thuytinh: 1, chantinh: 1, denlong: 1, cuavua: 1, kimquy: 1, congchua: 1, cocvang: 1, tuongtom: 1, haitac: 1, cua: 1, cuakhoan: 1, ngua: 1, sua: 1, bachtuoc: 1, tienca: 1, thantai: 1, longvuong: 1 }; // quay đầu thì lật ngang, không chổng ngược
   const fish = new Map(); let bullets = [], fx = [], coins = [], parts = [], seats = [], kick = [], angs = [], betOf = [], stacks = [];
   let on = false, mine = -1, off = null, bi = Math.max(0, C.BETS.indexOf(+store.get('chotet_dan'))), tia = +store.get('chotet_tia') === 3 ? 3 : 1, auto = false, lockOn = false, lock = null, armed = null, down = false, ang = 0, lastShot = 0, bid = 1, raf = 0, last = 0;
@@ -392,6 +392,7 @@ const Banca = (() => {
     if (m.no !== undefined) bullets = bullets.filter((b) => { if (!(b.own && b.id === m.no)) return true; if (b.fr) { dan++; bar(); } return false; });
     if (m.dan !== undefined) { dan = m.dan; if (dan) { danB = m.db; if (on) { banner = { a: `🎁 ${dan} VIÊN MIỄN PHÍ!`, b: `Mỗi viên ${S.short(C.BETS[danB])}, bắn thoải mái không trừ tiền`, t: 0 }; Sound.play('ach', 200); shout('Đạn miễn phí!'); } } if (on) bar(); }
     if (m.roi && on) drip(m.roi);
+    if (m.de && on) { const [x, y] = m.de; spark(x, y, 46, ['#ffffff', '#ffd9a0', '#8ae8ff'], 330, 120); fx.push({ k: 'boom', x, y, r: 70, t: 0 }, { k: 'txt', txt: 'Đàn cá bống con!', x, y: y - 46, t: 0, z: 24, c: '#ffe27a' }); Sound.play('ach', 200); }
     if (m.nac) nac(m.nac); if (m.an) an(m.an);
     if (m.shot && on) launch(m.shot[0], m.shot[1], m.shot[2]);
     if (m.fx && on) weapon(m.fx);

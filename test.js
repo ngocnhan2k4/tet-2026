@@ -2065,6 +2065,13 @@ test('BN26', 'Bắn cá: đua phiếu tuần cộng đủ, sang tuần trao thư
   BC.loadPot(cu); BC.tuanTick(); eq(A[3].stats.caVe - v[3], S.BANCA.TUAN[0], 'không trao hai lần'); eq(BC.tuan(), '2027-01-04'); BC.themVe(A[0], 7); eq(A[0].daily.wk.ca, 7, 'tuần mới từ 0');
 });
 
+test('BN27', 'Bắn cá: hạ cá bống mẹ thì đàn con bung ra đúng chỗ, còn trong bể, không kèm tiền; bắn bằng ngư lôi cũng vậy', () => {
+  BC.open(); const F = S.BANCA.FISH, k = F.findIndex((f) => f.sp === 'de'), con = F.findIndex((f) => f.id === 'bongcon'), a = sitDown('A', { money: 1e9 }), R0 = Math.random; let t = Date.now() + 2e6, id = 1;
+  for (const [dir, u] of [[1, .1], [1, .5], [-1, .9], [-1, .3]]) for (const loi of [0, 1]) { BC.fish.clear(); const f = BC.add(k, t, { dir, b: t - 20000 * u, d: 20000 }), p = S.fishPos(f, t); if (p.u < 0) continue; a.bn = null; const cx = a.money; let gia = K; if (loi) { gia = S.BANCA.SKILLS.nguloi.cost * K; Math.random = () => 0.0001; BC.skill(a, { k: 'nguloi', bet: K, f: f.i }, t); } else { BC.shot(a, { b: id, a: 0, bet: K }, t); Math.random = () => 0.0001; BC.hit(a, { b: id++, f: f.i }, t); } Math.random = R0;
+    eq(a.money - cx, gia * (F[k].x - 1), 'ăn đúng hệ số'); const ds = [...BC.fish.values()]; eq(ds.length, F[k].con); for (const q of ds) { eq(q.k, con); const z = S.fishPos(q, t); ok(Math.hypot(z.x - p.x, z.y - p.y) < 40, 'bung từ chỗ mẹ ' + Math.round(z.x - p.x) + ' ' + Math.round(z.y - p.y)); ok(z.u >= 0 && z.u < .8); for (const v of [0, .5, 1]) { const y = S.fishPos(q, t + (q.b + q.d - t) * v).y; ok(y > 20 && y < S.BANCA.H - 60, 'trong bể ' + y); } } }
+  BC.open();
+});
+
 test('TT1', 'Sổ tân thủ: việc nào thưởng việc đó một lần, đủ mười việc có quà lớn rồi đóng sổ; lưu lại được', async () => {
   const T = S.TANTHU, a = await acc('tanthu1'); a.tt = null; eq(T.VIEC.length, 10); eq(new Set(T.VIEC.map((q) => q[0])).size, 10); const tr = PG.pubFor(a); eq(tr.tt.join(''), '0'.repeat(10)); PG.ensureDay(a).quests = []; a.daily.wk.q = [];
   for (const [, , , , , go] of T.VIEC) if (go.startsWith('g:')) ok(S.V.SPOT_GO[go.slice(2)], go); let m = a.money, v = a.stats.caVe; for (const [ev, k, , tien, ve] of T.VIEC) { const m0 = a.money, v0 = a.stats.caVe, xong = a.tt.filter((n, i) => n >= T.VIEC[i][1]).length; for (let i = 0; i < k + 2; i++) PG.track(a, ev); eq(a.money - m0, tien + (xong === 9 ? T.QUA : 0), ev); eq(a.stats.caVe - v0, ve); }

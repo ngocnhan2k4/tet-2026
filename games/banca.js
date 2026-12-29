@@ -168,6 +168,7 @@ function hit(p, m, t = now()) {
   for (const q of caught) { fish.delete(q.i); say({ die: q.i, by: i, win: 0, x: C.FISH[q.k].x }); }
   collect(p, [f.k, ...caught.map((q) => q.k)], [win - fr * b.bet]); tickets(p, x - nap, b.bet);
   celebrate(p, K, x, win, net, 1 + caught.length);
+  if (sp === 'de') deCon(f, t);
   if (K.sp === 'bang') freeze(t);
 }
 // BA HŨ PHIẾU: viên nào trúng cá cũng góp một chút phiếu. Mỗi hũ có một mức nổ rút sẵn, ai góp viên làm đầy thì ăn cả hũ
@@ -400,6 +401,14 @@ function around(f, sp, t, i) { // đám bị lây: nóc bom nổ theo vòng, s�
   if (sp === 'xoay') return near.filter((q) => q.d <= 280 && C.FISH[q.f.k].x <= 8).slice(0, C.SKILL_MAX).map((q) => q.f);
   return (sp === 'no' ? near.filter((q) => q.d <= 170).slice(0, C.SKILL_MAX) : near.slice(0, 6)).map((q) => q.f);
 }
+function deCon(f, t) { // cá bống mẹ vừa bị hạ: đàn con bung ra từ chỗ đó, bơi toả hai phía như cá thường nên hoàn vốn không đổi
+  const k = C.FISH.findIndex((q) => q.id === 'bongcon'), at = S.fishPos(f, t), m = C.FISH[k].r * 2.2, L = C.W + 2 * m, born = [];
+  for (let n = 0; n < C.FISH[f.k].con; n++) {
+    let dir = n % 2 ? 1 : -1; const u = (d) => (d > 0 ? at.x + m : C.W + m - at.x) / L; if (u(dir) > .72) dir = -dir; const u0 = core.clamp(u(dir), 0, .72), d = Math.round(core.rnd(12000, 19000)), y1 = core.rnd(80, C.H - 140);
+    born.push(add(k, t, { dir, d, b: Math.round(t - d * u0), y1, y0: (at.y - y1 * u0) / (1 - u0), a: 0, w: 0, ph: 0 }));
+  }
+  say({ add: born, de: [Math.round(at.x), Math.round(at.y)] });
+}
 let nuotAt = 0; // cá mập háu đói: chừng một giây nuốt một con cá nhỏ gần miệng, hệ số của nó cộng thêm hệ số con vừa nuốt
 function nuot(t) {
   if (t < nuotAt) return; nuotAt = t + 900; let ds = null;
@@ -445,6 +454,7 @@ function skill(p, m, t = now()) {
   p.money += got; board.add('banca', von, got); P.seasonNet(p, got - von);
   collect(p, da, an); if (got) tickets(p, got / m.bet, m.bet);
   if (best) celebrate(p, best.F, best.mul, got, got - von, n);
+  for (const q of list) if (C.FISH[q.f.k].sp === 'de' && !fish.has(q.f.i)) deCon(q.f, t);
   if (list.some((q) => C.FISH[q.f.k].sp === 'bang' && !fish.has(q.f.i))) freeze(t); // hạ rùa đồng hồ bằng bom, laser cũng đóng băng
 }
 let vang = null; // vừa vào Giờ vàng thì báo cả chợ một câu
