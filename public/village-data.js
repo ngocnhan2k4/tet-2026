@@ -46,7 +46,7 @@
     SEN: { ms: 12000, two: 0.3 }, // hái sen: 30% được hai bông
     HUONG: 10 * K, // thắp hương ở chùa làng, mỗi ngày một lần, nhận một phần lộc
     LOC: [['nep', 4], ['gung', 3], ['trai_dua', 2], ['dua', 2], ['sen', 8], ['banh', 1], ['mut', 1]],
-    TRIP: { first: 30 * K, all: 200 * K, all2: 500 * K, all3: 200 * K, again: 5 * K, near: 2.6 }, // đóng dấu danh thắng: lần đầu mỗi nơi, đủ bộ, những ngày sau
+    TRIP: { first: 30 * K, all: 200 * K, all2: 500 * K, all3: 200 * K, all4: 200 * K, again: 5 * K, near: 2.6 }, // đóng dấu danh thắng: lần đầu mỗi nơi, đủ bộ, những ngày sau
     FURN_MARKUP: 2, // mua đồ nội thất ở xưởng đắt gấp đôi giá trị, tự đóng thì rẻ hơn nhiều
   };
   // ---- vật phẩm trong túi: v = giá thương lái thu mua ----
@@ -197,8 +197,13 @@
     { id: 'lungcu', b: 3, n: 'Cột cờ Lũng Cú', o: 'Cao nguyên đá Đồng Văn', i: '🚩', x: -76, y: 28.6, s: 'Lá cờ trên đỉnh rộng 54 mét vuông, tượng trưng cho 54 dân tộc anh em.' },
     { id: 'nharong', b: 3, n: 'Nhà rông', o: 'Tây Nguyên', i: '🛖', x: -106.5, y: 49.5, s: 'Nhà chung của buôn làng. Không gian văn hoá cồng chiêng Tây Nguyên được UNESCO ghi danh năm 2005.' },
     { id: 'banlac', b: 3, n: 'Bản nhà sàn Mai Châu', o: 'Tây Bắc', i: '🏘️', x: -75, y: 48.5, s: 'Bản của người Thái trắng, khách tới được mời cơm lam, xem múa xoè.' },
+    // miền di sản phía tây nam (v7.89), bộ dấu thứ tư
+    { id: 'denhung', b: 4, n: 'Đền Hùng', o: 'Phú Thọ', i: '⛩️', x: -106.5, y: 102.6, s: 'Nơi thờ các vua Hùng trên núi Nghĩa Lĩnh. Giỗ Tổ là mùng 10 tháng 3 âm lịch.' },
+    { id: 'trangan', b: 4, n: 'Tràng An', o: 'Ninh Bình', i: '🛶', x: -73, y: 101.4, s: 'Núi đá vôi, hang nước và đền chùa, là di sản hỗn hợp đầu tiên của Việt Nam, UNESCO ghi danh năm 2014.' },
+    { id: 'myson', b: 4, n: 'Thánh địa Mỹ Sơn', o: 'Quảng Nam', i: '🧱', x: -106.5, y: 117.4, s: 'Quần thể đền tháp gạch của vương quốc Chăm Pa, di sản thế giới từ năm 1999.' },
+    { id: 'dadia', b: 4, n: 'Gành Đá Đĩa', o: 'Phú Yên', i: '🪨', x: -81, y: 126.2, s: 'Hàng vạn cột đá bazan nhiều cạnh xếp khít bên biển, hình thành khi dung nham gặp nước lạnh.' },
   );
-  V.BO = { 1: ['khu Danh lam', 'all'], 2: ['bờ Nam', 'all2'], 3: ['vùng cao', 'all3'] }; // tên từng bộ dấu và phần thưởng khi đủ bộ
+  V.BO = { 1: ['khu Danh lam', 'all'], 2: ['bờ Nam', 'all2'], 3: ['vùng cao', 'all3'], 4: ['miền di sản', 'all4'] }; // tên từng bộ dấu và phần thưởng khi đủ bộ
   V.danhAt = (px, py) => V.DANH.find((d) => Math.hypot(px / T - d.x, py / T - d.y) < V.TRIP.near) || null;
   V.SPOTS = []; for (const y of [57.5, 61.5]) for (let i = 0; i < 6; i++) V.SPOTS.push({ x: 4.5 + i * 4, y });
 
@@ -294,9 +299,13 @@
   fill(-111, 36, 9, 7, 'S'); fill(-115, 43, 17, 9, ','); fill(-107, 52, 2, 2, ','); fill(-114, 45, 5, 1, 'S'); fill(-102, 46, 2, 2, 'S'); fill(-105, 48, 2, 1, 'S');
   for (const [x, y] of [[-87, 37], [-78, 36], [-69, 38]]) fill(x, y, 6, 5, 'S'); fill(-89, 43, 27, 3, ','); fill(-77, 45, 4, 9, ','); fill(-80, 46, 1, 1, 'S'); oval(-66.5, 50, 3.8, 2.7, 'w');
   fill(-122, 78, 62, 2, ','); fill(-122, 104, 62, 2, ','); fill(-122, 122, 62, 2, ','); fill(V.X0 + 1, 124, 63, 7, 's'); fill(V.X0 + 1, V.BIEN_Y, 63, 8, 'w');
+  // ---- miền di sản (v7.89): Đền Hùng, Tràng An, Mỹ Sơn, Gành Đá Đĩa ----
+  fill(-92, 80, 2, 42, ','); oval(-106.5, 89.5, 11, 10.4, 'S'); fill(-114, 101, 15, 3, ','); fill(-110, 101, 2, 1, 'S'); fill(-105, 101, 2, 1, 'S'); fill(-108, 106, 3, 1, ',');
+  oval(-76, 90.5, 12, 8.4, 'w'); fill(-84, 100, 17, 4, ','); fill(-77, 97, 2, 3, ',');
+  fill(-113, 108, 13, 7, 'S'); fill(-114, 115, 15, 7, ','); fill(-114, 106, 1, 9, ','); fill(-90, 117, 18, 7, 'S'); fill(-93, 125, 6, 6, 'S'); fill(-75, 125, 6, 6, 'S');
   for (const [x, y] of [[-119, 5], [-95, 5], [-119, 27], [-96, 28], [-112, 29], [-100, 30], [-88, 4], [-64, 4], [-87, 9], [-65, 10], [-118, 36], [-96, 36], [-118, 49], [-96, 50], [-89, 35], [-70, 35], [-63, 44], [-88, 49], [-83, 50], [-72, 51]]) wood(x, y, 'dao');
   for (let k = 0; k < 70; k++) { const x = -120 + Math.floor(rnd() * 58), y = 56 + Math.floor(rnd() * 6), t = rnd() < 0.35 ? 'dao' : 'thong'; if (!((x > -118 && x < -95) || (x > -82 && x < -66))) wood(x, y, t); } // chừa trống trước sân nhà rông và bản cho khỏi che mắt
-  for (let k = 0; k < 150; k++) wood(-121 + Math.floor(rnd() * 59), 81 + Math.floor(rnd() * 40), 'thong');
+  for (let k = 0; k < 150; k++) { const x = -121 + Math.floor(rnd() * 59), y = 81 + Math.floor(rnd() * 40); if (y < 100 || (y > 108 && x > -98 && x < -91) || (y > 112 && x > -91 && x < -74) || (y > 100 && x > -74 && x < -62 && y !== 103 && y !== 102 && y > 107)) wood(x, y, 'thong'); }
   // ô nào đi bộ tới được (kho báu chỉ chôn ở đó); tính một lần khi cần
   let reachSet = null; V.reach = (x, y) => { if (!reachSet) { reachSet = new Set(); const st = [[20, V.NAM_Y]]; while (st.length) { const [a, b] = st.pop(), k = a * 1000 + b; if (b < V.NAM_Y || reachSet.has(k) || S.solidAt(a * T + 8, b * T + 8)) continue; reachSet.add(k); st.push([a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]); } } return reachSet.has(x * 1000 + y); };
 
@@ -318,7 +327,7 @@
     if (ch === 'o') { const i = V.lotAt(px, py), l = V.LOTS[i]; if (V.levels[i] && x >= l.x + 1 && x < l.x + 6 && y >= l.y + 1 && y < l.y + 4) return true; }
     return false;
   };
-  V.SPOT_GO = { cho: { x: S.SPAWN.x / T, y: S.SPAWN.y / T, n: '🏮 Chợ Tết' }, banca: { x: 40, y: 48.6, n: '🐟 Sạp bắn cá' }, choque: { x: 14.5, y: 59.4, n: '🧺 Chợ quê' }, nhalang: { x: 32.8, y: 61.6, n: '🏛️ Nhà làng' }, xuong: { x: 54, y: 60.5, n: '🔨 Xưởng nghề' }, rung: { x: -8, y: 60.5, n: '🎋 Rừng tre' }, ben: { x: 21.9, y: 65, n: '🎣 Bến sông' }, dong: { x: -33, y: 33, n: '🌾 Đồng lúa' }, hosen: { x: 90, y: 31.4, n: '🪷 Hồ sen' }, chua: { x: 90, y: 45.5, n: '🛕 Chùa làng' }, pho: { x: 22, y: 100, n: '🎡 Phố đi bộ' }, doiche: { x: -11, y: 101.5, n: '🌿 Đồi chè' }, chonoi: { x: 68.8, y: 100.5, n: '🛶 Chợ nổi' }, cauvang: { x: 119, y: 103, n: '🙌 Cầu Vàng' }, dalat: { x: 124, y: 119, n: '🌲 Đà Lạt' }, baibien: { x: 21, y: 126.5, n: '🏖️ Bãi biển' }, danhlam: { x: 114, y: 33, n: '🏯 Danh lam' }, bacthang: { x: -104.5, y: 30.5, n: '🌾 Ruộng bậc thang' }, lungcu: { x: -73.5, y: 28.6, n: '🚩 Lũng Cú' }, nharong: { x: -104, y: 51, n: '🛖 Nhà rông' }, banlac: { x: -72.6, y: 47, n: '🏘️ Bản nhà sàn' } };
+  V.SPOT_GO = { cho: { x: S.SPAWN.x / T, y: S.SPAWN.y / T, n: '🏮 Chợ Tết' }, banca: { x: 40, y: 48.6, n: '🐟 Sạp bắn cá' }, choque: { x: 14.5, y: 59.4, n: '🧺 Chợ quê' }, nhalang: { x: 32.8, y: 61.6, n: '🏛️ Nhà làng' }, xuong: { x: 54, y: 60.5, n: '🔨 Xưởng nghề' }, rung: { x: -8, y: 60.5, n: '🎋 Rừng tre' }, ben: { x: 21.9, y: 65, n: '🎣 Bến sông' }, dong: { x: -33, y: 33, n: '🌾 Đồng lúa' }, hosen: { x: 90, y: 31.4, n: '🪷 Hồ sen' }, chua: { x: 90, y: 45.5, n: '🛕 Chùa làng' }, pho: { x: 22, y: 100, n: '🎡 Phố đi bộ' }, doiche: { x: -11, y: 101.5, n: '🌿 Đồi chè' }, chonoi: { x: 68.8, y: 100.5, n: '🛶 Chợ nổi' }, cauvang: { x: 119, y: 103, n: '🙌 Cầu Vàng' }, dalat: { x: 124, y: 119, n: '🌲 Đà Lạt' }, baibien: { x: 21, y: 126.5, n: '🏖️ Bãi biển' }, danhlam: { x: 114, y: 33, n: '🏯 Danh lam' }, bacthang: { x: -104.5, y: 30.5, n: '🌾 Ruộng bậc thang' }, lungcu: { x: -73.5, y: 28.6, n: '🚩 Lũng Cú' }, nharong: { x: -104, y: 51, n: '🛖 Nhà rông' }, banlac: { x: -72.6, y: 47, n: '🏘️ Bản nhà sàn' }, denhung: { x: -104, y: 103, n: '⛩️ Đền Hùng' }, trangan: { x: -76, y: 102, n: '🛶 Tràng An' }, myson: { x: -104, y: 118.4, n: '🧱 Mỹ Sơn' }, dadia: { x: -78.6, y: 127, n: '🪨 Gành Đá Đĩa' } };
 
   Object.assign(S.QUESTS, {
     keo_co: { txt: 'Thắng {n} trận kéo co ở bãi biển', goal: 1, reward: 60 * K },
@@ -341,7 +350,7 @@
     ca_than: { name: 'Cá chép hoá rồng', desc: 'Câu được cá chép vàng' }, nghe_nhan: { name: 'Nghệ nhân', desc: 'Làm 50 món ở xưởng' },
     chu_trai: { name: 'Chủ trại', desc: 'Thu chuồng 30 lần' }, chu_quan: { name: 'Chủ quán', desc: 'Mở quán trước nhà' }, dau_bep: { name: 'Đôi tay vàng', desc: 'Làm khéo 10 mẻ' },
     giao_hang: { name: 'Mối ruột', desc: 'Giao 20 đơn đặt hàng' }, gop_co: { name: 'Tấm lòng làng', desc: 'Góp 50 món vào mâm cỗ' }, gia_nhanh: { name: 'Tay đấu giá', desc: 'Thắng 5 phiên đấu giá đồ' },
-    phuot: { name: 'Phượt thủ', desc: 'Đóng dấu đủ khu Danh lam' }, xuyen_viet: { name: 'Xuyên Việt', desc: 'Đóng dấu mọi danh thắng hai bờ sông' }, leo_nui: { name: 'Người miền cao', desc: 'Đóng dấu đủ bốn nơi ở vùng cao' }, tho_san: { name: 'Thợ săn kho báu', desc: 'Đào được 5 kho báu ở bờ Nam' }, ngu_phu: { name: 'Ngư phủ', desc: 'Câu đủ 5 loài cá biển' }, tai_xe: { name: 'Bác tài', desc: 'Chở 30 lượt khách' }, tam_an: { name: 'Tâm an', desc: 'Thắp hương ở chùa làng 7 ngày' },
+    phuot: { name: 'Phượt thủ', desc: 'Đóng dấu đủ khu Danh lam' }, xuyen_viet: { name: 'Xuyên Việt', desc: 'Đóng dấu mọi danh thắng hai bờ sông' }, leo_nui: { name: 'Người miền cao', desc: 'Đóng dấu đủ bốn nơi ở vùng cao' }, ve_nguon: { name: 'Về nguồn', desc: 'Đóng dấu đủ bốn nơi ở miền di sản' }, tho_san: { name: 'Thợ săn kho báu', desc: 'Đào được 5 kho báu ở bờ Nam' }, ngu_phu: { name: 'Ngư phủ', desc: 'Câu đủ 5 loài cá biển' }, tai_xe: { name: 'Bác tài', desc: 'Chở 30 lượt khách' }, tam_an: { name: 'Tâm an', desc: 'Thắp hương ở chùa làng 7 ngày' },
     tieu_thuong: { name: 'Tiểu thương', desc: 'Bán 50 món ở sạp' }, hang_xom: { name: 'Hàng xóm tốt', desc: 'Tưới cây hộ 30 lần' },
   });
   if (typeof module !== 'undefined' && module.exports) module.exports = S;

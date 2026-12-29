@@ -147,7 +147,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '7.88', list: ['🔱 Quầy quà bắn cá có Súng Trống Đồng, Súng Phượng Hoàng và Súng Ngựa Sắt', '👍 Nhảy sạp, kéo co trên điện thoại: chạm chỗ nào trên màn hình cũng ăn'] },
+    NEWS: { v: '7.89', list: ['🏺 Miền di sản mở ở tây nam: Đền Hùng, Tràng An, Mỹ Sơn, Gành Đá Đĩa. Đóng đủ bốn dấu được thêm 200k', '🏆 Quầy quà bắn cá có bảng vàng tay súng từ trước tới nay', '🔧 Mở rương, thắng hội thi, hạ trùm là lên cấp tay súng ngay; ngồi vào giữa mưa lì xì vẫn lượm được'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -428,8 +428,8 @@
   S.noelParty = (t) => t >= S.NOEL_PARTY.from && t < S.NOEL_PARTY.to;
   // vị trí một con cá trong bể lúc t (server và mọi máy tính ra như nhau)
   // sổ cá: mỗi loài một bit (dùng phép chia cho khỏi tràn số 32 bit khi thêm loài)
-  S.dexHas = (dex, k) => Math.floor((dex || 0) / 2 ** k) % 2 === 1;
-  S.dexCount = (dex) => S.BANCA.FISH.reduce((n, f, k) => n + (S.dexHas(dex, k) ? 1 : 0), 0);
+  S.dexHas = (st, k) => Math.floor((st[k < 52 ? 'caDex' : 'caDex2'] || 0) / 2 ** (k % 52)) % 2 === 1; // sổ cá: mỗi ô số giữ 52 loài, số thực giữ đúng tới 53 bit
+  S.dexCount = (st) => S.BANCA.FISH.reduce((n, f, k) => n + (S.dexHas(st, k) ? 1 : 0), 0);
   S.fishPos = (f, t) => {
     if (S.BANCA.FISH[f.k].sp === 'raid') { const q = Math.min(1, (t - f.b) / 1600); return { x: S.BANCA.W / 2 + Math.sin(t / 2300) * 46, y: 268 + Math.sin(t / 1700) * 9 + (1 - q) * (1 - q) * 460, ang: 0, u: (t - f.b) / f.d }; } // trùm chung trồi lên giữa bể rồi lượn tại chỗ
     const B = S.BANCA, K = B.FISH[f.k], R = f.or || 0, /* or, ow, op: bơi quay quanh tâm: bán kính, số radian cả chuyến, góc đầu */ m = K.r * 2.2 + R, tt = f.fa !== undefined && t > f.fa ? Math.max(f.fa, t - f.fd) : t, u = (tt - f.b) / f.d, /* fa, fd: đóng băng từ lúc nào, bao lâu */ at = (v) => ({ x: (f.dir > 0 ? -m + (B.W + 2 * m) * v : B.W + m - (B.W + 2 * m) * v) + (R && Math.cos(f.op + v * f.ow) * R), y: f.y0 + (f.y1 - f.y0) * v + Math.sin(f.ph + v * f.w) * f.a + (R && Math.sin(f.op + v * f.ow) * R) });

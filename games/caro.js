@@ -14,7 +14,7 @@ const nameOf = (g, s) => { const p = g.tk[s] && seat(g, s); return p ? p.name : 
 const all = () => new Set(games.values());
 function drop(g) { for (const tk of g.tk) if (tk && games.get(tk) === g) games.delete(tk); }
 function begin(g, t) { Object.assign(g, { phase: 'play', b: R.fresh(), turn: Math.random() < 0.5 ? 0 : 1, n: 0, last: -1, miss: [0, 0], line: null, ready: t + 500, until: t + C.TURN }); }
-const start = (p, g) => { const old = games.get(p.token); if (old) drop(old); games.set(p.token, g); return g; };
+const start = (p, g) => { const old = games.get(p.token); if (old && old.phase === 'wait') drop(old); games.set(p.token, g); return g; };
 
 function bot(p, m) {
   if (!playing() || !Number.isInteger(m.lv) || !C.BOTS[m.lv]) return; if (!free(p)) return toast(p, 'Bạn đang có ván caro chưa xong');

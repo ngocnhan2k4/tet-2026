@@ -98,7 +98,7 @@ function spawn(t, k = randomKind()) {
   return out;
 }
 function fill(t) { // bể trống mà có người mới ngồi: thả sẵn cá đang bơi dở
-  fish.clear(); may.fill(null); mayAt = t + 9000; bossAt = t + 25000; spawnAt = t + 800; tideAt = t + 90000; iceEnd = 0; nv = null; nvAt = t + 15000; raid = null; raidAt = t + C.RAID.DAU; mua = null; muaAt = t + C.MUA.DAU;
+  fish.clear(); may.fill(null); mayAt = t + 9000; bossAt = t + 25000; spawnAt = t + 800; tideAt = t + 90000; iceEnd = 0; nv = null; nvAt = Math.max(nvAt, t + 15000); raid = null; raidAt = Math.max(raidAt, t + C.RAID.DAU); mua = null; muaAt = Math.max(muaAt, t + C.MUA.DAU); // đứng dậy ngồi lại không làm trò phát phiếu tới sớm hơn
   while (fish.size < FULL) for (const f of spawn(t)) f.b -= Math.round(f.d * core.rnd(0.1, 0.6));
 }
 
@@ -115,7 +115,7 @@ function sit(p, m) {
     may[i] = null; seats[i] = { p, live: new Map(), last: t };
     say({ seats: seatPub() }, p);
   }
-  send(p, { t: 'bn', now: t, pot: Math.round(pot), scene, open: i, seats: seatPub(), fish: [...fish.values()], nv: nvPub(t), thi: thiPub(p), raid: raidPub(t) });
+  send(p, { t: 'bn', now: t, pot: Math.round(pot), scene, open: i, seats: seatPub(), fish: [...fish.values()], nv: nvPub(t), thi: thiPub(p), raid: raidPub(t), ...(mua ? { mua: { at: mua.at, ds: mua.ds, co: [...((mua.by.get(p.token) || {}).co || [])] } } : {}) });
 }
 const freeVal = (s) => (s.free || 0) * (s.fbet || 0); // đạn miễn phí còn lại quy ra tiền: đã tính đủ vào hệ số con cá nên không ai lời hơn khi đứng dậy sớm
 const refund = (s) => { for (const b of s.live.values()) s.p.money += b.bet; s.p.money += freeVal(s); s.free = 0; s.live.clear(); };
@@ -191,7 +191,7 @@ function thiTick(t) {
 function thiXong(t) {
   const x = thiXep(), du = x.filter((q) => q.d >= C.THI.MOC[0][0]), top = x.slice(0, 3).map((q) => [q.p.name, q.d]); thi = null;
   for (const q of du) {
-    const h = du.indexOf(q), moc = C.THI.MOC.filter(([d]) => q.d >= d).pop()[1], v = moc + (du.length > 1 ? C.THI.HANG[h] || 0 : 0), p = q.p; q.ve = v; p.stats.caVe += v; p.stats.caVeAll += v; if (du.length > 1 && !h) p.stats.caThi++; P.checkAch(p);
+    const h = du.indexOf(q), moc = C.THI.MOC.filter(([d]) => q.d >= d).pop()[1], v = moc + (du.length > 1 ? C.THI.HANG[h] || 0 : 0), p = q.p; q.ve = v; themVe(p, v); if (du.length > 1 && !h) p.stats.caThi++; P.checkAch(p);
     toast(p, `🏆 Hội thi bắn cá: ${q.d} điểm, hạng ${h + 1}. Thưởng ${v} phiếu quà!`, 'win');
   }
   for (const s of seated()) { const q = x.find((k) => k.p === s.p); send(s.p, { t: 'bn', now: t, thi: null, thiXong: { top, me: q ? q.d : 0, hang: q ? x.indexOf(q) + 1 : 0, ve: q && q.ve || 0 } }); }
@@ -209,7 +209,7 @@ function raidMo(t = now()) {
 function danhRaid(p, d, t) { if (!raid) return; const q = raid.by.get(p.token) || { p, d: 0 }; q.p = p; q.d += Math.min(d, raid.mau); raid.by.set(p.token, q); raid.mau -= d; raid.moi = 1; if (raid.mau <= 1e-6) raidXong(t, true); }
 function raidXong(t, won) {
   const R = C.RAID, o = raid, x = [...o.by.values()].sort((a, b) => b.d - a.d), du = x.filter((q) => q.d >= 5), all = du.reduce((a, q) => a + q.d, 0) || 1; raid = null; raidAt = t + core.rnd(...R.NGHI); fish.delete(o.f.i); say({ raid: null, die: o.f.i, by: -1, win: 0, x: 0 });
-  for (const q of du) { const p = q.p, v = won ? R.VE + Math.round(R.CHIA * du.length * q.d / all) : R.AN_UI, d = P.ensureDay(p); q.ve = v; p.stats.caVe += v; p.stats.caVeAll += v; d.ca = (d.ca || 0) + v; if (won) { p.stats.caRaid++; collect(p, [o.f.k]); P.checkAch(p); } }
+  for (const q of du) { const p = q.p, v = won ? R.VE + Math.round(R.CHIA * du.length * q.d / all) : R.AN_UI; q.ve = v; themVe(p, v); if (won) { p.stats.caRaid++; collect(p, [o.f.k]); P.checkAch(p); } }
   const top = x.slice(0, 3).map((q) => [q.p.name, Math.round(q.d / o.dau * 100)]); for (const s of seated()) { const q = x.find((z) => z.p === s.p); send(s.p, { t: 'bn', now: t, raidXong: { won: won ? 1 : 0, top, ve: q && q.ve || 0 } }); }
   if (won) toastAll(`🐉 ${du.map((q) => q.p.name).slice(0, 4).join(', ')} đã hạ Thuồng Luồng ba đầu ở sạp bắn cá!`, 'big');
 }
@@ -221,6 +221,7 @@ function raidTick(t) {
 function tickets(p, x, bet) {
   const n = Math.max(1, Math.round(x * C.VE[C.BETS.indexOf(bet)] * (S.bnVang(core.time()) ? C.VANG.X : 1))), d = P.ensureDay(p); p.stats.caVe += n; p.stats.caVeAll += n; d.ca = (d.ca || 0) + n; thiDiem(p, x); nhatNgoc(p, n); lenCap(p);
 }
+function themVe(p, v) { const d = P.ensureDay(p); p.stats.caVe += v; p.stats.caVeAll += v; d.ca = (d.ca || 0) + v; lenCap(p); } // mọi phiếu kiếm được ngoài chuyện hạ cá đều đi qua đây
 function lenCap(p) { // đủ phiếu thì lên cấp tay súng, mỗi cấp thưởng phiếu một lần
   const s = p.stats, k = S.bnCap(s.caVeAll); if (k <= s.caCap) return; let v = 0; while (s.caCap < k) v += C.CAP[++s.caCap][3]; s.caVe += v; send(p, { t: 'bn', now: now(), cap: k, ve: v }); say({ seats: seatPub() }); P.checkAch(p);
   if (k >= 4) toastAll(`${C.CAP[k][2]} ${p.name} lên cấp ${C.CAP[k][1]} ở sạp bắn cá!`);
@@ -246,8 +247,8 @@ function muaMo(t = now()) {
 }
 function luom(p, m, t = now()) {
   if (!mua || seatOf(p) < 0 || !Number.isInteger(m.i) || !mua.ds[m.i]) return; const [, b, d] = mua.ds[m.i], u = t - mua.at; if (u < b - 300 || u > b + d + 700) return;
-  const q = mua.by.get(p.token) || { p, co: new Set(), v: 0 }; if (q.co.has(m.i) || q.co.size >= C.MUA.TRAN) return; let r = Math.random(); const v = (C.MUA.GIA.find(([, w]) => (r -= w) < 0) || C.MUA.GIA[0])[0], D = P.ensureDay(p);
-  q.p = p; q.co.add(m.i); q.v += v; mua.by.set(p.token, q); p.stats.caVe += v; p.stats.caVeAll += v; D.ca = (D.ca || 0) + v; send(p, { t: 'bn', now: t, bao: m.i, ve: v, n: q.co.size }); lenCap(p);
+  const q = mua.by.get(p.token) || { p, co: new Set(), v: 0 }; if (q.co.has(m.i) || q.co.size >= C.MUA.TRAN) return; let r = Math.random(); const v = (C.MUA.GIA.find(([, w]) => (r -= w) < 0) || C.MUA.GIA[0])[0];
+  q.p = p; q.co.add(m.i); q.v += v; mua.by.set(p.token, q); send(p, { t: 'bn', now: t, bao: m.i, ve: v, n: q.co.size }); themVe(p, v);
 }
 function muaTick(t) {
   if (mua) { if (t < mua.at + C.MUA.MS + 3000) return; const x = [...mua.by.values()].sort((a, b) => b.v - a.v); mua = null; muaAt = t + core.rnd(...C.MUA.NGHI); for (const q of x) if (seatOf(q.p) >= 0) send(q.p, { t: 'bn', now: t, mua: null, ve: q.v, nhat: x.length > 1 ? { n: x[0].p.name, v: x[0].v } : null }); return; }
@@ -257,7 +258,7 @@ function muaTick(t) {
 function nhatNgoc(p, n) {
   const N = C.NGOC, s = p.stats; if (Math.random() >= Math.min(.6, n * N.P)) return; const thieu = [0, 1, 2, 3, 4, 5, 6].filter((i) => !(s.caNgoc >> i & 1)), i = core.pick(thieu); s.caNgoc |= 1 << i;
   if (thieu.length > 1) { send(p, { t: 'bn', now: now(), ngoc: s.caNgoc, vien: i }); return; }
-  let r = Math.random(); const v = (N.QUAY.find(([, w]) => (r -= w) < 0) || N.QUAY[0])[0], d = P.ensureDay(p); s.caNgoc = 0; s.caRong++; s.caVe += v; s.caVeAll += v; d.ca += v; send(p, { t: 'bn', now: now(), ngoc: 127, vien: i, rong: v }); P.checkAch(p);
+  let r = Math.random(); const v = (N.QUAY.find(([, w]) => (r -= w) < 0) || N.QUAY[0])[0]; s.caNgoc = 0; s.caRong++; themVe(p, v); send(p, { t: 'bn', now: now(), ngoc: 127, vien: i, rong: v }); P.checkAch(p);
   toastAll(`🐲 ${p.name} gom đủ bảy viên ngọc, Rồng Thần hiện ra tặng ${v.toLocaleString('vi-VN')} phiếu!`, v >= 5000 ? 'big' : undefined);
 }
 const topAll = () => [...players.values()].filter((p) => p.username && p.stats.caVeAll > 0).sort((a, b) => b.stats.caVeAll - a.stats.caVeAll).slice(0, 5).map((p) => ({ i: p.id, n: p.name, v: p.stats.caVeAll, c: p.stats.caCap || 0 })); // bảng vàng từ trước tới nay
@@ -291,11 +292,14 @@ function missionOver(t, won) {
 function chest() { let r = Math.random(); for (const [v, w] of C.NV.CHEST) { if (r < w) return v; r -= w; } return C.NV.CHEST[0][0]; }
 function openChest(p, m) {
   const r = ruong.get(p.token), i = m && m.i; if (!r || !Number.isInteger(i) || i < 0 || i > 2) return;
-  ruong.delete(p.token); const v = r.vals[i], d = P.ensureDay(p); p.stats.caVe += v; p.stats.caVeAll += v; d.ca = (d.ca || 0) + v; send(p, { t: 'bn', now: now(), mo: { i, vals: r.vals } });
+  ruong.delete(p.token); const v = r.vals[i]; themVe(p, v); send(p, { t: 'bn', now: now(), mo: { i, vals: r.vals } });
   if (v >= 2000) toastAll(`🎟️ ${p.name} mở trúng rương ${v.toLocaleString('vi-VN')} phiếu ở sạp bắn cá!`, 'big');
 }
-function missionTick(t) {
+function moGiup(t) {
   for (const r of ruong.values()) if (t >= r.until) openChest(r.p, { i: Math.floor(Math.random() * 3) }); // không chọn thì mở giúp một rương
+}
+function missionTick(t) {
+  moGiup(t);
   if (nv && t >= nv.until) missionOver(t, false);
   else if (!nv && !raid && t >= nvAt && tideAt - t > C.NV.MS + 3000 && t >= spawnAt) mission(t); // đừng để sóng lớn cuốn mất cá giữa nhiệm vụ
 }
@@ -311,9 +315,9 @@ function donHang(p, kinds) { // hạ đúng loài trong đơn hàng của ngày 
 }
 function collect(p, kinds) { // ghi loài mới vào sổ cá, chỉ lấy tiếng, không thưởng tiền
   count(p, kinds); donHang(p, kinds);
-  for (const k of kinds) if (!S.dexHas(p.stats.caDex, k)) {
-    p.stats.caDex = (p.stats.caDex || 0) + 2 ** k;
-    toast(p, `📘 Sổ cá có thêm ${C.FISH[k].name} (${S.dexCount(p.stats.caDex)}/${C.FISH.length})`);
+  for (const k of kinds) if (!S.dexHas(p.stats, k)) {
+    const o = k < 52 ? 'caDex' : 'caDex2'; p.stats[o] = (p.stats[o] || 0) + 2 ** (k % 52);
+    toast(p, `📘 Sổ cá có thêm ${C.FISH[k].name} (${S.dexCount(p.stats)}/${C.FISH.length})`);
   }
 }
 function celebrate(p, K, x, win, net, n) {
@@ -387,7 +391,7 @@ function tick(t) {
   if (t >= noAt) { noAt = t + 600; for (const s of seated()) if (s.no !== s.p.stats.caNo) { s.no = s.p.stats.caNo; send(s.p, { t: 'bn', now: t, no100: s.no }); } }
   thiTick(t);
   if (seats.every(Boolean)) { const s = seats.reduce((a, b) => (b.last < a.last ? b : a)); if (t - s.last > IDLE) { leave(s.p); toast(s.p, '🐟 Bể đang đủ người mà bạn nghỉ tay lâu rồi, nhường ghế một chút nhé. Ngồi lại lúc nào cũng được!'); } }
-  if (!seated().length) { if (fish.size) fish.clear(); nv = null; raid = null; mua = null; if (ruong.size) missionTick(t); may.fill(null); return; }
+  if (!seated().length) { if (fish.size) fish.clear(); if (nv) { nv = null; nvAt = t + core.rnd(...C.NV.REST); } if (raid) { raid = null; raidAt = t + core.rnd(...C.RAID.NGHI); } if (mua) { mua = null; muaAt = t + core.rnd(...C.MUA.NGHI); } moGiup(t); may.fill(null); return; }
   mayTick(t);
   missionTick(t); raidTick(t); muaTick(t);
   for (const f of fish.values()) if (gone(f, t)) fish.delete(f.i);
@@ -411,8 +415,9 @@ module.exports = {
   // tiền trong hũ lưu lại để khởi động lại không mất phần người chơi đã góp
   potDirty: () => potDirty, touchPot() { potDirty = true; }, savePot() { potDirty = false; return { pot: Math.round(pot) }; },
   loadPot(d) { if (!potDirty && d && core.isNum(d.pot)) pot = core.clamp(Math.round(d.pot), C.JP_SEED, 1e9); },
-  open() { seats.forEach((s) => s && refund(s)); seats = Array(C.SEATS).fill(null); may.fill(null); fish.clear(); nv = null; raid = null; mua = null; thi = null; ruong.clear(); },
+  open() { seats.forEach((s) => s && refund(s)); seats = Array(C.SEATS).fill(null); may.fill(null); fish.clear(); nv = null; raid = null; mua = null; thi = null; nvAt = raidAt = muaAt = 0; ruong.clear(); },
   handlers: { bn_sit: (p, m) => sit(p, m), bn_leave: leave, bn_shot: (p, m) => shot(p, m), bn_hit: (p, m) => hit(p, m), bn_skill: (p, m) => skill(p, m), bn_doi: swap, bn_lixi: (p, m) => luom(p, m), bn_sung: wield, bn_qua: shelf, bn_ruong: openChest },
   pub() { return { pot: Math.round(pot / 1000) * 1000, who: seated().map((s) => s.p.name) }; },
   me() { return null; },
+  gio: () => [nvAt, raidAt, muaAt], openChest,
 };

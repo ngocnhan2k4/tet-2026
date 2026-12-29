@@ -316,7 +316,7 @@ const Banca = (() => {
     const z = 1 + Math.max(0, .35 - jp.t) * 2 + Math.sin(t * 9) * .03; g.save(); g.translate(W / 2, H / 2 - 40); g.scale(z, z); tag('🏮 NỔ HŨ THẦN TÀI! 🏮', 0, -30, 46, '#ffe27a'); tag('+' + S.fmt(Math.round(jp.win * Math.min(1, jp.t / 2))), 0, 50, 58, '#fff'); tag(jp.name, 0, 100, 24, '#ffe27a'); g.restore(); g.globalAlpha = 1;
   }
 
-  const dex = () => (ME && ME.prog && ME.prog.stats.caDex) || 0;
+  const dex = () => (ME && ME.prog && ME.prog.stats) || {};
   function shout(text) { // hô như máy ngoài siêu thị, máy nào có giọng tiếng Việt mới hô
     const s = window.speechSynthesis, v = s && s.getVoices().find((q) => /^vi/i.test(q.lang)); if (!v || !(Sound.volumes.sfx > 0)) return;
     const u = new SpeechSynthesisUtterance(text); u.voice = v; u.lang = v.lang; u.volume = Math.min(1, Sound.volumes.sfx); u.rate = 1.15; u.pitch = 1.1; s.cancel(); s.speak(u);
@@ -336,7 +336,7 @@ const Banca = (() => {
     if (m.add) for (const f of m.add) fish.set(f.i, f);
     if (m.open !== undefined) { frozen = 0; for (const f of m.fish || []) if (f.fa !== undefined) frozen = Math.max(frozen, f.fa + f.fd); show(m.open); }
     if (m.no100 !== undefined) nang = m.no100;
-    if (m.mua && on) { mua = { at: m.mua.at, ds: m.mua.ds, xong: new Set() }; banner = { a: '🧧 MƯA LÌ XÌ!', b: `Chạm vào bao đỏ để lượm phiếu, mỗi người tối đa ${C.MUA.TRAN} bao`, t: 0 }; Sound.play('ach', 200); shout('Mưa lì xì!'); }
+    if (m.mua && on) { mua = { at: m.mua.at, ds: m.mua.ds, xong: new Set(m.mua.co || []) }; banner = { a: '🧧 MƯA LÌ XÌ!', b: `Chạm vào bao đỏ để lượm phiếu, mỗi người tối đa ${C.MUA.TRAN} bao`, t: 0 }; Sound.play('ach', 200); shout('Mưa lì xì!'); }
     if (m.bao !== undefined && mua && mua.cho && mua.cho[m.bao]) { const p = mua.cho[m.bao]; fx.push({ k: 'phieu', x: p.x, y: p.y, t: 0, v: m.ve }); }
     if (m.mua === null && on) { mua = null; addFeed(`🧧 Bạn lượm được ${num(m.ve)} phiếu từ mưa lì xì${m.nhat ? `. Nhiều nhất: ${m.nhat.n} ${num(m.nhat.v)} phiếu` : ''}`); }
     if (m.don !== undefined && ME) { const cu = don(); ME.prog.caDon = m.don; if (lock !== null && nham === 3 && !lockOn) lock = null; if (on) { don().forEach((q, i) => { if (q.co !== cu[i].co && q.co < q.n) addFeed(`📋 Đơn hàng: ${C.FISH[q.k].name} ${q.co}/${q.n}`); }); if (m.ve) { banner = { a: m.het ? '📋 XONG CẢ BA ĐƠN HÀNG!' : `📋 XONG ĐƠN ${C.FISH[don()[m.xong].k].name.toUpperCase()}!`, b: `Ông Cường trả ${num(m.ve)} phiếu quà`, t: 0 }; Sound.play('ach', 200); } if (info === 'don') donHTML(); bar(); } }
@@ -434,7 +434,7 @@ const Banca = (() => {
   addEventListener('keyup', (e) => { if (on && e.code === 'Space') { down = false; e.preventDefault(); } }, true);
   addEventListener('blur', () => { down = false; }); addEventListener('resize', () => { if (on) resize(); });
   function side(el) { // bảng bên phải khi đứng ở sạp
-    const who = (st.banca && st.banca.who) || [], jar = (st.banca && st.banca.pot) || 0, key = 'bn' + who.join('|') + '|' + jar + '|' + dex(); if (key === sideKey) return; sideKey = key;
+    const who = (st.banca && st.banca.who) || [], jar = (st.banca && st.banca.pot) || 0, key = 'bn' + who.join('|') + '|' + jar + '|' + S.dexCount(dex()); if (key === sideKey) return; sideKey = key;
     el.innerHTML = `<h3>🐟 SẠP BẮN CÁ ÔNG CƯỜNG</h3><p class="note12" style="margin-top:0">"Vô đây con, súng chú mới lau dầu, nghe đâu có nàng tiên cá ghé bể đó!"</p>
       <div class="bnSeats">${Array.from({ length: C.SEATS }, (_, i) => `<span class="${who[i] ? 'on' : ''}">${who[i] ? esc(who[i]) : 'Trống'}</span>`).join('')}</div>
       ${jar ? `<p class="center" style="margin:8px 0;font:900 18px 'Segoe UI',sans-serif;color:#ffe27a">🏮 Hũ Thần Tài: ${S.fmt(jar)}</p>` : ''}

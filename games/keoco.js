@@ -16,7 +16,7 @@ const cho = () => say({ cho: Math.max(0, tr.cho - now()), doi: doiPub(), con: un
 const may = (ten) => ({ p: null, ten: '🤖 ' + ten, luc: 0, suc: core.rnd(.56, .7) });
 function vao(p, m) {
   if (!playing() || !p.username) return; if (!gan(p)) return toast(p, 'Ra chỗ sợi dây ở bãi biển mới kéo co được'); if (tr && tr.at) return toast(p, '🪢 Đang có trận kéo co, chờ xong trận này nghen');
-  const t = now(); if (!tr) { tr = { cho: t + C.CHO, at: 0, nhip: 0, x: 0, xong: 0, doi: [[], []] }; if ([...players.values()].filter((q) => q.ws).length > 1) toastAll(`🪢 ${p.name} rủ kéo co ở bãi biển, còn ${C.CHO / 1000} giây để vào đội!`); }
+  const t = now(); if (!tr) { tr = { cho: t + C.CHO, at: 0, nhip: 0, x: 0, xong: 0, doi: [[], []] }; if (t - (p.lastKeo || 0) > 60000 && [...players.values()].filter((q) => q.ws).length > 1) { p.lastKeo = t; toastAll(`🪢 ${p.name} rủ kéo co ở bãi biển, còn ${C.CHO / 1000} giây để vào đội!`); } }
   const co = cua(p), b = m.b === 0 || m.b === 1 ? m.b : tr.doi[0].length <= tr.doi[1].length ? 0 : 1; if (co && tr.doi[b].includes(co)) return cho(); if (tr.doi[b].length >= C.DOI) { if (!co) toast(p, 'Đội này đủ người rồi, qua đội kia nghen'); return; }
   if (co) tr.doi = tr.doi.map((d) => d.filter((q) => q !== co)); tr.doi[b].push(co || { p, ten: p.name, luc: 0, suc: 0 }); cho();
 }

@@ -6,7 +6,7 @@ const board = require('../lib/board');
 const { S, players, toast, toastAll, pay, fmt, short, playing, send } = core;
 const X = S.XOSO;
 
-let draws = [], dirty = false; // kết quả 7 kỳ gần nhất, kỳ mới nhất đứng đầu
+let draws = [], dirty = false, moi = false; // kết quả 7 kỳ gần nhất, kỳ mới nhất đứng đầu
 const dm = (day) => `${day.slice(8)}/${day.slice(5, 7)}`;
 const num = (digits) => String(Math.floor(Math.random() * 10 ** digits)).padStart(digits, '0');
 const roll = () => Object.fromEntries(X.GIAI.map(([k, , digits, count]) => [k, Array.from({ length: count }, () => num(digits))]));
@@ -31,6 +31,7 @@ function settle() {
   }
 }
 function tick() {
+  if (moi) { moi = false; settle(); } // vừa bật máy: máy trước tắt ngang lúc đang phát thưởng thì phát nốt cho người còn sót
   const due = S.xsoDrawn(core.time()), have = new Set(draws.map((d) => d.day));
   // kỳ hôm nay, cộng các kỳ cũ còn vé chưa dò (máy chủ tắt đúng giờ xổ)
   const need = new Set(have.has(due) || (draws[0] && draws[0].day > due) ? [] : [due]);
@@ -85,6 +86,6 @@ module.exports = {
   me(p) { const v = p.vso; return { vso: v ? { t: v.t, last: v.last || null } : null }; },
   // lưu kết quả qua lần khởi động lại
   dirty: () => dirty, touch() { dirty = true; }, save() { dirty = false; return { draws }; },
-  load(d) { if (d && Array.isArray(d.draws)) draws = d.draws.filter((x) => x && typeof x.day === 'string' && x.kq && X.GIAI.every(([k]) => Array.isArray(x.kq[k]))).slice(0, 7); },
+  load(d) { if (d && Array.isArray(d.draws)) draws = d.draws.filter((x) => x && typeof x.day === 'string' && x.kq && X.GIAI.every(([k]) => Array.isArray(x.kq[k]))).slice(0, 7); moi = true; },
   draws: () => draws, reset() { draws = []; dirty = false; },
 };

@@ -6,6 +6,7 @@ let E, scene, river, lots = [], stalls = {}, stallMesh = {}, room = null, henGeo
 import { buildDanh } from './danhlam3d.js';
 import { buildNam, tickNam } from './nam3d.js';
 import { buildTay, tickTay } from './tay3d.js';
+import { buildDiSan, tickDiSan } from './disan3d.js';
 const SOIL = '#7a4f2e', WET = '#54341e', WOOD = '#9a6334', DARK = '#6b4226';
 function post(g, x, z, h = 2.3, c = '#c1121f') { g.cyl(x, 0, z, .09, .11, h, c, { seg: 8 }); g.sph(x, h + .05, z, .11, '#ffd23f', { seg: 8 }); }
 
@@ -212,7 +213,7 @@ function groundTex(y0, y1, Q) { // vẽ mặt đất từ hàng y0 tới y1, Q �
     each(',x', (a, b) => { for (let k = 0; k < 7; k++) { x.fillStyle = pickR(['rgba(140,100,60,.3)', 'rgba(245,220,170,.4)']); x.fillRect(a + rnd(Q), b + rnd(Q), rnd(1, 3), rnd(1, 2)); } });
     x.fillStyle = '#8d9a4a'; each('u', (a, b) => x.fillRect(a, b, Q, Q)); x.fillStyle = 'rgba(120,175,190,.35)'; each('u', (a, b) => x.fillRect(a, b + 5, Q, 5));
     x.fillStyle = '#d9c08a'; each('w', (a, b, i, j) => { if (j < 60 || (j >= V.NAM_Y && j < V.BIEN_Y)) x.fillRect(a - 6, b - 6, Q + 12, Q + 12); }); x.fillStyle = '#3f9fc8'; each('wb', (a, b, i, j) => { if (j < 60 || j >= V.NAM_Y) x.fillRect(a, b, Q, Q); });
-    if (!north) { x.fillStyle = '#ecd59a'; each('s', (a, b) => x.fillRect(a - 1, b - 1, Q + 2, Q + 2)); each('s', (a, b) => { for (let k = 0; k < 3; k++) { x.fillStyle = pickR(['rgba(200,165,95,.45)', 'rgba(255,244,210,.6)']); x.fillRect(a + rnd(Q), b + rnd(Q), rnd(1, 4), 1); } });
+    if (!north) { x.fillStyle = '#ecd59a'; each('sS', (a, b, i, j) => { if (j >= 124 || V.GRID[j][i] === 's') x.fillRect(a - 1, b - 1, Q + 2, Q + 2); }); each('s', (a, b) => { for (let k = 0; k < 3; k++) { x.fillStyle = pickR(['rgba(200,165,95,.45)', 'rgba(255,244,210,.6)']); x.fillRect(a + rnd(Q), b + rnd(Q), rnd(1, 4), 1); } });
       x.fillStyle = '#bdb5a8'; each('q', (a, b) => x.fillRect(a, b, Q, Q)); each('q', (a, b, i, j) => { x.fillStyle = (i + j) % 2 ? '#d6cfc2' : '#c9c1b3'; x.fillRect(a + .5, b + .5, Q - 1, Q - 1); }); x.fillStyle = '#7a9a4a'; each('n', (a, b) => x.fillRect(a, b, Q, Q)); }
     if (north) { x.fillStyle = '#7fa04e'; each('h', (a, b) => x.fillRect(a, b, Q, Q)); each('h', (a, b) => { for (let k = 0; k < 9; k++) { x.fillStyle = pickR(['rgba(240,160,205,.75)', 'rgba(222,120,175,.6)', 'rgba(252,214,230,.75)']); x.beginPath(); x.arc(a + rnd(Q), b + rnd(Q), rnd(1, 2.6), 0, 7); x.fill(); } }); }
     for (const l of V.LOTS) if (!l.field && l.y >= y0 && l.y < y1) { x.fillStyle = l.front ? 'rgba(255,225,140,.35)' : 'rgba(200,220,140,.35)'; x.fillRect((l.x - V.X0) * Q, (l.y - y0) * Q, 9 * Q, 9 * Q); }
@@ -239,7 +240,7 @@ function outskirts(G, gl) { // ngoại ô: đồng lúa phía tây, hồ sen và
     const g = G(x, z), dx = turn ? 0 : 1.5, dz = turn ? 1.5 : 0; post(g, x - dx, z - dz, 2.7); post(g, x + dx, z + dz, 2.7);
     const tex = E.canvasTex(256, 56, (c, w, h) => { c.fillStyle = '#7a0f14'; c.fillRect(0, 0, w, h); c.strokeStyle = '#ffd23f'; c.lineWidth = 5; c.strokeRect(4, 4, w - 8, h - 8); c.fillStyle = '#ffe08a'; c.font = '900 32px "Segoe UI",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(t, w / 2, h / 2 + 2); });
     for (const s of [0, 1]) { const m = new THREE.Mesh(new THREE.PlaneGeometry(2.9, .64), new THREE.MeshLambertMaterial({ map: tex })); m.position.set(x, 2.35, z); m.rotation.y = s * Math.PI + (turn ? Math.PI / 2 : 0); scene.add(m); } };
-  sign(104.6, 33, 'DANH LAM', 1); sign(-31, 33, 'ĐỒNG LÚA', 1); sign(-61.6, 33, 'VÙNG CAO', 1); sign(74.5, 33, 'HỒ SEN', 1); sign(90, 52.6, 'CHÙA LÀNG', 0);
+  sign(104.6, 33, 'DANH LAM', 1); sign(-31, 33, 'ĐỒNG LÚA', 1); sign(-61.6, 33, 'VÙNG CAO', 1); sign(-61.6, 105, 'MIỀN DI SẢN', 1); sign(74.5, 33, 'HỒ SEN', 1); sign(90, 52.6, 'CHÙA LÀNG', 0);
 }
 function build(env) {
   E = env; scene = E.scene; const { THREE, Geo, rnd, pickR } = E, W = V.X1 - V.X0, H = V.Y1 - V.Y0, chunks = new Map();
@@ -273,7 +274,8 @@ function build(env) {
     for (let k = 0; k < 7; k++) g.cyl(32.9 + (k % 4) * .2, k > 3 ? .16 : 0, 62.3, .09, .09, .16, '#9a6a3c', { seg: 6 });
     noi = [0, 1, 2, 3, 4].map((k) => { const m = new THREE.Mesh(new THREE.ConeGeometry(.17, .6, 6), new THREE.MeshBasicMaterial({ color: k % 2 ? '#ffd23f' : '#ff7a1f', transparent: true, opacity: .9 })); m.position.set(x + (k - 2) * .2, .2, z + .32 + (k % 2) * .12); m.visible = false; scene.add(m); return m; });
     hoi = [0, 1, 2, 3].map((k) => { const m = new THREE.Mesh(new THREE.SphereGeometry(.22, 7, 6), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false })); m.userData.k = k / 4; m.position.set(x, 1.3, z); m.visible = false; scene.add(m); return m; }); }
-  outskirts(G, gl); buildDanh({ E, G, gl, post, WOOD, DARK }); buildNam({ E, G, gl, post, WOOD, DARK }); buildTay({ E, G, gl, WOOD, DARK });
+  // một khu dựng lỗi thì chỉ thiếu khu đó, chợ vẫn mở được; lỗi vẫn báo về máy chủ như mọi lỗi khác
+  for (const dung of [() => outskirts(G, gl), buildDanh, buildNam, buildTay, buildDiSan]) try { dung({ E, G, gl, post, WOOD, DARK }); } catch (e) { console.error(e); if (window.reportError) reportError(e); }
   for (const g of chunks.values()) scene.add(g.build());
   lots = V.LOTS.map(() => ({ d: null, dirty: false, roomDirty: false, plantKey: '' }));
 }
@@ -287,7 +289,7 @@ function tick(f, camT, low) {
   const { time, dt } = f, far = low ? 28 : 40;
   if (camT.z > V.ROOM_Y - 10) { const i = V.roomAt(camT.x * T, camT.z * T), up = V.isUp(camT.z * T); if (lots[i] && lots[i].d && (!room || room.i !== i || room.up !== up || lots[i].roomDirty)) buildRoom(i, up); return; }
   { const o = window.NOI, on = !!o && o.ph === 'nau' && Math.hypot(31 - camT.x, 61.5 - camT.z) < far; noi.forEach((m, k) => { m.visible = on; if (on) { const s = .35 + o.lua / 75 + Math.sin(time * 11 + k * 1.9) * .13; m.scale.set(.75 + s * .3, s, .75 + s * .3); m.position.y = .05 + s * .3; } }); hoi.forEach((m) => { m.visible = on; if (on) { const u = (time * .35 + m.userData.k) % 1; m.position.set(31 + Math.sin(u * 5 + m.userData.k * 9) * .2, 1.25 + u * 1.7, 61.5); m.scale.setScalar(.6 + u * 1.3); m.material.opacity = .34 * (1 - u); } }); }
-  tickNam(time, dt, camT); tickTay(time, camT); if (!low && camT.z > 40 && camT.z < 100) { const p = river.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * .9 + time * 1.4) * .02 + Math.cos(p.getY(i) * 2 + time) * .012); p.needsUpdate = true; }
+  tickNam(time, dt, camT); tickTay(time, camT); tickDiSan(time, camT); if (!low && camT.z > 40 && camT.z < 100) { const p = river.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * .9 + time * 1.4) * .02 + Math.cos(p.getY(i) * 2 + time) * .012); p.needsUpdate = true; }
   let budget = 1; const check = time - checkAt > .5; if (check) checkAt = time; // mỗi khung hình dựng tối đa một lô để khỏi giật
   const order = lots.map((q, i) => [Math.hypot(V.LOTS[i].x + 4.5 - camT.x, V.LOTS[i].y + 4.5 - camT.z), q, i]).sort((a, b) => a[0] - b[0]);
   for (const [d, q, i] of order) {

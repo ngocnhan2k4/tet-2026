@@ -28,9 +28,9 @@ const COTUONG = (() => {
   const PST = (() => { const t = {}; for (let k = 1; k <= 7; k++) { const a = Array(90); for (let i = 0; i < 90; i++) { const x = i % 9, y = (i / 9) | 0, giua = 4 - Math.abs(4 - x); let v = VAL[k]; if (k === 7) v += y < 5 ? 9 + giua * 1.5 + (y > 0 ? (5 - y) * 1.6 : -6) : giua * .4; else if (k === 4) v += giua * 1.1 + (y < 7 && y > 0 ? 3 : 0) - (y === 9 ? 3 : 0); else if (k === 5) v += (y < 5 ? 3 : 0) + (y === 9 && (x === 0 || x === 8) ? -4 : 0) + giua * .4; else if (k === 6) v += giua * .9 + (y === 9 ? -2 : 0); else if (k === 3) v += x === 4 ? 2 : 0; else if (k === 2) v += x === 4 ? 1 : 0; else if (k === 1) v += y === 9 ? 3 : 0; a[i] = v; } t[k] = a; } return t; })();
   const val = (v, i) => (v > 0 ? PST[v][i] : PST[-v][89 - i]);
   const score = (b, s) => { let r = 0; for (let i = 0; i < 90; i++) if (b[i]) r += b[i] * s > 0 ? val(b[i], i) : -val(b[i], i); return r; };
-  let nodes = 0, cap = 0;
+  let nodes = 0, cap = 0, het = 0; // het: giờ phải nghĩ xong, máy chủ yếu cũng không đứng hình
   function tim(b, s, d, al, be, sc) { // sc: điểm hiện tại nhìn từ bên s
-    if (++nodes > cap) return sc; if (d <= 0) { if (sc >= be || d <= -4) return sc; if (sc > al) al = sc; }
+    if (++nodes > cap) return sc; if (!(nodes & 255) && Date.now() > het) { nodes = cap; return sc; } if (d <= 0) { if (sc >= be || d <= -4) return sc; if (sc > al) al = sc; }
     const ms = moves(b, s, d <= 0); if (!ms.length) return d <= 0 ? sc : -9000 - d; const w = ms.map((m) => { const q = b[m % 100]; return q ? VAL[Math.abs(q)] * 10 - VAL[Math.abs(b[(m / 100) | 0])] : 0; }), idx = ms.map((_, i) => i).sort((p, q) => w[q] - w[p]); let best = d <= 0 ? sc : -1e9;
     for (const i of idx) { const m = ms[i], f = (m / 100) | 0, t = m % 100, p = b[f], q = b[t]; if (q === -s) return 9000 + d; b[t] = p; b[f] = 0; const n = sc + val(p, t) - val(p, f) + (q ? val(q, t) : 0), r = -tim(b, -s, d - 1, -be, -al, -n); b[f] = p; b[t] = q; if (r > best) best = r; if (r > al) al = r; if (al >= be) break; }
     return best;
@@ -38,7 +38,7 @@ const COTUONG = (() => {
   // chọn nước cho bên s; lv 0 dễ (chỉ thấy một nước, hay lơ đễnh), 1 vừa, 2 khó. cam: các nước không được đi (tránh lặp chiếu)
   function best(b, s, lv, cam = []) {
     let ms = legal(b, s).filter((m) => !cam.includes(m)); if (!ms.length) ms = legal(b, s); if (!ms.length) return -1; if (lv === 0 && Math.random() < .25) return ms[Math.floor(Math.random() * ms.length)];
-    const B = b.slice(), sc = score(B, s); let list = ms.map((m) => ({ m, v: 0, r: Math.random() * (lv === 0 ? 14 : 1.5) })); nodes = 0; cap = [1500, 8000, 26000][lv]; let ra = list[0];
+    const B = b.slice(), sc = score(B, s); let list = ms.map((m) => ({ m, v: 0, r: Math.random() * (lv === 0 ? 14 : 1.5) })); nodes = 0; het = Date.now() + 30; cap = [1500, 8000, 26000][lv]; let ra = list[0];
     for (let d = 1; d <= [1, 2, 5][lv]; d++) { let al = -1e9, xong = true; for (const o of list) { const f = (o.m / 100) | 0, t = o.m % 100, p = B[f], q = B[t]; B[t] = p; B[f] = 0; o.v = -tim(B, -s, d - 1, -1e9, -al + 20, -(sc + val(p, t) - val(p, f) + (q ? val(q, t) : 0))) + o.r; B[f] = p; B[t] = q; if (nodes > cap) { xong = false; break; } if (o.v > al) al = o.v; } if (!xong) break; list.sort((x, y) => y.v - x.v); ra = list[0]; if (ra.v > 8000) break; }
     return ra.m;
   }
