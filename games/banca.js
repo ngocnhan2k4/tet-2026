@@ -94,6 +94,7 @@ function sweep(t) {
 function call(K, t) { if (t < callAt || K.x < 90 || !seated().length || seated().length >= C.SEATS) return; callAt = t + 600000; toastAll(`🐟 ${K.name} đang lượn ở sạp bắn cá ông Cường, ai rảnh vô bắn chung!`); }
 function spawn(t, k = randomKind()) {
   const one = add(k, t), out = [one];
+  if (C.FISH[k].sp === 'doi') { const K = C.FISH[k], q = add(k, t + Math.round(one.d * K.r * 1.75 / (C.W + K.r * 4.4)), { dir: one.dir, y0: one.y0, y1: one.y1, a: one.a, w: one.w, ph: one.ph, d: one.d }); q.ban = one.i; one.ban = q.i; out.push(q); } // sam đi đâu cũng có đôi
   if (C.FISH[k].school) for (let n = 2 + Math.floor(Math.random() * 3), j = 1; j <= n; j++) out.push(add(k, t + j * 420, { dir: one.dir, y0: one.y0 + (j % 2 ? 22 : -22), y1: one.y1 + (j % 2 ? 22 : -22), a: one.a, w: one.w, ph: one.ph, d: one.d })); // đi cả đàn
   return out;
 }
@@ -168,7 +169,7 @@ function hit(p, m, t = now()) {
   for (const q of caught) { fish.delete(q.i); say({ die: q.i, by: i, win: 0, x: C.FISH[q.k].x }); }
   collect(p, [f.k, ...caught.map((q) => q.k)], [win - fr * b.bet]); tickets(p, x - nap, b.bet);
   celebrate(p, K, x, win, net, 1 + caught.length);
-  if (sp === 'de') deCon(f, t);
+  if (sp === 'de') deCon(f, t); else if (sp === 'doi') samLe(f);
   if (K.sp === 'bang') freeze(t);
 }
 // BA HŨ PHIẾU: viên nào trúng cá cũng góp một chút phiếu. Mỗi hũ có một mức nổ rút sẵn, ai góp viên làm đầy thì ăn cả hũ
@@ -238,12 +239,15 @@ function raidTick(t) {
 function tickets(p, x, bet) {
   const n = Math.max(1, Math.round(x * C.VE[C.BETS.indexOf(bet)] * (S.bnVang(core.time()) ? C.VANG.X : 1))), d = P.ensureDay(p); p.stats.caVe += n; p.stats.caVeAll += n; d.ca = (d.ca || 0) + n; congTuan(p, n); thiDiem(p, x); nhatNgoc(p, n); lenCap(p);
 }
+core.sangTuan = () => tuanTick();
+function chao(p) { const h = p.stats.caTuan; if (!h) return; p.stats.caTuan = 0; if (C.TUAN[h - 1]) toast(p, `🎟️ Lúc bạn vắng: bạn hạng ${h} Đua phiếu tuần ở sạp bắn cá, đã nhận ${C.TUAN[h - 1].toLocaleString('vi-VN')} phiếu!`, 'big'); }
 const congTuan = (p, n) => { const w = P.ensureWeek(p); w.ca = (w.ca || 0) + n; };
 let tuan = null; // tuần đang đua; sang tuần mới thì trao thưởng tuần cũ một lần
 const topTuan = (wk, n = 5) => [...players.values()].filter((p) => p.username && p.daily && p.daily.wk && p.daily.wk.week === wk && p.daily.wk.ca > 0).sort((a, b) => b.daily.wk.ca - a.daily.wk.ca).slice(0, n);
 function tuanTick() {
   const wk = S.vnWeek(core.time()); if (tuan === wk) return; const cu = tuan; tuan = wk; potDirty = true; if (!cu || cu > wk) return; const top = topTuan(cu, C.TUAN.length); if (!top.length) return;
-  top.forEach((p, i) => { p.daily.wk.ca = 0; p.stats.caVe += C.TUAN[i]; p.stats.caVeAll += C.TUAN[i]; toast(p, `🎟️ Bạn hạng ${i + 1} Đua phiếu ${S.weekLabel(cu)} ở sạp bắn cá, thưởng ${C.TUAN[i].toLocaleString('vi-VN')} phiếu!`, 'big'); });
+  for (const p of players.values()) if (p.daily && p.daily.wk && p.daily.wk.week === cu) p.daily.wk.ca = 0; // xoá hết số tuần cũ: máy chủ có sập ngay sau đó cũng không ai được trao lần hai
+  top.forEach((p, i) => { if (!p.ws) p.stats.caTuan = i + 1; p.stats.caVe += C.TUAN[i]; p.stats.caVeAll += C.TUAN[i]; toast(p, `🎟️ Bạn hạng ${i + 1} Đua phiếu ${S.weekLabel(cu)} ở sạp bắn cá, thưởng ${C.TUAN[i].toLocaleString('vi-VN')} phiếu!`, 'big'); lenCap(p); });
   toastAll(`🎟️ Đua phiếu ${S.weekLabel(cu)} ở sạp bắn cá: ${top.map((p, i) => `${['🥇', '🥈', '🥉'][i]} ${p.name}`).join(' ')}. Tuần mới bắt đầu, ai cũng từ số 0!`, 'big');
 }
 function themVe(p, v) { const d = P.ensureDay(p); p.stats.caVe += v; p.stats.caVeAll += v; d.ca = (d.ca || 0) + v; congTuan(p, v); lenCap(p); } // mọi phiếu kiếm được ngoài chuyện hạ cá đều đi qua đây
@@ -349,7 +353,7 @@ function bingo(p, kinds) { // đánh dấu ô trên thẻ bingo, đủ hàng nà
   if (du) toastAll(`🎴 ${p.name} đánh dấu đủ thẻ bingo cá hôm nay!`, 'big');
 }
 function haiTrinh(p, l, kinds, so = 0) { // ải đang làm: cá vừa hạ (l = 'ca') hay mốc liên hoàn (l = 'lien')
-  const s = p.stats, A = S.bnAi(s.caAi || 0); if (!A) return; const n = A.l === 'lien' ? (l === 'lien' ? so : 0) : l === 'lien' ? 0 : kinds.filter((k) => { const F = C.FISH[k]; return A.l === 'tong' || (A.l === 'ca' ? k === A.k : A.l === 'to' ? F.x >= 20 : A.l === 'trum' ? !!F.boss : !!F.sp && F.sp !== 'raid'); }).length; if (!n) return;
+  const s = p.stats, A = S.bnAi(s.caAi || 0); if (!A) return; const n = A.l === 'lien' ? (l === 'lien' ? so : 0) : l === 'lien' ? 0 : kinds.filter((k) => { const F = C.FISH[k]; if (F.nac && [...fish.values()].some((f) => f.k === k)) return false; /* cá chép mới lên nấc, còn đang bơi */ return A.l === 'tong' || (A.l === 'ca' ? k === A.k : A.l === 'to' ? F.x >= 20 : A.l === 'trum' ? !!F.boss : !!F.sp && F.sp !== 'raid'); }).length; if (!n) return;
   const moi = A.l === 'lien' ? Math.max(s.caAiN, n) : s.caAiN + n; if (moi === s.caAiN) return; if (moi < A.n) { s.caAiN = moi; return send(p, { t: 'bn', now: now(), ai: [s.caAi, moi] }); }
   s.caAi++; s.caAiN = 0; send(p, { t: 'bn', now: now(), ai: [s.caAi, 0], ve: A.ve }); themVe(p, A.ve);
   if (s.caAi % 5 === 0) toastAll(s.caAi >= 40 ? `🏯 ${p.name} đã đi hết Hành trình biển Đông, tới tận Long Cung!` : `⛵ ${p.name} vượt qua ${A.vung}, thuyền nhắm tới ${S.bnAi(s.caAi).vung}!`, s.caAi >= 40 ? 'big' : undefined); P.checkAch(p);
@@ -405,15 +409,18 @@ function deCon(f, t) { // cá bống mẹ vừa bị hạ: đàn con bung ra t�
   const k = C.FISH.findIndex((q) => q.id === 'bongcon'), at = S.fishPos(f, t), m = C.FISH[k].r * 2.2, L = C.W + 2 * m, born = [];
   for (let n = 0; n < C.FISH[f.k].con; n++) {
     let dir = n % 2 ? 1 : -1; const u = (d) => (d > 0 ? at.x + m : C.W + m - at.x) / L; if (u(dir) > .72) dir = -dir; const u0 = core.clamp(u(dir), 0, .72), d = Math.round(core.rnd(12000, 19000)), y1 = core.rnd(80, C.H - 140);
-    born.push(add(k, t, { dir, d, b: Math.round(t - d * u0), y1, y0: (at.y - y1 * u0) / (1 - u0), a: 0, w: 0, ph: 0 }));
+    born.push(add(k, t, { dir, d, b: Math.round(t - d * u0), y1, y0: (at.y - y1 * u0) / (1 - u0), a: 0, w: 0, ph: 0, ...(t < iceEnd ? { fa: t, fd: iceEnd - t } : {}) }));
   }
   say({ add: born, de: [Math.round(at.x), Math.round(at.y)] });
+}
+function samLe(f) { // đôi sam: hạ một con thì con còn lại tăng gấp đôi hệ số (và khó hạ gấp đôi, nên hoàn vốn không đổi)
+  const q = fish.get(f.ban); if (!q || q.k !== f.k || q.an) return; q.an = C.FISH[q.k].x; say({ doi: [q.i, q.an] });
 }
 let nuotAt = 0; // cá mập háu đói: chừng một giây nuốt một con cá nhỏ gần miệng, hệ số của nó cộng thêm hệ số con vừa nuốt
 function nuot(t) {
   if (t < nuotAt) return; nuotAt = t + 900; let ds = null;
   for (const f of [...fish.values()]) {
-    const K = C.FISH[f.k]; if (!K.den || S.bnHe(f) >= K.den || !fish.has(f.i)) continue; ds = ds || visible(t); const me = ds.find((q) => q.f === f); if (!me) continue; const mx = me.at.x + Math.cos(me.at.ang) * K.r * .8;
+    const K = C.FISH[f.k]; if (K.sp !== 'nuot' || S.bnHe(f) >= K.den || !fish.has(f.i)) continue; ds = ds || visible(t); const me = ds.find((q) => q.f === f); if (!me) continue; const mx = me.at.x + Math.cos(me.at.ang) * K.r * .8;
     const moi = ds.filter((q) => fish.has(q.f.i) && !q.f.vua && !C.FISH[q.f.k].boss && !C.FISH[q.f.k].sp && C.FISH[q.f.k].x <= 15).map((q) => [q.f, Math.hypot(q.at.x - mx, q.at.y - me.at.y)]).filter((q) => q[1] <= C.NUOT).sort((a, b) => a[1] - b[1])[0]; if (!moi) continue;
     fish.delete(moi[0].i); f.an = (f.an || 0) + C.FISH[moi[0].k].x; say({ an: { f: f.i, q: moi[0].i, n: f.an } });
   }
@@ -454,7 +461,7 @@ function skill(p, m, t = now()) {
   p.money += got; board.add('banca', von, got); P.seasonNet(p, got - von);
   collect(p, da, an); if (got) tickets(p, got / m.bet, m.bet);
   if (best) celebrate(p, best.F, best.mul, got, got - von, n);
-  for (const q of list) if (C.FISH[q.f.k].sp === 'de' && !fish.has(q.f.i)) deCon(q.f, t);
+  for (const q of list) if (!fish.has(q.f.i)) { const h = C.FISH[q.f.k].sp; if (h === 'de') deCon(q.f, t); else if (h === 'doi') samLe(q.f); }
   if (list.some((q) => C.FISH[q.f.k].sp === 'bang' && !fish.has(q.f.i))) freeze(t); // hạ rùa đồng hồ bằng bom, laser cũng đóng băng
 }
 let vang = null; // vừa vào Giờ vàng thì báo cả chợ một câu
@@ -493,7 +500,7 @@ module.exports = {
   zone: 'banca', sit, leave, shot, hit, skill, freeze, nuot, haiTrinh, themVe, around, tide, sweep, scene: () => scene, FORMS, tick, pending, fish, seatOf, add, spawn, seats: () => seats, may: () => may, mission, muaMo, luom, mua: () => mua, raidMo, raid: () => raid, nv: () => nv, ruong, pot: () => pot, LIFE,
   // tiền trong hũ lưu lại để khởi động lại không mất phần người chơi đã góp
   potDirty: () => potDirty, touchPot() { potDirty = true; }, savePot() { potDirty = false; return { pot: Math.round(pot), tuan, hu: hu.map((q) => [Math.round(q.v * 100) / 100, Math.round(q.no)]) }; }, hu: () => hu, huPhieu,
-  tuanTick, tuan: () => tuan,
+  tuanTick, chao, tuan: () => tuan,
   loadPot(d) { if (d && typeof d.tuan === 'string' && /^\d{4}-\d\d-\d\d$/.test(d.tuan)) tuan = d.tuan; if (!potDirty && d && core.isNum(d.pot)) pot = core.clamp(Math.round(d.pot), C.JP_SEED, 1e9); if (!potDirty && d && Array.isArray(d.hu)) d.hu.forEach((q, k) => { if (hu[k] && Array.isArray(q) && core.isNum(q[0]) && core.isNum(q[1])) hu[k] = { v: core.clamp(q[0], C.HU[k].bat, C.HU[k].den), no: core.clamp(q[1], C.HU[k].tu, C.HU[k].den) }; }); },
   open() { seats.forEach((s) => s && refund(s)); seats = Array(C.SEATS).fill(null); may.fill(null); fish.clear(); nv = null; raid = null; trumKe = 0; mua = null; thi = null; nvAt = raidAt = muaAt = 0; ruong.clear(); },
   handlers: { bn_sit: (p, m) => sit(p, m), bn_leave: leave, bn_shot: (p, m) => shot(p, m), bn_hit: (p, m) => hit(p, m), bn_skill: (p, m) => skill(p, m), bn_doi: swap, bn_lixi: (p, m) => luom(p, m), bn_sung: wield, bn_kieu: kieuDan, bn_qua: shelf, bn_ruong: openChest, bn_so: xemSo },

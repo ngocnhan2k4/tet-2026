@@ -2060,7 +2060,7 @@ test('BN25', 'Bắn cá: hành trình 40 ải, đúng việc mới tính, xong �
 });
 
 test('BN26', 'Bắn cá: đua phiếu tuần cộng đủ, sang tuần trao thưởng đúng ba người một lần, khởi động lại không trao thêm', async () => {
-  setNow('2026-12-30T10:00:00'); BC.tuanTick(); const wk = S.vnWeek(G.core.time()); eq(BC.tuan(), wk); const A = []; for (let i = 0; i < 4; i++) { const p = await acc('duatuan' + i); BC.themVe(p, 100 * (i + 1)); A.push(p); } eq(A[3].daily.wk.ca, 400); const q = G.playerFromDoc({ _id: 'x', username: 'x', ...JSON.parse(JSON.stringify(G.snapshot(A[3]))) }); eq(q.daily.wk.ca, 400, 'lưu lại');
+  setNow('2026-12-30T10:00:00'); BC.tuanTick(); const wk = S.vnWeek(G.core.time()); eq(BC.tuan(), wk); const A = []; for (let i = 0; i < 4; i++) { const p = await acc('duatuan' + i); p.stats.caCap = 9; BC.themVe(p, 100 * (i + 1)); A.push(p); } eq(A[3].daily.wk.ca, 400); const q = G.playerFromDoc({ _id: 'x', username: 'x', ...JSON.parse(JSON.stringify(G.snapshot(A[3]))) }); eq(q.daily.wk.ca, 400, 'lưu lại');
   for (const p of G.players.values()) if (!A.includes(p) && p.daily && p.daily.wk) p.daily.wk.ca = 0; const v = A.map((p) => p.stats.caVe), cu = BC.savePot(); eq(cu.tuan, wk); setNow('2027-01-04T00:00:05'); BC.tuanTick(); eq(A.map((p, i) => p.stats.caVe - v[i]).join(), [0, ...[...S.BANCA.TUAN].reverse()].join()); ok(said(A[3], /hạng 1/));
   BC.loadPot(cu); BC.tuanTick(); eq(A[3].stats.caVe - v[3], S.BANCA.TUAN[0], 'không trao hai lần'); eq(BC.tuan(), '2027-01-04'); BC.themVe(A[0], 7); eq(A[0].daily.wk.ca, 7, 'tuần mới từ 0');
 });
@@ -2084,6 +2084,21 @@ test('CC1', 'Khởi động lại chợ: về đúng chỗ đứng và ghế b�
   CC.nap(d, t + 9000); a.x = b.x = 0; a.y = b.y = 0; eq(CC.ve(a, t + 9000), ghe); eq([a.x, a.y].join(), [ax, ay].join()); a.x = 5; eq(CC.ve(a, t + 9000), -1); eq(a.x, 5, 'chỉ dùng một lần'); eq(CC.ve(b, t + 9000), -1); eq([b.x, b.y].join(), [Math.round(cua.x * S.TILE), Math.round(cua.y * S.TILE)].join(), 'đang trong nhà thì ra cửa');
   b.x = 7; CC.nap(d, t + CC.HAN + 1); eq(CC.ve(b, t + CC.HAN + 1), -1); eq(b.x, 7, 'để lâu thì bỏ'); CC.nap(d, t); CC.ve(b, t + CC.HAN + 1); eq(b.x, 7);
   for (const x of [null, {}, { t: 'x', ds: [] }, { t, ds: 5 }, { t, ds: [null, [], [b.id, 'a', 2, 1], [b.id, 1e9, 5, 0], [b.id, 1.5, 2, 0]] }]) { CC.nap(x, t); eq(CC.ve(b, t), -1); eq(b.x, 7); } BC.open();
+});
+
+test('BN28', 'Bắn cá: đôi sam đi có đôi, hạ một con thì con kia gấp đôi hệ số và khó gấp đôi, súng hay ngư lôi cũng vậy', () => {
+  BC.open(); const F = S.BANCA.FISH, k = F.findIndex((f) => f.sp === 'doi'), a = sitDown('A', { money: 1e10 }), R0 = Math.random, NEN = S.BANCA.RTP - S.BANCA.JACKPOT - S.BANCA.SIEU; let t = Date.now() + 5e6, id = 1; eq(F[k].den, F[k].x * 2);
+  const ban = (f, r) => { const m = a.money; a.bn = null; BC.shot(a, { b: id, a: 0, bet: K }, t); Math.random = () => r; BC.hit(a, { b: id++, f: f.i }, t); Math.random = R0; return Math.round((a.money - m) / K + 1); };
+  for (const loi of [0, 1]) { BC.fish.clear(); t += 60000; const o = BC.spawn(t, k); eq(o.length, 2); const [x, y] = o; eq(x.ban, y.i); eq(y.ban, x.i); t += 12000; const p = S.fishPos(x, t), q = S.fishPos(y, t), d = Math.hypot(p.x - q.x, p.y - q.y); ok(d > F[k].r && d < F[k].r * 2.6, 'sát nhau ' + d); eq(S.bnHe(y), F[k].x);
+    if (loi) { a.bn = null; const m = a.money; Math.random = () => .0001; BC.skill(a, { k: 'nguloi', bet: K, f: x.i }, t); Math.random = R0; ok(!BC.fish.has(x.i)); eq(a.money - m, S.BANCA.SKILLS.nguloi.cost * K * (F[k].x - 1)); } else { eq(ban(x, NEN / F[k].x + 1e-4), 0); ok(!y.an); eq(ban(x, NEN / F[k].x - 1e-4), F[k].x); }
+    eq(S.bnHe(y), F[k].den); ok(a.msgs.some((m) => m.doi && m.doi[0] === y.i)); eq(ban(y, NEN / F[k].den + 1e-4), 0); eq(ban(y, NEN / F[k].den - 1e-4), F[k].den); eq(BC.fish.size, 0); }
+  BC.open();
+});
+
+test('BN29', 'Bắn cá: sang tuần mà máy chủ gọi việc khác trước vẫn trao đủ giải, sập giữa chừng không trao lần hai, người vắng vào lại thấy tin', async () => {
+  setNow('2026-12-30T10:00:00'); BC.tuanTick(); const A = []; for (let i = 0; i < 6; i++) { const p = await acc('sangtuan' + i); A.push(p); } for (const p of G.players.values()) if (p.daily && p.daily.wk) p.daily.wk.ca = 0; A.forEach((p, i) => BC.themVe(p, 100 * (i + 1))); const wsc = A[5].ws; A[5].ws = null;
+  const v = A.map((p) => p.stats.caVeAll), cu = BC.savePot(); setNow('2027-01-04T00:00:01'); A.forEach((p) => PG.pubFor(p)); BC.tuanTick(); eq(A.map((p, i) => p.stats.caVeAll - v[i]).join(), [0, 0, 0, ...[...S.BANCA.TUAN].reverse()].join());
+  BC.loadPot(cu); BC.tuanTick(); eq(A.map((p, i) => p.stats.caVeAll - v[i]).join(), [0, 0, 0, ...[...S.BANCA.TUAN].reverse()].join(), 'không trao cho hạng 4 tới 6'); eq(A[5].stats.caTuan, 1); eq(A[4].stats.caTuan, 0); A[5].ws = wsc; BC.chao(A[5]); ok(said(A[5], /Lúc bạn vắng/)); eq(A[5].stats.caTuan, 0);
 });
 
 // ---------- chạy & kết quả ----------

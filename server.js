@@ -549,7 +549,7 @@ wss.on('connection', (ws, req) => {
         if (!me.daily.claimed) toast(me, '🧧 Hôm nay bạn chưa điểm danh nhận lì xì! Bấm nút 📜 để nhận.', 'secret');
         village.welcome(me);
         if (ghe >= 0) setTimeout(() => { if (me.ws === ws && !closing) banca.sit(me, { i: ghe }); }, 900);
-        P.checkAch(me);
+        banca.chao(me); P.checkAch(me);
         syncDirty();
       }).catch((e) => { joining = false; console.error('[!] Lỗi vào chợ:', e.message); try { ws.send(JSON.stringify({ t: 'error', text: 'Lỗi máy chủ, thử lại sau' })); } catch { } });
       return;

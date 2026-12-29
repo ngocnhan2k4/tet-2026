@@ -125,4 +125,24 @@
       for (let i = 0; i < 4; i++) { const a = t * (dien ? 1.8 : .9) + i * TAU / 4; lua(g, Math.cos(a) * 118, 10 + Math.sin(a) * 34, 10, c, t * 1.2 + i); } sparkle(g, t, 7, 120, 110, 12, dien ? '#ffb0b0' : '#fff4c0', 0, -30); g.restore();
     };
   });
+
+  /* ---------- Sam: nhìn từ trên xuống, mai móng ngựa, đuôi kiếm; BancaArt.ham = 1 là vừa mất bạn, mắt đỏ, tim vỡ ---------- */
+  BancaArt.add('sam', (k) => {
+    const e = 1.2 / k, ink = '#2e1406';
+    const duoi = sprite(-60, -8, 6, 8, k, (x) => vol(x, P('M4 -6 L-56 0 L4 6 Z'), lin(x, 0, -6, 0, 6, '#c89058', '#5a2c10'), { d: 2, edge: ink, ew: e * 2 }));
+    const bung = sprite(-60, -46, 24, 46, k, (x) => { for (const s of [-1, 1]) for (let i = 0; i < 5; i++) { const a = -46 + i * 12, y = s * (22 + i * 3.6); shape(x, P(`M${a} ${y} L${a - 12} ${y + s * 12} L${a + 9} ${y + s * 2} Z`), '#8a4a1e', ink, e * 1.5); }
+      vol(x, P('M20 -40 C-10 -44 -44 -30 -54 -10 L-54 10 C-44 30 -10 44 20 40 Z'), rad(x, -10, -14, 4, 60, '#e8b070', '#a8602a', '#5a2a0e'), { d: 7, edge: ink, ew: e * 2.4, rim: 'rgba(255,236,200,.85)', deco: () => { for (let i = 0; i < 4; i++) stroke(x, P(`M${6 - i * 14} -40 Q${-2 - i * 14} 0 ${6 - i * 14} 40`), 'rgba(60,24,6,.4)', e * 2); } }); });
+    const mai = sprite(-34, -66, 78, 66, k, (x) => { const p = P('M-26 -62 C20 -70 72 -44 74 0 C72 44 20 70 -26 62 C-14 44 -10 24 -10 0 C-10 -24 -14 -44 -26 -62 Z');
+      vol(x, p, rad(x, 24, -26, 6, 96, '#f8cf94', '#c07a3a', '#6a3412'), { d: 12, edge: ink, ew: e * 2.8, rim: 'rgba(255,244,214,.95)', deco: () => { stroke(x, P('M-12 -40 C16 -42 44 -28 52 0 C44 28 16 42 -12 40'), 'rgba(70,28,8,.38)', e * 3); stroke(x, P('M-10 0 L50 0'), 'rgba(70,28,8,.35)', e * 2.4); for (const [a, b, r] of [[6, -52, 3], [30, -46, 2.4], [2, 50, 3], [34, 44, 2.6], [18, -14, 2.4], [22, 16, 2]]) fill(x, E(a, b, r), 'rgba(90,40,12,.4)'); } });
+      gloss(x, P('M8 -54 C34 -52 56 -36 62 -14 C48 -32 30 -42 6 -44 Z'), .6); });
+    const tim = (g, x, y, r, vo) => { g.save(); g.translate(x, y); g.scale(r, r); for (const s of vo ? [-1, 1] : [0]) { g.save(); if (s) { g.translate(s * .16, 0); g.rotate(s * .16); g.beginPath(); if (s < 0) { g.moveTo(-2, -2); g.lineTo(0, -2); g.lineTo(.2, -.3); g.lineTo(-.2, .2); g.lineTo(.12, .6); g.lineTo(0, 2); g.lineTo(-2, 2); } else { g.moveTo(2, -2); g.lineTo(0, -2); g.lineTo(.2, -.3); g.lineTo(-.2, .2); g.lineTo(.12, .6); g.lineTo(0, 2); g.lineTo(2, 2); } g.clip(); } g.beginPath(); g.moveTo(0, .95); g.bezierCurveTo(-1.5, -.1, -.95, -1.15, 0, -.45); g.bezierCurveTo(.95, -1.15, 1.5, -.1, 0, .95); g.fillStyle = vo ? '#c01838' : '#ff4a76'; g.fill(); g.lineWidth = .16; g.strokeStyle = '#5a0418'; g.stroke(); g.fillStyle = 'rgba(255,255,255,.75)'; g.beginPath(); g.ellipse(-.42, -.36, .2, .13, -.6, 0, TAU); g.fill(); g.restore(); } g.restore(); };
+    return (g, t) => {
+      const gian = (BancaArt.ham || 0) > .5, w = Math.sin(t * (gian ? 13 : 5)); g.save(); if (gian) { g.translate(Math.sin(t * 40) * 1.6, 0); glow(g, '255,60,60', 0, 0, 110, .55); }
+      g.lineCap = 'round'; for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { const a = 34 - i * 15, q = Math.sin(t * 7 + i * 1.3 + (s > 0 ? 2 : 0)) * 7; for (const [z, c] of [[8, ink], [4.4, '#c8864a']]) { g.lineWidth = z; g.strokeStyle = c; g.beginPath(); g.moveTo(a, s * 48); g.quadraticCurveTo(a - 2 + q * .4, s * 66, a - 12 + q, s * 76); g.stroke(); } }
+      g.save(); g.translate(-56, 0); g.rotate(w * .1); put(g, duoi); g.restore(); g.save(); g.scale(1 + w * .012, 1); put(g, bung); g.restore(); put(g, mai);
+      for (const s of [-1, 1]) { eye(g, 42, s * 21, 10.5, gian ? '#d81828' : '#3a1a08', '#ffe6b8'); if (gian) { g.strokeStyle = ink; g.lineWidth = 4.6; g.beginPath(); g.moveTo(30, s * 36); g.lineTo(54, s * 28); g.stroke(); } }
+      g.strokeStyle = ink; g.lineWidth = 3; g.beginPath(); if (gian) { g.moveTo(63, -7); g.quadraticCurveTo(57, 0, 63, 7); } else { g.moveTo(60, -7); g.quadraticCurveTo(68, 0, 60, 7); } g.stroke();
+      const d = 1 + Math.max(0, Math.sin(t * 5)) * .16; tim(g, 10, 0, 13 * d, gian); if (!gian) for (let i = 0; i < 2; i++) { const u = (t * .45 + i * .5) % 1; g.globalAlpha = 1 - u; tim(g, -10 - u * 26, -54 - u * 40 + i * 6, 6 + u * 3, false); g.globalAlpha = 1; } g.restore();
+    };
+  });
 })();

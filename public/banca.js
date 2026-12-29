@@ -4,7 +4,7 @@
 const Banca = (() => {
   const C = S.BANCA, W = C.W, H = C.H, BASE = H - 20, TAU = Math.PI * 2;
   const root = $('#banca'), cv = $('#bnCv'), g = cv.getContext('2d'), stage = cv.parentElement;
-  const DAU = { no: '💥', set: '⚡', khoan: '🔩', xoay: '🌀', dan: '🎁', quay: '🎡', lien3: '🧨', nap: '🔫', nuot: '🍴', de: '🍼' }, tre = new Map(); // tre: con dính vụ nổ sau thì chờ tới lượt mới chìm
+  const DAU = { no: '💥', set: '⚡', khoan: '🔩', xoay: '🌀', dan: '🎁', quay: '🎡', lien3: '🧨', nap: '🔫', nuot: '🍴', de: '🍼', doi: '💞' }, tre = new Map(); // tre: con dính vụ nổ sau thì chờ tới lượt mới chìm
   const UPRIGHT = { teu: 1, cuoi: 1, ocmuon: 1, thoivang: 1, kynhong: 1, tiendan: 1, laclongquan: 1, cuabom: 1, cuaphao: 1, kraken: 1, auco: 1, saobien: 1, cutcanh: 1, thachsanh: 1, thienloi: 1, tauma: 1, tam: 1, haicau: 1, giong: 1, changhang: 1, ongtao: 1, natra: 1, trai: 1, ngokhong: 1, thuytinh: 1, chantinh: 1, denlong: 1, cuavua: 1, kimquy: 1, congchua: 1, cocvang: 1, tuongtom: 1, haitac: 1, cua: 1, cuakhoan: 1, ngua: 1, sua: 1, bachtuoc: 1, tienca: 1, thantai: 1, longvuong: 1 }; // quay đầu thì lật ngang, không chổng ngược
   const fish = new Map(); let bullets = [], fx = [], coins = [], parts = [], seats = [], kick = [], angs = [], betOf = [], stacks = [];
   let on = false, mine = -1, off = null, bi = Math.max(0, C.BETS.indexOf(+store.get('chotet_dan'))), tia = +store.get('chotet_tia') === 3 ? 3 : 1, auto = false, lockOn = false, lock = null, armed = null, down = false, ang = 0, lastShot = 0, bid = 1, raf = 0, last = 0;
@@ -25,7 +25,7 @@ const Banca = (() => {
   }
 
   /* ---------- khung hình ---------- */
-  function resize() { dpr = Math.min(devicePixelRatio || 1, settings.low ? 1.25 : 2); const b = stage.getBoundingClientRect(); k = Math.max(.1, Math.min((b.width - 20) / W, (b.height - 20) / H)); cv.style.width = W * k + 'px'; cv.style.height = H * k + 'px'; cv.width = Math.round(W * k * dpr); cv.height = Math.round(H * k * dpr); }
+  function resize() { dpr = Math.min(devicePixelRatio || 1, settings.low ? 1.25 : 2); const b = stage.getBoundingClientRect(); k = Math.max(.1, Math.min((b.width - 20) / W, (b.height - 20) / H)); cv.style.width = W * k + 'px'; cv.style.height = H * k + 'px'; cv.width = Math.round(W * k * dpr); cv.height = Math.round(H * k * dpr); const c = cv.getBoundingClientRect(), v = document.body.style; v.setProperty('--bnTinY', Math.round(c.top + 56 * k + 4) + 'px'); v.setProperty('--bnTinX', Math.round(c.left + 14 * k) + 'px'); /* thông báo nằm ngay dưới biển Ải, không che */ }
   function paintBack() { back = document.createElement('canvas'); back.width = W * 1.5; back.height = H * 1.5; const x = back.getContext('2d'); x.scale(1.5, 1.5); BancaArt.back(x, W, H, scene); }
   const muzzle = (i, a, d = 62) => ({ x: sx(i) + Math.sin(a) * d, y: BASE - Math.cos(a) * d });
   const aimAt = (x, y) => (mine >= 0 ? clamp(Math.atan2(x - sx(mine), Math.max(1, BASE - y)), -1.45, 1.45) : 0);
@@ -103,6 +103,10 @@ const Banca = (() => {
     for (let i = 0; i < (own ? 26 : 8); i++) coins.push({ x: x + rnd(-F.r, F.r) * .5, y: y + rnd(-F.r, F.r) * .5, dx: rnd(-130, 130), dy: rnd(-130, 80), tx: sx(q.s), ty: BASE - 10, t: -i * .022 });
     banner = { a: `🐲 LÊN NẤC ${q.n + 1}, GIỜ LÀ ×${F.nac[q.n]}!`, b: own ? `Bạn ăn ×${q.x}, bắn tiếp đi, nó chưa đi đâu!` : `${seats[q.s] ? seats[q.s].name : 'Bạn cùng bàn'} ăn ×${q.x}. Ai trúng tiếp thì ăn hệ số mới!`, t: 0 }; if (own && q.x >= 40) big = { x: q.x, win: q.win, name: F.name, xs: null, t: 0 }; Sound.play(own ? 'win' : 'coin', 60); Sound.play('phao', 300);
   }
+  function doi([i, n]) { // đôi sam mất bạn: con còn lại nổi giận, hệ số gấp đôi
+    const f = fish.get(i); if (!f) return; f.an = n; f.hurt = 1; if (!on) return; const p = S.fishPos(f, now()), F = C.FISH[f.k]; if (!inView(p)) return;
+    spark(p.x, p.y, 26, ['#ff5a7a', '#ffd0dc', '#ffe27a'], 240, 90); fx.push({ k: 'txt', txt: `Mất bạn rồi! ×${S.bnHe(f)}`, x: clamp(p.x, 90, W - 90), y: clamp(p.y - F.r - 26, 60, H - 120), t: 0, z: 19, c: '#ffb0c0' }); Sound.play('ach', 160);
+  }
   function an(q) { // cá mập háu đói vừa nuốt một con: con mồi bay vào miệng, hệ số cộng lên
     const f = fish.get(q.f), m = fish.get(q.q), T = now(); fish.delete(q.q); if (lock === q.q) lock = null; if (!f) return; f.an = q.n; f.nhai = 1; if (!on || !m) return; const a = S.fishPos(f, T), b = S.fishPos(m, T), F = C.FISH[f.k], M = C.FISH[m.k];
     fx.push({ k: 'moi', id: M.id, r: M.r, x: b.x, y: b.y, f, t: 0 }, { k: 'txt', txt: `Ngoàm! ×${S.bnHe(f)}`, x: clamp(a.x, 60, W - 60), y: clamp(a.y - F.r - 26, 60, H - 120), t: 0, z: 17, c: '#ffe27a' }); Sound.play('pop', 120);
@@ -149,7 +153,7 @@ const Banca = (() => {
     // cá: con to vẽ sau cho nổi
     pos.sort((a, b) => a[2].r - b[2].r);
     for (const [f, p, F] of pos) {
-      f.hurt = Math.max(0, (f.hurt || 0) - dt * 5); if (F.nac) BancaArt.nac = f.n || 0; if (F.den) BancaArt.ham = f.nhai = Math.max(0, (f.nhai || 0) - dt * 2.4); const to = F.den ? 1 + .3 * (S.bnHe(f) - F.x) / (F.den - F.x) : 1, j = f.hurt ? rnd(-3, 3) * f.hurt : 0, at2 = ice ? (f.still || (f.still = t)) : t; if (!ice) f.still = 0;
+      f.hurt = Math.max(0, (f.hurt || 0) - dt * 5); if (F.nac) BancaArt.nac = f.n || 0; if (F.sp === 'doi') BancaArt.ham = f.an ? 1 : 0; else if (F.den) BancaArt.ham = f.nhai = Math.max(0, (f.nhai || 0) - dt * 2.4); const to = F.den ? 1 + .3 * (S.bnHe(f) - F.x) / (F.den - F.x) : 1, j = f.hurt ? rnd(-3, 3) * f.hurt : 0, at2 = ice ? (f.still || (f.still = t)) : t; if (!ice) f.still = 0;
       if (F.boss) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = .16 + Math.sin(t * 4) * .06; g.fillStyle = '#ffd75e'; g.beginPath(); g.arc(p.x, p.y, F.r * (1.25 + Math.sin(t * 3) * .08), 0, TAU); g.fill(); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
       if (f.vua) { g.save(); g.translate(p.x, p.y); g.rotate(t * 1.6); g.beginPath(); g.arc(0, 0, F.r * 1.7, 0, TAU); g.fillStyle = 'rgba(255,205,60,.2)'; g.fill(); g.setLineDash([10, 8]); line('#ffd23f', 3); g.restore(); g.save(); g.translate(p.x, p.y); g.scale(1.4, 1.4); drawFish(g, F.id, F.r, 0, 0, p.ang, at2 + f.i); g.restore(); tag('👑 VUA', p.x, p.y - F.r * 1.7 - 4, 15, '#ffe27a'); }
       else drawFish(g, F.id, F.r * to, p.x + j, p.y + j, p.ang, at2 + f.i);
@@ -393,7 +397,7 @@ const Banca = (() => {
     if (m.dan !== undefined) { dan = m.dan; if (dan) { danB = m.db; if (on) { banner = { a: `🎁 ${dan} VIÊN MIỄN PHÍ!`, b: `Mỗi viên ${S.short(C.BETS[danB])}, bắn thoải mái không trừ tiền`, t: 0 }; Sound.play('ach', 200); shout('Đạn miễn phí!'); } } if (on) bar(); }
     if (m.roi && on) drip(m.roi);
     if (m.de && on) { const [x, y] = m.de; spark(x, y, 46, ['#ffffff', '#ffd9a0', '#8ae8ff'], 330, 120); fx.push({ k: 'boom', x, y, r: 70, t: 0 }, { k: 'txt', txt: 'Đàn cá bống con!', x, y: y - 46, t: 0, z: 24, c: '#ffe27a' }); Sound.play('ach', 200); }
-    if (m.nac) nac(m.nac); if (m.an) an(m.an);
+    if (m.nac) nac(m.nac); if (m.an) an(m.an); if (m.doi) doi(m.doi);
     if (m.shot && on) launch(m.shot[0], m.shot[1], m.shot[2]);
     if (m.fx && on) weapon(m.fx);
     if (m.bang) { frozen = now() + m.bang; if (on) Sound.play('bang', 200); }
