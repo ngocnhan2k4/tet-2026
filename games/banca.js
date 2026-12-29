@@ -18,6 +18,7 @@ let seats = Array(C.SEATS).fill(null); // { p, live: Map(id đạn → { bet, at
 let fish = new Map(), nextId = 1, spawnAt = 0, bossAt = 0, lastBoss = -1, tideAt = 0, iceEnd = 0, pot = C.JP_SEED, callAt = 0, potDirty = false, scene = 0;
 let may = Array(C.SEATS).fill(null), mayAt = 0; // bạn máy: { ten, lv, ban: lúc bắn viên tới, ha: lúc hạ con tới }
 let noAt = 0; // lần tới báo bình năng lượng
+let mua = null, muaAt = 0; // mưa lì xì: { at, ds: [[x, chờ, thời gian rơi]], by: mã người chơi → { p, co: Set, v } }
 let raid = null, raidAt = 0, raidSay = 0; // trùm chung: { f, mau, dau, until, by: mã người chơi → { p, d } }
 let nv = null, nvAt = 0; const ruong = new Map(); // nhiệm vụ cả bể đang chạy; rương đang chờ chọn: mã người chơi → { p, vals, until }
 const gone = (f, t, slack = 0) => t > f.b + f.d + (f.fd || 0) + slack;
@@ -97,7 +98,7 @@ function spawn(t, k = randomKind()) {
   return out;
 }
 function fill(t) { // bể trống mà có người mới ngồi: thả sẵn cá đang bơi dở
-  fish.clear(); may.fill(null); mayAt = t + 9000; bossAt = t + 25000; spawnAt = t + 800; tideAt = t + 90000; iceEnd = 0; nv = null; nvAt = t + 15000; raid = null; raidAt = t + C.RAID.DAU;
+  fish.clear(); may.fill(null); mayAt = t + 9000; bossAt = t + 25000; spawnAt = t + 800; tideAt = t + 90000; iceEnd = 0; nv = null; nvAt = t + 15000; raid = null; raidAt = t + C.RAID.DAU; mua = null; muaAt = t + C.MUA.DAU;
   while (fish.size < FULL) for (const f of spawn(t)) f.b -= Math.round(f.d * core.rnd(0.1, 0.6));
 }
 
@@ -239,6 +240,19 @@ function mayTick(t) {
     say({ shot: [i, Math.round(core.clamp(Math.atan2(toi.x - gunX(i), Math.max(1, GUN_Y - toi.y)), -1.4, 1.4) * 1000) / 1000, q.lv] });
   });
 }
+// MƯA LÌ XÌ: vài phút một lần bao đỏ rơi khắp bể, ai chạm bao nào thì lượm phiếu của bao đó, mỗi người lượm riêng không giành nhau
+function muaMo(t = now()) {
+  const M = C.MUA; mua = { at: t, ds: Array.from({ length: M.N }, (_, i) => [Math.round(core.rnd(70, C.W - 70)), Math.round(1800 + i / M.N * (M.MS - 3600)), Math.round(core.rnd(3000, 4300))]), by: new Map() }; say({ mua: { at: t, ds: mua.ds } });
+}
+function luom(p, m, t = now()) {
+  if (!mua || seatOf(p) < 0 || !Number.isInteger(m.i) || !mua.ds[m.i]) return; const [, b, d] = mua.ds[m.i], u = t - mua.at; if (u < b - 300 || u > b + d + 700) return;
+  const q = mua.by.get(p.token) || { p, co: new Set(), v: 0 }; if (q.co.has(m.i) || q.co.size >= C.MUA.TRAN) return; let r = Math.random(); const v = (C.MUA.GIA.find(([, w]) => (r -= w) < 0) || C.MUA.GIA[0])[0], D = P.ensureDay(p);
+  q.p = p; q.co.add(m.i); q.v += v; mua.by.set(p.token, q); p.stats.caVe += v; p.stats.caVeAll += v; D.ca = (D.ca || 0) + v; send(p, { t: 'bn', now: t, bao: m.i, ve: v, n: q.co.size }); lenCap(p);
+}
+function muaTick(t) {
+  if (mua) { if (t < mua.at + C.MUA.MS + 3000) return; const x = [...mua.by.values()].sort((a, b) => b.v - a.v); mua = null; muaAt = t + core.rnd(...C.MUA.NGHI); for (const q of x) if (seatOf(q.p) >= 0) send(q.p, { t: 'bn', now: t, mua: null, ve: q.v, nhat: x.length > 1 ? { n: x[0].p.name, v: x[0].v } : null }); return; }
+  if (t >= muaAt && !raid && t >= iceEnd) muaMo(t);
+}
 // BẢY VIÊN NGỌC: kiếm phiếu thì thỉnh thoảng nhặt được một viên còn thiếu, đủ bảy viên Rồng Thần hiện ra quay phiếu rồi gom lại từ đầu
 function nhatNgoc(p, n) {
   const N = C.NGOC, s = p.stats; if (Math.random() >= Math.min(.6, n * N.P)) return; const thieu = [0, 1, 2, 3, 4, 5, 6].filter((i) => !(s.caNgoc >> i & 1)), i = core.pick(thieu); s.caNgoc |= 1 << i;
@@ -372,9 +386,9 @@ function tick(t) {
   if (t >= noAt) { noAt = t + 600; for (const s of seated()) if (s.no !== s.p.stats.caNo) { s.no = s.p.stats.caNo; send(s.p, { t: 'bn', now: t, no100: s.no }); } }
   thiTick(t);
   if (seats.every(Boolean)) { const s = seats.reduce((a, b) => (b.last < a.last ? b : a)); if (t - s.last > IDLE) { leave(s.p); toast(s.p, '🐟 Bể đang đủ người mà bạn nghỉ tay lâu rồi, nhường ghế một chút nhé. Ngồi lại lúc nào cũng được!'); } }
-  if (!seated().length) { if (fish.size) fish.clear(); nv = null; raid = null; if (ruong.size) missionTick(t); may.fill(null); return; }
+  if (!seated().length) { if (fish.size) fish.clear(); nv = null; raid = null; mua = null; if (ruong.size) missionTick(t); may.fill(null); return; }
   mayTick(t);
-  missionTick(t); raidTick(t);
+  missionTick(t); raidTick(t); muaTick(t);
   for (const f of fish.values()) if (gone(f, t)) fish.delete(f.i);
   const born = [];
   if (t < iceEnd) return; // đang đóng băng thì không thả thêm cá
@@ -392,12 +406,12 @@ function tick(t) {
 }
 const pending = (tk) => seats.reduce((a, s) => a + (s && s.p.token === tk ? [...s.live.values()].reduce((x, b) => x + b.bet, freeVal(s)) : 0), 0);
 module.exports = {
-  zone: 'banca', sit, leave, shot, hit, skill, freeze, around, tide, sweep, scene: () => scene, FORMS, tick, pending, fish, seatOf, add, spawn, seats: () => seats, may: () => may, mission, raidMo, raid: () => raid, nv: () => nv, ruong, pot: () => pot, LIFE,
+  zone: 'banca', sit, leave, shot, hit, skill, freeze, around, tide, sweep, scene: () => scene, FORMS, tick, pending, fish, seatOf, add, spawn, seats: () => seats, may: () => may, mission, muaMo, luom, mua: () => mua, raidMo, raid: () => raid, nv: () => nv, ruong, pot: () => pot, LIFE,
   // tiền trong hũ lưu lại để khởi động lại không mất phần người chơi đã góp
   potDirty: () => potDirty, touchPot() { potDirty = true; }, savePot() { potDirty = false; return { pot: Math.round(pot) }; },
   loadPot(d) { if (!potDirty && d && core.isNum(d.pot)) pot = core.clamp(Math.round(d.pot), C.JP_SEED, 1e9); },
-  open() { seats.forEach((s) => s && refund(s)); seats = Array(C.SEATS).fill(null); may.fill(null); fish.clear(); nv = null; raid = null; thi = null; ruong.clear(); },
-  handlers: { bn_sit: (p, m) => sit(p, m), bn_leave: leave, bn_shot: (p, m) => shot(p, m), bn_hit: (p, m) => hit(p, m), bn_skill: (p, m) => skill(p, m), bn_doi: swap, bn_sung: wield, bn_qua: shelf, bn_ruong: openChest },
+  open() { seats.forEach((s) => s && refund(s)); seats = Array(C.SEATS).fill(null); may.fill(null); fish.clear(); nv = null; raid = null; mua = null; thi = null; ruong.clear(); },
+  handlers: { bn_sit: (p, m) => sit(p, m), bn_leave: leave, bn_shot: (p, m) => shot(p, m), bn_hit: (p, m) => hit(p, m), bn_skill: (p, m) => skill(p, m), bn_doi: swap, bn_lixi: (p, m) => luom(p, m), bn_sung: wield, bn_qua: shelf, bn_ruong: openChest },
   pub() { return { pot: Math.round(pot / 1000) * 1000, who: seated().map((s) => s.p.name) }; },
   me() { return null; },
 };

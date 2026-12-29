@@ -147,7 +147,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '7.83', list: ['📋 Ông Cường có đơn hàng mỗi ngày: hạ đủ ba loài trong đơn là có phiếu quà', '🎯 Tự bắn biết chọn cá: cá nhỏ, cá to hoặc đúng loài trong đơn'] },
+    NEWS: { v: '7.84', list: ['🧧 Bắn cá có mưa lì xì: vài phút một lần bao đỏ rơi khắp bể, chạm nhanh để lượm phiếu'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -331,6 +331,8 @@
       MAY: { TEN: ['Cu Tèo', 'Bé Na', 'Chú Tư', 'Cô Ba', 'Anh Hai'], SO: [0, 2, 1] }, // bạn máy ngồi bắn cho vui khi bể vắng: SO[số người thật] là số bạn máy
       // đơn hàng mỗi ngày của ông Cường: mỗi nhóm bốc một loài, đủ số thì có phiếu, xong cả ba thì thêm THEM phiếu
       DON: { THEM: 200, NHOM: [{ K: ['ro', 'he', 'tom', 'buom', 'chep', 'mucong', 'ngua'], N: 12, VE: 50 }, { K: ['tre', 'cua', 'mattrang', 'kiem', 'trai', 'lixi', 'duoi', 'rua'], N: 4, VE: 120 }, { K: ['cocvang', 'kimlong', 'map', 'tuongtom', 'sau', 'bachtuoc'], N: 1, VE: 250 }] },
+      // mưa lì xì: N bao rơi trong bể, mỗi người lượm tối đa TRAN bao; GIA là [phiếu, xác suất]
+      MUA: { N: 30, MS: 10000, TRAN: 12, DAU: 150000, NGHI: [300000, 480000], GIA: [[5, 0.5], [10, 0.3], [20, 0.15], [50, 0.05]] },
       NGOC: { P: 0.0015, QUAY: [[500, 0.42], [1000, 0.35], [2000, 0.17], [5000, 0.05], [10000, 0.01]] }, // bảy viên ngọc: mỗi phiếu kiếm được có P cơ may kèm một viên còn thiếu; đủ bảy viên thì Rồng Thần quay [phiếu, xác suất]
       // PHIẾU QUÀ như máy ngoài siêu thị: hạ cá được phiếu = hệ số × hệ số mức đạn, đem đổi quà ở quầy. Phiếu không đổi ra tiền, quà chỉ để khoe.
       VE: [1, 1.2, 1.5, 2, 2.5, 3], THI: { PHUT: 30, MS: 300000, TRAN: 120, MOC: [[200, 300], [600, 600], [1200, 1000]], HANG: [1000, 600, 300] }, /* hội thi: mỗi giờ lúc rưỡi, 5 phút; điểm là hệ số cá hạ được (một lần tối đa TRAN) nên đạn to nhỏ ngang nhau; MOC [điểm, phiếu], HANG cộng thêm cho ba người đầu khi có từ hai người */
@@ -381,6 +383,7 @@
   S.bnCap = (v) => S.BANCA.CAP.reduce((a, [n], i) => (v >= n ? i : a), 0); // cấp tay súng từ tổng phiếu
   S.bnDon = (day) => { let h = 2166136261; for (const c of 'don|' + day) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return S.BANCA.DON.NHOM.map((q) => { h = Math.imul(h ^ (h >>> 13), 1540483477) >>> 0; return { k: S.BANCA.FISH.findIndex((f) => f.id === q.K[(h >>> 8) % q.K.length]), n: q.N, ve: q.VE }; }); }; // ba đơn của ngày, cả chợ chung
   S.bnDonLa = (v, i) => Math.floor((v || 0) / 100 ** i) % 100; // daily.caDon gói ba số đếm, mỗi số hai chữ số
+  S.bnBao = ([x, b, d], u) => { const q = (u - b) / d; return q < 0 || q > 1 ? null : { x: x + Math.sin(q * 9 + x) * 26, y: -40 + q * (S.BANCA.H + 80), a: Math.sin(q * 11 + x) * .35 }; }; // bao lì xì đang ở đâu sau u ms
   S.bnVang = (t) => { const d = new Date(t + VN); return S.BANCA.VANG.H.includes(d.getUTCHours()) ? 3600e3 - t % 3600e3 : 0; }; // đang Giờ vàng bắn cá thì trả về còn bao nhiêu ms
   S.xsoDay = (t) => S.vnDay(t + 86400e3 - S.XOSO.AT);
   S.xsoDrawn = (t) => S.vnDay(t - S.XOSO.AT);

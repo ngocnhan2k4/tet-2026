@@ -1928,6 +1928,14 @@ test('BN14', 'Đơn hàng mỗi ngày: ba loài khác nhóm, đếm đúng loài
   ok(v(D[2].k) >= D[2].ve); for (let i = 0; i < D[0].n - 1; i++) ha(D[0].k); ok(v(D[0].k) >= D[0].ve + B.DON.THEM, 'xong cả ba có thêm'); ok(a.msgs.filter((m) => m.t === 'bn' && m.het).length === 1); eq(PG.pubFor(a).caDon, d.caDon); a.daily.day = '2020-01-01'; eq(PG.ensureDay(a).caDon, 0); BC.open();
 });
 
+test('BN15', 'Mưa lì xì: tới giờ thì rơi, chạm đúng lúc mới lượm, mỗi bao một lần, có trần, mỗi người lượm riêng', async () => {
+  const M = S.BANCA.MUA; ok(Math.abs(M.GIA.reduce((a, [, w]) => a + w, 0) - 1) < 1e-9); BC.open(); const a = await acc('mua_a', 'banca'), b = await acc('mua_b', 'banca'), c = await acc('mua_c', 'banca'); BC.sit(a); BC.sit(b); for (const p of [a, b]) p.stats.caCap = 9; let t = Date.now(); a.msgs.length = 0;
+  BC.muaMo(t); const D = BC.mua().ds; eq(D.length, M.N); ok(D.every(([x, w, d]) => x > 40 && x < S.BANCA.W - 40 && w + d < M.MS + 3000 && S.bnBao([x, w, d], w + d / 2).y > 0)); ok(a.msgs.some((m) => m.mua && m.mua.ds.length === M.N && !JSON.stringify(m.mua).includes('null')));
+  BC.luom(a, { i: 0 }, t); eq(a.stats.caVe, 0, 'chưa rơi'); for (const i of [-1, 99, 1.5, 'x', null, undefined, '__proto__']) BC.luom(a, { i }, t + 3000); BC.luom(c, { i: 0 }, t + D[0][1] + 500); eq(c.stats.caVe, 0, 'không ngồi bể'); const giua = (i) => t + D[i][1] + D[i][2] / 2; BC.luom(a, { i: 0 }, giua(0)); const v = a.stats.caVe; ok(v >= 5 && v <= 50); BC.luom(a, { i: 0 }, giua(0)); eq(a.stats.caVe, v, 'một bao một lần'); BC.luom(b, { i: 0 }, giua(0)); ok(b.stats.caVe >= 5, 'người khác vẫn lượm được');
+  for (let i = 1; i < M.N; i++) BC.luom(a, { i }, giua(i)); eq(BC.mua().by.get(a.token).co.size, M.TRAN); eq(a.daily.ca, a.stats.caVe); BC.luom(b, { i: 5 }, giua(5) + 60000); eq(BC.mua().by.get(b.token).co.size, 1, 'rơi mất rồi');
+  BC.tick(t + M.MS + 3100); eq(BC.mua(), null); const z = a.msgs.filter((m) => m.t === 'bn' && m.mua === null).pop(); eq(z.ve, a.stats.caVe); eq(z.nhat.v, Math.max(a.stats.caVe, b.stats.caVe)); BC.leave(a); BC.leave(b); BC.muaMo(); BC.tick(t + 1e6); eq(BC.mua(), null, 'bể trống thì thôi'); BC.open();
+});
+
 // ---------- chạy & kết quả ----------
 (async () => {
   const [part, of] = (process.argv[2] || '0/1').split('/').map(Number); // node test.js 0/4 … 3/4: chia ra chạy song song cho nhanh

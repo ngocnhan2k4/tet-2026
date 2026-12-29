@@ -1,4 +1,4 @@
-CHỢ TẾT v7.83 - game 3D nhiều người, có tài khoản, lưu tiền ở MongoDB
+CHỢ TẾT v7.84 - game 3D nhiều người, có tài khoản, lưu tiền ở MongoDB
 Tiền trong game là tiền ảo để vui: không nạp, không rút. Cuối Tết chủ chợ trao Giải Phú Ông Chợ Tết cho 3 người giàu nhất.
 Mọi trò đều hên xui thật, không ai bịp được.
 
@@ -40,6 +40,7 @@ Mọi trò đều hên xui thật, không ai bịp được.
    Nhà làng, mục 📦 Đấu giá đồ: gửi đồ trong túi, ai trả cao nhất khi hết giờ thì được.
    Nút 📜, mục 💰 Kiếm tiền: mọi cách làm ra tiền và các mức giới hạn.
    Bắn cá, đơn hàng mỗi ngày: nút 📋 ở đầu bể, hạ đủ ba loài trong đơn thì có phiếu, xong cả ba thêm 200 phiếu, nửa đêm đổi đơn. Bật Tự bắn thì có nút chọn nhắm: tự do, cá nhỏ, cá to, hoặc đúng loài trong đơn.
+   Bắn cá, mưa lì xì: năm tới tám phút một lần bao đỏ rơi khắp bể, chạm bao nào lượm phiếu bao đó, mỗi trận tối đa 12 bao, ai lượm phần nấy.
    Bắn cá, bạn máy và cấp tay súng: bể vắng thì có một hai bạn máy (tên có 🤖) ngồi bắn cho vui, không ăn tiền, hũ hay phiếu của ai, bấm vào ghế đó là họ nhường. Kiếm phiếu thì lên cấp từ Tập sự tới Huyền thoại biển cả, mỗi cấp thưởng phiếu một lần, xem ở quầy quà.
    Sạp Bắn cá ông Cường: kiểu máy bắn cá siêu thị. Giữ để bắn, đổi mức đạn là đổi súng. F khoá mục tiêu (đạn đuổi theo cá),
    Z quét laser (giá 10 viên), X thả bom (giá 20 viên), C phóng ngư lôi vào một con (giá 15 viên).
