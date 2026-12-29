@@ -62,7 +62,8 @@ const Banca = (() => {
   const don = () => { const v = (ME && ME.prog.caDon) || 0; return S.bnDon(ME ? ME.prog.day : '').map((q, i) => Object.assign(q, { co: S.bnDonLa(v, i) })); };
   const biCo = () => (ME && ME.prog.caBi) || 0; let lh = null; // lh: { n, t, ve } chuỗi liên hoàn đang chạy
   function chon(T) { // con vừa ý gần nòng súng nhất
-    let can = nham === 3 ? don().filter((q) => q.co < q.n).map((q) => q.k) : null; if (can && !can.length) can = S.bnBingo(ME.prog.day).filter((k, i) => k >= 0 && !(biCo() >> i & 1)); // xong đơn thì nhắm loài còn thiếu trên thẻ bingo let best = null, d = 1e9; const m = muzzle(mine, 0, 0);
+    let can = nham === 3 ? don().filter((q) => q.co < q.n).map((q) => q.k) : null; if (can && !can.length) can = S.bnBingo(ME.prog.day).filter((k, i) => k >= 0 && !(biCo() >> i & 1)); // xong đơn thì nhắm loài còn thiếu trên thẻ bingo
+    let best = null, d = 1e9; const m = muzzle(mine, 0, 0);
     for (const f of fish.values()) { const F = C.FISH[f.k]; if (F.sp === 'raid' || (nham === 1 && (F.x > 12 || F.sp)) || (nham === 2 && F.x < 20) || (can && !can.includes(f.k))) continue; const p = S.fishPos(f, T); if (!inView(p)) continue; const q = Math.hypot(p.x - m.x, p.y - m.y); if (q < d) { d = q; best = f.i; } } return best;
   }
   function biggest(T) { let best = null, v = 0; for (const f of fish.values()) { const p = S.fishPos(f, T), x = C.FISH[f.k].x; if (x > v && inView(p)) { v = x; best = f.i; } } return best; }
@@ -213,7 +214,7 @@ const Banca = (() => {
     if (x > -60 && x < W + 60) spark(edge(rnd(0, H), 0), rnd(0, H), 5, ['#ffffff', '#c8f2ff'], 220, 120, 7); if (x < -300) surge = null;
   }
   function lienHoan(dt, t) { // số liên hoàn bên phải bể, thanh giờ cạn dần
-    lh.t += dt; const q = lh.t * 1000 / C.LIEN.CACH; if (q >= 1) { lh = null; return; } const x = W - 92, y = 205, z = 1 + Math.max(0, .22 - lh.t) * 2.2, mau = lh.n >= 20 ? '#ff6a4a' : lh.n >= 10 ? '#ffb02e' : '#ffe27a'; g.save(); g.globalAlpha = Math.min(1, (1 - q) * 3); g.translate(x, y); g.rotate(-.06); g.scale(z, z);
+    lh.t += dt; const q = lh.t * 1000 / C.LIEN.CACH; if (q >= 1) { lh = null; return; } const x = W - 104, y = thi ? 262 : 205, z = 1 + Math.max(0, .22 - lh.t) * 2.2, mau = lh.n >= 20 ? '#ff6a4a' : lh.n >= 10 ? '#ffb02e' : '#ffe27a'; g.save(); g.globalAlpha = Math.min(1, (1 - q) * 3); g.translate(x, y); g.rotate(-.06); g.scale(z, z);
     tag(`×${lh.n}`, 0, 0, 46 + Math.min(18, lh.n * .6), mau); tag('LIÊN HOÀN', 0, 24, 17, '#fff'); if (lh.ve && lh.t < 1.6) tag(`+${lh.ve} phiếu`, 0, 62, 16, '#a8f0b8'); g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.roundRect(-52, 32, 104, 8, 4); g.fill(); g.fillStyle = mau; g.beginPath(); g.roundRect(-52, 32, Math.max(8, 104 * (1 - q)), 8, 4); g.fill(); g.restore();
   }
   function warn(dt, t) {
@@ -407,7 +408,7 @@ const Banca = (() => {
   }
   function gifts() {
     const s = ME.prog.stats, key = [s.caVe, s.caCap, s.caSung, s.sung, ME.owned.length, JSON.stringify(ME.equip), top5.length].join('|'); if (key === quaKey && $('#bnInfo').firstChild) return; quaKey = key; const box = $('#bnInfo'), y = box.scrollTop;
-    box.innerHTML = `<b>🎟️ Bạn có ${num(s.caVe)} phiếu quà</b><p class="bnHow">Hạ cá là máy nhả phiếu, cá hệ số càng cao, đạn càng to thì phiếu càng nhiều. Quà chỉ để khoe, súng nào cũng bắn như nhau.</p>${capHTML(s)}<div class="bnQuaG">${C.QUA.map((q, i) => { const own = q.g ? s.caSung & (1 << i) : ME.owned.includes(q.id), use = q.g ? s.sung === i + 1 : own && ME.equip[S.ITEMS[q.id].slot] === q.id;
+    box.innerHTML = `<b>🎟️ Bạn có ${num(s.caVe)} phiếu quà</b><p class="bnHow">Hạ cá là máy nhả phiếu, cá hệ số càng cao, đạn càng to thì phiếu càng nhiều. Quà chỉ để khoe, súng nào cũng bắn như nhau.</p>${capHTML(s)}<div class="vbtns"><button data-hc="mo_hc">🐠 Rước cá về hồ của bạn</button></div><div class="bnQuaG">${C.QUA.map((q, i) => { const own = q.g ? s.caSung & (1 << i) : ME.owned.includes(q.id), use = q.g ? s.sung === i + 1 : own && ME.equip[S.ITEMS[q.id].slot] === q.id;
       return `<div class="${own ? 'co' : ''}">${q.g ? `<canvas width="184" height="148" data-g="${q.g}"></canvas>` : `<span class="ic">${{ gau_bong: '🧸', kinh_lan: '🤿', mu_map: '🦈', pet_vit: '🐥' }[q.id]}</span>`}<b>${q.g ? q.n : S.ITEMS[q.id].name}</b>${own ? (q.g ? `<button data-sung="${use ? 0 : i + 1}">${use ? 'Cất súng' : 'Dùng'}</button>` : `<button disabled>${use ? 'Đang mang' : 'Đã có'}</button>`) : `<button data-doi="${i}" ${s.caVe < q.ve ? 'disabled' : ''}>🎟️ ${num(q.ve)}</button>`}</div>`; }).join('')}</div>
       <b>🏅 Tay súng hôm nay</b><div class="bnTop5">${top5.length ? top5.map((p, i) => `<span>${i + 1}. ${p.i === myId ? 'Bạn' : esc(p.n)} <b>${num(p.v)}</b></span>`).join('') : '<span>Chưa ai có phiếu nào, bắn phát mở hàng đi!</span>'}</div>${vang5.length ? `<b>🏆 Bảng vàng từ trước tới nay</b><div class="bnTop5">${vang5.map((p, i) => `<span>${['🥇', '🥈', '🥉', '4.', '5.'][i]} ${C.CAP[p.c][2]} ${p.i === myId ? 'Bạn' : esc(p.n)} <b>${num(p.v)}</b></span>`).join('')}</div>` : ''}`;
     box.querySelectorAll('canvas').forEach((c) => { const x = c.getContext('2d'); x.translate(92, 116); x.scale(1.65, 1.65); BancaSung.draw(x, c.dataset.g, false, 0, 1, .35); }); box.scrollTop = y;

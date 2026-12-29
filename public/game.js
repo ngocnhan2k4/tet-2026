@@ -217,6 +217,7 @@ function connect() {
     } else if (m.t === 'gc') { GaChien.onMsg(m);
     } else if (m.t === 'kc') { KeoCo.onMsg(m);
     } else if (m.t === 'da') { ChoDo.onMsg(m);
+    } else if (m.t === 'hc') { HoCa.onMsg(m);
     } else if (m.t === 'ns') { NhaySap.onMsg(m);
     } else if (m.t === 'nc') { NemCon.onMsg(m);
     } else if (m.t === 'cg') { Cong.onMsg(m);
@@ -1002,7 +1003,7 @@ document.addEventListener('click', (e) => {
     case 'que': sendMsg({ t: 'que' }); Analytics.log('xin_que'); break;
     // cửa sổ nhiệm vụ / cài đặt / góp ý
     case 'mclose': closeModal(); break;
-    case 'toitro': { const [k, v] = b.dataset.to.split(':'); if (k === 'h') Hoi.show(v); else { closeModal(); sendMsg({ t: 'v_go', to: v }); } break; }
+    case 'toitro': { const [k, v] = b.dataset.to.split(':'); if (k === 'h') Hoi.show(v); else if (k === 'm') openModal(v); else { closeModal(); sendMsg({ t: 'v_go', to: v }); } break; }
     case 'qtab': questTab = b.dataset.tab; modalKey = ''; if (questTab === 'fair') sendMsg({ t: 'board' }); renderQuestModal(); break;
     case 'claimlixi': sendMsg({ t: 'lixi' }); Analytics.log('lixi_claim', { streak: (ME.prog && ME.prog.streak) + 1 }); break;
     case 'settitle': sendMsg({ t: 'title', title: b.dataset.title }); break;
@@ -1026,7 +1027,7 @@ let modalKind = null, modalKey = '', questTab = 'today', fbKind = 'idea', BOARD 
 function openModal(kind) {
   modalKind = kind; modalKey = '';
   $('#modal').classList.remove('hidden');
-  if (kind === 'xoso') Xoso.open(); else if (kind === 'ngua') Ngua.open(); else if (kind === 'caro') Caro.open(); else if (kind === 'cotuong') CoTuong.open(); else if (kind === 'ochu') OChu.open(); else if (kind === 'thiep') Thiep.open(); else if (kind === 'gachien') GaChien.open(); else if (kind === 'dapnieu') DapNieu.open(); else if (kind === 'cong') Cong.open(); else if (kind === 'chodo') ChoDo.open(); else if (kind === 'nemcon') NemCon.open(); else if (kind === 'nhaysap') NhaySap.open(); else if (kind === 'keoco') KeoCo.open(); else if (kind === 'banbe') BanBe.open(); else if (kind === 'quest') renderQuestModal(); else if (kind === 'help') helpModal(); else if (kind === 'coffee') coffeeModal(); else if (kind === 'settings') renderSettings(); else if (kind === 'feedback') renderFeedback(); else if (!Hoi.modal(kind)) Vil.modal(kind);
+  if (kind === 'xoso') Xoso.open(); else if (kind === 'ngua') Ngua.open(); else if (kind === 'caro') Caro.open(); else if (kind === 'cotuong') CoTuong.open(); else if (kind === 'ochu') OChu.open(); else if (kind === 'thiep') Thiep.open(); else if (kind === 'gachien') GaChien.open(); else if (kind === 'dapnieu') DapNieu.open(); else if (kind === 'cong') Cong.open(); else if (kind === 'chodo') ChoDo.open(); else if (kind === 'hoca') HoCa.open(); else if (kind === 'nemcon') NemCon.open(); else if (kind === 'nhaysap') NhaySap.open(); else if (kind === 'keoco') KeoCo.open(); else if (kind === 'banbe') BanBe.open(); else if (kind === 'quest') renderQuestModal(); else if (kind === 'help') helpModal(); else if (kind === 'coffee') coffeeModal(); else if (kind === 'settings') renderSettings(); else if (kind === 'feedback') renderFeedback(); else if (!Hoi.modal(kind)) Vil.modal(kind);
   Analytics.log('open_panel', { panel: kind });
 }
 function closeModal() { modalKind = null; $('#modal').classList.add('hidden'); $('#modalBody').innerHTML = ''; }
@@ -1084,7 +1085,7 @@ function troHTML() {
   const pr = ME.prog, don = S.bnDon(pr.day).filter((q, i) => S.bnDonLa(pr.caDon, i) < q.n).length, m = (k) => ((pr.mot || []).includes(k) ? 0 : 1), C = S;
   const L = [ // [tên, còn, tối đa, thưởng, nơi]
     ['🧩 Ô chữ Tết', ME.oc ? 0 : 1, 1, `tới ${sh(C.OCHU.PRIZE[0])}`, 'h:chu'], ['📋 Đơn hàng bắn cá', don, 3, `${C.BANCA.DON.NHOM.reduce((a, q) => a + q.VE, C.BANCA.DON.THEM)} phiếu`, 'g:banca'],
-    ['🛶 Chèo đò Tràng An', ME.da, C.DOTA.LUOT, `tới ${sh(C.DOTA.THUONG)} một chuyến`, 'g:trangan'], ['🎋 Nhảy sạp', ME.ns, C.SAP.LUOT, `tới ${sh(C.SAP.THUONG)} một lượt`, 'g:banlac'], ['🎯 Ném còn', ME.nc, C.CON.LUOT, `${sh(C.CON.THUONG)} một quả, trúng liền được thêm`, 'g:banlac'], ['🔔 Cồng chiêng', ME.cg, C.CONG.LUOT, `${sh(C.CONG.THUONG)} một nhịp`, 'g:nharong'],
+    ['🐠 Cho cá cảnh ăn', ME.hc === undefined ? 1 : ME.hc, 1, ME.hc === undefined ? 'rước cá ở sạp bắn cá về nuôi' : `${C.HOCA.AN} phiếu mỗi con`, 'm:hoca'], ['🛶 Chèo đò Tràng An', ME.da, C.DOTA.LUOT, `tới ${sh(C.DOTA.THUONG)} một chuyến`, 'g:trangan'], ['🎋 Nhảy sạp', ME.ns, C.SAP.LUOT, `tới ${sh(C.SAP.THUONG)} một lượt`, 'g:banlac'], ['🎯 Ném còn', ME.nc, C.CON.LUOT, `${sh(C.CON.THUONG)} một quả, trúng liền được thêm`, 'g:banlac'], ['🔔 Cồng chiêng', ME.cg, C.CONG.LUOT, `${sh(C.CONG.THUONG)} một nhịp`, 'g:nharong'],
     ['🪢 Kéo co', ME.kc, C.DAY.LUOT, st.kc && !st.kc.dang ? `<b class="pos">${st.kc.n} người đang chờ!</b>` : `thắng ${sh(C.DAY.THANG)}`, 'g:baibien'], ['🏺 Đập niêu', ME.dn, C.NIEU.LUOT, 'kẹo lạc, lì xì, hên thì to', 'h:nieu'],
     ['♟️ Cờ tướng, thắng máy', m('cot'), 1, sh(C.COT.reward), 'h:cot'], ['❌⭕ Caro, thắng máy', m('caro'), 1, sh(C.CARO.reward), 'h:caro'], ['🌰 Ô ăn quan, thắng máy', m('oaq'), 1, sh(C.OAQ.reward), 'h:oaq'], ['🐴 Cá ngựa', m('ngua'), 1, sh(C.NGUA.reward), 'h:ngua'],
   ].map((q) => (q[1] === undefined ? [q[0], q[2], ...q.slice(2)] : q)); const con = L.filter((q) => q[1] > 0), het = L.filter((q) => q[1] <= 0);
@@ -1092,7 +1093,7 @@ function troHTML() {
 }
 function renderQuestModal() {
   const pr = ME && ME.prog; if (!pr) return;
-  const key = questTab + (questTab === 'tro' ? JSON.stringify([ME.oc, ME.nc, ME.da, ME.ns, ME.cg, ME.kc, ME.dn, st.kc]) : '') + JSON.stringify(pr) + JSON.stringify(st.week);
+  const key = questTab + (questTab === 'tro' ? JSON.stringify([ME.oc, ME.hc, ME.nc, ME.da, ME.ns, ME.cg, ME.kc, ME.dn, st.kc]) : '') + JSON.stringify(pr) + JSON.stringify(st.week);
   if (key === modalKey) return;
   const old = modalKey.startsWith(questTab + '{') && $('#modalBody .mscroll'), y = old ? old.scrollTop : 0; modalKey = key; // cùng tab thì giữ chỗ đang cuộn
   const achs = Object.entries(S.ACHIEVEMENTS).filter(([id, a]) => !a.old || pr.ach.includes(id)); // thành tựu thời trò bịp: chỉ ai có mới thấy

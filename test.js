@@ -1981,6 +1981,21 @@ test('BN17', 'Bắn cá: ba hũ phiếu góp dần, nổ trong khoảng đã nó
   const luu = JSON.parse(JSON.stringify(BC.savePot())); BC.huPhieu(a, 0, 1); BC.savePot(); BC.loadPot(luu); eq(JSON.stringify(BC.savePot().hu), JSON.stringify(luu.hu)); BC.loadPot({ pot: luu.pot, hu: [['x', 1], null, [1e9, 1e9]] }); eq(BC.savePot().hu.slice(0, 2).join(), luu.hu.slice(0, 2).join()); eq(BC.savePot().hu[2].join(), [B.HU[2].den, B.HU[2].den].join()); BC.loadPot({ pot: S.BANCA.JP_SEED, hu: B.HU.map((q) => [q.bat, q.den]) }); BC.savePot(); BC.open();
 });
 
+test('HC1', 'Hồ cá cảnh: chỉ nuôi loài đã hạ, trừ đúng phiếu, hết chỗ thì thôi, cho ăn ngày một lần, thả tim mỗi hồ một lần, lưu lại đủ', async () => {
+  const H = G.hoca, h = H.handlers, C = S.HOCA, F = S.BANCA.FISH, a = await acc('ho_a'), b = await acc('ho_b'); a.stats.caVe = 1e6; a.stats.caCap = b.stats.caCap = 9; const last = (p) => p.msgs.filter((m) => m.t === 'hc').pop(), raid = F.findIndex((f) => f.sp === 'raid');
+  h.hc_xem(a, {}); eq(last(a).ho.ca.length, 0); h.hc_tha(a, { k: 0 }); eq(a.hc.ca.length, 0, 'chưa hạ'); a.stats.caDex = 2 ** 0 + 2 ** 1 + 2 ** raid; h.hc_tha(a, { k: 0 }); eq(a.stats.caVe, 1e6 - S.hcGia(0)); h.hc_tha(a, { k: raid }); for (const k of ['0', -1, 1.5, 999, null, undefined, {}]) h.hc_tha(a, { k }); eq(a.hc.ca.join(), '0'); for (let i = 0; i < 9; i++) h.hc_tha(a, { k: 1 }); eq(a.hc.ca.length, C.O, 'hết chỗ');
+  let v = a.stats.caVe; h.hc_mo(a, {}); eq(v - a.stats.caVe, C.MO[0]); for (let i = 0; i < 20; i++) h.hc_mo(a, {}); eq(a.hc.mo, C.MAX); eq(C.MO.length, C.MAX - C.O); ok(a.stats.caVe >= 0); a.stats.caVe = 5; h.hc_tha(a, { k: 1 }); eq(a.hc.ca.length, C.O, 'thiếu phiếu');
+  h.hc_an(a, {}); eq(a.stats.caVe, 5 + C.O * C.AN); h.hc_an(a, {}); eq(a.stats.caVe, 5 + C.O * C.AN, 'ngày một lần'); v = a.stats.caVe; h.hc_vot(a, { i: 1, k: 0 }); h.hc_vot(a, { i: 9, k: 1 }); eq(a.hc.ca.length, C.O); h.hc_vot(a, { i: 1, k: 1 }); eq(a.stats.caVe - v, S.hcGia(1) / 2); eq(a.hc.ca.length, C.O - 1);
+  h.hc_canh(a, { c: 6 }); h.hc_canh(a, { c: 99 }); eq(a.hc.canh, 6); v = a.stats.caVe; h.hc_tim(b, { id: a.id }); h.hc_tim(b, { id: a.id }); h.hc_tim(a, { id: a.id }); eq(a.hc.tim, 1); eq(a.stats.caVe - v, C.TIM); h.hc_tim(a, { id: b.id }); ok(!b.hc.tim, 'hồ trống'); h.hc_xem(b, { id: a.id }); eq(last(b).ho.n, a.name); eq(last(b).ho.da, 1); ok(!last(b).ho.minh); ok(last(b).top.some((q) => q.id === a.id)); h.hc_xem(b, { id: { x: 1 } });
+  eq(JSON.stringify(H.clean(JSON.parse(JSON.stringify(a.hc)))), JSON.stringify({ mo: a.hc.mo, ca: a.hc.ca, canh: 6, tim: 1, an: a.hc.an, day: a.hc.day, cho: a.hc.cho, nhan: 1 })); eq(H.clean(null), null); eq(H.clean({ ca: [raid, 'x', 1], mo: 1e9 }).ca.join(), '1'); a.hc.day = a.hc.an = '2020-01-01'; H.ho(a); eq(a.hc.nhan, 0); v = a.stats.caVe; h.hc_an(a, {}); ok(a.stats.caVe > v);
+});
+
+test('BN18', 'Bắn cá: tự bắn ở mọi chế độ nhắm đều chọn được cá, không làm bể đứng hình; trùm chung cũng tính ô giữa thẻ bingo', () => {
+  const src = require('fs').readFileSync(__dirname + '/public/banca.js', 'utf8'), a = src.indexOf('function chon(T)'), than = src.slice(a, src.indexOf('function biggest(T)', a)), vm = require('vm'); ok(a > 0 && than.length > 200);
+  for (const nham of [0, 1, 2, 3]) for (const xong of [0, 1]) { const D = S.bnDon('2026-12-30').map((q) => ({ ...q, co: xong ? q.n : 0 })), c = { S, C: S.BANCA, nham, ME: { prog: { day: '2026-12-30', caBi: 0 } }, don: () => D, biCo: () => 0, muzzle: () => ({ x: 480, y: 500 }), mine: 0, inView: () => true, Math, fish: new Map() }, chay = () => vm.runInNewContext(`'use strict';${than};chon(5000)`, c);
+    eq(chay(), null, 'bể trống'); c.fish = new Map(S.BANCA.FISH.map((f, k) => [k, { i: k, k, dir: 1, y0: 200, y1: 200, a: 0, w: 0, ph: 0, b: 0, d: 20000 }])); const k = chay(); ok(Number.isInteger(k), `nhắm ${nham}`); const f = S.BANCA.FISH[k]; if (nham === 1) ok(f.x <= 12); if (nham === 2) ok(f.x >= 20); if (nham === 3) ok(xong ? S.bnBingo('2026-12-30').includes(k) : D.some((q) => q.k === k)); }
+});
+
 // ---------- chạy & kết quả ----------
 (async () => {
   const [part, of] = (process.argv[2] || '0/1').split('/').map(Number); // node test.js 0/4 … 3/4: chia ra chạy song song cho nhanh

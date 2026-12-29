@@ -21,7 +21,7 @@ function vao(p) {
   const n = { vat: soan(), at: t }; san.set(p.token, n); send(p, { t: 'da', vat: n.vat, con: con(p) });
 }
 function xong(p, m) {
-  const o = san.get(p.token), t = now(); if (!o || !Array.isArray(m.d) || m.d.length !== o.vat.length || !m.d.every((x) => x === 0 || x === 1)) return; san.delete(p.token); if (t - o.at < C.DAU + C.COT * C.NHIP - 400) return;
+  const o = san.get(p.token), t = now(); if (!o) return send(p, { t: 'da', mat: 1, con: con(p) }); if (!Array.isArray(m.d) || m.d.length !== o.vat.length || !m.d.every((x) => x === 0 || x === 1)) return; san.delete(p.token); if (t - o.at < C.DAU + C.COT * C.NHIP - 400) return;
   const cot = new Set(); for (let i = 0; i < m.d.length; i++) if (m.d[i]) { if (cot.has(o.vat[i][0])) return; cot.add(o.vat[i][0]); }
   const sen = o.vat.filter((v) => !v[2]).length, hai = o.vat.filter((v, i) => !v[2] && m.d[i]).length, va = o.vat.filter((v, i) => v[2] && m.d[i]).length, pt = Math.max(0, Math.round(hai / Math.max(1, sen) * 100 - va * C.TRU)), co = con(p) > 0; let v = 0;
   if (pt >= 30) { if (co) { P.ensureDay(p).dota = dung(p) + 1; v = Math.round(C.THUONG * pt / 100 / 1000) * 1000; p.money += v; } if (pt >= 60) P.track(p, 'lai_do'); if (pt >= 95) toastAll(`🛶 ${p.name} chèo đò Tràng An khéo như người lái đò, ${pt} điểm!`, 'big'); }

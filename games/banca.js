@@ -324,7 +324,7 @@ function donHang(p, kinds) { // hạ đúng loài trong đơn hàng của ngày 
   if (ve) { p.stats.caVe += ve; p.stats.caVeAll += ve; d.ca = (d.ca || 0) + ve; } send(p, { t: 'bn', now: now(), don: d.caDon, xong, ve, het }); if (ve) lenCap(p);
 }
 function bingo(p, kinds) { // đánh dấu ô trên thẻ bingo, đủ hàng nào trả phiếu hàng đó ngay
-  const d = P.ensureDay(p), B = C.BINGO, cu = d.caBi || 0; let v = cu; S.bnBingo(d.day).forEach((k, i) => { if (kinds.some((q) => (k < 0 ? C.FISH[q].boss : q === k))) v |= 1 << i; }); if (v === cu) return;
+  const d = P.ensureDay(p), B = C.BINGO, cu = d.caBi || 0; let v = cu; S.bnBingo(d.day).forEach((k, i) => { if (kinds.some((q) => (k < 0 ? C.FISH[q].boss || C.FISH[q].sp === 'raid' : q === k))) v |= 1 << i; }); if (v === cu) return;
   d.caBi = v; const hang = S.biHang(v) - S.biHang(cu), du = v === 511, ve = hang * B.HANG + (du ? B.DU : 0); send(p, { t: 'bn', now: now(), bi: v, hang, du, ve }); if (ve) themVe(p, ve);
   if (du) toastAll(`🎴 ${p.name} đánh dấu đủ thẻ bingo cá hôm nay!`, 'big');
 }
@@ -438,5 +438,5 @@ module.exports = {
   handlers: { bn_sit: (p, m) => sit(p, m), bn_leave: leave, bn_shot: (p, m) => shot(p, m), bn_hit: (p, m) => hit(p, m), bn_skill: (p, m) => skill(p, m), bn_doi: swap, bn_lixi: (p, m) => luom(p, m), bn_sung: wield, bn_qua: shelf, bn_ruong: openChest },
   pub() { return { pot: Math.round(pot / 1000) * 1000, who: seated().map((s) => s.p.name) }; },
   me() { return null; },
-  gio: () => [nvAt, raidAt, muaAt], openChest, lienHoan,
+  gio: () => [nvAt, raidAt, muaAt], openChest, lienHoan, themVe,
 };

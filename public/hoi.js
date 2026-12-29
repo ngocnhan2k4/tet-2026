@@ -7,13 +7,14 @@ const Hoi = (() => {
 
   /* ---- cửa sổ chính ---- */
   function hoiModal() {
-    const tabs = [['vui', '🎆 Đèn, pháo, ảnh'], ['chu', '🧩 Ô chữ'], ['ga', '🐓 Gà chiến'], ['nieu', '🏺 Đập niêu'], ['ngua', '🐴 Cá ngựa'], ['cot', '♟️ Cờ tướng'], ['caro', '❌⭕ Caro'], ['oaq', '🌰 Ô ăn quan'], ['ca', '🎣 Sổ cá'], ['dau', '📮 Sổ dấu']];
+    const tabs = [['vui', '🎆 Đèn, pháo, ảnh'], ['chu', '🧩 Ô chữ'], ['ga', '🐓 Gà chiến'], ['nieu', '🏺 Đập niêu'], ['ngua', '🐴 Cá ngựa'], ['cot', '♟️ Cờ tướng'], ['caro', '❌⭕ Caro'], ['oaq', '🌰 Ô ăn quan'], ['hoca', '🐠 Hồ cá'], ['ca', '🎣 Sổ cá'], ['dau', '📮 Sổ dấu']];
     let h = `<h2>🎪 VUI HỘI</h2><div class="tabs mtabs">${tabs.map(([k, l]) => `<button class="tab ${tab === k ? 'on' : ''}" data-hoi="tab" data-k="${k}">${l}</button>`).join('')}</div><div class="mscroll">`;
     if (tab === 'vui') h += `<h4>🏮 Thả đèn trời <small>${sh(H.DEN)}</small></h4><p>Viết một điều ước, đèn bay lên cho cả chợ cùng thấy.</p><input id="hWish" type="text" maxlength="${H.WISH}" placeholder="VD: Năm mới cả nhà mạnh khoẻ" aria-label="Điều ước"><div class="vbtns">${B('🏮 Thả đèn', 'den', 'green')}</div>
       <h4>🎆 Bắn pháo hoa <small>${sh(H.PHAO)}</small></h4><p>Một dàn pháo bắn ngay chỗ bạn đứng, ai ở gần cũng xem được.</p><div class="vbtns">${B('🎆 Bắn pháo hoa', 'phao', 'green')}</div>
       <h4>📸 Chụp ảnh khoe</h4><p>Chụp góc đang nhìn, đóng khung chợ Tết để gửi bạn bè. Miễn phí.</p><div class="vbtns">${B('📸 Chụp ảnh', 'chup', 'green')}</div>`;
     else if (tab === 'oaq') h += `<p>Trò chơi dân gian: bốc dân một ô rồi rải mỗi ô một quân. Rải hết mà ô kế trống, ô sau nữa có quân thì ăn cả ô đó. Quan 10 điểm, dân 1 điểm. Hết hai quan thì ai nhiều điểm hơn là thắng.</p><p class="sub3">Không ăn tiền. Thắng máy từ mức vừa thì ván đầu trong ngày được ${sh(S.OAQ.reward)}.</p>
       <h4>Đánh với máy</h4><div class="vbtns">${S.OAQ.BOTS.map((b, i) => B(`${b.name} · ${['dễ', 'vừa', 'khó'][i]}`, 'bot', i === 1 ? 'green' : '', `data-i="${i}"`)).join('')}</div><h4>Đánh với bạn</h4><p>Đứng gần ai thì trên tên người đó có nút ♟️ để rủ.</p>`;
+    else if (tab === 'hoca') h += `<p>Hạ được loài nào ở sạp bắn cá thì dùng phiếu quà rước loài đó về nuôi. Chọn cảnh hồ, cho ăn mỗi ngày, khách tới xem thả tim cho bạn.</p><div class="vbtns">${HoCa.nut('', '🐠 Mở hồ cá của tôi')}<button class="btn" data-msg='{"t":"v_go","to":"banca"}'>🐟 Ra sạp bắn cá</button></div>`;
     else if (tab === 'ngua') h += Ngua.tabHTML();
     else if (tab === 'caro') h += Caro.tabHTML();
     else if (tab === 'cot') h += CoTuong.tabHTML();
@@ -38,7 +39,7 @@ const Hoi = (() => {
       ${wear.length ? `<h4>👘 Đang mặc</h4><p>${wear.join(' · ')}</p>` : ''}${p.own.length ? '<h4>🏡 Nhà đất</h4>' + p.own.map((o) => `<div class="row"><span>${o.nm ? `<b>${esc(o.nm)}</b> · ` : ''}${V.LOTS[o.i].name}, ${o.lv ? V.HOUSES[o.lv].name.toLowerCase() + (o.up ? ' có lầu' : '') : 'đất trống'} ❤️ ${o.hb}</span><button class="btn sm green" data-msg='{"t":"v_go","lot":${o.i}}'>Ghé chơi</button></div>`).join('') : ''}
       ${p.dau && p.dau.length ? `<h4>📮 Dấu danh thắng ${p.dau.length}/${V.DANH.length}</h4><p>${V.DANH.filter((d) => p.dau.includes(d.id)).map((d) => `${d.i} ${d.n}`).join(' · ')}</p>` : ''}
       ${fish.length ? '<h4>🐟 Con cá to nhất</h4><p>' + fish.map(([id, g]) => `${V.item(id).i} ${V.item(id).n} ${V.kg(g)}`).join(' · ') + '</p>' : ''}
-      <h4>🏅 Thành tựu ${p.ach.length}</h4><p>${p.ach.filter((id) => S.ACHIEVEMENTS[id]).map((id) => S.ACHIEVEMENTS[id].name).join(' · ') || 'Chưa có'}</p></div><div class="vbtns">${BanBe.profBtn(p.id, p.bb)}${Thiep.profBtn(p.id, p.name, p.bb)}${near ? B('♟️ Rủ đánh ô ăn quan', 'inv', 'green', `data-id="${p.id}"`) : ''}</div>`);
+      <h4>🏅 Thành tựu ${p.ach.length}</h4><p>${p.ach.filter((id) => S.ACHIEVEMENTS[id]).map((id) => S.ACHIEVEMENTS[id].name).join(' · ') || 'Chưa có'}</p></div><div class="vbtns">${BanBe.profBtn(p.id, p.bb)}${Thiep.profBtn(p.id, p.name, p.bb)}${p.hc ? HoCa.nut(p.id, `🐠 Hồ cá ${p.hc} con`) : ''}${near ? B('♟️ Rủ đánh ô ăn quan', 'inv', 'green', `data-id="${p.id}"`) : ''}</div>`);
   }
   function friend(id, s) { if (prof && prof.id === id) { prof.bb = s; if (modalKind === 'prof') profModal(); } }
   function openProf(id) { prof = null; openModal('prof'); sendMsg({ t: 'prof', id }); }
