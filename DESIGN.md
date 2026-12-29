@@ -610,6 +610,7 @@ Bản mới nhất là v7.28.0 (26/12/2026): khu Danh lam, địa chỉ https://
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 30/12/2026 | v7.68.0 | Gà chiến (games/gachien.js, public/ga-chien.js, trường `gc`): nuôi một con (300k), ngày 6 lượt tập vào sức đá, nhanh, bền (10k một lượt), ngày 8 trận với đối thủ gần điểm, đấu được với gà của người vắng, bảy con gà làng lúc nào cũng có. Điểm kiểu Elo K=32, bên bị thách chỉ được mất 4 điểm. Thắng được 30k, không cược. Thành tựu "Sư kê" |
 | 30/12/2026 | v7.67.0 | Thiệp Tết (games/thiep.js, public/thiep.js, trường `thiep`): sáu mẫu vẽ bằng canvas, viết lời chúc 120 chữ, gửi cho ai có tài khoản kể cả đang vắng, tối đa 8 tấm một ngày và mỗi người một tấm, hộp giữ 24 tấm, mở phong bì, tải ảnh. Gửi từ hồ sơ hoặc bảng Bạn bè. Không kèm tiền. Thành tựu "Khéo chúc" |
 | 30/12/2026 | v7.66.0 | Bắn cá thêm bốn con: trùm Kình Ngư nhả ngọc (×140, mỗi phát trúng có 15% rơi ngay ×2, phần đó trừ vào cơ hội hạ nên hoàn vốn không đổi), cá tiếp đạn (ăn ×10 và 20 viên miễn phí cùng mức đạn, còn dư mà đứng dậy thì quy ra tiền), mực ống ×7, cá mặt trăng ×16. Tên trùm không đè lên mặt nữa. Bể có 42 loài |
 | 30/12/2026 | v7.65.0 | Ô chữ Tết trong Vui hội (games/ochu.js, public/ochu.js): mỗi ngày một từ chung cho cả chợ, sáu lần đoán, ô xanh đúng chỗ, ô vàng sai chỗ, thưởng 150k xuống 50k theo số lần đoán, giữ chuỗi ngày giải liền, khoe kết quả bằng ô màu không lộ đáp án. Đáp án chỉ ở máy chủ. Lưu `ochu` trong hồ sơ, thành tựu "Hay chữ" |

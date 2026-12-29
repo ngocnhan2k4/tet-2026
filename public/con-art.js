@@ -63,8 +63,10 @@
     },
   ];
 
-  function cock(k, side) { // nhìn sang phải; gà Đỏ lông đỏ cam, gà Xanh lông xanh đen
-    const body = side ? '#2c5270' : '#c8402c', wing = side ? '#1b3347' : '#8e2a1e', neck = side ? '#5f97b8' : '#f6a01c', t1 = side ? '#17463a' : '#221c1c', t2 = side ? '#2f8a63' : '#2f7a3a';
+  // màu lông: thân, cánh, cổ, hai màu đuôi. Hai màu đầu là gà Đỏ và gà Xanh ở sới, còn lại là gà chiến nuôi riêng
+  const LONG = [['#c8402c', '#8e2a1e', '#f6a01c', '#221c1c', '#2f7a3a'], ['#2c5270', '#1b3347', '#5f97b8', '#17463a', '#2f8a63'], ['#2a2630', '#14121a', '#4a4458', '#0c0a10', '#2a4a5a'], ['#8a929c', '#5c646e', '#c8d0d8', '#2c3038', '#6a7a88'], ['#f4efe2', '#d8cdb4', '#fffaf0', '#c8c0ac', '#8a8474'], ['#a8742c', '#6e4614', '#e8c05a', '#3a2410', '#7a5a1c']];
+  function cock(k, side) { // nhìn sang phải
+    const [body, wing, neck, t1, t2] = LONG[side] || LONG[0];
     shadow(k);
     k.f('M34 52 C22 40 14 22 4 20 C12 34 8 52 24 62Z', t1); k.f('M36 56 C20 52 10 40 2 42 C10 50 12 66 30 68Z', t2); k.f('M36 50 C30 34 30 16 18 8 C20 24 14 34 28 50Z', t2);
     for (const d of ['M46 72 L42 88 M42 88 L34 90 M42 88 L50 90', 'M60 72 L64 88 M64 88 L56 90 M64 88 L72 90']) { k.l(d, 6.6); k.l(d, 3.4, '#f0b020'); }
@@ -78,5 +80,6 @@
 
   const paint = (c, size, flip, f) => { c.save(); c.scale(size / 100, size / 100); if (flip) { c.translate(100, 0); c.scale(-1, 1); } c.lineJoin = c.lineCap = 'round'; f(pen(c)); c.restore(); };
   window.drawRacer = (c, i, size) => paint(c, size, false, RACER[i]);
+  window.drawGa = (c, i, size, flip) => paint(c, size, flip, (k) => cock(k, i));
   window.drawCock = (c, side, size) => paint(c, size, !!side, (k) => cock(k, side));
 })();

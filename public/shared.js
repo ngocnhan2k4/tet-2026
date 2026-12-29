@@ -118,6 +118,11 @@
     SLOTS: ['hat', 'shirt', 'acc', 'chu', 'xe', 'pet'],
     HOI: { DEN: 20 * K, DEN_CD: 12000, WISH: 40, PHAO: 50 * K, PHAO_CD: 15000 }, // đèn trời, pháo hoa
     NGUA: { reward: 50 * K, HORSES: 2, WAIT: 25, THINK: 14, BOTS: ['Bé Na', 'Bà Tám', 'Chú Bảy', 'Thằng Tí', 'Cô Ba', 'Ông Đồ'] }, // cờ cá ngựa: WAIT giây chờ đủ người, THINK giây nghĩ mỗi bước
+    // gà chiến: giá gà con, lượt tập một ngày, chỉ số lúc đầu và cao nhất, trận một ngày, gặp lại một đối thủ mấy lần, số đòn tối đa, hệ số điểm, điểm bên thủ được mất
+    GACHIEN: {
+      MAU: ['Gà tía', 'Gà xanh', 'Gà ô', 'Gà xám', 'Gà nhạn', 'Gà ó'], TEN: 16, GIA: 300 * K, TAP: 6, TAP_GIA: 10 * K, TU: 10, MAX: 60, DAU: 8, GAP: 2, DON: 40, K: 32, THU: 4, THUONG: 30 * K,
+      LANG: [['Cún Bông', 'bé Na', 880, 8, 4], ['Ri Vàng', 'chú Sáu', 960, 11, 5], ['Mía Đường', 'cô Ba', 1040, 14, 0], ['Xám Khói', 'bác Tư', 1120, 19, 3], ['Tía Sấm', 'ông Cường', 1210, 25, 0], ['Ô Kim', 'lão Nhạn', 1310, 33, 2], ['Thần Kê', 'Ông Địa', 1430, 43, 1]],
+    },
     THIEP: { MAU: ['Hoa mai', 'Hoa đào', 'Bánh chưng', 'Múa lân', 'Pháo hoa', 'Câu đối'], LEN: 120, KEEP: 24, DAY: 8, LOI: ['Năm mới an khang thịnh vượng, vạn sự như ý!', 'Chúc bạn sức khoẻ dồi dào, tiền vô như nước, tiền ra nhỏ giọt.', 'Tết này vui hơn vì có bạn đi chợ cùng. Năm sau lại gặp nhé!', 'Hay ăn chóng lớn, học đâu nhớ đó, thi đâu đậu đó!'] },
     OCHU: { TRIES: 6, MAX: 9, PRIZE: [150 * K, 120 * K, 100 * K, 80 * K, 60 * K, 50 * K] },
     CARO: { reward: 50 * K, TURN: 40000, WAIT: 180000, END: 60000, BOTS: [{ name: 'Bé Na' }, { name: 'Cô Ba' }, { name: 'Ông Đồ' }] },
@@ -141,7 +146,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '7.67', list: ['💌 Thiệp Tết: chọn mẫu, viết lời chúc, gửi cho bạn bè kể cả lúc họ vắng. Mở hồ sơ hoặc bảng Bạn bè để gửi'] },
+    NEWS: { v: '7.68', list: ['🐓 Gà chiến: nuôi gà của riêng bạn, cho tập mỗi ngày rồi thách đấu cả gà của người đang vắng. Bấm Vui hội, chọn Gà chiến'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -208,6 +213,7 @@
       ban_nho: { name: 'Có bạn đồng hành', desc: 'Nuôi một con thú cưng' },
       su_ngu: { name: 'Sành cá', desc: 'Câu đủ 5 loài ở bến sông' },
       dong_vui: { name: 'Đông vui', desc: 'Có 3 người bạn trong chợ' },
+      su_ke: { name: 'Sư kê', desc: 'Gà chiến của bạn thắng 20 trận' },
       kheo_chuc: { name: 'Khéo chúc', desc: 'Gửi 10 tấm thiệp Tết' },
       hay_chu: { name: 'Hay chữ', desc: 'Giải được 7 ô chữ Tết' },
       cao_co: { name: 'Cao cờ', desc: 'Thắng 5 ván cờ caro (máy mức vừa trở lên hoặc bạn bè)' },

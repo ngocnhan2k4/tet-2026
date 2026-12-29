@@ -1780,6 +1780,16 @@ test('TH1', 'Thiệp Tết: gửi được cho người vắng, mỗi người m
   for (let i = 0; i < C.KEEP + 5; i++) { const q = await acc('th_k' + i); H.th_gui(q, { id: c.id, k: i % 6, s: 'chúc ' + i }); } eq(c.thiep.in.length, C.KEEP); eq(new Set(c.thiep.in.map((y) => y.at)).size, C.KEEP); H.th_xoa(c, { at: c.thiep.in[2].at }); H.th_xoa(c, { at: 5 }); eq(c.thiep.in.length, C.KEEP - 1);
 });
 
+test('GC1', 'Gà chiến: mua một con, tập có mức ngày, đấu gần điểm, mỗi đối thủ tối đa hai trận, người vắng vẫn bị thách, mạnh hơn thì thắng nhiều hơn, lưu lại đúng', async () => {
+  const H = G.HANDLERS, C = S.GACHIEN, R = G.gachien, a = await acc('gc_a'), b = await acc('gc_b'), last = (p) => p.msgs.filter((m) => m.t === 'gc').pop(); a.money = b.money = 5e6; PG.ensureDay(a).quests = []; PG.ensureWeek(a).q = [];
+  for (const m of [{}, { n: 'x', c: 0 }, { n: 'Tía Lửa', c: 9 }, { n: 5, c: 0 }]) H.gc_nuoi(a, m); eq(a.gc, null); H.gc_dau(a, { id: 'lang0' }); H.gc_tap(a, { k: 'da' }); H.gc_nuoi(a, { n: '<i>Tía Lửa', c: 2 }); H.gc_nuoi(a, { n: 'Con nữa', c: 1 }); eq(a.gc.n, 'iTía Lửa'); eq(a.money, 5e6 - C.GIA, 'chỉ mua một con');
+  for (const k of ['pts', 'w', '__proto__', null]) H.gc_tap(a, { k }); for (let i = 0; i < C.TAP + 3; i++) H.gc_tap(a, { k: 'da' }); eq(a.gc.da, C.TU + C.TAP); eq(a.money, 5e6 - C.GIA - C.TAP * C.TAP_GIA); H.gc_nuoi(b, { n: 'Ô Mun', c: 2 }); b.ws = null;
+  const go = (id) => { a.lastGc = 0; H.gc_dau(a, { id }); }; go(a.id); go('khong'); go(5); eq(a.gc.dau, 0); go(b.id); eq(b.gc.log.length, 1); eq(Math.abs(b.gc.pts - 1000), C.THU); go(b.id); go(b.id); eq(a.gc.dau, 2, 'một đối thủ hai trận'); const t = last(a).tran; ok(t.hits.length > 3 && t.hits.length <= C.DON); let n = 0; for (let i = 0; i < 40; i++) { const q = last(a).ds[0]; if (q) { go(q.id); n++; } } eq(a.gc.dau, C.DAU); ok(n > 6);
+  eq(JSON.stringify(R.clean(JSON.parse(JSON.stringify(a.gc)))), JSON.stringify(a.gc)); eq(R.clean({}), null); eq(R.clean({ n: 'x y', da: 1e9, pts: -5, vs: 7 }).da, C.MAX);
+  const win = (x, y) => { let w = 0; for (let i = 0; i < 3000; i++) if (R.fight(x, y).win === 0) w++; return w / 3000; }, g = (da, nh, be) => ({ da, nh, be }); const e = win(g(20, 20, 20), g(20, 20, 20)); ok(e > .45 && e < .55, 'ngang sức ' + e); ok(win(g(26, 26, 26), g(20, 20, 20)) > .7); for (const s of [g(38, 20, 20), g(20, 38, 20), g(20, 20, 38)]) { const w = win(s, g(26, 26, 26)); ok(w > .2 && w < .8, 'dồn một chỉ số không quá lợi, không quá thiệt ' + w); }
+  ok(R.elo(1000, 1000, true) === C.K / 2 && R.elo(1000, 1400, true) > R.elo(1000, 1000, true) && R.elo(1400, 1000, false) < -C.K / 2);
+});
+
 // ---------- chạy & kết quả ----------
 (async () => {
   const [part, of] = (process.argv[2] || '0/1').split('/').map(Number); // node test.js 0/4 … 3/4: chia ra chạy song song cho nhanh
