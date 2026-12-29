@@ -147,7 +147,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '7.90', list: ['🏴‍☠️ Bắn cá có Tàu Ma ăn từ 50 tới 180 lần, cô Tấm cưỡi cá bống ăn từ 60 tới 150 lần', '🦈 Thêm cá mập đầu búa, cá voi sát thủ và hải cẩu tung bóng'] },
+    NEWS: { v: '7.91', list: ['🛶 Chèo đò Tràng An: lách đá, vớt sen, chui hang, mỗi ngày 3 chuyến có thưởng tới 70k. Bấm 🏘️ Làng rồi đi nhanh tới Tràng An'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -219,6 +219,7 @@
       su_ke: { name: 'Sư kê', desc: 'Gà chiến của bạn thắng 20 trận' },
       vo_dich_ca: { name: 'Vô địch bể cá', desc: 'Đứng đầu 3 hội thi bắn cá có từ hai người' },
       keo_khoe: { name: 'Lực điền bãi biển', desc: 'Thắng 10 trận kéo co' },
+      lai_do: { name: 'Người lái đò', desc: 'Chèo đò Tràng An được 95 điểm trở lên' },
       mua_sap: { name: 'Chân sáo nhảy sạp', desc: 'Nhảy sạp được 95 điểm trở lên' },
       tay_con: { name: 'Tay ném còn', desc: 'Ném 25 quả còn qua vòng' },
       nghe_cong: { name: 'Nghe nhân cồng', desc: 'Nhớ đúng 60 nhịp cồng của già làng' },
@@ -388,6 +389,7 @@
   S.conBay = (vx, vy, o) => { let x = S.CON.PX, y = S.CON.PY, ok = false, tv = 0; const pts = [[x, y]]; for (let i = 0; i < 260; i++) { const px = x, py = y; vx += o.gio / 60; vy += 560 / 60; x += vx / 60; y += vy / 60; pts.push([x, y]); if (!ok && (px - o.x) * (x - o.x) <= 0 && px !== x) { const q = py + (y - py) * (o.x - px) / (x - px); if (Math.abs(q - o.y) < S.CON.VONG - 5) { ok = true; tv = (i + 1) / 60; } } if (y > 334 || x > 760 || x < -120) break; } return { pts, ok, tv }; };
   S.DAY = { X: 26.5, Y: 126.2, R: 3, LUOT: 4, THANG: 60 * K, THUA: 15 * K, CHO: 20000, DAU: 3500, NHIP: 800, DEP: 90, DUOC: 190, SO: 36, K: 0.36, DOI: 5, IT: 3, MAY: ['Cu Tèo', 'Bé Na', 'Chú Tư', 'Cô Ba', 'Anh Hai', 'Dì Út', 'Thằng Bờm', 'Cụ Kỳ', 'Chị Sen', 'Anh Ba Khía'] }; // kéo co: NHIP ms một nhịp, SO nhịp là hết giờ, K độ dời mỗi nhịp
   S.SAP = { X: -73.6, Y: 45.8, R: 2, LUOT: 3, THUONG: 60 * K, PHACH: 48, NUA: 270, DAU: 2600, DEP: 65, DUOC: 135 }; // nhảy sạp: PHACH số phách, NUA ms một nửa phách, DAU ms chờ đầu bài, DEP / DUOC ms lệch cho phép
+  S.DOTA = { X: -76, Y: 99, R: 2, LUOT: 3, THUONG: 70 * K, COT: 64, LUONG: 5, NHIP: 480, DAU: 2600, TRU: 7 }; // chèo đò Tràng An: COT hàng ngang, NHIP ms mỗi hàng, TRU điểm mất mỗi lần va đá
   S.CONG = { X: -112, Y: 47, R: 3.4, NGHE: 20, LUOT: 3, DAU: 3, TOP: 8, THUONG: 10 * K, NHANH: 90, CHO: 60000 }; // cồng chiêng ở sân nhà rông: R tầm đánh, NGHE tầm nghe (ô), DAU số tiếng của nhịp đầu, TOP số nhịp một bài
   S.NIEU = { W: 620, H: 400, X0: 310, Y0: 360, SO: 5, DI: 62, R: 30, NHIN: 3500, GIAY: 16, LUOT: 5, DO: [['kẹo lạc', 20 * K, .34], ['bao lì xì', 50 * K, .28], ['nước', 0, .1], ['bột phấn', 0, .08], ['bao lì xì dày', 100 * K, .15], ['nén bạc', 200 * K, .05]] }; // đập niêu đất: DI điểm mỗi giây, R tầm gậy, DO [đồ trong niêu, tiền, phần]
   S.bnThi = (t) => { const T = S.BANCA.THI, u = t % 3600e3 - T.PHUT * 60e3; return u >= 0 && u < T.MS ? T.MS - u : 0; }; // đang hội thi bắn cá thì trả về còn bao nhiêu ms

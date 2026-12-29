@@ -685,7 +685,7 @@ test('BN5', 'Bắn cá: phiếu quà theo hệ số, đổi quà đúng giá m�
   for (const q of B.QUA) ok(q.ve > 0 && (q.g ? q.n : S.ITEMS[q.id].qua), 'quà'); a.bn = null;
   BC.fish.clear(); t += 1e4; f = put(idx('sau'), .5); const near = put(0, .52); fixRandom(0); let m2 = a.money; BC.skill(a, { k: 'nguloi', f: f.i, bet: K }, t); eq(a.money - m2, 15 * K * 50 - 15 * K); ok(BC.fish.has(near.i), 'chỉ trúng một con'); m2 = a.money; t += 1e4; BC.skill(a, { k: 'nguloi', f: 999999, bet: K }, t); BC.skill(a, { k: 'nguloi', bet: K }, t); eq(a.money, m2, 'không có cá thì không tốn');
   BC.fish.clear(); const oc = put(idx('ocxoay'), .5), c1 = put(3, .6), c2 = put(0, .4), to = put(idx('rua'), .52), xa = put(0, .95); eq(BC.around(oc, 'xoay', t, 0).map((q) => q.i).sort().join(), [c1.i, c2.i].sort().join()); ok(to && xa);
-  Math.random = real; BC.fish.clear(); let spent = 0; m2 = a.money; for (let i = 0; i < 60000; i++) { t += B.SKILL_CD; BC.fish.clear(); f = put([3, 0, 7][i % 3], .5); BC.skill(a, { k: 'nguloi', f: f.i, bet: K }, t); spent += 15 * K; } const back = 1 + (a.money - m2) / spent; ok(back > .88 && back < 1, 'hoàn vốn ngư lôi ' + back.toFixed(3)); BC.open();
+  Math.random = real; BC.fish.clear(); let spent = 0; m2 = a.money; for (let i = 0; i < 60000; i++) { t += B.SKILL_CD; BC.fish.clear(); f = put([3, 0, 7][i % 3], .5); BC.skill(a, { k: 'nguloi', f: f.i, bet: K }, t); spent += 15 * K; } const back = 1 + (a.money - m2) / spent; ok(back > .85 && back < .96, 'hoàn vốn ngư lôi ' + back.toFixed(3)); BC.open();
 });
 test('BN6', 'Bắn cá: nhiệm vụ cả bể tính chung, ai góp mới có rương, mở một lần, chỉ thưởng phiếu; hết giờ thì thôi; không chọn thì mở giúp', async () => {
   const N = S.BANCA.NV, H = G.HANDLERS; BC.open(); const a = await acc('nv_a', 'banca'), b = await acc('nv_b', 'banca'), c = await acc('nv_c', 'banca'); for (const p of [a, b, c]) { p.money = 1e8; BC.sit(p); } const real = Date.now; let t = real(); Date.now = () => t; const rnd = Math.random;
@@ -1952,6 +1952,16 @@ test('SL1', 'Đợt soát 30/12: rủ kéo co không réo liên tục, chuỗi n
   const san = G.nemcon.san; setNow('2027-03-05T10:00:00'); san.set(a.token, { x: 450, y: 120, gio: 0, lien: 5, at: 0, day: '2027-03-04' }); spot(a, { x: N.X, y: N.Y }); H.nc_nem(a, { vx: 1, vy: 1 }); eq(san.get(a.token).lien, 0, 'qua ngày thì chuỗi về 0'); eq(a.daily.con || 0, 0, 'quả ném dở không mất lượt');
   BC.open(); a.zone = 'banca'; const c = await acc('soat_c', 'banca'); BC.sit(c); const t0 = BC.gio(); BC.muaMo(); BC.mission(Date.now()); ok(BC.nv()); BC.sit(c); ok(c.msgs.filter((m) => m.open >= 0).pop().mua, 'ngồi giữa cơn mưa vẫn thấy mưa'); BC.leave(c); BC.tick(Date.now()); const t1 = BC.gio(); ok(t1[0] > Date.now() + 15000 && t1[2] > Date.now() + S.BANCA.MUA.DAU, 'bỏ dở thì vẫn nghỉ đủ'); BC.sit(c); const t2 = BC.gio(); ok(t2.every((v, i) => v >= t1[i] - 5), 'ngồi lại không sớm hơn');
   c.stats.caVeAll = 299; c.stats.caCap = 0; BC.ruong.set(c.token, { p: c, vals: [500, 500, 500], until: 9e15 }); BC.openChest(c, { i: 1 }); eq(c.stats.caVeAll, 799); ok(c.stats.caCap >= 1, 'rương cũng lên cấp'); BC.open();
+});
+
+test('DA1', 'Chèo đò Tràng An: khúc sông luôn có lối đi, gửi sớm hay gian thì không tính, va đá bị trừ, thưởng mỗi ngày có hạn', async () => {
+  const C = S.DOTA, H = G.HANDLERS, N = G.dotrangan, a = await acc('do_a'), da = () => a.msgs.filter((m) => m.t === 'da'), real = Date.now; let t = real(); N.open(); PG.ensureDay(a).quests = []; ok(!S.solidAt(C.X * 16, C.Y * 16)); ok(V.reach(Math.floor(C.X), Math.floor(C.Y)));
+  for (let k = 0; k < 200; k++) { const v = N.soan(); let di = new Set([0, 1, 2, 3, 4]); for (let c = 0; c < C.COT; c++) { const da = new Set(v.filter((q) => q[0] === c && q[2]).map((q) => q[1])); di = new Set([0, 1, 2, 3, 4].filter((l) => !da.has(l) && [l - 1, l, l + 1].some((z) => di.has(z)))); ok(di.size > 0, 'bít lối'); } ok(v.filter((q) => !q[2]).length > 12); ok(new Set(v.map((q) => q[0] * 9 + q[1])).size === v.length, 'trùng ô'); }
+  Date.now = () => t; try {
+    H.da_vao(a, {}); eq(da().length, 0, 'xa bến'); spot(a, { x: C.X, y: C.Y }); const m0 = a.money, cheo = (f, cho = true) => { t += 2000; H.da_vao(a, {}); const o = N.san.get(a.token), v = o.vat; if (cho) t += C.DAU + C.COT * C.NHIP + 500; H.da_xong(a, { d: v.map(f) }); return da().pop(); };
+    ok(!cheo((q) => 1 - q[2], false).kq, 'gửi sớm'); ok(!cheo(() => 1).kq || !N.san.get(a.token), 'chạm hai vật một hàng'); eq(a.money, m0); t += 2000; H.da_vao(a, {}); t += 60000; for (const d of [null, 'x', [], [1], N.san.get(a.token).vat.map(() => 2)]) H.da_xong(a, { d }); eq(a.money, m0);
+    N.san.delete(a.token); const q = cheo((v) => 1 - v[2]); eq(q.kq.pt, 100); eq(q.kq.v, C.THUONG); ok(a.ach.includes('lai_do')); eq(a.stats.laiDo, 1); let n = 0; const r = cheo((v) => (v[2] ? 0 : n++ ? 1 : 0)); ok(r.kq.pt < 100 && r.kq.pt > 80); eq(cheo(() => 0).kq.pt, 0); eq(a.daily.dota, 2, 'dưới 30 điểm không mất lượt'); cheo((v) => 1 - v[2]); const m1 = a.money; eq(cheo((v) => 1 - v[2]).kq.v, 0, 'hết lượt có thưởng'); eq(a.money, m1);
+  } finally { Date.now = real; N.open(); }
 });
 
 // ---------- chạy & kết quả ----------
