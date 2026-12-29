@@ -610,6 +610,7 @@ Bản mới nhất là v7.28.0 (26/12/2026): khu Danh lam, địa chỉ https://
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 30/12/2026 | v8.15.1 | Năm tệp mã 3D cũng mang dấu nội dung (importmap trong trang chủ), mở lại game gần như không phải tải gì |
 | 30/12/2026 | v8.15.0 | Bắn cá: sáu linh vật ngồi cạnh súng (rùa, cóc tía, gà trống, mèo thần tài, lân, rồng), đổi bằng phiếu, nhảy mừng khi chủ ăn từ ×10, danh hiệu Sáu linh vật (`public/banca-vat.js`, stats `caLinh`, `caLinhCo`). Ca test BN31, BN32. Tệp mã và style mang dấu nội dung `?v=`, máy khách giữ mãi, chỉ tải lại tệp đã đổi (server.js `dauMa`). Ca test WEB1 |
 | 30/12/2026 | v8.14.0 | Bắn cá: cảnh thứ mười Động Phong Nha (thạch nhũ, măng đá, pha lê, thuyền rồng ở cửa động); ba đội hình Sóng lớn mới: mũi tên, lồng đèn, cá mập háu đói rượt đàn cá |
 | 30/12/2026 | v8.13.0 | Bắn cá: Bảng vàng hôm nay, mỗi người một cú ăn hệ số cao nhất trong ngày, phá kỷ lục từ ×50 thì cả bể thấy, nửa đêm trao 600, 400, 200 phiếu cho ba người đầu (lưu trong bản ghi `jackpot`, ô `bang`). Ca test BN30 |
