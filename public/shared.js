@@ -147,7 +147,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '7.92', list: ['🎴 Bắn cá có thẻ bingo mỗi ngày: đủ một hàng 60 phiếu, đủ cả thẻ thêm 500 phiếu. Bấm nút 📋 trong bể để xem thẻ', '🔥 Bắn cá có liên hoàn: hạ cá liền tay tới 5, 10, 20, 40 con là có thêm phiếu', '🎩 Đua con giáp và bầu cua giờ ghi rõ khăn đóng, mũ Thần Tài, áo dài vàng cộng thêm bao nhiêu'] },
+    NEWS: { v: '7.93', list: ['⚡ Bắn cá có Thiên Lôi ăn từ 80 tới 220 lần, Thạch Sanh gảy đàn thần ăn từ 50 tới 150 lần', '🐧 Thêm cá nhà táng, chim cánh cụt đội nón, tôm tít võ sĩ, cá thần tiên, sao biển: đủ 64 loài', '🌊 Bể có thêm bốn cảnh: Vịnh Hạ Long, Thuỷ Cung, Đêm hoa đăng, Tháp cổ chìm'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -274,7 +274,7 @@
       JACKPOT: 0.02, JP_SEED: 100 * K, // hũ Thần Tài: phần hoàn vốn dành cho hũ (nằm trong RTP), và tiền mồi mỗi lần hũ nổ
       // nhiệm vụ cả bể: loài cần hạ (số con khi một người, mỗi người thêm), thời gian, nghỉ giữa hai lần; rương [phiếu, xác suất]
       NV: { K: [[0, 10, 4], [10, 9, 4], [1, 9, 3], [11, 6, 2], [2, 6, 2], [12, 5, 2], [3, 5, 2]], MS: 60000, REST: [70000, 110000], PICK: 15000, CHEST: [[100, .5], [200, .3], [500, .15], [2000, .05]] },
-      SKILLS: { laser: { cost: 10, n: 'Tia laser', wide: 14 }, bom: { cost: 20, n: 'Bom sấm', r: 150 }, nguloi: { cost: 15, n: 'Ngư lôi' }, sieu: { cost: 10, n: 'Siêu Pháo', wide: 52 } }, SIEU: 0.03, SKILL_CD: 4000, SKILL_MAX: 12, FREEZE: 6000, SCENES: 5, // số cảnh bể, mỗi đợt sóng đổi một cảnh
+      SKILLS: { laser: { cost: 10, n: 'Tia laser', wide: 14 }, bom: { cost: 20, n: 'Bom sấm', r: 150 }, nguloi: { cost: 15, n: 'Ngư lôi' }, sieu: { cost: 10, n: 'Siêu Pháo', wide: 52 } }, SIEU: 0.03, SKILL_CD: 4000, SKILL_MAX: 12, FREEZE: 6000, SCENES: 9, // số cảnh bể, mỗi đợt sóng đổi một cảnh
       FISH: [
         { id: 'long', name: 'Cá lòng tong', x: 2, r: 15, d: 13, w: 22, school: true },
         { id: 'ro', name: 'Cá rô đồng', x: 3, r: 20, d: 15, w: 16, school: true },
@@ -333,6 +333,13 @@
         { id: 'haicau', name: 'Hải cẩu tung bóng', x: 24, r: 42, d: 21, w: 2.8, y: [190, 380], wave: 26 },
         { id: 'tauma', name: 'Tàu ma', x: 110, xs: [50, 90, 120, 180], r: 76, d: 36, w: 0, y: [225, 320], wave: 16, boss: 'Con tàu mất tích hiện về: ăn từ 50 tới 180 lần!' },
         { id: 'tam', name: 'Cô Tấm cưỡi cá bống', x: 100, xs: [60, 80, 110, 150], r: 70, d: 30, w: 0, y: [215, 320], wave: 28, boss: 'Ai nhặt được hài? Ăn từ 60 tới 150 lần!' },
+        { id: 'saobien', name: 'Sao biển nhảy múa', x: 5, r: 24, d: 20, w: 9, y: [150, 420], wave: 24 },
+        { id: 'thantien', name: 'Cá thần tiên', x: 7, r: 25, d: 17, w: 9, y: [120, 400], wave: 18 },
+        { id: 'tomtit', name: 'Tôm tít võ sĩ', x: 13, r: 32, d: 17, w: 5, y: [160, 420], wave: 16 },
+        { id: 'cutcanh', name: 'Chim cánh cụt đội nón', x: 26, r: 40, d: 20, w: 2.6, y: [180, 380], wave: 30 },
+        { id: 'nhatang', name: 'Cá nhà táng', x: 65, r: 66, d: 27, w: 1.2, y: [170, 340], wave: 22 },
+        { id: 'thachsanh', name: 'Thạch Sanh gảy đàn thần', x: 90, xs: [50, 70, 90, 150], r: 70, d: 31, w: 0, y: [220, 320], wave: 24, boss: 'Niêu cơm ăn hoài không hết: ăn từ 50 tới 150 lần!' },
+        { id: 'thienloi', name: 'Thiên Lôi', x: 140, xs: [80, 110, 150, 220], r: 73, d: 32, w: 0, y: [220, 320], wave: 28, boss: 'Ông Sấm vung rìu: ăn từ 80 tới 220 lần!' },
       ],
       // SĂN TRÙM CHUNG: Thuồng Luồng đứng giữa bể, mỗi viên trúng trừ 1 máu và quay `nho` [hệ số, xác suất] (tổng đúng bằng RTP trừ phần hũ). Hạ được trong MS thì chia phiếu theo công
       RAID: { MS: 90000, MAU: 280, THEM: 160, DAU: 240000, NGHI: [660000, 900000], VE: 200, CHIA: 500, AN_UI: 60 },
@@ -341,8 +348,8 @@
       MAY: { TEN: ['Cu Tèo', 'Bé Na', 'Chú Tư', 'Cô Ba', 'Anh Hai'], SO: [0, 2, 1] }, // bạn máy ngồi bắn cho vui khi bể vắng: SO[số người thật] là số bạn máy
       // đơn hàng mỗi ngày của ông Cường: mỗi nhóm bốc một loài, đủ số thì có phiếu, xong cả ba thì thêm THEM phiếu
       LIEN: { CACH: 3500, MOC: [[5, 2], [10, 5], [20, 12], [40, 30]] }, // liên hoàn: hạ con sau cách con trước dưới CACH ms; [số con, phiếu thưởng], tới mốc cuối thì đếm lại
-      BINGO: { HANG: 60, DU: 500, DE: ['ro', 'he', 'tom', 'buom', 'chep', 'mucong', 'ngua', 'cavang', 'long', 'tre'], VUA: ['cua', 'lixi', 'rua', 'mattrang', 'duoi', 'kiem', 'trai', 'haicau', 'cocvang', 'caheo', 'kimlong'], LA: ['noc', 'sua', 'dongho', 'cuakhoan', 'ocxoay', 'tiepdan', 'vongquay'] }, // thẻ bingo mỗi ngày: phiếu một hàng, phiếu đủ thẻ, ba nhóm loài
-      DON: { THEM: 200, NHOM: [{ K: ['ro', 'he', 'tom', 'buom', 'chep', 'mucong', 'ngua', 'cavang'], N: 12, VE: 50 }, { K: ['tre', 'cua', 'mattrang', 'kiem', 'trai', 'lixi', 'duoi', 'rua', 'haicau'], N: 4, VE: 120 }, { K: ['cocvang', 'kimlong', 'map', 'tuongtom', 'sau', 'bachtuoc', 'bua', 'sathu'], N: 1, VE: 250 }] },
+      BINGO: { HANG: 60, DU: 500, DE: ['ro', 'he', 'tom', 'buom', 'chep', 'mucong', 'ngua', 'cavang', 'long', 'tre', 'saobien', 'thantien', 'tomtit'], VUA: ['cutcanh', 'cua', 'lixi', 'rua', 'mattrang', 'duoi', 'kiem', 'trai', 'haicau', 'cocvang', 'caheo', 'kimlong'], LA: ['noc', 'sua', 'dongho', 'cuakhoan', 'ocxoay', 'tiepdan', 'vongquay'] }, // thẻ bingo mỗi ngày: phiếu một hàng, phiếu đủ thẻ, ba nhóm loài
+      DON: { THEM: 200, NHOM: [{ K: ['ro', 'he', 'tom', 'buom', 'chep', 'mucong', 'ngua', 'cavang', 'saobien', 'thantien'], N: 12, VE: 50 }, { K: ['tre', 'cua', 'mattrang', 'kiem', 'trai', 'lixi', 'duoi', 'rua', 'haicau', 'tomtit', 'cutcanh'], N: 4, VE: 120 }, { K: ['cocvang', 'kimlong', 'map', 'tuongtom', 'sau', 'bachtuoc', 'bua', 'sathu', 'nhatang'], N: 1, VE: 250 }] },
       // mưa lì xì: N bao rơi trong bể, mỗi người lượm tối đa TRAN bao; GIA là [phiếu, xác suất]
       MUA: { N: 30, MS: 10000, TRAN: 12, DAU: 150000, NGHI: [300000, 480000], GIA: [[5, 0.5], [10, 0.3], [20, 0.15], [50, 0.05]] },
       NGOC: { P: 0.0015, QUAY: [[500, 0.42], [1000, 0.35], [2000, 0.17], [5000, 0.05], [10000, 0.01]] }, // bảy viên ngọc: mỗi phiếu kiếm được có P cơ may kèm một viên còn thiếu; đủ bảy viên thì Rồng Thần quay [phiếu, xác suất]

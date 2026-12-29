@@ -1680,7 +1680,7 @@ const BancaArt = (() => {
     const shade = sprite(-44, -18, 40, 18, 1, (x) => fill(x, P('M38 0 C24 -18 -8 -14 -24 -3 L-42 -14 L-36 0 L-42 14 L-24 3 C-8 14 24 18 38 0 Z'), 'rgb(4,34,66)'));
     return { weed, shaft, bubble, shade, bubbles: [] };
   }
-  const MOTE = [null, null, ['rgba(140,255,240,.8)', 'rgba(255,170,250,.7)', -6], ['rgba(255,255,255,.9)', 'rgba(225,245,255,.7)', 22], ['rgba(255,190,70,.9)', 'rgba(255,100,40,.8)', -34]]; // hạt lơ lửng: sinh vật phát sáng, tuyết biển, tàn lửa
+  const MOTE = [null, null, ['rgba(140,255,240,.8)', 'rgba(255,170,250,.7)', -6], ['rgba(255,255,255,.9)', 'rgba(225,245,255,.7)', 22], ['rgba(255,190,70,.9)', 'rgba(255,100,40,.8)', -34], null, ['rgba(255,235,170,.85)', 'rgba(170,220,255,.8)', -8], ['rgba(255,240,150,.95)', 'rgba(255,200,110,.8)', -5], ['rgba(255,250,200,.7)', 'rgba(200,255,200,.6)', 6]]; // hạt lơ lửng: sinh vật phát sáng, tuyết biển, tàn lửa
   function ambient(ctx, W, H, t, dt, low, n = 0) {
     const a = amb || (amb = makeAmbient());
     ctx.save(); ctx.scale(W / 960, H / 540); const A = ctx.globalAlpha;

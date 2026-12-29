@@ -134,6 +134,7 @@
   const hills = (c, rnd, base0, amp, col, side = 90, spiky = 0) => { c.fillStyle = col; c.beginPath(); c.moveTo(0, 540); let y = base0 - side; c.lineTo(0, y); for (let x = 24; x <= 984; x += 24) { const d = Math.abs(x - 480) / 480; y = base0 - d * d * side - Math.abs(Math.sin(x * .021 + base0)) * amp - rnd() * amp * .5; if (spiky && rnd() < .4) { c.lineTo(x - 12, y - spiky * (.4 + rnd())); c.lineTo(x, y); } else c.quadraticCurveTo(x - 12, y - rnd() * 20, x, y); } c.lineTo(984, 540); c.fill(); };
   const floor = (c, rnd, a, b, d, dots) => { const p = P('M0 474 C90 458 170 480 260 470 C360 458 420 478 500 472 C600 462 680 452 770 468 C850 480 900 460 960 466 L960 540 L0 540 Z'); fill(c, p, lin(c, 0, 455, 0, 540, a, b, d)); c.save(); c.clip(p); for (let i = 0; i < 240; i++) { c.fillStyle = dots[i % dots.length]; c.beginPath(); c.arc(rnd() * 960, 466 + rnd() * 74, .7 + rnd() * 2, 0, TAU); c.fill(); } c.restore(); };
   const dark = (c, a = .5, rgb = '2,10,30') => { c.fillStyle = rad(c, 480, 240, 260, 660, `rgba(${rgb},0)`, `rgba(${rgb},${a})`); c.fillRect(0, 0, 960, 540); c.restore(); };
+  Object.assign(BancaArt.kit, { base, hills, floor, dark, branch, rock, anemone });
   const star = (c, x, y, s, col) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, s, 0, TAU); c.fill(); };
 
   BancaArt.scene(1, 'Xác tàu đắm', (c, W, H) => {

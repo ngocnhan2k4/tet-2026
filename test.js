@@ -775,7 +775,7 @@ test('LS6', 'Tên hiển thị không mượn được tên đăng nhập ngư�
 });
 test('BN4', 'sóng quét cuốn sạch cá cũ, đổi cảnh, đạn đang bay được trả lại; người mới ngồi thấy đúng cảnh', () => {
   BC.open(); const a = sitDown('A', { money: 1e6 }), t = Date.now(), old = [...BC.fish.keys()], was = BC.scene(); BC.shot(a, { b: 1, a: 0, bet: K }, t); const m = a.money; a.msgs.length = 0;
-  BC.sweep(t); ok(old.every((i) => !BC.fish.has(i)), 'cá cũ bị cuốn'); ok(BC.scene() !== was && BC.scene() >= 0 && BC.scene() < S.BANCA.SCENES, 'cảnh khác');
+  BC.sweep(t); ok(old.every((i) => !BC.fish.has(i)), 'cá cũ bị cuốn'); ok(BC.scene() !== was && BC.scene() >= 0 && BC.scene() < S.BANCA.SCENES, 'cảnh khác'); { const src = ['banca-bien', 'banca-canh'].map((f) => require('fs').readFileSync(__dirname + '/public/' + f + '.js', 'utf8')).join(''); for (let i = 1; i < S.BANCA.SCENES; i++) ok(src.includes(`BancaArt.scene(${i},`), 'thiếu cảnh ' + i); }
   const msg = a.msgs.filter((q) => q.t === 'bn').at(-1); eq(msg.scene, BC.scene()); eq(msg.fish.length, BC.fish.size); BC.hit(a, { b: 1, f: old[0] }, t); eq(a.money, m + K, 'trả đạn');
   const b = sitDown('B'); eq(b.msgs.filter((q) => q.t === 'bn' && q.open !== undefined).at(-1).scene, BC.scene());
   eq(S.dexCount({ caDex: 2 ** 52 - 1, caDex2: 2 ** Math.max(0, S.BANCA.FISH.length - 52) - 1 }), S.BANCA.FISH.length, 'sổ cá đủ chỗ'); ok(S.dexHas({ caDex: 0, caDex2: 1 }, 52) && !S.dexHas({ caDex: 0, caDex2: 1 }, 0) && !S.dexHas({ caDex: 1 }, 52)); BC.open();

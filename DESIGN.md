@@ -610,6 +610,7 @@ Bản mới nhất là v7.28.0 (26/12/2026): khu Danh lam, địa chỉ https://
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 30/12/2026 | v7.93.0 | Bắn cá thêm bảy loài (public/banca-lac.js: trùm Thạch Sanh, Thiên Lôi; cá nhà táng, chim cánh cụt đội nón, tôm tít võ sĩ, cá thần tiên, sao biển) thành 64 loài và bốn cảnh bể (public/banca-canh.js: Vịnh Hạ Long, Thuỷ Cung, Đêm hoa đăng, Tháp cổ chìm) thành chín cảnh |
 | 30/12/2026 | v7.92.0 | Bắn cá có thẻ bingo mỗi ngày (S.bnBingo, daily.caBi: 9 ô, 60 phiếu một hàng, 500 phiếu đủ thẻ) và liên hoàn (hạ nối tiếp dưới 3,5 giây, mốc 5/10/20/40 con có phiếu); kết quả đua, bầu cua ghi rõ phần đồ mặc cộng thêm |
 | 30/12/2026 | v7.91.0 | Trò chèo đò Tràng An (games/dotrangan.js, public/cho-do.js): đò trôi giữa núi đá vôi, lách đá vớt sen, chui qua hang tối; máy chủ soạn khúc sông luôn chừa lối đi, mỗi ngày 3 chuyến có thưởng tới 70k, có nhiệm vụ ngày và thành tựu Người lái đò |
 | 30/12/2026 | v7.90.0 | Bể bắn cá thêm năm hình: trùm Tàu Ma (50 tới 180 lần) và Cô Tấm cưỡi cá bống (60 tới 150 lần), cá mập đầu búa ×38, cá voi sát thủ ×55, hải cẩu tung bóng ×24. Tranh ở banca-tauma.js. Sổ cá chia hai ô số (caDex, caDex2), chứa tới 104 loài |
