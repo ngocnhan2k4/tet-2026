@@ -8,6 +8,8 @@
     for (const m of [-1, 1]) { const c = m * dx, w = E(c, y, rx, ry); fill(x, w, '#fff'); x.save(); x.clip(w); fill(x, E(c + 1, y + 1, rx * .8, ry * .86), lin(x, 0, y - ry, 0, y + ry, ...iris)); fill(x, slit ? E(c + 1, y, rx * .2, ry * .72) : E(c + 1, y, rx * .4, ry * .46), '#0c0408'); fill(x, E(c + rx * .36, y - ry * .36, rx * .28), '#fff'); x.restore(); stroke(x, w, lash, e * 1.8); }
   }
 
+  Object.assign(BancaArt.kit, { arm, ribbon, eyes }); // banca-tao.js dùng lại
+
   /* ---------- Tề Thiên Đại Thánh cưỡi cân đẩu vân ---------- */
   BancaArt.add('ngokhong', (k) => {
     const e = 1.25 / k, ink = '#3a1204', gold = (x, a, b) => lin(x, 0, a, 0, b, '#fff6b0', '#ffc21e', '#a85a00');
