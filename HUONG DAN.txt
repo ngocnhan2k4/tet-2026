@@ -1,4 +1,4 @@
-CHỢ TẾT v8.20 - game 3D nhiều người, có tài khoản, lưu tiền ở MongoDB
+CHỢ TẾT v8.21 - game 3D nhiều người, có tài khoản, lưu tiền ở MongoDB
 Tiền trong game là tiền ảo để vui: không nạp, không rút. Cuối Tết chủ chợ trao Giải Phú Ông Chợ Tết cho 3 người giàu nhất.
 Mọi trò đều hên xui thật, không ai bịp được.
 
@@ -33,6 +33,7 @@ Mọi trò đều hên xui thật, không ai bịp được.
    Ra làng: bấm 🗺️ để xem bản đồ và đi nhanh. Hai bên làng có đồng lúa, hồ sen, chùa làng để chạy xe dạo chơi; xa hơn phía đông là khu Danh lam, đóng đủ 6 dấu có thưởng. Có xe máy, xe hơi thì bấm 🚕 Đón khách để chở khách lấy cước; hồ sen hái được sen, chùa thắp hương có lộc. Chưa có đất thì ra Đồng lúa thuê ruộng 100k một ngày để trồng trọt. Tới Nhà làng hoặc ra lô đất trống để mua đất, xây nhà, trồng cây.
    Không biết chơi gì: bấm Nhiệm vụ, tab Trò có thưởng, có danh sách mọi trò miễn phí còn lượt hôm nay, bấm là chơi hoặc tới đúng chỗ.
    Kéo co (bãi biển, chỗ sợi dây thừng): bấm Vào đội là cả chợ được báo, chờ 20 giây hoặc kéo luôn, thiếu người thì bạn máy vào thế. Vòng tròn khép lại đúng tiếng DÔ TA thì gõ phím cách hoặc chạm màn hình. Thắng 60k, thua 15k, mỗi ngày 4 trận có thưởng.
+   Biển đảo: ra ba cầu tàu ở bãi biển (hoặc bấm Bản đồ, Biển đảo) rồi đi cầu gỗ tới Phú Quốc, Côn Đảo, Lý Sơn, Cô Tô. Đóng đủ bốn dấu thưởng thêm 200k và danh hiệu Ra khơi.
    Chèo đò (bến Tràng An, miền di sản): lách lên xuống vớt sen, tránh đá, phím ↑ ↓ hoặc rê ngón tay. Tối đa 70k một chuyến, mỗi ngày 3 chuyến có thưởng.
    Nhảy sạp (bản nhà sàn, chỗ mấy cặp sào tre): nốt chạy tới vòng thì gõ đúng chân, trái là phím ← hoặc A, phải là phím → hoặc D, trên điện thoại chạm nửa màn hình bên đó. Thưởng theo điểm, tối đa 60k một lượt, mỗi ngày 3 lượt có thưởng.
    Ném còn (bản nhà sàn, vùng cao phía tây): kéo quả còn ra sau rồi thả cho bay qua vòng trên cây nêu, nhớ xem gió. Trúng được 20k, trúng liền thì mỗi quả thêm 10k. Miễn phí, mỗi ngày 6 quả.

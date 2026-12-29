@@ -112,7 +112,7 @@ function loadFile(fp, cb) {
 // Ảnh và link xem trước khi chia sẻ (thẻ og:) phải là địa chỉ đầy đủ: lấy theo tên miền khách đang mở, đổi nhà cung cấp cũng không phải sửa
 const dauCua = (f) => f.tag.slice(1, 11);
 const MA = /(<script[^>]* src="|<link rel="stylesheet" href=")([a-z0-9-]+\.(?:js|css))"/g; let ma = { key: '', dau: new Map() };
-const MODUN = ['village3d.js', 'danhlam3d.js', 'nam3d.js', 'tay3d.js', 'disan3d.js']; // do mã 3D tự nạp, nên khai dấu qua bản đồ nạp (importmap)
+const MODUN = ['village3d.js', 'danhlam3d.js', 'nam3d.js', 'tay3d.js', 'disan3d.js', 'dao3d.js']; // do mã 3D tự nạp, nên khai dấu qua bản đồ nạp (importmap)
 function dauMa(html) { // dấu nội dung của mọi tệp mã trong trang; tệp nào đổi (kể cả lúc máy chủ đang chạy) thì tính lại
   const ten = [...html.matchAll(MA)].map((m) => m[2]).concat(MODUN), key = ten.map((n) => { try { return fs.statSync(path.join(PUB, n)).mtimeMs; } catch { return 0; } }).join();
   if (key !== ma.key) ma = { key, dau: new Map(ten.map((n) => { try { return [n, crypto.createHash('sha1').update(fs.readFileSync(path.join(PUB, n))).digest('base64url').slice(0, 10)]; } catch { return [n, '']; } })) };

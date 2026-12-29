@@ -147,7 +147,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '8.20', list: ['🛶 Bắn cá: thêm cảnh Chợ nổi Cái Răng, sóng lớn tràn qua là có thể trôi tới'] },
+    NEWS: { v: '8.21', list: ['🏝️ Mở biển đảo: từ bãi biển đi cầu gỗ ra Phú Quốc, Côn Đảo, Lý Sơn, Cô Tô, đóng đủ bốn dấu thưởng thêm 200k'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -459,7 +459,7 @@
   S.HUY = { MOC: [[12, [30, 150, 600]], [50, [10, 50, 200]], [1e9, [3, 12, 40]]], VE: [40, 120, 400], TEN: ['Đồng', 'Bạc', 'Vàng'], BT: ['🥉', '🥈', '🥇'] };
   S.huyMoc = (k) => S.HUY.MOC.find(([x]) => S.BANCA.FISH[k].x <= x)[1];
   S.huyBac = (k, n) => S.huyMoc(k).filter((q) => n >= q).length; // 0 chưa có, 1 đồng, 2 bạc, 3 vàng
-  S.bnMau = (f, t) => Math.floor(Math.max(0, t - f.b) / 2600) % 4; // tắc kè đang ở màu thứ mấy
+  S.bnMau = (f, t) => Math.floor(Math.max(0, t - (f.m0 || f.b)) / 2600) % 4; // tắc kè đang ở màu thứ mấy
   S.bnHe = (f, t) => { const F = S.BANCA.FISH[f.k]; return F.mau ? F.mau[S.bnMau(f, t)] : F.nac ? F.nac[f.n || 0] : F.den ? Math.min(F.den, F.x + (f.an || 0)) : F.x; }; // hệ số lúc này của một con đang bơi
   // Sổ tân thủ: mười việc làm quen chợ, làm lúc nào cũng được, xong việc nào nhận quà việc đó. [sự kiện, số lần, lời, tiền, phiếu, chỗ đi]
   S.TANTHU = { QUA: 300000, VIEC: [

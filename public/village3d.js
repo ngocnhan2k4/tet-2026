@@ -7,6 +7,7 @@ import { buildDanh } from './danhlam3d.js';
 import { buildNam, tickNam } from './nam3d.js';
 import { buildTay, tickTay } from './tay3d.js';
 import { buildDiSan, tickDiSan } from './disan3d.js';
+import { buildDao, tickDao } from './dao3d.js';
 const SOIL = '#7a4f2e', WET = '#54341e', WOOD = '#9a6334', DARK = '#6b4226';
 function post(g, x, z, h = 2.3, c = '#c1121f') { g.cyl(x, 0, z, .09, .11, h, c, { seg: 8 }); g.sph(x, h + .05, z, .11, '#ffd23f', { seg: 8 }); }
 
@@ -275,7 +276,7 @@ function build(env) {
     noi = [0, 1, 2, 3, 4].map((k) => { const m = new THREE.Mesh(new THREE.ConeGeometry(.17, .6, 6), new THREE.MeshBasicMaterial({ color: k % 2 ? '#ffd23f' : '#ff7a1f', transparent: true, opacity: .9 })); m.position.set(x + (k - 2) * .2, .2, z + .32 + (k % 2) * .12); m.visible = false; scene.add(m); return m; });
     hoi = [0, 1, 2, 3].map((k) => { const m = new THREE.Mesh(new THREE.SphereGeometry(.22, 7, 6), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false })); m.userData.k = k / 4; m.position.set(x, 1.3, z); m.visible = false; scene.add(m); return m; }); }
   // một khu dựng lỗi thì chỉ thiếu khu đó, chợ vẫn mở được; lỗi vẫn báo về máy chủ như mọi lỗi khác
-  for (const dung of [() => outskirts(G, gl), buildDanh, buildNam, buildTay, buildDiSan]) try { dung({ E, G, gl, post, WOOD, DARK }); } catch (e) { console.error(e); if (window.reportError) reportError(e); }
+  for (const dung of [() => outskirts(G, gl), buildDanh, buildNam, buildTay, buildDiSan, buildDao]) try { dung({ E, G, gl, post, WOOD, DARK }); } catch (e) { console.error(e); if (window.reportError) reportError(e); }
   for (const g of chunks.values()) scene.add(g.build());
   lots = V.LOTS.map(() => ({ d: null, dirty: false, roomDirty: false, plantKey: '' }));
 }
@@ -289,7 +290,7 @@ function tick(f, camT, low) {
   const { time, dt } = f, far = low ? 28 : 40;
   if (camT.z > V.ROOM_Y - 10) { const i = V.roomAt(camT.x * T, camT.z * T), up = V.isUp(camT.z * T); if (lots[i] && lots[i].d && (!room || room.i !== i || room.up !== up || lots[i].roomDirty)) buildRoom(i, up); return; }
   { const o = window.NOI, on = !!o && o.ph === 'nau' && Math.hypot(31 - camT.x, 61.5 - camT.z) < far; noi.forEach((m, k) => { m.visible = on; if (on) { const s = .35 + o.lua / 75 + Math.sin(time * 11 + k * 1.9) * .13; m.scale.set(.75 + s * .3, s, .75 + s * .3); m.position.y = .05 + s * .3; } }); hoi.forEach((m) => { m.visible = on; if (on) { const u = (time * .35 + m.userData.k) % 1; m.position.set(31 + Math.sin(u * 5 + m.userData.k * 9) * .2, 1.25 + u * 1.7, 61.5); m.scale.setScalar(.6 + u * 1.3); m.material.opacity = .34 * (1 - u); } }); }
-  tickNam(time, dt, camT); tickTay(time, camT); tickDiSan(time, camT); if (!low && camT.z > 40 && camT.z < 100) { const p = river.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * .9 + time * 1.4) * .02 + Math.cos(p.getY(i) * 2 + time) * .012); p.needsUpdate = true; }
+  tickNam(time, dt, camT); tickTay(time, camT); tickDiSan(time, camT); tickDao(time, camT); if (!low && camT.z > 40 && camT.z < 100) { const p = river.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * .9 + time * 1.4) * .02 + Math.cos(p.getY(i) * 2 + time) * .012); p.needsUpdate = true; }
   let budget = 1; const check = time - checkAt > .5; if (check) checkAt = time; // mỗi khung hình dựng tối đa một lô để khỏi giật
   const order = lots.map((q, i) => [Math.hypot(V.LOTS[i].x + 4.5 - camT.x, V.LOTS[i].y + 4.5 - camT.z), q, i]).sort((a, b) => a[0] - b[0]);
   for (const [d, q, i] of order) {

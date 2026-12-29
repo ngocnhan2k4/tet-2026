@@ -1423,6 +1423,7 @@ test('DL1', 'Danh lam: phải tới bục mới đóng dấu, mỗi nơi mỗi n
   for (const d of DN) { ok(!S.solidAt(d.x * 16, d.y * 16), d.id); spot(a, d); vh.v_dau(a, {}); vh.v_dau(a, {}); } ok([0, 70000].includes(a.money - m - DN.length * X.first - X.all), 'thưởng đóng dấu, có thể kèm nhiệm vụ ngày'); ok(a.ach.includes('phuot')); ok(!a.ach.includes('xuyen_viet')); m = a.money; for (const d of NAM) { ok(!S.solidAt(d.x * 16, d.y * 16), d.id); ok(V.reach(Math.floor(d.x), Math.floor(d.y)), 'đi bộ tới ' + d.id); spot(a, d); vh.v_dau(a, {}); } ok([0, 70000].includes(a.money - m - NAM.length * X.first - X.all2), 'bộ bờ Nam'); ok(a.ach.includes('xuyen_viet')); eq(G.playerFromDoc(JSON.parse(JSON.stringify(G.snapshot(a)))).trip.halong, a.trip.halong);
   setNow('2027-03-01T15:00:00'); m = a.money; for (const d of V.DANH.filter((d) => d.b > 1)) ok(d.y < V.NAM_Y || V.reach(Math.floor(d.x), Math.floor(d.y)), 'đi bộ tới ' + d.id); eq(TAY.length, 4); for (const d of TAY) { ok(!S.solidAt(d.x * 16, d.y * 16), d.id); spot(a, d); vh.v_dau(a, {}); } ok([0, 70000].includes(a.money - m - TAY.length * X.first - X.all3), 'bộ vùng cao'); ok(a.ach.includes('leo_nui'));
   m = a.money; const DS = V.DANH.filter((d) => d.b === 4); eq(DS.length, 4); for (const d of DS) { ok(!S.solidAt(d.x * 16, d.y * 16), d.id); spot(a, d); vh.v_dau(a, {}); } ok([0, 70000].includes(a.money - m - 4 * X.first - X.all4), 'bộ miền di sản'); ok(a.ach.includes('ve_nguon'));
+  m = a.money; ok(!a.ach.includes('ra_khoi')); const DAO = V.DANH.filter((d) => d.b === 5); eq(DAO.length, 4); for (const d of DAO) { ok(!S.solidAt(d.x * 16, d.y * 16), d.id); spot(a, d); vh.v_dau(a, {}); } ok([0, 70000].includes(a.money - m - 4 * X.first - X.all5), 'bộ biển đảo'); ok(a.ach.includes('ra_khoi'));
   m = a.money; setNow('2027-03-02T10:00:00'); for (const d of V.DANH) { spot(a, d); vh.v_dau(a, {}); } ok([0, 70000].includes(a.money - m - V.DANH.length * X.again), 'ngày sau chỉ còn tiền ghé lại, không thưởng đủ bộ lần nữa');
 });
 test('BN1', 'Bờ Nam: kho báu mỗi ngày một rương, đào đúng chỗ mới có, chỗ chôn luôn đi bộ tới được, tắt máy chủ mở lại không đổi chỗ', async () => {
@@ -2152,6 +2153,18 @@ test('BN36', 'Bắn cá: trống đồng vang thì cả bể nhân đôi phiếu
   const ban = (p, loai) => { BC.fish.clear(); const f = BC.add(loai, t - 9000, { d: 20000 }), v = p.stats.caVe, m = p.money; p.bn = null; BC.shot(p, { b: id, a: 0, bet: 10 * K }, t); Math.random = () => 1e-6; BC.hit(p, { b: id++, f: f.i }, t); Math.random = R0; return [p.stats.caVe - v, p.money - m]; };
   const kn = F.findIndex((f) => f.id === 'ca' || f.id === 'casutu'), th = ban(b, kn); ban(a, k); ok(b.msgs.some((m) => m.trong === T.MS && m.ten)); const x2 = ban(b, kn); eq(x2[1], th[1], 'tiền như cũ'); ok(x2[0] >= th[0] * T.X - 3 && x2[0] > th[0] * 1.8, th + ' → ' + x2);
   const c = sitDown('C', { money: 1e9 }); ok(c.msgs.some((m) => m.open !== undefined && m.trong > 0)); BC.open(); const d = sitDown('D', { money: 1e9 }); ok(!d.msgs.some((m) => m.trong));
+});
+
+test('WEB2', 'Mã 3D chỉ dùng thứ có trong thư viện three.js bản gọn, đảo nào cũng đi bộ tới được từ bãi biển', () => {
+  const fs = require('fs'), co = new Set([...fs.readFileSync('public/vendor/three.min.js', 'utf8').matchAll(/ as ([A-Za-z0-9]+)[,}]/g)].map((m) => m[1])); ok(co.size > 25); let n = 0;
+  for (const f of fs.readdirSync('public').filter((q) => q.endsWith('3d.js'))) for (const m of fs.readFileSync('public/' + f, 'utf8').matchAll(/\bTHREE\.([A-Z][A-Za-z0-9]*)/g)) { ok(co.has(m[1]), f + ' dùng THREE.' + m[1]); n++; } ok(n > 200);
+  eq(V.DAO.length, 4); for (const d of V.DAO) ok(V.reach(Math.floor(d.x), Math.floor(d.y + 4)), 'tới đảo ' + d.x); ok(V.DAO.every((d) => d.y + d.ry < V.Y1 - 2 && d.x - d.rx > V.X0 && d.x + d.rx < V.X1));
+});
+
+test('BN37', 'Bắn cá: người đang đầu Bảng vàng tự phá kỷ lục vẫn được báo; sóng lớn không cuốn trận giao đấu; đóng băng lần hai tắc kè không nhảy màu', () => {
+  BC.open(); setNow('2026-12-30T08:00:00'); BC.ngayTick(); BC.bang().ds.length = 0; const a = sitDown('A', { money: 1e9 }); a.username = 'dau_bang'; const kl = () => a.msgs.filter((m) => m.kl).map((m) => m.kl.x).join(); BC.ghiBang(a, 7, 60, 1); BC.ghiBang(a, 7, 120, 1); BC.ghiBang(a, 7, 90, 1); eq(kl(), '60,120'); BC.bang().ds.length = 0;
+  const k = S.BANCA.FISH.findIndex((f) => f.sp === 'mau'), t = Date.now(); BC.fish.clear(); const f = BC.add(k, t - 8000, { d: 60000 }); BC.freeze(t); const t2 = t + S.BANCA.FREEZE + 500, m = S.bnMau(f, t2); BC.freeze(t2); eq(S.bnMau(f, t2), m, 'không nhảy màu');
+  BC.open(); let cat = 0, tran = 0; const b = sitDown('B', { money: 1e9 }); let g = Date.now() + 1e7; const R0 = Math.random; for (let i = 0; i < 40; i++) { BC.tick(g); if (!BC.tran()) { BC.fish.clear(); BC.tranMo(g); tran++; } const id = BC.tran().i; for (let j = 0; j < 30; j++) { g += 1000; b.ws = b.ws || {}; BC.tick(g); if (!id.every((q) => BC.fish.has(q))) { cat++; break; } } BC.open(); sitDown('B' + i, { money: 1e9 }); g += 60000; } Math.random = R0; ok(tran > 10); eq(cat, 0, 'trận bị cắt ngang'); BC.open();
 });
 
 // ---------- chạy & kết quả ----------

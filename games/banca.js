@@ -260,8 +260,8 @@ function ngayTick() {
   toastAll(`👑 Bảng vàng bắn cá hôm qua: ${top.map((q, i) => `${['🥇', '🥈', '🥉'][i]} ${q.n} ×${q.x}`).join(' ')}. Ngày mới, bảng trống trơn, ai mở hàng nào!`, 'big');
 }
 function ghiBang(p, k, x, win) {
-  if (!p.username || x < 10) return; ngayTick(); const cu = bang.ds.find((q) => q.i === p.id), dau = bang.ds[0]; if (cu && (x < cu.x || (x === cu.x && win <= cu.w))) return;
-  if (cu) Object.assign(cu, { n: p.name, k, x, w: win }); else bang.ds.push({ i: p.id, n: p.name, k, x, w: win }); const pha = !dau || x > dau.x; bang.ds.sort((a, b) => b.x - a.x || b.w - a.w); bang.ds.length = Math.min(bang.ds.length, 10); potDirty = true;
+  if (!p.username || x < 10) return; ngayTick(); const cu = bang.ds.find((q) => q.i === p.id), dau = bang.ds[0], pha = !dau || x > dau.x; if (cu && (x < cu.x || (x === cu.x && win <= cu.w))) return;
+  if (cu) Object.assign(cu, { n: p.name, k, x, w: win }); else bang.ds.push({ i: p.id, n: p.name, k, x, w: win }); bang.ds.sort((a, b) => b.x - a.x || b.w - a.w); bang.ds.length = Math.min(bang.ds.length, 10); potDirty = true;
   if (pha && x >= 50) say({ kl: { n: p.name, k, x } });
 }
 function chao(p) { const g = p.stats.caNgayH; if (g) { p.stats.caNgayH = 0; if (C.NGAY[g - 1]) toast(p, `👑 Lúc bạn vắng: bạn hạng ${g} Bảng vàng ngày ở sạp bắn cá, đã nhận ${C.NGAY[g - 1]} phiếu!`, 'big'); }
@@ -446,6 +446,7 @@ function deCon(f, t) { // cá bống mẹ vừa bị hạ: đàn con bung ra t�
 // SƠN TINH ĐẤU THUỶ TINH: hai trùm vào bể từ hai phía. Ai hạ được một bên thì bên kia thắng trận, người từng giúp hạ cũng có phiếu
 let tran = null; const DOI = ['sontinh', 'thuytinh'].map((id) => C.FISH.findIndex((f) => f.id === id)); // { i: [số con cá hai bên], by: mã người chơi → { p, n: [số phát trúng mỗi bên] } }
 function tranMo(t) {
+  tideAt = Math.max(tideAt, t + 34000); // đừng để sóng lớn cuốn mất trận đang đánh dở
   const d = Math.random() < .5 ? 1 : -1, ds = DOI.map((k, i) => add(k, t, { dir: i ? -d : d, d: 32000 })); tran = { i: ds.map((f) => f.i), by: new Map() }; return ds;
 }
 function tranDanh(p, f, n) { if (!tran) return; const b = tran.i.indexOf(f.i); if (b < 0) return; const q = tran.by.get(p.token) || { p, n: [0, 0] }; q.p = p; q.n[b] += n; tran.by.set(p.token, q); }
@@ -470,7 +471,7 @@ function freeze(t) {
   iceEnd = t + C.FREEZE;
   for (const f of fish.values()) {
     if (f.fa !== undefined && t <= f.fa + f.fd) f.fd += t + C.FREEZE - (f.fa + f.fd);
-    else { if (f.fa !== undefined) f.b += f.fd; f.fa = t; f.fd = C.FREEZE; }
+    else { if (f.fa !== undefined) { if (f.m0 === undefined) f.m0 = f.b; f.b += f.fd; } f.fa = t; f.fd = C.FREEZE; }
   }
   say({ fish: [...fish.values()], bang: C.FREEZE });
 }
@@ -522,7 +523,7 @@ function tick(t) {
   mayTick(t);
   missionTick(t); raidTick(t); muaTick(t);
   for (const f of fish.values()) if (gone(f, t)) fish.delete(f.i);
-  if (tran && tran.i.some((i) => !fish.has(i))) tran = null; // một bên đã bơi đi mất: hoà
+  if (tran && tran.i.some((i) => !fish.has(i))) { tran = null; say({ tranHoa: 1 }); } // một bên đã bơi đi mất: hoà
   const born = [];
   if (t < iceEnd) return; // đang đóng băng thì không thả thêm cá
   nuot(t);
