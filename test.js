@@ -676,7 +676,7 @@ test('NG2', 'Cờ cá ngựa: lập bàn, người khác vào chung, đủ giờ
   NG.join(a); NG.startNow(a); const v = NG.of.get(a.token); t = Date.now(); Math.random = real; for (let i = 0; i < 40000 && v.phase === 'play'; i++) { t += 700; NG.tick(t); } eq(v.phase, 'end', 'bỏ máy đó thì máy đánh hết ván'); ok(R.won(v.h, v.win)); NG.open();
 });
 test('BN5', 'Bắn cá: phiếu quà theo hệ số, đổi quà đúng giá một lần, chỉ dùng súng đã đổi; ngư lôi dồn vào một con; ốc xoáy chỉ hút cá nhỏ gần nó', async () => {
-  const real = Math.random, B = S.BANCA, H = G.HANDLERS; BC.open(); const a = await acc('doi_qua', 'banca'); a.money = 1e10; BC.sit(a); let t = Date.now(), n = 1;
+  const real = Math.random, B = S.BANCA, H = G.HANDLERS; setNow('2026-12-29T09:00:00'); BC.open(); const a = await acc('doi_qua', 'banca'); a.money = 1e10; BC.sit(a); let t = Date.now(), n = 1;
   const put = (k, x, y = 270) => { const f = BC.add(k, t, { d: 10000, y0: y, y1: y, a: 0, dir: 1 }); f.b = t - x * 10000; return f; }, idx = (id) => B.FISH.findIndex((f) => f.id === id);
   BC.fish.clear(); let f = put(3, .5); BC.shot(a, { b: n, a: 0, bet: K }, t); fixRandom(0); BC.hit(a, { b: n++, f: f.i }, t); eq(a.stats.caVe, 8); t += 1000; f = put(3, .5); BC.shot(a, { b: n, a: 0, bet: 50 * K }, t); BC.hit(a, { b: n++, f: f.i }, t); eq(a.stats.caVe, 8 + 24); eq(PG.ensureDay(a).ca, 32);
   H.bn_doi(a, { i: 0 }); eq(a.stats.caSung, 0, 'thiếu phiếu'); for (const i of [-1, 99, 1.5, '0', null]) H.bn_doi(a, { i }); H.bn_sung(a, { i: 1 }); eq(a.stats.sung, 0, 'chưa có súng');
@@ -1788,6 +1788,13 @@ test('GC1', 'Gà chiến: mua một con, tập có mức ngày, đấu gần đi
   eq(JSON.stringify(R.clean(JSON.parse(JSON.stringify(a.gc)))), JSON.stringify(a.gc)); eq(R.clean({}), null); eq(R.clean({ n: 'x y', da: 1e9, pts: -5, vs: 7 }).da, C.MAX);
   const win = (x, y) => { let w = 0; for (let i = 0; i < 3000; i++) if (R.fight(x, y).win === 0) w++; return w / 3000; }, g = (da, nh, be) => ({ da, nh, be }); const e = win(g(20, 20, 20), g(20, 20, 20)); ok(e > .45 && e < .55, 'ngang sức ' + e); ok(win(g(26, 26, 26), g(20, 20, 20)) > .7); for (const s of [g(38, 20, 20), g(20, 38, 20), g(20, 20, 38)]) { const w = win(s, g(26, 26, 26)); ok(w > .2 && w < .8, 'dồn một chỉ số không quá lợi, không quá thiệt ' + w); }
   ok(R.elo(1000, 1000, true) === C.K / 2 && R.elo(1000, 1400, true) > R.elo(1000, 1000, true) && R.elo(1400, 1000, false) < -C.K / 2);
+});
+
+test('BN8', 'Bắn cá: Giờ vàng 12 giờ và 20 giờ được gấp đôi phiếu, tiền không đổi, chỉ báo cả chợ lúc bắt đầu', async () => {
+  const B = S.BANCA; eq(B.VANG.H.join(), '12,20'); for (const [h, on] of [['11:59:59', 0], ['12:00:00', 1], ['12:59:59', 1], ['13:00:00', 0], ['20:30:00', 1], ['21:00:00', 0], ['00:00:00', 0]]) eq(S.bnVang(VN('2026-12-30T' + h)) > 0 ? 1 : 0, on, h); eq(S.bnVang(VN('2026-12-30T20:30:00')), 1800e3);
+  setNow('2026-12-30T19:59:00'); BC.open(); const a = await acc('gio_vang', 'banca'), said = () => a.msgs.filter((m) => /Giờ vàng/.test(m.msg || m.text || '')).length; a.money = 1e9; BC.sit(a); BC.tick(Date.now()); const n0 = said(); let t = Date.now(), n = 1;
+  const go = () => { BC.fish.clear(); const f = BC.add(3, t, { d: 10000, y0: 270, y1: 270, a: 0, dir: 1 }); f.b = t - 5000; a.bn = null; const v = a.stats.caVe, m = a.money; BC.shot(a, { b: n, a: 0, bet: K }, t); fixRandom(0); BC.hit(a, { b: n++, f: f.i }, t); return [a.stats.caVe - v, a.money - m]; };
+  const x = go(); setNow('2026-12-30T20:00:05'); BC.tick(Date.now()); BC.tick(Date.now()); const y = go(); eq(y[0], x[0] * 2); eq(y[1], x[1]); eq(said() - n0, 1, 'báo một lần'); setNow('2026-12-30T21:00:05'); BC.tick(Date.now()); eq(go()[0], x[0]); eq(said() - n0, 1); BC.open();
 });
 
 // ---------- chạy & kết quả ----------

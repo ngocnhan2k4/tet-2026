@@ -63,6 +63,15 @@ const FORMS = {
   doidau(t, dir, out) { // hai đoàn đi ngược chiều, cắt mặt nhau giữa bể
     [[dir, 140, core.pick([1, 2])], [-dir, 235, core.pick([12, 3])], [dir, 330, small()]].forEach(([d, y, k]) => { for (let c = 0; c < 9; c++) place(out, t, .06, d, k, c * 62, y, { a: 16, w: 7, ph: c * .6 }); });
   },
+  rong(t, dir, out) { // rồng cá uốn lượn: cá rồng dẫn đầu, cả đàn nối đuôi theo đúng một đường
+    const o = { a: 82, w: 11, ph: 0 }, k = core.pick([12, 3]); place(out, t, .058, dir, 29, 0, 245, o); for (let c = 0; c < 24; c++) place(out, t, .058, dir, c % 8 === 7 ? 6 : k, 78 + c * 36, 245, o);
+  },
+  hoamai(t, dir, out) { // bông mai năm cánh, nhuỵ là cá lì xì
+    const k = core.pick([12, 40, 3]); for (let i = 0; i < 25; i++) { const a = i / 25 * Math.PI * 2 - Math.PI / 2, r = 72 + 66 * Math.abs(Math.cos(2.5 * (a + Math.PI / 2))); place(out, t, .054, dir, k, 160 + Math.cos(a) * r, 250 + Math.sin(a) * r); } place(out, t, .054, dir, 6, 160, 250);
+  },
+  xoanoc(t, dir, out) { // đường xoắn ốc, giữa là một con to
+    place(out, t, .052, dir, core.pick([7, 13, 41]), 170, 245); const k = small(); for (let i = 0; i < 26; i++) { const a = i * .55, r = 62 + i * 3.8; place(out, t, .052, dir, k, 170 + Math.cos(a) * r, 245 + Math.sin(a) * r); }
+  },
   ruoc(t, dir, out) { // đám rước: trùm đi giữa, cá nhỏ hộ tống trước sau
     const v = .044, b = core.pick(BOSSES), y = C.FISH[b].y ? core.clamp(250, ...C.FISH[b].y) : 250; lastBoss = b; place(out, t, v, dir, b, 330, y); bossAt = Math.max(bossAt, t + 45000);
     const k = core.pick([1, 3, 12]); for (let c = 0; c < 12; c++) for (const q of [-1, 1]) place(out, t, v, dir, k, c * 60, y + q * 118, { a: 10, w: 9, ph: c * .5 });
@@ -163,7 +172,7 @@ function jackpot(p, i, bet) {
 }
 // PHIẾU QUÀ: như máy ngoài siêu thị nhả phiếu, đổi quà ở quầy. Chỉ lấy đồ để khoe, không đổi ra tiền
 function tickets(p, x, bet) {
-  const n = Math.max(1, Math.round(x * C.VE[C.BETS.indexOf(bet)])), d = P.ensureDay(p); p.stats.caVe += n; p.stats.caVeAll += n; d.ca = (d.ca || 0) + n;
+  const n = Math.max(1, Math.round(x * C.VE[C.BETS.indexOf(bet)] * (S.bnVang(core.time()) ? C.VANG.X : 1))), d = P.ensureDay(p); p.stats.caVe += n; p.stats.caVeAll += n; d.ca = (d.ca || 0) + n;
 }
 const topDay = () => { const day = S.vnDay(core.time()); return [...players.values()].filter((p) => p.username && p.daily && p.daily.day === day && p.daily.ca > 0).sort((a, b) => b.daily.ca - a.daily.ca).slice(0, 5).map((p) => ({ i: p.id, n: p.name, v: p.daily.ca })); };
 function shelf(p) { if (inZone(p, 'banca')) send(p, { t: 'bn', now: now(), qua: topDay() }); } // quầy quà: bảng tay súng hôm nay
@@ -272,7 +281,9 @@ function skill(p, m, t = now()) {
   if (best) celebrate(p, best.F, best.mul, got, got - cost, n);
   if (list.some((q) => C.FISH[q.f.k].sp === 'bang' && !fish.has(q.f.i))) freeze(t); // hạ rùa đồng hồ bằng bom, laser cũng đóng băng
 }
+let vang = null; // vừa vào Giờ vàng thì báo cả chợ một câu
 function tick(t) {
+  const v = S.bnVang(core.time()) > 0; if (v !== vang) { if (v && vang === false) toastAll(`🎟️ Giờ vàng ở sạp bắn cá: từ giờ tới ${new Date(core.time() + 7 * 3600e3).getUTCHours() + 1} giờ, hạ cá được gấp đôi phiếu quà!`, 'big'); vang = v; }
   seats.forEach((s) => {
     if (!s) return;
     if (!s.p.ws || players.get(s.p.id) !== s.p || !inZone(s.p, 'banca')) return leave(s.p); // rời sạp hoặc rớt mạng

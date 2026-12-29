@@ -1,4 +1,4 @@
-CHỢ TẾT v7.68 - game 3D nhiều người, có tài khoản, lưu tiền ở MongoDB
+CHỢ TẾT v7.69 - game 3D nhiều người, có tài khoản, lưu tiền ở MongoDB
 Tiền trong game là tiền ảo để vui: không nạp, không rút. Cuối Tết chủ chợ trao Giải Phú Ông Chợ Tết cho 3 người giàu nhất.
 Mọi trò đều hên xui thật, không ai bịp được.
 
@@ -41,6 +41,7 @@ Mọi trò đều hên xui thật, không ai bịp được.
    Hạ cá được phiếu quà, bấm nút 🎟️ để đổi súng rồng, súng cá mập, gấu bông, mũ cá mập (chỉ để khoe). Trùm thay phiên nhau: cá chép hoá rồng, nàng tiên cá, Thần Tài lặn biển,
    Long Vương, hải tặc kho báu, Công chúa Thuỷ Cung, Thần Kim Quy, Cua Hoàng Đế, cá đèn lồng, Tề Thiên Đại Thánh, Thuỷ Tinh, Chằn Tinh, Kình Ngư nhả ngọc.
    Thỉnh thoảng có Nhiệm vụ cả bể: cùng hạ đủ số cá trong 60 giây, ai góp sức thì được chọn một trong ba rương phiếu.
+   Giờ vàng 12 giờ trưa và 8 giờ tối, trong một tiếng hạ cá được gấp đôi phiếu.
    Hạ cá tiếp đạn thì được 20 viên miễn phí, đứng dậy mà còn dư thì đổi lại ra tiền. Muốn đổi chỗ thì chạm vào ghế trống. Cá vua (có vương miện) hạ được thì ăn cả đàn cùng loại. Cua mũi khoan hạ được thì khoan xuyên bể theo hướng súng bạn. Hũ Thần Tài trên đỉnh bể lớn dần theo tiền đạn, viên nào trúng cá cũng có cơ may nổ hũ. Cá nóc bom nổ cả đám, sứa điện giật lan, rùa đồng hồ đóng băng cả bể; vài phút một lần sóng lớn cuốn sạch bể, đổi cảnh rồi thả đội hình cá (xếp chữ TẾT, vòng xoay, đám rước trùm).
    Sổ cá (trong nút 📖 Hệ số) ghi loài bạn đã hạ, đủ bộ được danh hiệu Vua Biển.
    Mở 🎪 Vui hội, tab Cá ngựa để đánh cờ cá ngựa 4 người (thiếu người thì máy ngồi thế), không mất tiền.

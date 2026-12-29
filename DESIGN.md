@@ -610,6 +610,7 @@ Bản mới nhất là v7.28.0 (26/12/2026): khu Danh lam, địa chỉ https://
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 30/12/2026 | v7.69.0 | Bắn cá: Giờ vàng 12 tới 13 giờ và 20 tới 21 giờ hạ cá được gấp đôi phiếu quà (tiền giữ nguyên), lúc bắt đầu báo cả chợ một câu, trong bể có đồng hồ. Thêm ba đội hình: rồng cá uốn lượn, bông mai năm cánh, xoắn ốc (tất cả mười đội hình) |
 | 30/12/2026 | v7.68.1 | Nhiệm vụ ngày có gửi thiệp và gà chiến, nhiệm vụ tuần có ô chữ và gà chiến; bảng Kiếm tiền ghi thêm hai trò này |
 | 30/12/2026 | v7.68.0 | Gà chiến (games/gachien.js, public/ga-chien.js, trường `gc`): nuôi một con (300k), ngày 6 lượt tập vào sức đá, nhanh, bền (10k một lượt), ngày 8 trận với đối thủ gần điểm, đấu được với gà của người vắng, bảy con gà làng lúc nào cũng có. Điểm kiểu Elo K=32, bên bị thách chỉ được mất 4 điểm. Thắng được 30k, không cược. Thành tựu "Sư kê" |
 | 30/12/2026 | v7.67.0 | Thiệp Tết (games/thiep.js, public/thiep.js, trường `thiep`): sáu mẫu vẽ bằng canvas, viết lời chúc 120 chữ, gửi cho ai có tài khoản kể cả đang vắng, tối đa 8 tấm một ngày và mỗi người một tấm, hộp giữ 24 tấm, mở phong bì, tải ảnh. Gửi từ hồ sơ hoặc bảng Bạn bè. Không kèm tiền. Thành tựu "Khéo chúc" |
