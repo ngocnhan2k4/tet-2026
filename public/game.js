@@ -943,9 +943,14 @@ const TUT = [
   { h: '🧧 Mẹo nhỏ', p: () => 'Bấm 📜 Nhiệm vụ để điểm danh nhận lì xì mỗi ngày. Hết tiền thì tìm Ông Địa. Gặp người khác thì thách oẳn tù tì. Trò nào cũng hên xui thật, không ai bịp được!' },
   { h: '🏡 Ra làng lập nghiệp', p: () => 'Quanh chợ là cả ngôi làng: mua đất, xây nhà, trồng cây, câu cá, mở sạp. Bấm 🗺️ Làng để xem bản đồ và đi nhanh. Quên gì thì bấm ❓ Cách chơi.' },
 ];
+let ttSau = false; // bấm Để sau thì lượt này thôi nhắc Sổ tân thủ
+function theTanThu() { // hết hướng dẫn thì thẻ này chỉ việc kế tiếp trong Sổ tân thủ, chỉ hiện cho người mới chơi vài ván
+  const pr = ME && ME.prog; if (!pr || !pr.tt || ttSau || pr.stats.games > 30 || !$('#side').classList.contains('hidden')) return ''; const V = S.TANTHU.VIEC, i = V.findIndex((q, k) => pr.tt[k] < q[1]), n = V.filter((q, k) => pr.tt[k] >= q[1]).length; if (i < 0) return ''; const q = V[i];
+  return `<b>🌱 Việc tiếp theo cho người mới</b><p>${esc(q[2])}. Thưởng ${q[3] ? sh(q[3]) : q[4] + ' phiếu quà'}.</p><div class="tutf"><small>${n}/10</small><span><a href="#" data-act="ttsau">Để sau</a> ${q[5] ? `<button class="btn sm green" data-act="toitro" data-to="${q[5]}">${q[5][0] === 'g' ? 'Tới đó' : 'Mở'}</button>` : ''}</span></div>`;
+}
 function renderTut() {
   if (tut && TUT[tut.step].ok && TUT[tut.step].ok()) { tut.step++; tut.yaw = W3.turned; Sound.play('coin'); }
-  setHTML($('#tut'), !tut ? '' : `<b>${TUT[tut.step].h}</b><p>${TUT[tut.step].p()}</p><div class="tutf"><small>${tut.step + 1}/${TUT.length}</small><span>${tut.step < TUT.length - 1 ? '<a href="#" data-act="tutend">Bỏ qua</a> <button class="btn sm" data-act="tutnext">Tiếp</button>' : '<button class="btn sm green" data-act="tutend">Vào chơi thôi!</button>'}</span></div>`);
+  setHTML($('#tut'), !tut ? theTanThu() : `<b>${TUT[tut.step].h}</b><p>${TUT[tut.step].p()}</p><div class="tutf"><small>${tut.step + 1}/${TUT.length}</small><span>${tut.step < TUT.length - 1 ? '<a href="#" data-act="tutend">Bỏ qua</a> <button class="btn sm" data-act="tutnext">Tiếp</button>' : '<button class="btn sm green" data-act="tutend">Vào chơi thôi!</button>'}</span></div>`);
 }
 
 // nút có data-sure: việc đắt tiền hay không lấy lại được thì phải bấm hai lần trong 4 giây
@@ -1000,6 +1005,7 @@ document.addEventListener('click', (e) => {
     case 'noelgift': sendMsg({ t: 'noel_gift' }); Analytics.log('noel_gift'); break;
     case 'emote': sendMsg({ t: 'emote', k: i }); $('#emoBar').classList.add('hidden'); break;
     case 'quick': sendMsg({ t: 'chat', text: S.QUICK_CHAT[i] }); $('#emoBar').classList.add('hidden'); break;
+    case 'ttsau': e.preventDefault(); ttSau = true; renderTut(); break;
     case 'tutnext': tut.step++; tut.yaw = W3.turned; renderTut(); break;
     case 'tutagain': closeModal(); if (W3) tut = { step: 0, x: me.x, y: me.y, yaw: W3.turned }; renderTut(); break;
     case 'tutend': e.preventDefault(); tut = null; renderTut(); sendMsg({ t: 'tutorial' }); break;

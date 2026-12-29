@@ -147,7 +147,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '8.9', list: ['🎟️ Đua phiếu tuần ở sạp bắn cá: đêm Chủ nhật chốt sổ, ba tay súng nhiều phiếu nhất được thưởng tới 5.000 phiếu'] },
+    NEWS: { v: '8.9', list: ['🌱 Người mới có thẻ chỉ việc kế tiếp trong Sổ tân thủ, bấm một nút là tới nơi'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
