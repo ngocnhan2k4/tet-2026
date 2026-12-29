@@ -1314,7 +1314,7 @@ test('CG6', 'State chỉ gửi phần thay đổi: gói đầu đủ, gói sau n
   G.broadcast(t + 66); ok(!last().s.players && !last().s.bc && !('money' in last().me)); a.money += 1; G.broadcast(t + 132); eq(last().me.money, a.money); const ws = a.ws; a.ws = { ...ws }; G.broadcast(t + 200); ok(last().s.players && last().s.bc);
 });
 test('CG7', 'Lệnh quản lý mới: xem góp ý, xem người, sổ, phạt, cấp mật khẩu tạm; người thường không dùng được', async () => {
-  const a = await acc('admin'), b = await acc('bi_phat', 'shop'), run = async (p, text) => { p.lastChat = 0; p.msgs = []; G.HANDLERS.chat(p, { text }); await new Promise((r) => setTimeout(r, 250)); return p.msgs.find((m) => m.t === 'adm'); };
+  const a = await acc('admin'), b = await acc('bi_phat', 'shop'), run = async (p, text) => { p.lastChat = 0; p.msgs = []; G.HANDLERS.chat(p, { text }); for (let i = 0; i < (p === a ? 60 : 5) && !p.msgs.some((m) => m.t === 'adm' || (i > 4 && m.t === 'toast')); i++) await new Promise((r) => setTimeout(r, 50)); return p.msgs.find((m) => m.t === 'adm'); };
   await G.feedback(b, { kind: 'idea', text: 'Thêm múa lân đi' }); ok(/múa lân/.test((await run(a, '/gopy')).lines[0])); ok((await run(a, '/xem bi_phat')).lines.length > 3); eq(await run(b, '/gopy'), undefined);
   await run(a, '/phat bi_phat 300000 chửi bậy'); eq(b.money, 700 * K); ok(/chửi bậy/.test((await run(a, '/so bi_phat')).lines[0])); await run(a, '/phat admin 5000'); eq(a.money, 1000 * K);
   const pw = (await run(a, '/datlai bi_phat')).lines[0]; ok((await G.login('bi_phat', pw, ip())).ok); ok(!(await G.login('bi_phat', 'matkhau1', ip())).ok);
@@ -1972,6 +1972,13 @@ test('BN16', 'Bắn cá: thẻ bingo mỗi ngày trả phiếu theo hàng một 
     const bi = () => a.msgs.filter((m) => m.t === 'bn' && m.bi !== undefined).pop(); ha(O[0]); eq(d.caBi, 1); eq(bi().ve, 0); ha(O[0]); eq(d.caBi, 1); ha(O[1]); ha(O[2]); eq(d.caBi, 7); eq(bi().ve, B.BINGO.HANG); eq(bi().hang, 1); ha(-1); eq(d.caBi, 23); for (const i of [3, 5, 6, 7, 8]) ha(O[i]); eq(d.caBi, 511); ok(bi().du && bi().ve >= B.BINGO.DU + B.BINGO.HANG); const n = a.msgs.filter((m) => m.bi !== undefined).reduce((x, m) => x + m.ve, 0); eq(n, 8 * B.BINGO.HANG + B.BINGO.DU, 'tổng đúng một thẻ'); ha(O[3]); eq(a.msgs.filter((m) => m.bi !== undefined).reduce((x, m) => x + m.ve, 0), n); eq(PG.pubFor(a).caBi, 511);
     s.lh = 0; const v0 = a.stats.caVe, L = B.LIEN; for (let i = 0; i < 4; i++) { BC.lienHoan(a, 1, t); t += 1000; } eq(a.stats.caVe, v0); BC.lienHoan(a, 1, t); eq(a.stats.caVe - v0, L.MOC[0][1]); t += L.CACH + 1; BC.lienHoan(a, 1, t); eq(s.lh, 1, 'đứt quãng'); BC.lienHoan(a, 60, t); eq(a.stats.caVe - v0, L.MOC[0][1] + L.MOC.reduce((x, [, v]) => x + v, 0)); eq(s.lh, 0, 'tới mốc cuối đếm lại'); a.daily.day = '2020-01-01'; eq(PG.ensureDay(a).caBi, 0);
   } finally { Date.now = real; BC.open(); }
+});
+
+test('BN17', 'Bắn cá: ba hũ phiếu góp dần, nổ trong khoảng đã nói, trả đúng một người một lần, lưu lại được', async () => {
+  const B = S.BANCA; BC.open(); const a = await acc('hu_a', 'banca'), b = await acc('hu_b', 'banca'); a.stats.caCap = b.stats.caCap = 9; BC.sit(a); BC.sit(b); const n = [0, 0, 0], tong = [0, 0, 0]; let gop = 0; a.msgs.length = 0;
+  for (let i = 0; i < 400000; i++) { const q = [a, b][i % 2], v0 = q.stats.caVe, h0 = BC.hu().map((z) => z.v); BC.huPhieu(q, i % 2, 1.5); gop += 1.5; BC.hu().forEach((z, k) => { if (z.v < h0[k]) { const ve = Math.floor(h0[k] + B.HU[k].gop * 1.5); n[k]++; tong[k] += ve; ok(ve >= B.HU[k].tu - 1 && ve <= B.HU[k].den + 1, `hũ ${k} nổ ở ${ve}`); ok(q.stats.caVe >= v0 + ve); } }); }
+  ok(n[0] > 80 && n[1] > 15 && n[2] >= 1, 'số lần nổ ' + n); ok(tong.reduce((x, y) => x + y) / gop < .2, 'phiếu hũ mỗi viên ' + (tong.reduce((x, y) => x + y) / gop).toFixed(3)); ok(a.msgs.some((m) => m.t === 'bn' && m.huNo && m.hu.length === 3)); ok(!JSON.stringify(a.msgs).includes('"no":'), 'không lộ mức nổ');
+  const luu = JSON.parse(JSON.stringify(BC.savePot())); BC.huPhieu(a, 0, 1); BC.savePot(); BC.loadPot(luu); eq(JSON.stringify(BC.savePot().hu), JSON.stringify(luu.hu)); BC.loadPot({ pot: luu.pot, hu: [['x', 1], null, [1e9, 1e9]] }); eq(BC.savePot().hu.slice(0, 2).join(), luu.hu.slice(0, 2).join()); eq(BC.savePot().hu[2].join(), [B.HU[2].den, B.HU[2].den].join()); BC.loadPot({ pot: S.BANCA.JP_SEED, hu: B.HU.map((q) => [q.bat, q.den]) }); BC.savePot(); BC.open();
 });
 
 // ---------- chạy & kết quả ----------

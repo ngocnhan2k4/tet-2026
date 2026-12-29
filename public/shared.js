@@ -147,7 +147,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '7.93', list: ['⚡ Bắn cá có Thiên Lôi ăn từ 80 tới 220 lần, Thạch Sanh gảy đàn thần ăn từ 50 tới 150 lần', '🐧 Thêm cá nhà táng, chim cánh cụt đội nón, tôm tít võ sĩ, cá thần tiên, sao biển: đủ 64 loài', '🌊 Bể có thêm bốn cảnh: Vịnh Hạ Long, Thuỷ Cung, Đêm hoa đăng, Tháp cổ chìm'] },
+    NEWS: { v: '7.94', list: ['🏺 Bắn cá có ba hũ phiếu Đồng, Bạc, Vàng: bắn trúng là góp vào hũ, ai góp viên làm đầy thì ăn cả hũ, Hũ Vàng tới 10.000 phiếu'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -348,6 +348,7 @@
       MAY: { TEN: ['Cu Tèo', 'Bé Na', 'Chú Tư', 'Cô Ba', 'Anh Hai'], SO: [0, 2, 1] }, // bạn máy ngồi bắn cho vui khi bể vắng: SO[số người thật] là số bạn máy
       // đơn hàng mỗi ngày của ông Cường: mỗi nhóm bốc một loài, đủ số thì có phiếu, xong cả ba thì thêm THEM phiếu
       LIEN: { CACH: 3500, MOC: [[5, 2], [10, 5], [20, 12], [40, 30]] }, // liên hoàn: hạ con sau cách con trước dưới CACH ms; [số con, phiếu thưởng], tới mốc cuối thì đếm lại
+      HU: [{ n: 'Đồng', bat: 50, tu: 100, den: 300, gop: .04 }, { n: 'Bạc', bat: 300, tu: 600, den: 1500, gop: .03 }, { n: 'Vàng', bat: 2000, tu: 4000, den: 10000, gop: .03 }], // ba hũ phiếu của cả bể: số phiếu lúc mới, nổ trong khoảng tu tới den, mỗi viên trúng góp bao nhiêu phiếu
       BINGO: { HANG: 60, DU: 500, DE: ['ro', 'he', 'tom', 'buom', 'chep', 'mucong', 'ngua', 'cavang', 'long', 'tre', 'saobien', 'thantien', 'tomtit'], VUA: ['cutcanh', 'cua', 'lixi', 'rua', 'mattrang', 'duoi', 'kiem', 'trai', 'haicau', 'cocvang', 'caheo', 'kimlong'], LA: ['noc', 'sua', 'dongho', 'cuakhoan', 'ocxoay', 'tiepdan', 'vongquay'] }, // thẻ bingo mỗi ngày: phiếu một hàng, phiếu đủ thẻ, ba nhóm loài
       DON: { THEM: 200, NHOM: [{ K: ['ro', 'he', 'tom', 'buom', 'chep', 'mucong', 'ngua', 'cavang', 'saobien', 'thantien'], N: 12, VE: 50 }, { K: ['tre', 'cua', 'mattrang', 'kiem', 'trai', 'lixi', 'duoi', 'rua', 'haicau', 'tomtit', 'cutcanh'], N: 4, VE: 120 }, { K: ['cocvang', 'kimlong', 'map', 'tuongtom', 'sau', 'bachtuoc', 'bua', 'sathu', 'nhatang'], N: 1, VE: 250 }] },
       // mưa lì xì: N bao rơi trong bể, mỗi người lượm tối đa TRAN bao; GIA là [phiếu, xác suất]

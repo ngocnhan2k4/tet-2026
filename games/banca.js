@@ -115,7 +115,7 @@ function sit(p, m) {
     may[i] = null; seats[i] = { p, live: new Map(), last: t };
     say({ seats: seatPub() }, p);
   }
-  send(p, { t: 'bn', now: t, pot: Math.round(pot), scene, open: i, seats: seatPub(), fish: [...fish.values()], nv: nvPub(t), thi: thiPub(p), raid: raidPub(t), ...(mua ? { mua: { at: mua.at, ds: mua.ds, co: [...((mua.by.get(p.token) || {}).co || [])] } } : {}) });
+  send(p, { t: 'bn', now: t, pot: Math.round(pot), hu: huPub(), scene, open: i, seats: seatPub(), fish: [...fish.values()], nv: nvPub(t), thi: thiPub(p), raid: raidPub(t), ...(mua ? { mua: { at: mua.at, ds: mua.ds, co: [...((mua.by.get(p.token) || {}).co || [])] } } : {}) });
 }
 const freeVal = (s) => (s.free || 0) * (s.fbet || 0); // đạn miễn phí còn lại quy ra tiền: đã tính đủ vào hệ số con cá nên không ai lời hơn khi đứng dậy sớm
 const refund = (s) => { for (const b of s.live.values()) s.p.money += b.bet; s.p.money += freeVal(s); s.free = 0; s.live.clear(); };
@@ -165,9 +165,19 @@ function hit(p, m, t = now()) {
   celebrate(p, K, x, win, net, 1 + caught.length);
   if (K.sp === 'bang') freeze(t);
 }
+// BA HŨ PHIẾU: viên nào trúng cá cũng góp một chút phiếu. Mỗi hũ có một mức nổ rút sẵn, ai góp viên làm đầy thì ăn cả hũ
+const huMoi = (k) => ({ v: C.HU[k].bat, no: core.rnd(C.HU[k].tu, C.HU[k].den) }); let hu = C.HU.map((_, k) => huMoi(k)), huCu = '';
+const huPub = () => hu.map((q) => Math.floor(q.v));
+function huPhieu(p, i, v) {
+  hu.forEach((q, k) => {
+    q.v += C.HU[k].gop * v; if (q.v < q.no) return; const ve = Math.floor(q.v); hu[k] = huMoi(k); potDirty = true; themVe(p, ve); say({ huNo: { k, s: i, ve }, hu: huPub() });
+    if (k) toastAll(`🏺 ${p.name} làm nổ Hũ ${C.HU[k].n} ở sạp bắn cá, được ${ve.toLocaleString('vi-VN')} phiếu!`, k === 2 ? 'big' : undefined);
+  });
+}
 // Hũ Thần Tài: mỗi viên đạn trúng cá góp vào hũ 2% tiền đạn, và có cơ may nổ đúng bằng (2% tiền đạn / tiền trong hũ),
 // nên trung bình ai cũng được lại đúng phần mình góp, hũ to hay nhỏ cũng vậy
-function jackpot(p, i, bet) {
+function jackpot(p, i, bet, muc = bet) {
+  huPhieu(p, i, C.VE[C.BETS.indexOf(muc)] * bet / muc);
   const add = C.JACKPOT * bet; p.stats.caNo = Math.round((p.stats.caNo || 0) + C.SIEU * bet);
   potDirty = true;
   if (!(Math.random() > 1 - add / pot)) { pot += add; return; }
@@ -375,7 +385,7 @@ function skill(p, m, t = now()) {
   const cost = m.bet * K.cost; if (sieu) { p.stats.caNo -= cost; p.stats.caSieu++; } else if (!pay(p, cost)) return toast(p, `${K.n} tốn ${fmt(cost)}, không đủ tiền`);
   if (!sieu) rate(p, t).skillAt = t + C.SKILL_CD; s.last = t; if (!s.counted) { s.counted = true; p.stats.games++; }
   say({ fx: { k: m.k, s: i, x, y, a, ids: list.map((q) => q.f.i) } });
-  if (!sieu) jackpot(p, i, cost); const von = sieu ? 0 : cost, them = sieu ? 1 / NEN : 1; // Siêu Pháo trả lại đủ phần đã cất nên tính theo 100%
+  if (!sieu) jackpot(p, i, cost, m.bet); const von = sieu ? 0 : cost, them = sieu ? 1 / NEN : 1; // Siêu Pháo trả lại đủ phần đã cất nên tính theo 100%
   const share = cost / list.length; let got = 0, n = 0, best = null;
   for (const q of list) {
     const F = C.FISH[q.f.k];
@@ -397,7 +407,7 @@ function tick(t) {
     if (!s.p.ws || players.get(s.p.id) !== s.p || !inZone(s.p, 'banca')) return leave(s.p); // rời sạp hoặc rớt mạng
     for (const [id, b] of s.live) if (t - b.at > LIFE) { s.live.delete(id); s.p.money += b.bet; }
   });
-  if (t >= noAt) { noAt = t + 600; for (const s of seated()) if (s.no !== s.p.stats.caNo) { s.no = s.p.stats.caNo; send(s.p, { t: 'bn', now: t, no100: s.no }); } }
+  if (t >= noAt) { noAt = t + 600; const h = huPub().join(); if (h !== huCu && seated().length) { huCu = h; say({ hu: huPub() }); } for (const s of seated()) if (s.no !== s.p.stats.caNo) { s.no = s.p.stats.caNo; send(s.p, { t: 'bn', now: t, no100: s.no }); } }
   thiTick(t);
   if (seats.every(Boolean)) { const s = seats.reduce((a, b) => (b.last < a.last ? b : a)); if (t - s.last > IDLE) { leave(s.p); toast(s.p, '🐟 Bể đang đủ người mà bạn nghỉ tay lâu rồi, nhường ghế một chút nhé. Ngồi lại lúc nào cũng được!'); } }
   if (!seated().length) { if (fish.size) fish.clear(); if (nv) { nv = null; nvAt = t + core.rnd(...C.NV.REST); } if (raid) { raid = null; raidAt = t + core.rnd(...C.RAID.NGHI); } if (mua) { mua = null; muaAt = t + core.rnd(...C.MUA.NGHI); } moGiup(t); may.fill(null); return; }
@@ -422,8 +432,8 @@ const pending = (tk) => seats.reduce((a, s) => a + (s && s.p.token === tk ? [...
 module.exports = {
   zone: 'banca', sit, leave, shot, hit, skill, freeze, around, tide, sweep, scene: () => scene, FORMS, tick, pending, fish, seatOf, add, spawn, seats: () => seats, may: () => may, mission, muaMo, luom, mua: () => mua, raidMo, raid: () => raid, nv: () => nv, ruong, pot: () => pot, LIFE,
   // tiền trong hũ lưu lại để khởi động lại không mất phần người chơi đã góp
-  potDirty: () => potDirty, touchPot() { potDirty = true; }, savePot() { potDirty = false; return { pot: Math.round(pot) }; },
-  loadPot(d) { if (!potDirty && d && core.isNum(d.pot)) pot = core.clamp(Math.round(d.pot), C.JP_SEED, 1e9); },
+  potDirty: () => potDirty, touchPot() { potDirty = true; }, savePot() { potDirty = false; return { pot: Math.round(pot), hu: hu.map((q) => [Math.round(q.v * 100) / 100, Math.round(q.no)]) }; }, hu: () => hu, huPhieu,
+  loadPot(d) { if (!potDirty && d && core.isNum(d.pot)) pot = core.clamp(Math.round(d.pot), C.JP_SEED, 1e9); if (!potDirty && d && Array.isArray(d.hu)) d.hu.forEach((q, k) => { if (hu[k] && Array.isArray(q) && core.isNum(q[0]) && core.isNum(q[1])) hu[k] = { v: core.clamp(q[0], C.HU[k].bat, C.HU[k].den), no: core.clamp(q[1], C.HU[k].tu, C.HU[k].den) }; }); },
   open() { seats.forEach((s) => s && refund(s)); seats = Array(C.SEATS).fill(null); may.fill(null); fish.clear(); nv = null; raid = null; mua = null; thi = null; nvAt = raidAt = muaAt = 0; ruong.clear(); },
   handlers: { bn_sit: (p, m) => sit(p, m), bn_leave: leave, bn_shot: (p, m) => shot(p, m), bn_hit: (p, m) => hit(p, m), bn_skill: (p, m) => skill(p, m), bn_doi: swap, bn_lixi: (p, m) => luom(p, m), bn_sung: wield, bn_qua: shelf, bn_ruong: openChest },
   pub() { return { pot: Math.round(pot / 1000) * 1000, who: seated().map((s) => s.p.name) }; },

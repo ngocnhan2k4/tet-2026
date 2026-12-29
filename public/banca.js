@@ -150,7 +150,7 @@ const Banca = (() => {
     for (let i = fx.length - 1; i >= 0; i--) if (effect(fx[i], dt, t)) fx.splice(i, 1);
     for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.t += dt; if (p.t > p.life) { parts.splice(i, 1); continue; } p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; g.globalAlpha = 1 - p.t / p.life; g.fillStyle = p.c; g.beginPath(); g.arc(p.x, p.y, p.r, 0, TAU); g.fill(); } g.globalAlpha = 1;
     for (let i = 0; i < C.SEATS; i++) seat(i, t, dt);
-    jar(dt, t); if (raid) thanhMau(t, dt); else if (nv) task(t); if (thi) { if (now() > thi.end + 3000) thi = null; else thiBang(); }
+    jar(dt, t); baHu(dt, t); if (raid) thanhMau(t, dt); else if (nv) task(t); if (thi) { if (now() > thi.end + 3000) thi = null; else thiBang(); }
     for (let i = coins.length - 1; i >= 0; i--) { const c = coins[i]; c.t += dt; if (c.t < 0) continue; const q = Math.min(1, c.t / .8), e = q * q * q; const x = c.x + c.dx * q * (1 - q) * 3 + (c.tx - c.x) * e, y = c.y + c.dy * q * (1 - q) * 3 + (c.ty - c.y) * e, z = Math.abs(Math.cos(c.t * 13)); coin(x, y, 9, z); if (q >= 1) { coins.splice(i, 1); spark(c.tx, c.ty, 3, ['#ffe27a'], 90); } }
     if ((down || auto) && lock === null && mine >= 0) { const a = muzzle(mine, ang, 80), b = muzzle(mine, ang, 270); g.setLineDash([4, 12]); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); line('rgba(255,255,255,.4)', 2.5); g.setLineDash([]); }
     if (armed) { if (armed === 'nguloi') { const id = pick(mouse.x, mouse.y), q = id !== null && at.get(id); if (q) reticle(q[1].x, q[1].y, q[2].r, t); } else if (armed === 'bom') { g.setLineDash([10, 8]); g.beginPath(); g.arc(mouse.x, mouse.y, C.SKILLS.bom.r, 0, TAU); line('#ffb02e', 3); g.setLineDash([]); } else { const a = muzzle(mine, aimAt(mouse.x, mouse.y), 60), b = muzzle(mine, aimAt(mouse.x, mouse.y), 1100); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); line('rgba(90,230,255,.45)', C.SKILLS.laser.wide * 2); } tag(armed === 'nguloi' ? 'Chạm con cá muốn phóng ngư lôi' : armed === 'bom' ? 'Chạm chỗ muốn thả bom' : 'Chạm hướng muốn quét laser', W / 2, 76, 20, '#fff'); }
@@ -300,9 +300,18 @@ const Banca = (() => {
     g.font = '900 18px "Segoe UI",sans-serif'; const w = g.measureText(s).width + 44; g.fillStyle = 'rgba(122,10,18,.85)'; g.beginPath(); g.roundRect(W / 2 - w / 2, 8, w, 32, 16); g.fill(); line('#ffd23f', 2.5); tag(s, W / 2, 30, 18, '#ffe27a'); coin(W / 2 - w / 2 + 6, 24, 11, 1); coin(W / 2 + w / 2 - 6, 24, 11, 1);
     const gv = S.bnVang(now()); if (gv) { const x = W / 2 + w / 2 + 104, s2 = `⏰ Phiếu ×${C.VANG.X} · ${Math.floor(gv / 60000)}:${String(Math.floor(gv / 1000) % 60).padStart(2, '0')}`; g.fillStyle = 'rgba(16,92,52,.9)'; g.beginPath(); g.roundRect(x - 80, 11, 160, 26, 13); g.fill(); line('#7dff9a', 2); tag(s2, x, 29, 15, '#eaffdc'); }
   }
+  let hu = null; const huHien = [0, 0, 0], HU_MAU = [['#e8a070', '#8a4a20'], ['#e8f0fa', '#6a7890'], ['#ffe27a', '#b87a10']];
+  function baHu(dt, t) { // ba hũ phiếu xếp dọc góc phải, hũ nào gần tới mức nổ thì lắc
+    if (!hu) return; hu.forEach((v, k) => {
+      huHien[k] += (v - huHien[k]) * Math.min(1, dt * 4); const H0 = C.HU[k], q = clamp((v - H0.bat) / (H0.den - H0.bat), 0, 1), x = W - 146, y = 8 + k * 23, rung = v >= H0.tu ? Math.sin(t * 22 + k) * 1.4 : 0, [c0, c1] = HU_MAU[k];
+      g.fillStyle = 'rgba(40,10,16,.78)'; g.beginPath(); g.roundRect(x, y, 134, 20, 10); g.fill(); g.save(); g.clip(); g.fillStyle = c1; g.globalAlpha *= .75; g.fillRect(x, y, 134 * q, 20); g.restore(); g.beginPath(); g.roundRect(x, y, 134, 20, 10); line(c0, v >= H0.tu ? 2.4 : 1.4);
+      g.fillStyle = c0; g.strokeStyle = 'rgba(30,10,0,.8)'; g.lineWidth = 1.4; g.beginPath(); g.ellipse(x + 12 + rung, y + 11.4, 7.6, 7, 0, 0, TAU); g.fill(); g.stroke(); g.beginPath(); g.roundRect(x + 7 + rung, y + 1.6, 10, 4, 1.6); g.fill(); g.stroke();
+      g.font = '800 13px "Segoe UI",sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = '#fff'; g.fillText('Hũ ' + H0.n, x + 26, y + 11); g.textAlign = 'right'; g.fillStyle = c0; g.fillText(num(Math.round(huHien[k])), x + 126, y + 11); g.textBaseline = 'alphabetic';
+    });
+  }
   let thi = null; // hội thi 5 phút: bảng ba người đầu ở góc phải trên
   function thiBang() {
-    const left = Math.max(0, thi.end - now()) / 1000, ds = thi.top, mineOut = thi.hang > 3, w = 206, h = 34 + (ds.length || 1) * 20 + (mineOut ? 20 : 0), x = W - w - 14, y = 46;
+    const left = Math.max(0, thi.end - now()) / 1000, ds = thi.top, mineOut = thi.hang > 3, w = 206, h = 34 + (ds.length || 1) * 20 + (mineOut ? 20 : 0), x = W - w - 14, y = 80;
     g.save(); g.fillStyle = 'rgba(58,12,70,.82)'; g.beginPath(); g.roundRect(x, y, w, h, 12); g.fill(); line(left < 15 && left % 1 > .5 ? '#ff6b5e' : '#ffd23f', 2.5);
     tag(`🏆 HỘI THI  ${Math.floor(left / 60)}:${String(Math.floor(left) % 60).padStart(2, '0')}`, x + w / 2, y + 21, 16, '#ffe27a');
     const row = (i, n, d, me, yy) => { g.font = `${me ? 900 : 700} 13px "Segoe UI",sans-serif`; g.fillStyle = me ? '#7dff9a' : '#fff'; g.textAlign = 'left'; let s = n; while (g.measureText(s).width > 116) s = s.slice(0, -1); g.fillText(`${i}. ${s}`, x + 12, yy); g.textAlign = 'right'; g.fillText(num(d), x + w - 12, yy); };
@@ -331,6 +340,8 @@ const Banca = (() => {
   function onMsg(m) {
     const o = m.now - Date.now(); off = off === null || Math.abs(o - off) > 3000 ? o : Math.max(off, o); // độ trễ nhỏ nhất cho giờ đúng nhất
     if (m.pot !== undefined) pot = m.pot;
+    if (m.hu) hu = m.hu;
+    if (m.huNo && on) { const q = m.huNo, own = q.s === mine, ten = C.HU[q.k].n.toUpperCase(); if (own || q.k) banner = { a: `🏺 NỔ HŨ ${ten}!`, b: `${own ? 'Bạn' : seats[q.s] ? seats[q.s].name : ''} được ${num(q.ve)} phiếu quà`, t: 0 }; huHien[q.k] = 0; if (own) { fx.push({ k: 'phieu', x: W - 80, y: 90, t: 0, v: q.ve }); shout('Nổ hũ ' + C.HU[q.k].n + '!'); } Sound.play(own ? 'ach' : 'coin', 200); }
     if (m.seats) { const had = {}; seats.forEach((s, i) => { if (s) had[s.id] = [won[i], stacks[i]]; }); m.seats.forEach((s, i) => { const h = s && had[s.id]; if (h) [won[i], stacks[i]] = [h[0] || 0, h[1] || []]; else { stacks[i] = []; won[i] = 0; } }); seats = m.seats; } // đổi ghế thì điểm đi theo người
     if (m.jp && on) { const own = m.jp.s === mine; jp = { t: 0, win: m.jp.win, name: own ? 'BẠN TRÚNG!' : (seats[m.jp.s] ? seats[m.jp.s].name : '') }; won[m.jp.s] = (won[m.jp.s] || 0) + m.jp.win; shake = 1; shout('Nổ hũ Thần Tài!'); Sound.play('phao', 500); Sound.play('ach', 200); }
     if (m.scene !== undefined && m.scene !== scene) {
