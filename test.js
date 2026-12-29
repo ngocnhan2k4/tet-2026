@@ -1006,7 +1006,7 @@ test('QL6', 'Bảng tỉ lệ: server cũ ghi thêm lúc deploy thì server mớ
   const g = b.data.g; eq(g.bc.n, 14); eq(g.bc.bet, 1700); eq(g.bc.ret, 1300); eq(g.race.n, 1); eq(b.data.since, 5); eq(old.g.bc.n, 10); b.load(null); b.add('bc', 10, 5); b.rebase(null); eq(b.data.g.bc.n, 1); ok(b.data.since > 0); ok(b.dirty); b.load(null);
 });
 test('QL4', 'Heo đất chỉ ra tiền khi đang chơi; đứng yên quá 5 phút thì ngủ, nhắc một lần, đi lại là dậy', async () => {
-  const p = await acc('heo_1', 'shop'); p.owned = ['heo_dat']; p.equip.acc = 'heo_dat'; G.openMarket(); let t = Date.now() + 20000; p.lastAct = t; G.events.state.nextAt = Infinity; /* đừng để Ông Địa rải lộc trúng lúc đang đếm tiền */ const m0 = p.money; G.gameTick(t, 0); eq(p.money - m0, S.PIG_INCOME);
+  const p = await acc('heo_1', 'shop'); p.owned = ['heo_dat']; p.equip.acc = 'heo_dat'; G.openMarket(); let t = Date.now() + 20000; p.lastAct = t; G.events.state.next = Infinity; /* đừng để Ông Địa rải lộc trúng lúc đang đếm tiền */ const m0 = p.money; G.gameTick(t, 0); eq(p.money - m0, S.PIG_INCOME);
   t += S.PIG_IDLE + 10000; const m1 = p.money; G.gameTick(t, 0); G.gameTick(t += 10000, 0); eq(p.money, m1, 'treo máy'); eq(p.msgs.filter((m) => m.t === 'toast' && /Heo đất ngủ/.test(m.text)).length, 1);
   const real = Date.now; Date.now = () => t; try { G.HANDLERS.pos(p, { x: p.x, y: p.y }); ok(p.lastAct < t, 'gửi vị trí mà không đi thì không tính'); G.HANDLERS.pos(p, { x: p.x + 5, y: p.y }); } finally { Date.now = real; } G.gameTick(t += 10000, 0); eq(p.money - m1, S.PIG_INCOME);
 });
