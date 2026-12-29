@@ -313,8 +313,17 @@ function donHang(p, kinds) { // hạ đúng loài trong đơn hàng của ngày 
   if (!doi) return; const het = xong >= 0 && don.every((q, i) => S.bnDonLa(d.caDon, i) >= q.n); if (het) ve += C.DON.THEM;
   if (ve) { p.stats.caVe += ve; p.stats.caVeAll += ve; d.ca = (d.ca || 0) + ve; } send(p, { t: 'bn', now: now(), don: d.caDon, xong, ve, het }); if (ve) lenCap(p);
 }
+function bingo(p, kinds) { // đánh dấu ô trên thẻ bingo, đủ hàng nào trả phiếu hàng đó ngay
+  const d = P.ensureDay(p), B = C.BINGO, cu = d.caBi || 0; let v = cu; S.bnBingo(d.day).forEach((k, i) => { if (kinds.some((q) => (k < 0 ? C.FISH[q].boss : q === k))) v |= 1 << i; }); if (v === cu) return;
+  d.caBi = v; const hang = S.biHang(v) - S.biHang(cu), du = v === 511, ve = hang * B.HANG + (du ? B.DU : 0); send(p, { t: 'bn', now: now(), bi: v, hang, du, ve }); if (ve) themVe(p, ve);
+  if (du) toastAll(`🎴 ${p.name} đánh dấu đủ thẻ bingo cá hôm nay!`, 'big');
+}
+function lienHoan(p, n, t = now()) { // hạ cá nối tiếp nhau thì lên số, tới mốc có phiếu
+  const s = seats[seatOf(p)], L = C.LIEN; if (!s || !n) return; const cu = s.lh && t - s.lhAt <= L.CACH ? s.lh : 0; s.lhAt = t; s.lh = cu + n; const ve = L.MOC.filter(([m]) => cu < m && s.lh >= m).reduce((a, [, v]) => a + v, 0);
+  if (s.lh >= 3) send(p, { t: 'bn', now: t, lh: s.lh, ve }); if (ve) themVe(p, ve); if (s.lh >= L.MOC[L.MOC.length - 1][0]) s.lh = 0;
+}
 function collect(p, kinds) { // ghi loài mới vào sổ cá, chỉ lấy tiếng, không thưởng tiền
-  count(p, kinds); donHang(p, kinds);
+  count(p, kinds); donHang(p, kinds); bingo(p, kinds); lienHoan(p, kinds.length);
   for (const k of kinds) if (!S.dexHas(p.stats, k)) {
     const o = k < 52 ? 'caDex' : 'caDex2'; p.stats[o] = (p.stats[o] || 0) + 2 ** (k % 52);
     toast(p, `📘 Sổ cá có thêm ${C.FISH[k].name} (${S.dexCount(p.stats)}/${C.FISH.length})`);
@@ -419,5 +428,5 @@ module.exports = {
   handlers: { bn_sit: (p, m) => sit(p, m), bn_leave: leave, bn_shot: (p, m) => shot(p, m), bn_hit: (p, m) => hit(p, m), bn_skill: (p, m) => skill(p, m), bn_doi: swap, bn_lixi: (p, m) => luom(p, m), bn_sung: wield, bn_qua: shelf, bn_ruong: openChest },
   pub() { return { pot: Math.round(pot / 1000) * 1000, who: seated().map((s) => s.p.name) }; },
   me() { return null; },
-  gio: () => [nvAt, raidAt, muaAt], openChest,
+  gio: () => [nvAt, raidAt, muaAt], openChest, lienHoan,
 };

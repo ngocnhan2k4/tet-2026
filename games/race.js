@@ -134,10 +134,10 @@ function racePayout() {
   for (const [token, b] of race.bets) {
     const p = players.get(token); if (!p) continue;
     const total = b.reduce((a, c) => a + c, 0);
-    const ret = b[w] ? Math.round(b[w] + b[w] * (odds - 1) * (perk(p, 'khan_dong') ? 1 + S.PERK : 1)) : 0;
+    const khan = b[w] > 0 && perk(p, 'khan_dong') ? Math.round(b[w] * (odds - 1) * S.PERK) : 0, ret = b[w] ? Math.round(b[w] + b[w] * (odds - 1) * (perk(p, 'khan_dong') ? 1 + S.PERK : 1)) : 0;
     p.money += ret;
     const net = ret - total;
-    toast(p, `🏇 Đua: ${net >= 0 ? '+' : ''}${fmt(net)}`, net > 0 ? 'win' : 'lose');
+    toast(p, `🏇 Đua: ${net >= 0 ? '+' : ''}${fmt(net)}${khan ? ` (khăn đóng cộng ${fmt(khan)})` : ''}`, net > 0 ? 'win' : 'lose');
     if (net >= S.BIG_WIN) toastAll(`🔥 ${p.name} trúng đậm ${fmt(net)} ở trường đua!`);
     board.add('race', total, ret); P.round(p, 'race', net);
   }

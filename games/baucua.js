@@ -53,18 +53,17 @@ function bcPayout() {
   board.result('bc', diceTxt);
   for (const [token, b] of bc.bets) {
     const p = players.get(token); if (!p) continue;
-    let ret = 0, total = 0;
+    let ret = 0, total = 0, mu = 0, ao = 0;
     b.forEach((amt, f) => {
       if (!amt) return;
       total += amt;
       const c = counts[f];
-      if (c > 0) ret += amt + amt * c * (perk(p, 'mu_than_tai') ? 1 + S.PERK : 1);
-      else if (perk(p, 'ao_dai_vang')) ret += amt * S.PERK;
+      if (c > 0) { ret += amt + amt * c; if (perk(p, 'mu_than_tai')) mu += amt * c * S.PERK; } else if (perk(p, 'ao_dai_vang')) ao += amt * S.PERK;
     });
-    ret = Math.round(ret);
+    ret = Math.round(ret + mu + ao); const them = [mu ? `mũ Thần Tài cộng ${fmt(Math.round(mu))}` : '', ao ? `áo dài vàng đỡ ${fmt(Math.round(ao))}` : ''].filter(Boolean).join(', ');
     p.money += ret;
     const net = ret - total;
-    toast(p, `🎲 Bầu cua ra ${diceTxt}: ${net >= 0 ? '+' : ''}${fmt(net)}`, net > 0 ? 'win' : 'lose');
+    toast(p, `🎲 Bầu cua ra ${diceTxt}: ${net >= 0 ? '+' : ''}${fmt(net)}${them ? ` (${them})` : ''}`, net > 0 ? 'win' : 'lose');
     if (net >= S.BIG_WIN) toastAll(`🔥 ${p.name} vừa ăn đậm ${fmt(net)} ở bàn bầu cua!`);
     board.add('bc', total, ret); P.round(p, 'bc', net);
   }

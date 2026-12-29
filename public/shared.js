@@ -147,7 +147,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '7.91', list: ['🛶 Chèo đò Tràng An: lách đá, vớt sen, chui hang, mỗi ngày 3 chuyến có thưởng tới 70k. Bấm 🏘️ Làng rồi đi nhanh tới Tràng An'] },
+    NEWS: { v: '7.92', list: ['🎴 Bắn cá có thẻ bingo mỗi ngày: đủ một hàng 60 phiếu, đủ cả thẻ thêm 500 phiếu. Bấm nút 📋 trong bể để xem thẻ', '🔥 Bắn cá có liên hoàn: hạ cá liền tay tới 5, 10, 20, 40 con là có thêm phiếu', '🎩 Đua con giáp và bầu cua giờ ghi rõ khăn đóng, mũ Thần Tài, áo dài vàng cộng thêm bao nhiêu'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -340,6 +340,8 @@
       CAP: [[0, 'Tập sự', '🔰', 0], [300, 'Dân chài', '🎣', 100], [1500, 'Thợ lặn', '🤿', 300], [5000, 'Thuyền viên', '⚓', 600], [15000, 'Thuyền trưởng', '🧭', 1200], [40000, 'Đô đốc', '🎖️', 2500], [100000, 'Huyền thoại biển cả', '🔱', 5000]],
       MAY: { TEN: ['Cu Tèo', 'Bé Na', 'Chú Tư', 'Cô Ba', 'Anh Hai'], SO: [0, 2, 1] }, // bạn máy ngồi bắn cho vui khi bể vắng: SO[số người thật] là số bạn máy
       // đơn hàng mỗi ngày của ông Cường: mỗi nhóm bốc một loài, đủ số thì có phiếu, xong cả ba thì thêm THEM phiếu
+      LIEN: { CACH: 3500, MOC: [[5, 2], [10, 5], [20, 12], [40, 30]] }, // liên hoàn: hạ con sau cách con trước dưới CACH ms; [số con, phiếu thưởng], tới mốc cuối thì đếm lại
+      BINGO: { HANG: 60, DU: 500, DE: ['ro', 'he', 'tom', 'buom', 'chep', 'mucong', 'ngua', 'cavang', 'long', 'tre'], VUA: ['cua', 'lixi', 'rua', 'mattrang', 'duoi', 'kiem', 'trai', 'haicau', 'cocvang', 'caheo', 'kimlong'], LA: ['noc', 'sua', 'dongho', 'cuakhoan', 'ocxoay', 'tiepdan', 'vongquay'] }, // thẻ bingo mỗi ngày: phiếu một hàng, phiếu đủ thẻ, ba nhóm loài
       DON: { THEM: 200, NHOM: [{ K: ['ro', 'he', 'tom', 'buom', 'chep', 'mucong', 'ngua', 'cavang'], N: 12, VE: 50 }, { K: ['tre', 'cua', 'mattrang', 'kiem', 'trai', 'lixi', 'duoi', 'rua', 'haicau'], N: 4, VE: 120 }, { K: ['cocvang', 'kimlong', 'map', 'tuongtom', 'sau', 'bachtuoc', 'bua', 'sathu'], N: 1, VE: 250 }] },
       // mưa lì xì: N bao rơi trong bể, mỗi người lượm tối đa TRAN bao; GIA là [phiếu, xác suất]
       MUA: { N: 30, MS: 10000, TRAN: 12, DAU: 150000, NGHI: [300000, 480000], GIA: [[5, 0.5], [10, 0.3], [20, 0.15], [50, 0.05]] },
@@ -396,6 +398,13 @@
   S.bnCap = (v) => S.BANCA.CAP.reduce((a, [n], i) => (v >= n ? i : a), 0); // cấp tay súng từ tổng phiếu
   S.bnDon = (day) => { let h = 2166136261; for (const c of 'don|' + day) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return S.BANCA.DON.NHOM.map((q) => { h = Math.imul(h ^ (h >>> 13), 1540483477) >>> 0; return { k: S.BANCA.FISH.findIndex((f) => f.id === q.K[(h >>> 8) % q.K.length]), n: q.N, ve: q.VE }; }); }; // ba đơn của ngày, cả chợ chung
   S.bnDonLa = (v, i) => Math.floor((v || 0) / 100 ** i) % 100; // daily.caDon gói ba số đếm, mỗi số hai chữ số
+  S.bnBingo = (day) => { // chín ô của ngày, cả chợ chung: 4 ô dễ, 3 ô vừa, 1 ô cá đặc biệt, ô giữa là trùm bất kỳ (-1)
+    let h = 2166136261; for (const c of 'bingo|' + day) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; const rut = (n) => { h = Math.imul(h ^ (h >>> 13), 1540483477) >>> 0; return (h >>> 8) % n; }, B = S.BANCA.BINGO, o = [];
+    for (const [k, n] of [['DE', 4], ['VUA', 3], ['LA', 1]]) { const q = [...B[k]]; for (let i = 0; i < n; i++) { const [id] = q.splice(rut(q.length), 1); o.push(S.BANCA.FISH.findIndex((f) => f.id === id)); } }
+    for (let i = 7; i > 0; i--) { const j = rut(i + 1); [o[i], o[j]] = [o[j], o[i]]; } o.splice(4, 0, -1); return o;
+  };
+  S.BI_HANG = [7, 56, 448, 73, 146, 292, 273, 84]; // tám hàng ngang, dọc, chéo của thẻ 3 × 3
+  S.biHang = (v) => S.BI_HANG.filter((h) => ((v || 0) & h) === h).length;
   S.bnBao = ([x, b, d], u) => { const q = (u - b) / d; return q < 0 || q > 1 ? null : { x: x + Math.sin(q * 9 + x) * 26, y: -40 + q * (S.BANCA.H + 80), a: Math.sin(q * 11 + x) * .35 }; }; // bao lì xì đang ở đâu sau u ms
   S.bnVang = (t) => { const d = new Date(t + VN); return S.BANCA.VANG.H.includes(d.getUTCHours()) ? 3600e3 - t % 3600e3 : 0; }; // đang Giờ vàng bắn cá thì trả về còn bao nhiêu ms
   S.xsoDay = (t) => S.vnDay(t + 86400e3 - S.XOSO.AT);

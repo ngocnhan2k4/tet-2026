@@ -1964,6 +1964,16 @@ test('DA1', 'Chèo đò Tràng An: khúc sông luôn có lối đi, gửi sớm 
   } finally { Date.now = real; N.open(); }
 });
 
+test('BN16', 'Bắn cá: thẻ bingo mỗi ngày trả phiếu theo hàng một lần, liên hoàn lên mốc có phiếu, ngắt quãng thì đếm lại', async () => {
+  const B = S.BANCA, thay = new Set(); for (let i = 0; i < 300; i++) { const o = S.bnBingo(S.addDays('2026-12-30', i)); eq(o.length, 9); eq(o[4], -1); eq(new Set(o).size, 9, 'trùng ô'); ok(o.every((k, j) => (j === 4 ? k === -1 : k >= 0 && !B.FISH[k].boss))); o.forEach((k) => thay.add(k)); } ok(thay.size > 25); eq(S.BI_HANG.length, 8); ok(S.BI_HANG.every((h) => [0, 1, 2, 3, 4, 5, 6, 7, 8].filter((i) => h >> i & 1).length === 3)); eq(S.biHang(511), 8); eq(S.biHang(0), 0);
+  BC.open(); const a = await acc('bi_a', 'banca'); a.money = 1e9; a.stats.caCap = 9; const d = PG.ensureDay(a); d.quests = []; BC.sit(a); const O = S.bnBingo(d.day), trum = B.FISH.findIndex((f) => f.boss), real = Date.now; let t = real(), id = 1; const s = BC.seats()[BC.seatOf(a)];
+  Date.now = () => t; try {
+    const ha = (k) => { s.lh = 0; const f = BC.add(k < 0 ? trum : k, t, { d: 10000, a: 0, dir: 1 }); f.b = t - 5000; a.bn = null; BC.shot(a, { b: id, a: 0, bet: K }, t); const q = Math.random; Math.random = () => .0021; BC.hit(a, { b: id++, f: f.i }, t); Math.random = q; t += 5000; };
+    const bi = () => a.msgs.filter((m) => m.t === 'bn' && m.bi !== undefined).pop(); ha(O[0]); eq(d.caBi, 1); eq(bi().ve, 0); ha(O[0]); eq(d.caBi, 1); ha(O[1]); ha(O[2]); eq(d.caBi, 7); eq(bi().ve, B.BINGO.HANG); eq(bi().hang, 1); ha(-1); eq(d.caBi, 23); for (const i of [3, 5, 6, 7, 8]) ha(O[i]); eq(d.caBi, 511); ok(bi().du && bi().ve >= B.BINGO.DU + B.BINGO.HANG); const n = a.msgs.filter((m) => m.bi !== undefined).reduce((x, m) => x + m.ve, 0); eq(n, 8 * B.BINGO.HANG + B.BINGO.DU, 'tổng đúng một thẻ'); ha(O[3]); eq(a.msgs.filter((m) => m.bi !== undefined).reduce((x, m) => x + m.ve, 0), n); eq(PG.pubFor(a).caBi, 511);
+    s.lh = 0; const v0 = a.stats.caVe, L = B.LIEN; for (let i = 0; i < 4; i++) { BC.lienHoan(a, 1, t); t += 1000; } eq(a.stats.caVe, v0); BC.lienHoan(a, 1, t); eq(a.stats.caVe - v0, L.MOC[0][1]); t += L.CACH + 1; BC.lienHoan(a, 1, t); eq(s.lh, 1, 'đứt quãng'); BC.lienHoan(a, 60, t); eq(a.stats.caVe - v0, L.MOC[0][1] + L.MOC.reduce((x, [, v]) => x + v, 0)); eq(s.lh, 0, 'tới mốc cuối đếm lại'); a.daily.day = '2020-01-01'; eq(PG.ensureDay(a).caBi, 0);
+  } finally { Date.now = real; BC.open(); }
+});
+
 // ---------- chạy & kết quả ----------
 (async () => {
   const [part, of] = (process.argv[2] || '0/1').split('/').map(Number); // node test.js 0/4 … 3/4: chia ra chạy song song cho nhanh
