@@ -145,7 +145,7 @@ function hit(p, m, t = now()) {
   if (!f || t < f.b || gone(f, t, 500)) { p.money += b.bet; return; } // cá vừa bị người khác hạ: trả lại đạn
   const K = C.FISH[f.k];
   // cá nổ, sứa điện: hạ được là ăn luôn cả đám bị lây, nên khó hạ tương ứng (vẫn hoàn vốn như nhau)
-  const sp = f.vua ? 'vua' : K.sp, chain = sp === 'no' || sp === 'set' || sp === 'vua' || sp === 'khoan' || sp === 'xoay', caught = chain ? around(f, sp, t, i) : [];
+  const sp = f.vua ? 'vua' : K.sp, chain = sp === 'no' || sp === 'set' || sp === 'vua' || sp === 'khoan' || sp === 'xoay' || sp === 'lien3', caught = chain ? around(f, sp, t, i) : [];
   const total = K.x + caught.reduce((a, q) => a + C.FISH[q.k].x, 0);
   jackpot(p, i, b.bet);
   if (sp === 'raid') { const x = rutNho(K), win = x * b.bet; board.add('banca', b.bet, win); if (win) { p.money += win; say({ roi: { f: f.i, s: i, win } }); tickets(p, x, b.bet); } P.seasonNet(p, win - b.bet); return danhRaid(p, 1, t); }
@@ -155,11 +155,12 @@ function hit(p, m, t = now()) {
     const win = K.drip && r < kill + K.drip[1] ? K.drip[0] * b.bet : 0; board.add('banca', b.bet, win);
     if (win) { p.money += win; say({ roi: { f: f.i, s: i, win } }); } return P.seasonNet(p, win - b.bet);
   }
-  const x = caught.length ? total : K.xs ? core.pick(K.xs) : K.x, win = b.bet * x, net = win - b.bet;
+  const nap = sp === 'nap' ? K.nap : 0, x = caught.length ? total : K.xs ? core.pick(K.xs) : K.x, win = b.bet * (x - nap), net = win - b.bet; // nap: phần thưởng đổ vào bình Siêu Pháo thay vì trả tiền
+  if (nap) { p.stats.caNo = Math.round((p.stats.caNo || 0) + nap * b.bet); send(p, { t: 'bn', now: t, nap: C.BETS.indexOf(b.bet) }); }
   board.add('banca', b.bet, win); p.money += win; P.seasonNet(p, net);
   if (sp === 'dan') { p.money += freeVal(s) - K.free * b.bet; s.free = K.free; s.fbet = b.bet; send(p, { t: 'bn', now: t, dan: K.free, db: C.BETS.indexOf(b.bet) }); } // một phần thưởng là đạn; đạn miễn phí cũ quy ra tiền
-  if (chain) { const at = S.fishPos(f, t); say({ fx: { k: sp, s: i, x: Math.round(at.x), y: Math.round(at.y), ids: caught.map((q) => q.i) } }); }
-  const fr = sp === 'dan' ? K.free : 0; fish.delete(f.i); say({ die: f.i, by: i, win: win - fr * b.bet, x: x - fr });
+  if (chain) { const at = S.fishPos(f, t); say({ fx: { k: sp, s: i, x: Math.round(at.x), y: Math.round(at.y), ids: caught.map((q) => q.i), ...(sp === 'lien3' ? { pts: caught.pts, lan: caught.lan } : {}) } }); }
+  const fr = sp === 'dan' ? K.free : 0, xt = x - nap; fish.delete(f.i); say({ die: f.i, by: i, win: win - fr * b.bet, x: xt - fr });
   for (const q of caught) { fish.delete(q.i); say({ die: q.i, by: i, win: 0, x: C.FISH[q.k].x }); }
   collect(p, [f.k, ...caught.map((q) => q.k)]); tickets(p, x, b.bet);
   celebrate(p, K, x, win, net, 1 + caught.length);
@@ -357,6 +358,10 @@ function around(f, sp, t, i) { // đám bị lây: nóc bom nổ theo vòng, s�
       return q.f !== f && !q.f.vua && !F.boss && !F.sp && dx * ux + dy * uy > 0 && Math.abs(dx * uy - dy * ux) / L < F.r + 26; }).slice(0, C.SKILL_MAX).map((q) => q.f);
   }
   if (sp === 'vua') return visible(t).filter((q) => q.f !== f && q.f.k === f.k && !q.f.vua).slice(0, C.SKILL_MAX).map((q) => q.f);
+  if (sp === 'lien3') { // nổ tại chỗ rồi nhảy tới hai con bất kỳ nổ tiếp; mỗi con chỉ dính một lần
+    const ds = visible(t).filter((q) => q.f !== f && !q.f.vua && !C.FISH[q.f.k].boss && !C.FISH[q.f.k].sp), pts = [c, ...[0, 1].map(() => (ds.length ? core.pick(ds).at : { x: core.rnd(120, C.W - 120), y: core.rnd(120, 380) }))], out = []; out.lan = []; out.pts = pts.map((q) => [Math.round(q.x), Math.round(q.y)]);
+    pts.forEach((o, n) => { for (const q of ds) if (out.length < C.SKILL_MAX && !out.includes(q.f) && Math.hypot(q.at.x - o.x, q.at.y - o.y) <= C.BOM3.R) { out.push(q.f); out.lan.push(n); } }); return out;
+  }
   const near = visible(t).filter((q) => q.f !== f && !q.f.vua && !C.FISH[q.f.k].boss && !C.FISH[q.f.k].sp).map((q) => ({ f: q.f, d: Math.hypot(q.at.x - c.x, q.at.y - c.y) })).sort((a, b) => a.d - b.d);
   if (sp === 'xoay') return near.filter((q) => q.d <= 280 && C.FISH[q.f.k].x <= 8).slice(0, C.SKILL_MAX).map((q) => q.f);
   return (sp === 'no' ? near.filter((q) => q.d <= 170).slice(0, C.SKILL_MAX) : near.slice(0, 6)).map((q) => q.f);

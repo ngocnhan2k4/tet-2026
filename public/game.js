@@ -168,6 +168,7 @@ const kickTxt = ['#kickedH', '#kickedP', '#rejoinBtn'].map((q) => $(q).textConte
 function sendMsg(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
 const banTrang = document.querySelector('meta[name=ban]'); let banDau = (banTrang && banTrang.content) || null; // bản của máy chủ lúc mở trang
 function connect() {
+  if (document.readyState === 'loading') { document.addEventListener('readystatechange', connect, { once: true }); return; } // chờ mọi file mã nạp xong rồi mới vào chợ
   if (ws) { ws.onopen = ws.onmessage = ws.onclose = null; try { ws.close(); } catch { } } // chỉ giữ một kết nối
   const w = ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host);
   ws.onopen = () => {

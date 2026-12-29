@@ -2000,6 +2000,15 @@ test('MA1', 'Mã trình duyệt và máy chủ không dùng tên biến nào ch�
   const r = require('child_process').spawnSync(process.execPath, ['--expose-internals', __dirname + '/tools/soat-bien.js'], { encoding: 'utf8' }); eq(r.status, 0, (r.stdout + r.stderr).slice(0, 600));
 });
 
+test('BN19', 'Bắn cá: cua bom nổ ba chỗ, trả đúng tổng; cua pháo trả ×10 và nạp đúng một phát Siêu Pháo; hoàn vốn hai con vẫn công bằng', async () => {
+  const B = S.BANCA, BC = G.banca, a = (BC.open(), sitDown('A', { money: 1e9 })); const K = (id) => B.FISH.findIndex((f) => f.id === id), R0 = Math.random; let t = Date.now() + 5000, b = 1;
+  const ban = (id, r) => { t += 400; BC.fish.clear(); const con = (k, o) => { const f = { i: 9000 + BC.fish.size, k, b: t - 5000, d: 10000, dir: 1, y0: 250, y1: 250, a: 0, w: 0, ph: 0, ...o }; BC.fish.set(f.i, f); return f; }, f = con(K(id)); for (let j = 0; j < 6; j++) con(0, { y0: 200 + j * 20, y1: 200 + j * 20 }); BC.shot(a, { b: ++b, a: 0, bet: 1000 }, t); const m0 = a.money, n0 = a.stats.caNo; a.msgs.length = 0; Math.random = r; try { BC.hit(a, { b, f: f.i }, t); } finally { Math.random = R0; } return { d: a.money - m0, no: a.stats.caNo - n0, con: BC.fish.size, ms: a.msgs.map((m) => (typeof m === 'string' ? JSON.parse(m) : m)) }; };
+  let q = ban('cuabom', () => 1e-9); const f = q.ms.find((m) => m.fx).fx; eq(f.k, 'lien3'); eq(f.pts.length, 3); eq(f.ids.length, f.lan.length); eq(new Set(f.ids).size, f.ids.length); eq(q.con, 6 - f.ids.length); eq(q.d, 1000 * (16 + B.FISH[0].x * f.ids.length));
+  q = ban('cuaphao', () => 1e-9); eq(q.d, 1000 * 10); ok(Math.abs(q.no - 1000 * B.SKILLS.sieu.cost - 1000 * B.SIEU) < 2, 'đủ một phát'); ok(q.ms.some((m) => m.nap === 0)); eq(q.ms.find((m) => m.die).x, 10);
+  for (const id of ['cuabom', 'cuaphao']) { let thu = 0; const N = 60000; for (let j = 0; j < N; j++) { const z = ban(id, R0); thu += z.d + z.no - 1000 * B.SIEU; } const rtp = thu / N / 1000; ok(rtp > .8 && rtp < .98, `${id} ${rtp}`); }
+  BC.open();
+});
+
 // ---------- chạy & kết quả ----------
 (async () => {
   const [part, of] = (process.argv[2] || '0/1').split('/').map(Number); // node test.js 0/4 … 3/4: chia ra chạy song song cho nhanh

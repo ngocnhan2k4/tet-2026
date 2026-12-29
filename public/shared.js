@@ -147,7 +147,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '7.95', list: ['🐠 Hồ cá cảnh: hạ được loài nào thì dùng phiếu rước về nuôi, chọn cảnh hồ, cho ăn có phiếu, bạn bè ghé thả tim. Vào 🎪 Vui hội, mục Hồ cá', '🔧 Sửa lỗi bật Tự bắn có chọn loại cá thì bể đứng hình'] },
+    NEWS: { v: '7.96', list: ['🧨 Bắn cá có Cua bom liên hoàn: hạ được thì nó chạy khắp bể nổ liền ba lần', '🔫 Cua pháo laser: ăn ×10 và nạp đầy bình Siêu Pháo để bắn miễn phí một phát', '🐙 Hai nhân vật lớn mới: Bạch Tuộc Khổng Lồ ôm rương vàng và Mẹ Âu Cơ bọc trăm trứng, cùng bốn loài cá mới'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -342,6 +342,14 @@
         { id: 'nhatang', name: 'Cá nhà táng', x: 65, r: 66, d: 27, w: 1.2, y: [170, 340], wave: 22 },
         { id: 'thachsanh', name: 'Thạch Sanh gảy đàn thần', x: 90, xs: [50, 70, 90, 150], r: 70, d: 31, w: 0, y: [220, 320], wave: 24, boss: 'Niêu cơm ăn hoài không hết: ăn từ 50 tới 150 lần!' },
         { id: 'thienloi', name: 'Thiên Lôi', x: 140, xs: [80, 110, 150, 220], r: 73, d: 32, w: 0, y: [220, 320], wave: 28, boss: 'Ông Sấm vung rìu: ăn từ 80 tới 220 lần!' },
+        { id: 'cuabom', name: 'Cua bom liên hoàn', x: 16, r: 32, d: 21, w: 1.4, y: [150, 380], sp: 'lien3', tip: 'Chạy khắp bể nổ liền ba lần' },
+        { id: 'cuaphao', name: 'Cua pháo laser', x: 20, r: 33, d: 21, w: 1.4, y: [150, 380], sp: 'nap', nap: 10, tip: 'Ăn ×10 và nạp đầy bình Siêu Pháo' },
+        { id: 'capira', name: 'Cá răng đao', x: 8, r: 25, d: 14, w: 6, wave: 20 },
+        { id: 'ocanhvu', name: 'Ốc anh vũ', x: 11, r: 30, d: 23, w: 5, y: [140, 400], wave: 26 },
+        { id: 'luondien', name: 'Lươn điện', x: 19, r: 40, d: 17, w: 3.2, y: [140, 400], wave: 30 },
+        { id: 'casutu', name: 'Cá sư tử', x: 21, r: 36, d: 22, w: 3, y: [140, 380], wave: 18 },
+        { id: 'kraken', name: 'Bạch Tuộc Khổng Lồ', x: 150, xs: [90, 120, 150, 240], r: 72, d: 32, w: 0, y: [220, 310], wave: 26, boss: 'Vua biển sâu ôm rương vàng: ăn từ 90 tới 240 lần!' },
+        { id: 'auco', name: 'Mẹ Âu Cơ', x: 95, xs: [60, 80, 100, 140], r: 72, d: 31, w: 0, y: [225, 315], wave: 24, boss: 'Bọc trăm trứng nở ra lộc: ăn từ 60 tới 140 lần!' },
       ],
       // SĂN TRÙM CHUNG: Thuồng Luồng đứng giữa bể, mỗi viên trúng trừ 1 máu và quay `nho` [hệ số, xác suất] (tổng đúng bằng RTP trừ phần hũ). Hạ được trong MS thì chia phiếu theo công
       RAID: { MS: 90000, MAU: 280, THEM: 160, DAU: 240000, NGHI: [660000, 900000], VE: 200, CHIA: 500, AN_UI: 60 },
@@ -351,6 +359,7 @@
       // đơn hàng mỗi ngày của ông Cường: mỗi nhóm bốc một loài, đủ số thì có phiếu, xong cả ba thì thêm THEM phiếu
       LIEN: { CACH: 3500, MOC: [[5, 2], [10, 5], [20, 12], [40, 30]] }, // liên hoàn: hạ con sau cách con trước dưới CACH ms; [số con, phiếu thưởng], tới mốc cuối thì đếm lại
       HU: [{ n: 'Đồng', bat: 50, tu: 100, den: 300, gop: .04 }, { n: 'Bạc', bat: 300, tu: 600, den: 1500, gop: .03 }, { n: 'Vàng', bat: 2000, tu: 4000, den: 10000, gop: .03 }], // ba hũ phiếu của cả bể: số phiếu lúc mới, nổ trong khoảng tu tới den, mỗi viên trúng góp bao nhiêu phiếu
+      BOM3: { R: 125, NHIP: 480 }, // cua bom liên hoàn: bán kính mỗi lần nổ, cách nhau bao lâu
       BINGO: { HANG: 60, DU: 500, DE: ['ro', 'he', 'tom', 'buom', 'chep', 'mucong', 'ngua', 'cavang', 'long', 'tre', 'saobien', 'thantien', 'tomtit'], VUA: ['cutcanh', 'cua', 'lixi', 'rua', 'mattrang', 'duoi', 'kiem', 'trai', 'haicau', 'cocvang', 'caheo', 'kimlong'], LA: ['noc', 'sua', 'dongho', 'cuakhoan', 'ocxoay', 'tiepdan', 'vongquay'] }, // thẻ bingo mỗi ngày: phiếu một hàng, phiếu đủ thẻ, ba nhóm loài
       DON: { THEM: 200, NHOM: [{ K: ['ro', 'he', 'tom', 'buom', 'chep', 'mucong', 'ngua', 'cavang', 'saobien', 'thantien'], N: 12, VE: 50 }, { K: ['tre', 'cua', 'mattrang', 'kiem', 'trai', 'lixi', 'duoi', 'rua', 'haicau', 'tomtit', 'cutcanh'], N: 4, VE: 120 }, { K: ['cocvang', 'kimlong', 'map', 'tuongtom', 'sau', 'bachtuoc', 'bua', 'sathu', 'nhatang'], N: 1, VE: 250 }] },
       // mưa lì xì: N bao rơi trong bể, mỗi người lượm tối đa TRAN bao; GIA là [phiếu, xác suất]

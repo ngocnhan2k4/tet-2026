@@ -12,7 +12,10 @@
 // Mạng chập chờn có lúc làm một file đứng giữa chừng, trang sẽ chờ mãi. 15 giây không tải thêm được file nào thì tự tải lại, tối đa 3 lần.
 (function () {
   var K = 'taiLai', n = 0, had = -1, at = Date.now(); try { n = +sessionStorage.getItem(K) || 0; } catch (e) { return; }
+  // Một file mã hỏng hẳn (hay gặp lúc máy chủ vừa khởi động lại) thì trang thiếu mất một trò: tải lại sau 2,5 giây, cũng tính chung 3 lần
+  var hong = false; addEventListener('error', function (e) { if (hong || !e.target || e.target.tagName !== 'SCRIPT' || !e.target.src || e.target.src.indexOf(location.origin) !== 0) return; hong = true; if (n < 3) setTimeout(function () { try { sessionStorage.setItem(K, n + 1); } catch (x) { return; } location.reload(); }, 2500); }, true);
   var t = setInterval(function () {
+    if (hong) { clearInterval(t); return; }
     if (window.World3D) { clearInterval(t); try { sessionStorage.removeItem(K); } catch (e) { } return; }
     var c = performance.getEntriesByType('resource').length; if (c !== had || document.hidden) { had = c; at = Date.now(); return; }
     if (Date.now() - at < 15000) return;
@@ -170,6 +173,7 @@
 <script src="banca-giong.js"></script>
 <script src="banca-tauma.js"></script>
 <script src="banca-lac.js"></script>
+<script src="banca-cua.js"></script>
 <script src="banca-canh.js"></script>
 <script src="ho-ca.js"></script>
 <script src="banca-sung.js"></script>
