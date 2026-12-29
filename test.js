@@ -2031,6 +2031,13 @@ test('BN21', 'Bắn cá: hai trùm chung thay phiên, con nào cũng hoàn vốn
   for (const F of B.FISH.filter((f) => f.sp === 'raid')) { ok(Math.abs(F.nho.reduce((q, [x, p]) => q + x * p, 0) - (B.RTP - B.JACKPOT - B.SIEU)) < 1e-9, F.id); eq(F.moc.length, 2); ok(F.bt); } BC.open();
 });
 
+test('BN22', 'Bắn cá: huy chương từng loài trao đúng mốc, đúng một lần, lưu lại được', () => {
+  BC.open(); const F = S.BANCA.FISH, a = sitDown('A', { money: 1e9 }); a.username = 'huy_a'; a.stats.caCap = 9; PG.ensureDay(a); for (const k of F.keys()) { const q = S.huyMoc(k); ok(q[0] < q[1] && q[1] < q[2]); eq(S.huyBac(k, 0), 0); eq(S.huyBac(k, q[2]), 3); }
+  const v = a.stats.caVe, [d, b, g] = S.huyMoc(0); for (let i = 0; i < d - 1; i++) BC.huyChuong(a, [0], [100 + i]); eq(a.stats.caVe, v); BC.huyChuong(a, [0], [5]); eq(a.stats.caVe - v, S.HUY.VE[0]); eq(a.stats.caHuy, 1); eq(a.cs.m[0], 98 + d); BC.huyChuong(a, [0], [5]); eq(a.stats.caVe - v, S.HUY.VE[0]);
+  BC.huyChuong(a, Array(b - d).fill(0)); eq(a.stats.caVe - v, S.HUY.VE[0] + S.HUY.VE[1]); BC.huyChuong(a, Array(g).fill(0)); eq(a.stats.caHuy, 3); eq(a.stats.caVe - v, 560); eq(JSON.stringify(BC.cleanSo(JSON.parse(JSON.stringify(a.cs)))), JSON.stringify(a.cs));
+  for (const x of [null, 5, 'x', { n: 'a', m: [NaN, -1, 'z'] }, { n: [1.5, 2] }]) { const q = BC.cleanSo(x); eq(q.n.length, F.length); eq(q.n[0], 0); eq(q.m[1], 0); } BC.open();
+});
+
 // ---------- chạy & kết quả ----------
 (async () => {
   const [part, of] = (process.argv[2] || '0/1').split('/').map(Number); // node test.js 0/4 … 3/4: chia ra chạy song song cho nhanh

@@ -147,7 +147,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '7.99', list: ['🧸 Máy gắp thú đã đặt ngay cạnh sạp bắn cá ông Cường, lại gần là chơi được'] },
+    NEWS: { v: '8.0', list: ['🥇 Huy chương cho từng loài cá: bấm Hệ số, chạm một loài để xem đã hạ mấy con, kỷ lục ăn lớn nhất và mốc huy chương kế tiếp', '📱 Máy gắp thú trên điện thoại: các nút nằm ngay hai bên tủ, khỏi phải cuộn'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -219,6 +219,7 @@
       su_ke: { name: 'Sư kê', desc: 'Gà chiến của bạn thắng 20 trận' },
       vo_dich_ca: { name: 'Vô địch bể cá', desc: 'Đứng đầu 3 hội thi bắn cá có từ hai người' },
       keo_khoe: { name: 'Lực điền bãi biển', desc: 'Thắng 10 trận kéo co' },
+      huy_ca: { name: 'Bảo tàng cá', desc: 'Đạt 30 huy chương loài ở sạp bắn cá' },
       dan_du: { name: 'Bộ sưu tập đạn', desc: 'Có đủ 8 kiểu đạn ở sạp bắn cá' },
       thu_bong: { name: 'Tay gắp thú', desc: 'Có 6 loại thú bông trên kệ' },
       thu_du: { name: 'Vua máy gắp', desc: 'Đủ bộ 18 loại thú bông' },
@@ -416,6 +417,10 @@
   S.DAY = { X: 26.5, Y: 126.2, R: 3, LUOT: 4, THANG: 60 * K, THUA: 15 * K, CHO: 20000, DAU: 3500, NHIP: 800, DEP: 90, DUOC: 190, SO: 36, K: 0.36, DOI: 5, IT: 3, MAY: ['Cu Tèo', 'Bé Na', 'Chú Tư', 'Cô Ba', 'Anh Hai', 'Dì Út', 'Thằng Bờm', 'Cụ Kỳ', 'Chị Sen', 'Anh Ba Khía'] }; // kéo co: NHIP ms một nhịp, SO nhịp là hết giờ, K độ dời mỗi nhịp
   S.SAP = { X: -73.6, Y: 45.8, R: 2, LUOT: 3, THUONG: 60 * K, PHACH: 48, NUA: 270, DAU: 2600, DEP: 65, DUOC: 135 }; // nhảy sạp: PHACH số phách, NUA ms một nửa phách, DAU ms chờ đầu bài, DEP / DUOC ms lệch cho phép
   S.HOCA = { O: 4, MAX: 12, MO: [500, 1000, 2000, 3000, 5000, 8000, 12000, 16000], AN: 8, TIM: 10, CHO: 10, NHAN: 10 }; // hồ cá cảnh: số chỗ lúc đầu, tối đa, phiếu mở từng chỗ, phiếu mỗi con khi cho ăn, phiếu mỗi tim, một ngày thả được mấy hồ, nhận phiếu tối đa mấy tim
+  // huy chương từng loài: hạ đủ số con thì được đồng, bạc, vàng. Con càng khó số càng ít
+  S.HUY = { MOC: [[12, [30, 150, 600]], [50, [10, 50, 200]], [1e9, [3, 12, 40]]], VE: [40, 120, 400], TEN: ['Đồng', 'Bạc', 'Vàng'], BT: ['🥉', '🥈', '🥇'] };
+  S.huyMoc = (k) => S.HUY.MOC.find(([x]) => S.BANCA.FISH[k].x <= x)[1];
+  S.huyBac = (k, n) => S.huyMoc(k).filter((q) => n >= q).length; // 0 chưa có, 1 đồng, 2 bạc, 3 vàng
   S.hcGia = (k) => S.BANCA.FISH[k].x * 10; // phiếu rước một con về hồ
   S.GAP = { // máy gắp thú bông: phiếu mỗi lượt, lượt miễn phí một ngày, số con trong thùng (còn ít hơn IT thì xếp thùng mới), chỗ xếp, bán kính kẹp dính, độ chắc theo cỡ, phiếu đổi lại con trùng
     X: 42.5, Y: 45.6, GIA: 60, FREE: 1, N: 9, IT: 5, X0: .235, X1: .95, R: .045, NGHI: 2500, CHAC: [.6, .4, .22], BAN: [15, 30, 80],
