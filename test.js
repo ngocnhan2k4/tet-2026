@@ -612,6 +612,13 @@ test('Y8', 'Bắn cá: hũ Thần Tài lớn dần theo tiền đạn, nổ thì
   Math.random = real; const m1 = a.money; let spent = 0; for (let i = 10; i < 120010; i++) { shoot(i); spent += 50 * K; }
   const back = 1 + (a.money - m1) / spent; ok(back > 0.91 && back < 0.97, 'hoàn vốn có hũ ' + back.toFixed(3)); BC.open();
 });
+test('Y9', 'Bắn cá: sổ cá ghi loài đã hạ (cả đám nổ lây), đủ bộ được danh hiệu Vua Biển, không thưởng tiền', async () => {
+  const real = Math.random; BC.open(); const a = await acc('socaA', 'banca'), B = S.BANCA; BC.sit(a); let t = Date.now();
+  const kill = (k, i) => { const f = target(k); t += 200; BC.shot(a, { b: i, a: 0, bet: K }, t); fixRandom(0); BC.hit(a, { b: i, f: f.i }, f.b + 3000); Math.random = real; };
+  eq(S.dexCount(a.stats.caDex), 0); kill(0, 1); kill(0, 2); eq(S.dexCount(a.stats.caDex), 1); ok(S.dexHas(a.stats.caDex, 0)); ok(!S.dexHas(a.stats.caDex, 1));
+  a.stats.caDex = 2 ** B.FISH.length - 1 - 2 ** (B.FISH.length - 1); eq(S.dexCount(a.stats.caDex), B.FISH.length - 1); const m = a.money; kill(B.FISH.length - 1, 3); eq(S.dexCount(a.stats.caDex), B.FISH.length); ok(a.ach.includes('du_bo_ca'), 'Vua Biển');
+  BC.open();
+});
 test('Y5', 'Bắn cá: có nhiệm vụ, thành tựu và tính BXH tuần; sạp đi bộ tới được; cá tính ra cùng chỗ ở mọi máy', async () => {
   BC.open(); const a = await acc('sanca', 'banca'); BC.sit(a); a.stats.bancas = 199; const f = target(1); BC.shot(a, { b: 1, a: 0, bet: 50 * K }); fixRandom(0); BC.hit(a, { b: 1, f: f.i }); ok(a.ach.includes('sat_ca'), 'thành tựu'); eq(a.season.profit, 100 * K); BC.open();
   const z = S.ZONES.banca, seen = new Set(), q = [[Math.floor(S.SPAWN.x / 16), Math.floor(S.SPAWN.y / 16)]]; while (q.length) { const [x, y] = q.pop(), k = x + ',' + y; if (seen.has(k) || x < 0 || y < 0 || x >= S.MAP_W || y >= S.MAP_H || S.solidAt(x * 16 + 8, y * 16 + 8)) continue; seen.add(k); q.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]); } ok(seen.has((z.x / 16 + 2) + ',' + (z.y / 16 + 2)), 'tới được sạp');

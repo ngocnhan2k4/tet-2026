@@ -89,6 +89,7 @@ function hit(p, m, t = now()) {
   if (K.sp === 'no' || K.sp === 'set') { const at = S.fishPos(f, t); say({ fx: { k: K.sp, s: i, x: Math.round(at.x), y: Math.round(at.y), ids: caught.map((q) => q.i) } }); }
   fish.delete(f.i); say({ die: f.i, by: i, win, x });
   for (const q of caught) { fish.delete(q.i); say({ die: q.i, by: i, win: 0, x: C.FISH[q.k].x }); }
+  collect(p, [f.k, ...caught.map((q) => q.k)]);
   celebrate(p, K, x, win, net, 1 + caught.length);
   if (K.sp === 'bang') freeze(t);
 }
@@ -101,6 +102,12 @@ function jackpot(p, i, bet) {
   if (win - bet > p.stats.bestWin) p.stats.bestWin = win - bet;
   say({ jp: { s: i, win } }); board.result('banca', `Nổ hũ ${fmt(win)}`);
   toastAll(`🏮 NỔ HŨ! ${p.name} trúng Hũ Thần Tài ${fmt(win)} ở sạp bắn cá!`, 'big');
+}
+function collect(p, kinds) { // ghi loài mới vào sổ cá, chỉ lấy tiếng, không thưởng tiền
+  for (const k of kinds) if (!S.dexHas(p.stats.caDex, k)) {
+    p.stats.caDex = (p.stats.caDex || 0) + 2 ** k;
+    toast(p, `📘 Sổ cá có thêm ${C.FISH[k].name} (${S.dexCount(p.stats.caDex)}/${C.FISH.length})`);
+  }
 }
 function celebrate(p, K, x, win, net, n) {
   if (x >= 8) board.result('banca', `${K.name} ×${x}`);
@@ -148,6 +155,7 @@ function skill(p, m, t = now()) {
     got += win; n++; fish.delete(q.f.i); say({ die: q.f.i, by: i, win, x: mul }); if (!best || mul > best.mul) best = { F, mul, win };
   }
   p.money += got; board.add('banca', cost, got); P.seasonNet(p, got - cost);
+  collect(p, list.filter((q) => !fish.has(q.f.i)).map((q) => q.f.k));
   if (best) celebrate(p, best.F, best.mul, got, got - cost, n);
   if (list.some((q) => C.FISH[q.f.k].sp === 'bang' && !fish.has(q.f.i))) freeze(t); // hạ rùa đồng hồ bằng bom, laser cũng đóng băng
 }

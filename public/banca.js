@@ -65,7 +65,7 @@ const Banca = (() => {
     fx.push({ k: 'txt', txt: '+' + S.short(m.win) + (m.x >= 12 ? '  ×' + m.x : ''), x, y, t: 0, z: own ? 22 + Math.min(20, m.x * .4) : 15, c: own ? '#ffe27a' : '#cfe8f5' });
     const n = Math.min(own ? 34 : 8, 3 + Math.round(m.x * .6)); for (let i = 0; i < n; i++) coins.push({ x: x + rnd(-F.r, F.r) * .5, y: y + rnd(-F.r, F.r) * .5, dx: rnd(-130, 130), dy: rnd(-130, 80), tx: sx(m.by), ty: BASE - 10, t: -i * .022 });
     const st = stacks[m.by] || (stacks[m.by] = []); st.push({ n: clamp(2 + Math.round(Math.sqrt(m.x) * 1.4), 3, 16), amt: m.win, t: 0, gold: m.x >= 20 }); if (st.length > 4) st.shift();
-    if (own) { Sound.play(m.x >= 20 ? 'win' : 'coin', 60); if (m.x >= 30 || F.boss) { big = { x: m.x, win: m.win, name: F.name, xs: F.xs && F.xs.includes(m.x) ? F.xs : null, t: 0 }; shake = 1; Sound.play('ach', 200); Sound.play('phao', 500); } }
+    if (own) { Sound.play(m.x >= 20 ? 'win' : 'coin', 60); if (m.x >= 30 || F.boss) { big = { x: m.x, win: m.win, name: F.name, xs: F.xs && F.xs.includes(m.x) ? F.xs : null, t: 0 }; shake = 1; shout(m.x >= 90 ? 'Đại thắng!' : 'Trúng lớn!'); Sound.play('ach', 200); Sound.play('phao', 500); } }
     else if (m.x >= 40 && seats[m.by]) banner = { a: `${seats[m.by].name} hạ ${F.name}!`, b: `×${m.x} · ăn ${S.fmt(m.win)}`, t: 0 };
   }
 
@@ -187,12 +187,18 @@ const Banca = (() => {
     const z = 1 + Math.max(0, .35 - jp.t) * 2 + Math.sin(t * 9) * .03; g.save(); g.translate(W / 2, H / 2 - 40); g.scale(z, z); tag('🏮 NỔ HŨ THẦN TÀI! 🏮', 0, -30, 46, '#ffe27a'); tag('+' + S.fmt(Math.round(jp.win * Math.min(1, jp.t / 2))), 0, 50, 58, '#fff'); tag(jp.name, 0, 100, 24, '#ffe27a'); g.restore(); g.globalAlpha = 1;
   }
 
+  const dex = () => (ME && ME.prog && ME.prog.stats.caDex) || 0;
+  function shout(text) { // hô như máy ngoài siêu thị, máy nào có giọng tiếng Việt mới hô
+    const s = window.speechSynthesis, v = s && s.getVoices().find((q) => /^vi/i.test(q.lang)); if (!v || !(Sound.volumes.sfx > 0)) return;
+    const u = new SpeechSynthesisUtterance(text); u.voice = v; u.lang = v.lang; u.volume = Math.min(1, Sound.volumes.sfx); u.rate = 1.15; u.pitch = 1.1; s.cancel(); s.speak(u);
+  }
+
   /* ---------- tin từ server ---------- */
   function onMsg(m) {
     const o = m.now - Date.now(); off = off === null || Math.abs(o - off) > 3000 ? o : Math.max(off, o); // độ trễ nhỏ nhất cho giờ đúng nhất
     if (m.pot !== undefined) pot = m.pot;
     if (m.seats) { m.seats.forEach((s, i) => { if (!s || !seats[i] || seats[i].id !== s.id) { stacks[i] = []; won[i] = 0; } }); seats = m.seats; }
-    if (m.jp && on) { const own = m.jp.s === mine; jp = { t: 0, win: m.jp.win, name: own ? 'BẠN TRÚNG!' : (seats[m.jp.s] ? seats[m.jp.s].name : '') }; won[m.jp.s] = (won[m.jp.s] || 0) + m.jp.win; shake = 1; Sound.play('phao', 500); Sound.play('ach', 200); }
+    if (m.jp && on) { const own = m.jp.s === mine; jp = { t: 0, win: m.jp.win, name: own ? 'BẠN TRÚNG!' : (seats[m.jp.s] ? seats[m.jp.s].name : '') }; won[m.jp.s] = (won[m.jp.s] || 0) + m.jp.win; shake = 1; shout('Nổ hũ Thần Tài!'); Sound.play('phao', 500); Sound.play('ach', 200); }
     if (m.fish) { fish.clear(); for (const f of m.fish) fish.set(f.i, f); }
     if (m.add) for (const f of m.add) fish.set(f.i, f);
     if (m.open !== undefined) { frozen = 0; for (const f of m.fish || []) if (f.fa !== undefined) frozen = Math.max(frozen, f.fa + f.fd); show(m.open); }
@@ -201,8 +207,8 @@ const Banca = (() => {
     if (m.shot && on) launch(m.shot[0], m.shot[1], m.shot[2]);
     if (m.fx && on) weapon(m.fx);
     if (m.bang) { frozen = now() + m.bang; if (on) Sound.play('bang', 200); }
-    if (m.boss !== undefined && on) { const F = C.FISH[m.boss]; banner = { a: `⚠ ${F.name.toUpperCase()} XUẤT HIỆN! ⚠`, b: F.boss, boss: true, t: 0 }; Sound.play('bao', 500); }
-    if (m.tide && on) { banner = { a: '🌊 ĐÀN CÁ TRÀN QUA!', b: 'Cá bơi từng hàng, bắn cho sướng tay', boss: true, t: 0 }; Sound.play('bao', 500); }
+    if (m.boss !== undefined && on) { const F = C.FISH[m.boss]; banner = { a: `⚠ ${F.name.toUpperCase()} XUẤT HIỆN! ⚠`, b: F.boss, boss: true, t: 0 }; Sound.play('bao', 500); shout(F.name + ' xuất hiện!'); }
+    if (m.tide && on) { banner = { a: '🌊 ĐÀN CÁ TRÀN QUA!', b: 'Cá bơi từng hàng, bắn cho sướng tay', boss: true, t: 0 }; Sound.play('bao', 500); shout('Đàn cá tràn qua!'); }
     if (m.die !== undefined) kill(m);
   }
 
@@ -217,7 +223,7 @@ const Banca = (() => {
     $('#bnInfo').classList.toggle('hidden', !info); if (info && !$('#bnInfo').firstChild) help();
   }
   function help() {
-    $('#bnInfo').innerHTML = `<b>Hạ được con nào thì ăn tiền đạn × hệ số</b><div class="bnGrid">${[...C.FISH.keys()].sort((a, b) => C.FISH[a].x - C.FISH[b].x).map((n) => { const f = C.FISH[n]; return `<div class="${f.boss ? 'boss' : ''}"><canvas width="150" height="96" data-n="${n}"></canvas><span>${f.name}</span><i>×${payOf(f)}</i>${f.tip ? `<em>${f.tip}</em>` : ''}</div>`; }).join('')}</div>
+    $('#bnInfo').innerHTML = `<b>Hạ được con nào thì ăn tiền đạn × hệ số</b><p class="bnHow">📘 Sổ cá của bạn: <b>${S.dexCount(dex())}/${C.FISH.length}</b> loài. Đủ bộ được danh hiệu Vua Biển.</p><div class="bnGrid">${[...C.FISH.keys()].sort((a, b) => C.FISH[a].x - C.FISH[b].x).map((n) => { const f = C.FISH[n]; return `<div class="${f.boss ? 'boss' : ''} ${S.dexHas(dex(), n) ? 'da' : ''}"><canvas width="150" height="96" data-n="${n}"></canvas><span>${f.name}</span><i>×${payOf(f)}</i>${f.tip ? `<em>${f.tip}</em>` : ''}</div>`; }).join('')}</div>
       <p class="bnHow"><b>🔒 Khoá</b>: chạm con nào, đạn đuổi theo con đó. <b>⚡ Laser</b> (${C.SKILLS.laser.cost} viên): quét một đường. <b>💣 Bom</b> (${C.SKILLS.bom.cost} viên): nổ một vùng. Tiền vũ khí chia đều cho các con trong tầm.</p>
       <p class="bnHow"><b>🏮 Hũ Thần Tài</b>: mỗi viên trúng cá góp ${Math.round(C.JACKPOT * 100)}% vào hũ và có cơ may nổ hũ, đạn càng to cơ may càng cao.</p><small>Cá càng to càng khó hạ. Súng nào, vũ khí nào cũng hoàn vốn trung bình ${Math.round(C.RTP * 100)}%, hên xui thật. Đạn dội thành bể tới khi trúng cá, chưa trúng mà bạn rời bàn thì được trả lại.</small>`;
     $('#bnInfo').querySelectorAll('canvas').forEach((c) => { const f = C.FISH[+c.dataset.n], x = c.getContext('2d'), z = Math.min(1.3, 36 / f.r); x.translate(75, 50); x.scale(z, z); BancaArt.draw(x, f.id, f.r, 1); });
@@ -234,7 +240,7 @@ const Banca = (() => {
     down = true; fire(performance.now()); /* bắn ngay, đợi khung hình sau thì máy yếu chạm nhanh sẽ mất phát */ try { stage.setPointerCapture(e.pointerId); } catch { }
   });
   stage.addEventListener('pointermove', (e) => { mouse = point(e); if (lock === null) ang = aimAt(mouse.x, mouse.y); }); for (const q of ['pointerup', 'pointercancel']) stage.addEventListener(q, () => { down = false; });
-  $('#bnUp').addEventListener('click', () => step(1)); $('#bnDn').addEventListener('click', () => step(-1)); $('#bnAuto').addEventListener('click', () => { auto = !auto; bar(); }); $('#bnLock').addEventListener('click', toggleLock); $('#bnLaser').addEventListener('click', () => arm('laser')); $('#bnBom').addEventListener('click', () => arm('bom')); $('#bnHelp').addEventListener('click', () => { info = !info; bar(); }); $('#bnX').addEventListener('click', () => hide());
+  $('#bnUp').addEventListener('click', () => step(1)); $('#bnDn').addEventListener('click', () => step(-1)); $('#bnAuto').addEventListener('click', () => { auto = !auto; bar(); }); $('#bnLock').addEventListener('click', toggleLock); $('#bnLaser').addEventListener('click', () => arm('laser')); $('#bnBom').addEventListener('click', () => arm('bom')); $('#bnHelp').addEventListener('click', () => { info = !info; $('#bnInfo').innerHTML = ''; bar(); }); $('#bnX').addEventListener('click', () => hide());
   addEventListener('keydown', (e) => {
     if (!on || modalKind) return; e.stopImmediatePropagation(); if (document.activeElement === chatEl) { if (e.code === 'Escape') chatEl.blur(); return; } if (e.key === 'Enter') { down = false; e.preventDefault(); openChat(); return; }
     if (e.code === 'Escape') { if (info) { info = false; bar(); } else if (armed) { armed = null; bar(); } else hide(); } else if (e.code === 'Space') { down = true; if (!e.repeat) fire(performance.now()); e.preventDefault(); }
@@ -246,11 +252,12 @@ const Banca = (() => {
   addEventListener('keyup', (e) => { if (on && e.code === 'Space') { down = false; e.preventDefault(); } }, true);
   addEventListener('blur', () => { down = false; }); addEventListener('resize', () => { if (on) resize(); });
   function side(el) { // bảng bên phải khi đứng ở sạp
-    const who = (st.banca && st.banca.who) || [], jar = (st.banca && st.banca.pot) || 0, key = 'bn' + who.join('|') + '|' + jar; if (key === sideKey) return; sideKey = key;
+    const who = (st.banca && st.banca.who) || [], jar = (st.banca && st.banca.pot) || 0, key = 'bn' + who.join('|') + '|' + jar + '|' + dex(); if (key === sideKey) return; sideKey = key;
     el.innerHTML = `<h3>🐟 SẠP BẮN CÁ ÔNG CƯỜNG</h3><p class="note12" style="margin-top:0">"Vô đây con, súng chú mới lau dầu, nghe đâu có nàng tiên cá ghé bể đó!"</p>
       <div class="bnSeats">${Array.from({ length: C.SEATS }, (_, i) => `<span class="${who[i] ? 'on' : ''}">${who[i] ? esc(who[i]) : 'Trống'}</span>`).join('')}</div>
       ${jar ? `<p class="center" style="margin:8px 0;font:900 18px 'Segoe UI',sans-serif;color:#ffe27a">🏮 Hũ Thần Tài: ${S.fmt(jar)}</p>` : ''}
       <button class="btn big" data-act="bnsit" ${who.length >= C.SEATS ? 'disabled' : ''}>🔫 NGỒI VÀO BẮN</button>
+      <p class="note12 center">📘 Sổ cá của bạn: ${S.dexCount(dex())}/${C.FISH.length} loài</p>
       <div class="bnPay">${[...C.FISH].sort((a, b) => b.x - a.x).map((f) => `<span>${f.name} <b>×${payOf(f)}</b></span>`).join('')}</div><p class="note12">Đạn từ ${S.short(C.BETS[0])} tới ${S.short(C.BETS[C.BETS.length - 1])} một viên. Có khoá mục tiêu, laser, bom. Hoàn vốn trung bình ${Math.round(C.RTP * 100)}%. Chung một bể, ai hạ trước người đó ăn.</p>`;
   }
   return { onMsg, side, hide, sit: () => sendMsg({ t: 'bn_sit' }), get on() { return on; }, dbg: () => ({ mine, fish: fish.size, bullets: bullets.length, off, lock, frozen, ready, fx: fx.length }) };

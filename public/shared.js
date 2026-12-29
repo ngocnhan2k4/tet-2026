@@ -132,7 +132,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '7.47', list: ['🏴‍☠️ Bể cá có thêm Cóc vàng, Tướng tôm hùm và trùm Hải tặc kho báu','🏮 Sạp bắn cá có Hũ Thần Tài: bắn càng nhiều hũ càng to, viên nào cũng có cơ may nổ hũ','🐟 Sạp bắn cá làm mới kiểu máy siêu thị: nàng tiên cá, Long Vương, Thần Tài, cá mập, cá voi...', '🔒 Khoá mục tiêu, ⚡ laser, 💣 bom sấm; súng đổi theo mức đạn', '🐃 Đồng lúa có chọi trâu, Bến sông có đua thuyền', '🏆 Giải Phú Ông Chợ Tết: 3 người giàu nhất hết mùng 5 được chủ chợ thưởng'] },
+    NEWS: { v: '7.48', list: ['📘 Bắn cá có Sổ cá: hạ đủ mọi loài được danh hiệu Vua Biển','🏴‍☠️ Bể cá có thêm Cóc vàng, Tướng tôm hùm và trùm Hải tặc kho báu','🏮 Sạp bắn cá có Hũ Thần Tài: bắn càng nhiều hũ càng to, viên nào cũng có cơ may nổ hũ','🐟 Sạp bắn cá làm mới kiểu máy siêu thị: nàng tiên cá, Long Vương, Thần Tài, cá mập, cá voi...', '🔒 Khoá mục tiêu, ⚡ laser, 💣 bom sấm; súng đổi theo mức đạn', '🐃 Đồng lúa có chọi trâu, Bến sông có đua thuyền', '🏆 Giải Phú Ông Chợ Tết: 3 người giàu nhất hết mùng 5 được chủ chợ thưởng'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -178,6 +178,7 @@
       tay_nhanh: { name: 'Nhanh tay lẹ mắt', desc: 'Nhặt 50 bao lì xì rơi' },
       diet_nien: { name: 'Dũng sĩ đuổi Niên', desc: 'Góp sức đuổi Niên thú 5 lần' },
       trung_doc_dac: { name: 'Trúng độc đắc', desc: 'Bốc trúng bao 1 triệu' },
+      du_bo_ca: { name: 'Vua Biển', desc: 'Bắn hạ đủ mọi loài trong sổ cá' },
       sat_ca: { name: 'Sát thủ ao làng', desc: 'Bắn hạ 200 con cá ở sạp ông Cường' },
       nghich_phao: { name: 'Trùm nghịch pháo', desc: 'Ném pháo trêu người khác 30 lần' },
       // thành tựu thời còn trò bịp (trước v5): không mở mới được, ai đã có thì giữ làm kỷ niệm
@@ -297,6 +298,9 @@
   S.noelOpen = (t) => { const d = S.vnDay(t); return d >= S.NOEL.from && d <= S.NOEL.to; };
   S.noelParty = (t) => t >= S.NOEL_PARTY.from && t < S.NOEL_PARTY.to;
   // vị trí một con cá trong bể lúc t (server và mọi máy tính ra như nhau)
+  // sổ cá: mỗi loài một bit (dùng phép chia cho khỏi tràn số 32 bit khi thêm loài)
+  S.dexHas = (dex, k) => Math.floor((dex || 0) / 2 ** k) % 2 === 1;
+  S.dexCount = (dex) => S.BANCA.FISH.reduce((n, f, k) => n + (S.dexHas(dex, k) ? 1 : 0), 0);
   S.fishPos = (f, t) => {
     const B = S.BANCA, K = B.FISH[f.k], m = K.r * 2.2, tt = f.fa !== undefined && t > f.fa ? Math.max(f.fa, t - f.fd) : t, u = (tt - f.b) / f.d, /* fa, fd: đóng băng từ lúc nào, bao lâu */ at = (v) => ({ x: f.dir > 0 ? -m + (B.W + 2 * m) * v : B.W + m - (B.W + 2 * m) * v, y: f.y0 + (f.y1 - f.y0) * v + Math.sin(f.ph + v * f.w) * f.a });
     const a = at(u), b = at(u + 0.004); return { x: a.x, y: a.y, ang: Math.atan2(b.y - a.y, b.x - a.x), u };
