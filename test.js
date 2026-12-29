@@ -696,6 +696,16 @@ test('BN6', 'Bắn cá: nhiệm vụ cả bể tính chung, ai góp mới có r�
     const vb = b.stats.caVe; t += N.PICK + 1; BC.tick(t); ok(b.stats.caVe > vb, 'mở giúp'); eq(BC.ruong.size, 0); BC.mission(t); t += N.MS + 1; BC.tick(t); eq(BC.ruong.size, 0); ok(!BC.nv() || BC.nv().until > t); eq(Math.round(N.CHEST.reduce((s, q) => s + q[1], 0) * 1000), 1000);
   } finally { Date.now = real; Math.random = rnd; BC.open(); }
 });
+test('BB1', 'Bạn bè: phải hai bên đồng ý, xin lúc vắng vẫn thấy, xoá là mất ở cả hai, lưu lại đúng; chỉ bạn bè mới tới chỗ và rủ nhau được', async () => {
+  const H = G.HANDLERS, a = await acc('bb_a', 'shop'), b = await acc('bb_b', 'choque'), c = await acc('bb_c', 'shop'), last = (p, k) => p.msgs.filter((m) => m.t === 'bb' && m[k] !== undefined).pop(), ask = (p, q) => { p.lastBb = 0; H.bb_xin(p, { id: q.id }); };
+  for (const id of [undefined, null, 5, {}, '__proto__', a.id, 'khong_co']) { a.lastBb = 0; H.bb_xin(a, { id }); H.bb_tl(a, { id, ok: true }); H.bb_bo(a, { id }); H.bb_den(a, { id }); H.bb_ru(a, { id }); } eq(JSON.stringify(a.bb), '{"f":[],"x":[]}');
+  const ws = b.ws; b.ws = null; ask(a, b); ask(a, b); eq(b.bb.x.length, 1); eq(a.bb.f.length, 0); eq(G.banbe.me(b).bbx, 1); b.ws = ws; const x0 = a.x; a.lastGo = 0; H.bb_den(a, { id: b.id }); eq(a.x, x0, 'chưa là bạn'); H.bb_ru(a, { id: b.id }); eq(last(b, 'ru'), undefined);
+  H.bb_tl(b, { id: c.id, ok: true }); eq(b.bb.f.length, 0, 'người chưa xin'); H.bb_tl(b, { id: a.id, ok: true }); ok(a.bb.f.includes(b.id) && b.bb.f.includes(a.id)); eq(b.bb.x.length, 0); ask(c, a); ask(a, c); ok(G.banbe.isFriend(a, c), 'xin chéo thì thành bạn luôn');
+  H.bb_ds(a, {}); const ds = last(a, 'ds').ds; eq(ds.f.length, 2); eq(ds.f.find((q) => q.id === b.id).at, S.ZONES.choque.label); a.lastGo = 0; H.bb_den(a, { id: b.id }); eq(a.x, b.x); eq(a.y, b.y); b.inside = LO; a.lastGo = 0; H.bb_den(a, { id: b.id }); eq(a.x, V.gate(LO).x * S.TILE, 'bạn trong nhà thì tới cổng'); eq(a.inside, null); b.inside = null;
+  H.bb_ru(a, { id: b.id }); H.bb_ru(a, { id: b.id }); eq(b.msgs.filter((m) => m.t === 'bb' && m.ru).length, 1, 'rủ dồn'); H.prof(a, { id: b.id }); eq(a.msgs.filter((m) => m.t === 'hoi').pop().d.bb, 'ban');
+  const q = G.playerFromDoc({ _id: a.id, username: a.username, ...JSON.parse(JSON.stringify(G.snapshot(a))) }); eq(JSON.stringify(q.bb), JSON.stringify(a.bb)); eq(JSON.stringify(G.banbe.clean({ f: [1, 'x', 'x', null], x: 'hỏng' })), '{"f":["x"],"x":[]}');
+  b.ws = null; H.bb_den(a, { id: b.id }); H.bb_bo(a, { id: b.id }); ok(!a.bb.f.includes(b.id) && !b.bb.f.includes(a.id)); b.ws = ws;
+});
 test('BG1', 'Đua con giáp: cả nhóm ném pháo cũng không đổi con nào thắng, hình lệch rồi về đúng chỗ, chưa ai tới đích thì hình cũng chưa tới', () => {
   const R = require('./games/race'), real = Math.random; const run = (nem) => {
     let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }; const ps = nem ? Array.from({ length: 7 }, (_, i) => mkP('n' + i, 'race')) : []; Math.random = rnd; R.raceNew(); const r = G.race; let t = Date.now(), n = 0; r.phase = 'run'; r.start = t; const now = Date.now;

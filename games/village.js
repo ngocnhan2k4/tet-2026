@@ -506,8 +506,15 @@ function travel(p, m) {
   let to = Object.prototype.hasOwnProperty.call(V.SPOT_GO, m.to) ? V.SPOT_GO[m.to] : null;
   if (m.to === 'home') { const i = lotsOf(p).sort((a, b) => L[b].lv - L[a].lv)[0]; if (i === undefined) return toast(p, 'Bạn chưa có nhà. Tới Nhà làng mua đất nhé!'); to = V.gate(i); }
   else if (lotNo(m) >= 0) to = V.gate(m.lot);
-  if (!to) return;
+  if (to) hop(p, to);
+}
+function hop(p, to) {
   p.lastGo = core.now(); p.inside = null; p.fish = null; p.chop = 0; if (p.taxi) { p.taxi = null; toast(p, '🚕 Bạn đi nhanh nên thôi chở khách'); } put(p, to);
+}
+
+function goTo(p, spot) { // tới chỗ một người bạn, cùng luật như đi nhanh
+  events = events || require('./events'); const ev = events.state.ev; if (ev && ev.kind === 'congan') return toast(p, 'Công an đang kiểm tra, chạy bộ thôi!');
+  if (core.now() - (p.lastGo || 0) < V.TRAVEL_MS) return toast(p, 'Từ từ, vài giây nữa đi tiếp'); hop(p, spot);
 }
 
 /* ---------- vòng lặp ---------- */
@@ -667,6 +674,7 @@ core.locPhu = (p) => {
 core.houseOf = (p) => L.reduce((m, l) => (l.owner === p.token ? Math.max(m, l.lv) : m), 0);
 
 module.exports = {
+  goTo,
   get lots() { return L; },
   N, D, NAM, blank, reset, load, save, busy, welcome, push, slow, tick, blankPlayer, cleanPlayer, snap, eggs, minBid, value, farmer, give, take, dirty, cleanLot, lotPub, leave,
   open() { },

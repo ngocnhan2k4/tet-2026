@@ -139,7 +139,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '7.62', list: ['🎯 Bắn cá có NHIỆM VỤ CẢ BỂ: cả bàn cùng hạ đủ cá trong 60 giây, ai góp sức cũng được chọn một rương phiếu, trúng tới 2.000 phiếu'] },
+    NEWS: { v: '7.63', list: ['👥 BẠN BÈ: bấm tên ai đó để mở hồ sơ rồi Kết bạn. Có bạn rồi thì biết bạn đang ở đâu, bấm một cái là tới chỗ bạn, hoặc rủ bạn tới chỗ mình'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -205,6 +205,7 @@
       dan_choi_tet: { name: 'Dân chơi Tết', desc: 'Mua một món đồ giới hạn Tết' },
       ban_nho: { name: 'Có bạn đồng hành', desc: 'Nuôi một con thú cưng' },
       su_ngu: { name: 'Sành cá', desc: 'Câu đủ 5 loài ở bến sông' },
+      dong_vui: { name: 'Đông vui', desc: 'Có 3 người bạn trong chợ' },
       cao_co: { name: 'Cao cờ', desc: 'Thắng 5 ván cờ caro (máy mức vừa trở lên hoặc bạn bè)' },
       ky_ma: { name: 'Mã đáo thành công', desc: 'Thắng 5 ván cờ cá ngựa' },
       ky_thu: { name: 'Kỳ thủ ô ăn quan', desc: 'Thắng 5 ván ô ăn quan (máy mức vừa trở lên hoặc người)' },

@@ -213,6 +213,7 @@ function connect() {
       onState();
     } else if (m.t === 'tp') { me.x = m.x; me.y = m.y; // server kéo về chỗ cũ
     } else if (m.t === 'vil') { Vil.onMsg(m);
+    } else if (m.t === 'bb') { BanBe.onMsg(m);
     } else if (m.t === 'hoi') { Hoi.onMsg(m);
     } else if (m.t === 'bn') { Banca.onMsg(m);
     } else if (m.t === 'fx') { onFx(m);
@@ -565,7 +566,7 @@ function onState() {
   }
   $('#questBtn').classList.toggle('alert', !!(ME.prog && !ME.prog.claimed));
   renderTopbar(); renderNoel();
-  Vil.onState(); Xoso.onState(); renderSide(); renderSocial(); Hoi.onState(); Ngua.onState(); Caro.onState(); renderTut();
+  Vil.onState(); Xoso.onState(); renderSide(); renderSocial(); Hoi.onState(); Ngua.onState(); Caro.onState(); BanBe.onState(); renderTut();
   sideW = $('#side').classList.contains('hidden') ? 0 : $('#side').offsetWidth;
   if (modalKind === 'quest') renderQuestModal();
   if (sure) paintSure();
@@ -1015,7 +1016,7 @@ let modalKind = null, modalKey = '', questTab = 'today', fbKind = 'idea', BOARD 
 function openModal(kind) {
   modalKind = kind; modalKey = '';
   $('#modal').classList.remove('hidden');
-  if (kind === 'xoso') Xoso.open(); else if (kind === 'ngua') Ngua.open(); else if (kind === 'caro') Caro.open(); else if (kind === 'quest') renderQuestModal(); else if (kind === 'help') helpModal(); else if (kind === 'coffee') coffeeModal(); else if (kind === 'settings') renderSettings(); else if (kind === 'feedback') renderFeedback(); else if (!Hoi.modal(kind)) Vil.modal(kind);
+  if (kind === 'xoso') Xoso.open(); else if (kind === 'ngua') Ngua.open(); else if (kind === 'caro') Caro.open(); else if (kind === 'banbe') BanBe.open(); else if (kind === 'quest') renderQuestModal(); else if (kind === 'help') helpModal(); else if (kind === 'coffee') coffeeModal(); else if (kind === 'settings') renderSettings(); else if (kind === 'feedback') renderFeedback(); else if (!Hoi.modal(kind)) Vil.modal(kind);
   Analytics.log('open_panel', { panel: kind });
 }
 function closeModal() { modalKind = null; $('#modal').classList.add('hidden'); $('#modalBody').innerHTML = ''; }
@@ -1041,18 +1042,19 @@ function helpModal() {
     li('🐃 Chọi trâu', 'Ra Đồng lúa mở hội, chọn Trâu Đỏ hoặc Xanh rồi bấm HÒ. Không cược tiền, phe thắng có thưởng.') +
     li('🚣 Đua thuyền', 'Ra Bến sông bấm Mở đua thuyền, rủ người khác lên, rồi bấm CHÈO thật nhanh. Không cược tiền, thắng có thưởng.') +
     li('🛍️ Shop đồ Tết', 'Quần áo, nón, phụ kiện, xe, thú cưng (gà, mèo, chó, heo, nghé, lân).') +
-    li('👫 Chơi cùng nhau', 'Lại gần người khác để rủ oẳn tù tì, ô ăn quan. Bấm 📤 Rủ bạn để gửi link mời. 📮 Góp ý để nhắn chủ chợ.') +
+    li('👫 Chơi cùng nhau', 'Lại gần người khác để rủ oẳn tù tì, ô ăn quan. Bấm tên ai đó để xem hồ sơ và kết bạn; 👥 Bạn bè cho biết bạn đang ở đâu, tới thẳng chỗ bạn, hoặc gửi link mời người ngoài. 📮 Góp ý để nhắn chủ chợ.') +
     li('🆘 Hết sạch tiền', 'Ra miếu Ông Địa xin lì xì, rồi đi câu hoặc kiếm củi.') +
     '</div><p class="center"><button class="btn sm" data-act="tutagain">👣 Xem lại hướng dẫn từng bước</button></p>';
 }
 $('#setBtn').addEventListener('click', () => openModal('settings'));
 $('#fbBtn').addEventListener('click', () => openModal('feedback'));
-$('#shareBtn').addEventListener('click', async () => { // điện thoại mở bảng chia sẻ (Zalo, Messenger...), máy tính thì chép link
+$('#shareBtn').addEventListener('click', () => openModal('banbe'));
+async function invite() { // điện thoại mở bảng chia sẻ (Zalo, Messenger...), máy tính thì chép link
   let ru = ''; try { ru = JSON.parse(store.get('chotet_user')).username || ''; } catch { }
   const data = { title: 'Chợ Tết', text: 'Vào chợ Tết chơi với tui nè!', url: location.origin + '/' + (ru ? '?ru=' + encodeURIComponent(ru) : '') };
   try { if (navigator.share) await navigator.share(data); else { await navigator.clipboard.writeText(data.url); addFeed(`📤 Đã chép link mời. Bạn mới vào chơi đủ ${S.MOI.days} ngày thì bạn được ${fmt(S.MOI.inviter)}, họ được ${fmt(S.MOI.friend)}`, 'win'); } } catch (e) { if (e.name !== 'AbortError') addFeed('📤 Gửi bạn bè link này nhé: ' + data.url); }
   Analytics.log('share', {});
-});
+}
 $('#modal').addEventListener('click', (e) => { if (e.target.id === 'modal') closeModal(); });
 
 // Mọi cách làm ra tiền, số lấy thẳng từ luật game nên đổi giá là bảng này đổi theo
@@ -1061,7 +1063,7 @@ function moneyGuide() {
   const lo = (id) => V.item(id).v, pens = Object.values(V.PENS).map((d) => `${d.n.toLowerCase()} ${sh(d.price)}`).join(', ');
   return '<p class="center">Tiền ảo để vui. Làm việc thì chắc ăn, cờ bạc thì hên xui và về lâu dài thường lỗ.</p><h4>Chưa có vốn</h4>' +
     li('🧧 Điểm danh và nhiệm vụ', 'Mỗi ngày ở tab Hôm nay.') + li('🎣 Câu cá, 🪓 kiếm củi, 🪷 hái sen', 'Ra Bến sông, Rừng tre, đình giữa Hồ sen rồi bán cho thương lái ở Chợ quê.') + li('🌉 Qua bờ Nam', `Câu cá biển, 🌿 hái chè, 🐚 nhặt vỏ sò (hên thì có ngọc trai ${sh(V.item('ngoc_trai').v)}). Mỗi ngày đào một kho báu được ${sh(V.KHO.pay[0])} tới ${sh(V.KHO.pay[1])}: nút đào báo nóng dần khi tới gần.`) + li('🛶 Bán cho ghe ở chợ nổi', `Mỗi ngày ghe cần ${V.GHE.n} món, trả cao hơn thương lái ${Math.round((V.GHE.k - 1) * 100)}%, mỗi món tối đa ${V.GHE.cap} cái.`) +
-    li('📮 Đóng dấu danh thắng', `${fmt(V.TRIP.first)} mỗi nơi lần đầu. Đủ khu Danh lam thưởng thêm ${fmt(V.TRIP.all)}, đủ bờ Nam thưởng thêm ${fmt(V.TRIP.all2)}.`) + li('🏯 Lộc phủ', `Có biệt phủ thì mỗi ngày điểm danh được thêm ${fmt(V.LOC_PHU)}.`) + li('🤝 Rủ bạn', `Bấm 📤 Rủ bạn để lấy link mời. Bạn mới điểm danh đủ ${S.MOI.days} ngày thì bạn được ${fmt(S.MOI.inviter)}, họ được ${fmt(S.MOI.friend)} (tối đa ${S.MOI.max} người).`) +
+    li('📮 Đóng dấu danh thắng', `${fmt(V.TRIP.first)} mỗi nơi lần đầu. Đủ khu Danh lam thưởng thêm ${fmt(V.TRIP.all)}, đủ bờ Nam thưởng thêm ${fmt(V.TRIP.all2)}.`) + li('🏯 Lộc phủ', `Có biệt phủ thì mỗi ngày điểm danh được thêm ${fmt(V.LOC_PHU)}.`) + li('🤝 Rủ bạn', `Bấm 👥 Bạn bè để lấy link mời. Bạn mới điểm danh đủ ${S.MOI.days} ngày thì bạn được ${fmt(S.MOI.inviter)}, họ được ${fmt(S.MOI.friend)} (tối đa ${S.MOI.max} người).`) +
     '<h4>Có vốn thì làm ăn</h4>' + li('🚕 Chạy xe chở khách', 'Có xe máy hay xe hơi thì lái xe rồi bấm Đón khách. Chở nhanh có thêm tiền boa, xe hơi được cước cao hơn.') + li('🌱 Trồng trọt', `Mua đất ${sh(V.LAND)}. Rau cải bán ${sh(lo('rau'))}, chậu mai ${sh(lo('mai'))}.`) + li('🐖 Chuồng trại', `Xây nhà rồi dựng ${pens}.<br>` + Object.entries(V.PENS).map(([id, d]) => { const r = V.penRate(id); return `${d.i} lãi chừng ${sh(Math.round(r.hour / 1000) * 1000)} một giờ, hoàn vốn ${r.payback.toFixed(1).replace('.', ',')} giờ`; }).join('<br>') + '<br>Tính theo giá gốc và thu đúng giờ.') +
     li('🍳 Bếp và thủ công', `Nấu ở Xưởng nghề hoặc sắm bếp ở nhà, làm khéo được thêm ${V.SKILL_BONUS * 100}%.`) + li('🍜 Quán trước nhà', `Mở ${sh(V.QUAN.price)}, bán giá cao hơn thương lái ${Math.round((V.QUAN.markup - 1) * 100)}%.`) +
     li('📋 Đơn đặt hàng', `Ở Chợ quê, trả cao hơn thương lái ${Math.round((V.ORDER.markup - 1) * 100)}%, mỗi giờ ${V.ORDER.perHour} đơn.`) + li('🎋 Mâm cỗ làng', `Mỗi ngày cả chợ góp một món ở Chợ quê, tab Đơn. Đủ mâm thì người góp được thêm ${sh(V.FEAST.bonus)}.`) + li('⛱️ Sạp và 📦 đấu giá', 'Tự đặt giá bán cho bà con; đứng trông sạp thì có khách mặc cả.') + li('🏅 Nhà đẹp', `Top 3 mỗi tuần được ${V.SCORE.prize.map(sh).join(', ')}.`) +
