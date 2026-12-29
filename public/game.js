@@ -536,10 +536,10 @@ function onState() {
   // bảng xếp hạng mọi lúc (cả người đang offline)
   const top = st.top || [];
   const wk = (st.week && st.week.top) || [];
-  const bkey = JSON.stringify([top, wk, st.players.length, myId, ME.rank]);
+  const bkey = JSON.stringify([top, wk, st.players.map((p) => p.id + p.name), myId, ME.rank]);
   if (bkey !== boardKey) {
     boardKey = bkey;
-    $('#board').innerHTML = `<b style="color:#ffd75e">🏆 BXH tài sản</b> <span style="font-size:11px;opacity:.8">· ${st.players.length} đang trong chợ</span>` + top.map((p, i) =>
+    $('#board').innerHTML = `<b style="color:#ffd75e">🏆 BXH tài sản</b> <span style="font-size:11px;opacity:.8">· ${st.players.length} đang trong chợ</span><div class="onl">${st.players.map((p) => `<span data-hoi="prof" data-id="${p.id}" title="Xem hồ sơ"><i class="dot"></i> ${esc(p.name)}</span>`).join('')}</div>` + top.map((p, i) =>
       `<div class="row ${p.id === myId ? 'you' : ''} ${p.on ? '' : 'off'}" data-hoi="prof" data-id="${p.id}" title="Xem hồ sơ"><span>${i === 0 ? '👑' : i + 1 + '.'} ${esc(p.name)}${p.on ? ' <i class="dot"></i>' : ''}</span><span>${fmt(p.nw)}</span></div>`).join('') +
       (ME.rank && !top.some((p) => p.id === myId) ? `<div class="row you"><span>${ME.rank}. ${esc(myName)} (bạn)</span><span>${fmt(mine ? mine.nw : ME.money)}</span></div>` : '') +
       `<div class="wkhead">🔥 Lãi ${esc(S.weekLabel(st.week.key))}</div>` + (wk.length ? wk.slice(0, 3).map((p, i) =>

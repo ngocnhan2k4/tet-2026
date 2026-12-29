@@ -209,6 +209,8 @@ body.mobile.sideopen #sideClose { display: block; position: fixed; z-index: 13; 
   width: 36px; height: 36px; background: #e63946; color: #fff; border: 2px solid #3a0508; font: 900 18px "Segoe UI", sans-serif; touch-action: manipulation; }
 body.mobile #side h3 { padding-right: 40px; }
 #board .row.off { opacity: .6; }
+#board .onl { display: flex; flex-wrap: wrap; gap: 2px 10px; margin: 4px 0 6px; padding-bottom: 6px; border-bottom: 1px dashed rgba(245,197,66,.6); font-size: 12px; max-height: 66px; overflow-y: auto; }
+#board .onl span { cursor: pointer; white-space: nowrap; } #board .onl .dot { margin: 0; }
 #board .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #3fbf5f; margin-left: 4px; vertical-align: middle; }
 body.mobile #side .phaseline { padding-right: 42px; }
 

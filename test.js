@@ -655,6 +655,11 @@ test('Y13', 'Bắn cá: hạ Cua mũi khoan thì ăn cả cá nằm trên đư�
   BC.shot(a, { b: 1, a: 0, bet: K }, t); const m = a.money; fixRandom(0); BC.hit(a, { b: 1, f: crab.i }, t);
   eq(a.money - m, (B.FISH[k].x + B.FISH[3].x) * K, 'ăn cua và con trên đường'); ok(!BC.fish.has(on.i)); ok(BC.fish.has(off.i), 'con ngoài đường còn nguyên'); BC.open();
 });
+test('Y14', 'Bắn cá: chọn được ghế trống, ghế có người thì không giành được, đổi ghế đạn đang bay vẫn tính', async () => {
+  BC.open(); const a = sitDown('A'), b = sitDown('B'), at = (p) => BC.seats().findIndex((s) => s && s.p === p);
+  eq(at(a), 0); eq(at(b), 1); G.HANDLERS.bn_sit(a, { i: 4 }); eq(at(a), 4); ok(!BC.seats()[0], 'ghế cũ trống'); G.HANDLERS.bn_sit(a, { i: 1 }); eq(at(a), 4, 'không giành ghế người khác'); G.HANDLERS.bn_sit(a, { i: 99 }); eq(at(a), 4);
+  BC.shot(a, { b: 7, a: 0, bet: K }, Date.now()); G.HANDLERS.bn_sit(a, { i: 2 }); ok(BC.seats()[2].live.has(7), 'đạn đi theo'); BC.leave(a); G.HANDLERS.bn_sit(a, { i: 5 }); eq(at(a), 5, 'vào thẳng ghế đã chọn'); BC.open();
+});
 test('Y5', 'Bắn cá: có nhiệm vụ, thành tựu và tính BXH tuần; sạp đi bộ tới được; cá tính ra cùng chỗ ở mọi máy', async () => {
   BC.open(); const a = await acc('sanca', 'banca'); BC.sit(a); a.stats.bancas = 199; const f = target(1); BC.shot(a, { b: 1, a: 0, bet: 50 * K }); fixRandom(0); BC.hit(a, { b: 1, f: f.i }); ok(a.ach.includes('sat_ca'), 'thành tựu'); eq(a.season.profit, 100 * K); BC.open();
   const z = S.ZONES.banca, seen = new Set(), q = [[Math.floor(S.SPAWN.x / 16), Math.floor(S.SPAWN.y / 16)]]; while (q.length) { const [x, y] = q.pop(), k = x + ',' + y; if (seen.has(k) || x < 0 || y < 0 || x >= S.MAP_W || y >= S.MAP_H || S.solidAt(x * 16 + 8, y * 16 + 8)) continue; seen.add(k); q.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]); } ok(seen.has((z.x / 16 + 2) + ',' + (z.y / 16 + 2)), 'tới được sạp');

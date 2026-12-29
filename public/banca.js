@@ -93,6 +93,7 @@ const Banca = (() => {
     // nền
     if (cv.width !== Math.round(W * k * dpr)) resize();
     g.setTransform(k * dpr, 0, 0, k * dpr, 0, 0); shake = Math.max(0, shake - dt * 2.2); if (shake && !settings.low) g.translate(rnd(-9, 9) * shake, rnd(-9, 9) * shake);
+    heal(ts); g.fillStyle = '#0b4a72'; g.fillRect(-20, -20, W + 40, H + 40); // nền đặc: hình nền có mất thì cũng không để lại vệt
     g.drawImage(back, 0, 0, W, H);
     BancaArt.ambient(g, W, H, t, dt, !!settings.low);
     // cá: con to vẽ sau cho nổi
@@ -145,7 +146,7 @@ const Banca = (() => {
     const x = sx(i), s = seats[i], me2 = i === mine; kick[i] = Math.max(0, (kick[i] || 0) - dt * 8);
     const pile = stacks[i] || []; // cột xu mới ăn được
     for (let n = pile.length - 1; n >= 0; n--) { const c = pile[n]; c.t += dt; if (c.t > 7) { pile.splice(n, 1); continue; } const px = x + 36 + n * 13, h = Math.min(c.n, Math.floor(c.t * 30)); g.globalAlpha = Math.min(1, 7 - c.t); for (let j = 0; j < h; j++) { g.fillStyle = c.gold ? '#ffd23f' : '#d9dfe6'; g.beginPath(); g.ellipse(px, H - 6 - j * 4, 6, 2.6, 0, 0, TAU); g.fill(); line(c.gold ? '#a4680a' : '#6b7480', 1); } if (n === pile.length - 1) tag('+' + S.short(c.amt), px, H - 12 - h * 4, 11, c.gold ? '#ffe27a' : '#fff'); g.globalAlpha = 1; }
-    if (!s) { g.fillStyle = 'rgba(20,10,8,.4)'; g.beginPath(); g.ellipse(x, H, 34, 16, 0, Math.PI, 0); g.fill(); tag('Ghế trống', x, H - 20, 11, '#cfe8f5'); return; }
+    if (!s) { g.fillStyle = 'rgba(20,10,8,.4)'; g.beginPath(); g.ellipse(x, H, 34, 16, 0, Math.PI, 0); g.fill(); tag(mine >= 0 ? '＋ Ngồi đây' : 'Ghế trống', x, H - 20, 11, '#cfe8f5'); return; }
     const a = me2 ? ang : (angs[i] || 0), b = me2 ? bi : betOf[i] || 0;
     g.save(); g.translate(x - 47, H - 2); BancaArt.hunter(g, i, me2, t, kick[i]); g.restore();
     g.save(); g.translate(x, BASE); BancaArt.cannon(g, b, me2, kick[i], t, a); g.restore();
@@ -202,7 +203,7 @@ const Banca = (() => {
   function onMsg(m) {
     const o = m.now - Date.now(); off = off === null || Math.abs(o - off) > 3000 ? o : Math.max(off, o); // độ trễ nhỏ nhất cho giờ đúng nhất
     if (m.pot !== undefined) pot = m.pot;
-    if (m.seats) { m.seats.forEach((s, i) => { if (!s || !seats[i] || seats[i].id !== s.id) { stacks[i] = []; won[i] = 0; } }); seats = m.seats; }
+    if (m.seats) { const had = {}; seats.forEach((s, i) => { if (s) had[s.id] = [won[i], stacks[i]]; }); m.seats.forEach((s, i) => { const h = s && had[s.id]; if (h) [won[i], stacks[i]] = [h[0] || 0, h[1] || []]; else { stacks[i] = []; won[i] = 0; } }); seats = m.seats; } // đổi ghế thì điểm đi theo người
     if (m.jp && on) { const own = m.jp.s === mine; jp = { t: 0, win: m.jp.win, name: own ? 'BẠN TRÚNG!' : (seats[m.jp.s] ? seats[m.jp.s].name : '') }; won[m.jp.s] = (won[m.jp.s] || 0) + m.jp.win; shake = 1; shout('Nổ hũ Thần Tài!'); Sound.play('phao', 500); Sound.play('ach', 200); }
     if (m.fish) { fish.clear(); for (const f of m.fish) fish.set(f.i, f); }
     if (m.add) for (const f of m.add) fish.set(f.i, f);
@@ -217,8 +218,21 @@ const Banca = (() => {
     if (m.die !== undefined) kill(m);
   }
 
+  /* ---------- hình vẽ sẵn bị trình duyệt xoá thì vẽ lại ---------- */
+  // canh bằng một ô đỏ cất cùng chỗ với các hình khác: ô mất màu nghĩa là hình cũng mất
+  let probe = null, probeAt = 0;
+  const peek = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+  const alive = () => { peek.clearRect(0, 0, 1, 1); peek.drawImage(probe, 0, 0, 1, 1); return peek.getImageData(0, 0, 1, 1).data[0] > 128; };
+  function repaint() {
+    BancaArt.reset(); paintBack();
+    probe = document.createElement('canvas'); probe.width = probe.height = 300; const x = probe.getContext('2d'); x.fillStyle = '#f00'; x.fillRect(0, 0, 300, 300);
+    if (!alive()) probe = null; // trình duyệt không cho đọc điểm ảnh thì thôi canh
+  }
+  function heal(ts) { if (!probe || ts - probeAt < 1500) return; probeAt = ts; if (!alive()) { repaint(); $('#bnInfo').innerHTML = ''; bar(); } }
+  cv.addEventListener('contextrestored', () => { if (on) { repaint(); $('#bnInfo').innerHTML = ''; bar(); } });
+
   /* ---------- mở / đóng, điều khiển ---------- */
-  function show(i) { mine = i; if (!back) paintBack(); if (on) return; on = window.BANCA_ON = true; for (const q in keys) keys[q] = false; bullets = []; fx = []; coins = []; parts = []; stacks = []; down = auto = lockOn = false; lock = armed = banner = big = jp = null; won.length = 0; Sound.arcade(true); root.classList.remove('hidden'); document.body.classList.add('fishing'); info = false; barTxt = ''; bar(); resize(); last = performance.now(); raf = requestAnimationFrame(frame); Analytics.log('bet', { game: 'banca', amount: C.BETS[bi] }); }
+  function show(i) { mine = i; if (on) return; repaint(); on = window.BANCA_ON = true; for (const q in keys) keys[q] = false; bullets = []; fx = []; coins = []; parts = []; stacks = []; down = auto = lockOn = false; lock = armed = banner = big = jp = null; won.length = 0; Sound.arcade(true); root.classList.remove('hidden'); document.body.classList.add('fishing'); info = false; barTxt = ''; bar(); resize(); last = performance.now(); raf = requestAnimationFrame(frame); Analytics.log('bet', { game: 'banca', amount: C.BETS[bi] }); }
   function hide(tell = true) { if (tell) sendMsg({ t: 'bn_leave' }); if (!on) return; on = window.BANCA_ON = false; Talk.refresh(); down = auto = false; mine = -1; Sound.arcade(false); cancelAnimationFrame(raf); root.classList.add('hidden'); document.body.classList.remove('fishing'); fish.clear(); }
   function skills(cd) { for (const [id, key] of [['#bnLaser', 'laser'], ['#bnBom', 'bom']]) { const b = $(id); b.querySelector('small').textContent = cd ? cd + 's' : S.short(C.BETS[bi] * C.SKILLS[key].cost); b.disabled = cd > 0; b.classList.toggle('on', armed === key); b.setAttribute('aria-pressed', armed === key); } }
   function bar() {
@@ -239,6 +253,8 @@ const Banca = (() => {
   function toggleLock() { lockOn = !lockOn; lock = lockOn && auto ? biggest(now()) : null; if (lockOn && !auto) addFeed('🔒 Chạm vào con cá muốn bắn, đạn sẽ đuổi theo nó.'); Sound.play('click'); bar(); }
   stage.addEventListener('pointerdown', (e) => {
     if (e.target.closest('#bnInfo') || e.target.closest('button')) return; e.preventDefault(); if (mine < 0) return; mouse = point(e);
+    const seat = Math.floor(mouse.x / (W / C.SEATS)); // chạm vào ghế trống ở đáy bể thì dời qua đó
+    if (mouse.y > H - 62 && seat >= 0 && seat < C.SEATS && seat !== mine && !seats[seat]) return sendMsg({ t: 'bn_sit', i: seat });
     if (armed) return skill(armed, mouse.x, mouse.y);
     if (lockOn) { const id = pick(mouse.x, mouse.y); if (id !== null) lock = id; }
     if (lock === null) ang = aimAt(mouse.x, mouse.y); else { const f = fish.get(lock); if (f) { const p = S.fishPos(f, now()); ang = aimAt(p.x, p.y); } }

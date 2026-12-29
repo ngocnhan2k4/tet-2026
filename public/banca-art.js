@@ -1711,5 +1711,7 @@ const BancaArt = (() => {
     ctx.restore();
   }
 
-  return { draw, back, ambient, cannon, hunter };
+  // trình duyệt có lúc xoá trắng các hình vẽ sẵn (card đồ hoạ khởi động lại, máy ngủ dậy): bỏ hết để vẽ lại
+  function reset() { rigs.clear(); guns.clear(); folks.clear(); flashS = null; amb = null; for (const k in glows) delete glows[k]; }
+  return { draw, back, ambient, cannon, hunter, reset };
 })();

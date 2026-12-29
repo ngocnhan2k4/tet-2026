@@ -52,12 +52,14 @@ function fill(t) { // bể trống mà có người mới ngồi: thả sẵn c�
   while (fish.size < FULL) for (const f of spawn(t)) f.b -= Math.round(f.d * core.rnd(0.1, 0.6));
 }
 
-function sit(p) {
+function sit(p, m) {
   if (!playing()) return;
   if (!inZone(p, 'banca')) return toast(p, 'Tới sạp bắn cá của ông Cường mới bắn được!');
   const t = now(); let i = seatOf(p);
+  const want = m && Number.isInteger(m.i) && m.i >= 0 && m.i < C.SEATS && !seats[m.i] ? m.i : -1;
+  if (i >= 0 && want >= 0) { seats[want] = seats[i]; seats[i] = null; i = want; say({ seats: seatPub() }, p); } // dời ghế, đạn đang bay vẫn tính
   if (i < 0) {
-    i = seats.findIndex((s) => !s); if (i < 0) return toast(p, `Bể đang đủ ${C.SEATS} người, chờ xíu nhé!`);
+    i = want >= 0 ? want : seats.findIndex((s) => !s); if (i < 0) return toast(p, `Bể đang đủ ${C.SEATS} người, chờ xíu nhé!`);
     if (!seated().length) fill(t);
     seats[i] = { p, live: new Map() };
     say({ seats: seatPub() }, p);
@@ -205,7 +207,7 @@ module.exports = {
   potDirty: () => potDirty, touchPot() { potDirty = true; }, savePot() { potDirty = false; return { pot: Math.round(pot) }; },
   loadPot(d) { if (!potDirty && d && core.isNum(d.pot)) pot = core.clamp(Math.round(d.pot), C.JP_SEED, 1e9); },
   open() { seats.forEach((s) => s && refund(s)); seats = Array(C.SEATS).fill(null); fish.clear(); },
-  handlers: { bn_sit: sit, bn_leave: leave, bn_shot: (p, m) => shot(p, m), bn_hit: (p, m) => hit(p, m), bn_skill: (p, m) => skill(p, m) },
+  handlers: { bn_sit: (p, m) => sit(p, m), bn_leave: leave, bn_shot: (p, m) => shot(p, m), bn_hit: (p, m) => hit(p, m), bn_skill: (p, m) => skill(p, m) },
   pub() { return { pot: Math.round(pot / 1000) * 1000, who: seated().map((s) => s.p.name) }; },
   me() { return null; },
 };
