@@ -147,7 +147,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '8.7', list: ['⛵ Bắn cá có Hành trình biển Đông: 40 ải qua 8 vùng biển, xong ải nào có phiếu ải đó (xem ở nút 📋)', '🔧 Vá màn hình bắn cá bị khựng khi Cá Chép Vượt Vũ Môn lên nấc'] },
+    NEWS: { v: '8.8', list: ['🎭 Bắn cá đón hai trùm mới: Chú Tễu múa rối nước và Chú Cuội cưỡi cây đa, kèm kỳ nhông biển, ốc mượn hồn, cá ngừ, cá thỏi vàng'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -366,6 +366,10 @@
         { id: 'tiendan', name: 'Tiên cá gảy đàn', x: 105, xs: [60, 90, 110, 160], r: 72, d: 30, w: 0, y: [225, 315], wave: 28, boss: 'Tiếng đàn gọi lộc về: ăn từ 60 tới 160 lần!' },
         { id: 'laclongquan', name: 'Lạc Long Quân', x: 140, xs: [80, 120, 150, 210], r: 74, d: 31, w: 0, y: [235, 320], wave: 22, boss: 'Vua rồng biển Đông hiện thân: ăn từ 80 tới 210 lần!' },
         { id: 'haudoi', name: 'Cá mập háu đói', x: 30, den: 150, r: 58, d: 30, w: 1.5, y: [150, 350], wave: 16, sp: 'nuot', tip: 'Nuốt cá nhỏ gần miệng, nuốt con nào cộng hệ số con đó, no nhất tới ×150' },
+        { id: 'kynhong', name: 'Kỳ nhông biển', x: 10, r: 34, d: 23, w: 5, y: [150, 390] }, { id: 'ocmuon', name: 'Ốc mượn hồn', x: 12, r: 34, d: 25, w: 4.6, y: [345, 415], wave: 6 },
+        { id: 'cangu', name: 'Cá ngừ vây vàng', x: 16, r: 36, d: 13, w: 4.4, y: [100, 340] }, { id: 'thoivang', name: 'Cá thỏi vàng', x: 33, r: 42, d: 21, w: 2, y: [130, 370] },
+        { id: 'teu', name: 'Chú Tễu múa rối nước', x: 95, xs: [50, 80, 100, 150], r: 72, d: 30, w: 0, y: [235, 315], wave: 24, boss: 'Trống hội vang mặt nước: ăn từ 50 tới 150 lần!' },
+        { id: 'cuoi', name: 'Chú Cuội cưỡi cây đa', x: 130, xs: [80, 110, 130, 200], r: 74, d: 31, w: 0, y: [240, 320], wave: 26, boss: 'Cây đa bay về cung trăng: ăn từ 80 tới 200 lần!' },
       ],
       // SĂN TRÙM CHUNG: Thuồng Luồng đứng giữa bể, mỗi viên trúng trừ 1 máu và quay `nho` [hệ số, xác suất] (tổng đúng bằng RTP trừ phần hũ). Hạ được trong MS thì chia phiếu theo công
       RAID: { MS: 90000, MAU: 280, THEM: 160, DAU: 240000, NGHI: [660000, 900000], VE: 200, CHIA: 500, AN_UI: 60 },
