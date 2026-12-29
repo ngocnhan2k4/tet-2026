@@ -5,7 +5,7 @@ const Banca = (() => {
   const C = S.BANCA, W = C.W, H = C.H, BASE = H - 20, TAU = Math.PI * 2;
   const root = $('#banca'), cv = $('#bnCv'), g = cv.getContext('2d'), stage = cv.parentElement;
   const DAU = { no: '💥', set: '⚡', khoan: '🔩', xoay: '🌀', dan: '🎁', quay: '🎡', lien3: '🧨', nap: '🔫' }, tre = new Map(); // tre: con dính vụ nổ sau thì chờ tới lượt mới chìm
-  const UPRIGHT = { cuabom: 1, cuaphao: 1, kraken: 1, auco: 1, saobien: 1, cutcanh: 1, thachsanh: 1, thienloi: 1, tauma: 1, tam: 1, haicau: 1, giong: 1, changhang: 1, ongtao: 1, natra: 1, trai: 1, ngokhong: 1, thuytinh: 1, chantinh: 1, denlong: 1, cuavua: 1, kimquy: 1, congchua: 1, cocvang: 1, tuongtom: 1, haitac: 1, cua: 1, cuakhoan: 1, ngua: 1, sua: 1, bachtuoc: 1, tienca: 1, thantai: 1, longvuong: 1 }; // quay đầu thì lật ngang, không chổng ngược
+  const UPRIGHT = { tiendan: 1, laclongquan: 1, cuabom: 1, cuaphao: 1, kraken: 1, auco: 1, saobien: 1, cutcanh: 1, thachsanh: 1, thienloi: 1, tauma: 1, tam: 1, haicau: 1, giong: 1, changhang: 1, ongtao: 1, natra: 1, trai: 1, ngokhong: 1, thuytinh: 1, chantinh: 1, denlong: 1, cuavua: 1, kimquy: 1, congchua: 1, cocvang: 1, tuongtom: 1, haitac: 1, cua: 1, cuakhoan: 1, ngua: 1, sua: 1, bachtuoc: 1, tienca: 1, thantai: 1, longvuong: 1 }; // quay đầu thì lật ngang, không chổng ngược
   const fish = new Map(); let bullets = [], fx = [], coins = [], parts = [], seats = [], kick = [], angs = [], betOf = [], stacks = [];
   let on = false, mine = -1, off = null, bi = Math.max(0, C.BETS.indexOf(+store.get('chotet_dan'))), tia = +store.get('chotet_tia') === 3 ? 3 : 1, auto = false, lockOn = false, lock = null, armed = null, down = false, ang = 0, lastShot = 0, bid = 1, raf = 0, last = 0;
   const won = []; let dan = 0, danB = 0; /* đạn miễn phí còn lại và mức đạn của nó */ let pot = 0, potShown = 0, jp = null, shake = 0, scene = 0, surge = null, banner = null, big = null, frozen = 0, ready = 0, back = null, k = 1, dpr = 1, moneyTxt = '', barTxt = '', info = false, mouse = { x: W / 2, y: H / 2 };
@@ -15,7 +15,7 @@ const Banca = (() => {
   const payOf = (f) => (f.nho ? f.nho[f.nho.length - 1][0] + '–' + f.nho[0][0] : f.nac ? f.nac[0] + '–' + f.nac[f.nac.length - 1] : f.xs ? f.xs[0] + '–' + f.xs[f.xs.length - 1] : f.x);
   const inView = (p) => p.u >= 0 && p.u <= 1 && p.x > 8 && p.x < W - 8;
 
-  const TALL = { kraken: 1.32, auco: 1.66, thachsanh: 1.72, thienloi: 1.74, tauma: 1.72, tam: 1.72, giong: 1.78, changhang: 1.72, ongtao: 1.72, natra: 1.7, kylan: 1.42, phuong: 1.5, ngokhong: 1.72, thuytinh: 1.62, chantinh: 1.7 }; // trùm đội mũ cao: tên treo trên đầu, sát mặt nước quá thì đưa xuống chân
+  const TALL = { tiendan: 1.7, laclongquan: 1.9, kraken: 1.32, auco: 1.66, thachsanh: 1.72, thienloi: 1.74, tauma: 1.72, tam: 1.72, giong: 1.78, changhang: 1.72, ongtao: 1.72, natra: 1.7, kylan: 1.42, phuong: 1.5, ngokhong: 1.72, thuytinh: 1.62, chantinh: 1.7 }; // trùm đội mũ cao: tên treo trên đầu, sát mặt nước quá thì đưa xuống chân
   const nameY = (F, y) => { const top = nv ? 98 : 58, up = y - F.r * (TALL[F.id] || 1) - (TALL[F.id] ? 6 : 22); return TALL[F.id] && up < top ? y + F.r * 1.12 + 20 : Math.max(top, up); };
   function drawFish(ctx, id, r, x, y, a, t, alpha = 1) {
     ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); const left = Math.cos(a) < 0;

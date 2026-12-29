@@ -610,6 +610,7 @@ Bản mới nhất là v7.28.0 (26/12/2026): khu Danh lam, địa chỉ https://
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 30/12/2026 | v8.3.0 | Bắn cá: Lạc Long Quân, Tiên cá gảy đàn, cá nóc hòm, cá chuồn, rắn biển khoang, tôm hùm xanh (banca-long.js); 80 loài |
 | 30/12/2026 | v8.2.0 | Bắn cá: chế độ chùm ba tia (nút bnTia, phím R), giãn nhịp 400 ms để khớp giới hạn tốc độ bắn của máy chủ |
 | 30/12/2026 | v8.1.0 | Bắn cá: Cá Chép Vượt Vũ Môn, trùm trúng không chết mà lên nấc ×25, ×50, ×90, ×180 (`nac` trong FISH, `f.n` là nấc hiện tại, S.bnHe tính hệ số); 74 loài |
 | 30/12/2026 | v8.0.1 | Máy gắp thú đánh số từng lượt nên rớt mạng vẫn xem lại đúng kết quả; số phiếu trong hồ cá và máy gắp cập nhật ngay; nhắc việc cho cá ăn hiện đúng với người chưa nuôi; cua pháo tính phiếu một lần; tim từ nick chưa bắn cá không ra phiếu |

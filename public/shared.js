@@ -147,7 +147,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '8.2', list: ['☄️ Bắn cá có chế độ ba tia: bấm nút 3 tia (hoặc phím R) để mỗi lần bắn ra ba viên xoè'] },
+    NEWS: { v: '8.3', list: ['🐉 Bể cá có thêm Lạc Long Quân cưỡi rồng cuộn và Tiên cá gảy đàn, ăn tới 210 lần', '🐡 Bốn loài mới: cá nóc hòm, cá chuồn, rắn biển khoang, tôm hùm xanh'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -357,6 +357,12 @@
         { id: 'auco', name: 'Mẹ Âu Cơ', x: 95, xs: [60, 80, 100, 140], r: 72, d: 31, w: 0, y: [225, 315], wave: 24, boss: 'Bọc trăm trứng nở ra lộc: ăn từ 60 tới 140 lần!' },
         { id: 'ngutinh', name: 'Ngư Tinh', x: 200, r: 118, d: 95, w: 0, sp: 'raid', nho: [[50, 0.004], [10, 0.024], [3, 0.15]], moc: ['Vảy cứng đã nứt!', 'Ngư Tinh nổi giận!'], bt: '🐡', tip: 'Trùm chung trong truyện Lạc Long Quân: có thanh máu, trúng là có thể rơi ×3, ×10, ×50' },
         { id: 'vumon', name: 'Cá Chép Vượt Vũ Môn', x: 25, nac: [25, 50, 90, 180], r: 74, d: 40, w: 0, y: [240, 330], wave: 34, boss: 'Trúng một lần là hoá thêm một nấc: ×25, ×50, ×90 rồi hoá rồng ×180!', tip: 'Trúng thì ăn liền mà cá chưa chết: nó lên nấc và hệ số tăng theo' },
+        { id: 'nochom', name: 'Cá nóc hòm', x: 6, r: 25, d: 20, w: 8, y: [120, 380] },
+        { id: 'cachuon', name: 'Cá chuồn', x: 9, r: 30, d: 11, w: 6, y: [90, 260], wave: 34 },
+        { id: 'ranbien', name: 'Rắn biển khoang', x: 14, r: 38, d: 19, w: 5, y: [150, 400], wave: 18 },
+        { id: 'tomhum', name: 'Tôm hùm xanh', x: 17, r: 38, d: 22, w: 4, y: [330, 415], wave: 8 },
+        { id: 'tiendan', name: 'Tiên cá gảy đàn', x: 105, xs: [60, 90, 110, 160], r: 72, d: 30, w: 0, y: [225, 315], wave: 28, boss: 'Tiếng đàn gọi lộc về: ăn từ 60 tới 160 lần!' },
+        { id: 'laclongquan', name: 'Lạc Long Quân', x: 140, xs: [80, 120, 150, 210], r: 74, d: 31, w: 0, y: [235, 320], wave: 22, boss: 'Vua rồng biển Đông hiện thân: ăn từ 80 tới 210 lần!' },
       ],
       // SĂN TRÙM CHUNG: Thuồng Luồng đứng giữa bể, mỗi viên trúng trừ 1 máu và quay `nho` [hệ số, xác suất] (tổng đúng bằng RTP trừ phần hũ). Hạ được trong MS thì chia phiếu theo công
       RAID: { MS: 90000, MAU: 280, THEM: 160, DAU: 240000, NGHI: [660000, 900000], VE: 200, CHIA: 500, AN_UI: 60 },
