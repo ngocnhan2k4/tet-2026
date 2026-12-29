@@ -347,6 +347,7 @@ const Vil = (() => {
     const v = my(), z = currentZone(), near = (p, d) => Math.hypot(me.x / T - p.x, me.y / T - p.y) < d;
     if (v.inside !== null && v.inside !== undefined) { const l = L[v.inside], up = V.isUp(me.y); if (l && l.up && near(V.stairs(v.inside, l.lv, up), 1.6)) return [up ? '🪜 Xuống lầu' : '🪜 Lên lầu', { t: 'v_stairs' }]; return l && l.lv && near(V.roomDoor(v.inside, l.lv), 1.3) ? ['🚪 Ra ngoài', { t: 'v_exit' }] : null; }
     const dl = V.danhAt(me.x, me.y); if (dl && (v.trip || {})[dl.id] !== v.day) return [`📮 Đóng dấu ${dl.n}`, { t: 'v_dau' }];
+    if (NemCon.gan()) return ['🎯 Ném còn', { ui: 'nemcon' }];
     if (Cong.gan()) return ['🔔 Đánh cồng chiêng', { ui: 'cong' }];
     if (z === 'duquay') return v.quay ? ['🎡 Xuống sớm', { t: 'v_quay' }, 'wait'] : [`🎡 Đi vòng quay ${sh(V.QUAY.price)}`, { t: 'v_quay' }];
     if (V.HAI[z]) return v.chop ? [`${V.HAI[z].i} ${V.HAI[z].ing}... ${Math.ceil(v.chop / 1000)}s`, null, 'wait'] : [`${V.HAI[z].i} ${V.HAI[z].n}`, { t: 'v_chop' }];

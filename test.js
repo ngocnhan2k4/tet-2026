@@ -1863,6 +1863,15 @@ test('BN11', 'Bảy viên ngọc: nhặt viên còn thiếu, đủ bảy viên t
   const v = a.stats.caVe; ha(0); eq(m().pop().rong, N.QUAY[0][0]); eq(a.stats.caNgoc, 0); eq(a.stats.caRong, 1); eq(a.stats.caVe - v, N.QUAY[0][0] + B.FISH[0].x); ok(a.ach.includes('rong_than')); BC.open();
 });
 
+test('NC1', 'Ném còn: phải ở sân bản, đường bay tính ở máy chủ, trúng liền thưởng tăng, ngày 6 quả, vòng nào cũng ném tới được', async () => {
+  const C = S.CON, H = G.HANDLERS, N = G.nemcon, a = await acc('con_a'), nc = () => a.msgs.filter((m) => m.t === 'nc'); setNow('2026-12-30T10:00:00'); N.open(); PG.ensureDay(a).quests = []; H.nc_vao(a, {}); eq(nc().length, 0, 'xa sân'); ok(!S.solidAt(C.X * 16, C.Y * 16)); spot(a, { x: C.X, y: C.Y });
+  const tim = (o) => { for (let l = 380; l <= C.LUC; l += 10) for (let g = .3; g < 1.45; g += .02) { const vx = Math.cos(g) * l, vy = -Math.sin(g) * l; if (S.conBay(vx, vy, o).ok) return { vx, vy }; } return null; };
+  for (const x of [400, 545]) for (const y of [85, 165]) for (const gio of [-C.GIO, 0, C.GIO]) ok(tim({ x, y, gio }), `không ném tới ${x},${y},${gio}`);
+  H.nc_vao(a, {}); let o = N.san.get(a.token), m0 = a.money; H.nc_nem(a, tim(o)); eq(a.daily.con, 0, 'ném dồn'); o.at -= 800; H.nc_nem(a, { vx: 9999, vy: 0 }); H.nc_nem(a, { vx: 'a', vy: 1 }); eq(a.daily.con, 0, 'lực lạ'); H.nc_nem(a, tim(o)); eq(a.money - m0, C.THUONG); eq(nc().pop().kq.ok, 1);
+  o = N.san.get(a.token); o.at -= 800; H.nc_nem(a, tim(o)); eq(a.money - m0, C.THUONG * 2 + C.THEM, 'trúng liền'); o = N.san.get(a.token); eq(o.lien, 2); o.at -= 800; H.nc_nem(a, { vx: 100, vy: 0 }); eq(nc().pop().kq.ok, 0); eq(N.san.get(a.token).lien, 0); eq(a.stats.nemCon, 2);
+  for (let i = 0; i < 3; i++) { o = N.san.get(a.token); o.at -= 800; H.nc_nem(a, { vx: 100, vy: 0 }); } eq(a.daily.con, C.LUOT); eq(nc().pop().san, null); eq(N.san.size, 0); H.nc_vao(a, {}); eq(N.san.size, 0, 'hết lượt'); eq(G.playerFromDoc({ _id: 'x', username: 'con_x', ...JSON.parse(JSON.stringify(G.snapshot(a))) }).daily.con, C.LUOT); setNow('2026-12-31T10:00:00'); H.nc_vao(a, {}); eq(N.san.size, 1, 'ngày mới');
+});
+
 // ---------- chạy & kết quả ----------
 (async () => {
   const [part, of] = (process.argv[2] || '0/1').split('/').map(Number); // node test.js 0/4 … 3/4: chia ra chạy song song cho nhanh

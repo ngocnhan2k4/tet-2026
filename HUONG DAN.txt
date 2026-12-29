@@ -1,4 +1,4 @@
-CHỢ TẾT v7.76 - game 3D nhiều người, có tài khoản, lưu tiền ở MongoDB
+CHỢ TẾT v7.77 - game 3D nhiều người, có tài khoản, lưu tiền ở MongoDB
 Tiền trong game là tiền ảo để vui: không nạp, không rút. Cuối Tết chủ chợ trao Giải Phú Ông Chợ Tết cho 3 người giàu nhất.
 Mọi trò đều hên xui thật, không ai bịp được.
 
@@ -31,6 +31,7 @@ Mọi trò đều hên xui thật, không ai bịp được.
    Đứng gần người khác thì hiện nút Oẳn tù tì và Trêu. Máy bị giật: bật "Chế độ máy yếu" trong ⚙.
    Nút 📜 nhiệm vụ & lì xì, ⚙ cài đặt (âm lượng, chế độ máy yếu, đổi mật khẩu), 📮 góp ý.
    Ra làng: bấm 🗺️ để xem bản đồ và đi nhanh. Hai bên làng có đồng lúa, hồ sen, chùa làng để chạy xe dạo chơi; xa hơn phía đông là khu Danh lam, đóng đủ 6 dấu có thưởng. Có xe máy, xe hơi thì bấm 🚕 Đón khách để chở khách lấy cước; hồ sen hái được sen, chùa thắp hương có lộc. Chưa có đất thì ra Đồng lúa thuê ruộng 100k một ngày để trồng trọt. Tới Nhà làng hoặc ra lô đất trống để mua đất, xây nhà, trồng cây.
+   Ném còn (bản nhà sàn, vùng cao phía tây): kéo quả còn ra sau rồi thả cho bay qua vòng trên cây nêu, nhớ xem gió. Trúng được 20k, trúng liền thì mỗi quả thêm 10k. Miễn phí, mỗi ngày 6 quả.
    Vùng cao: đi hết Đồng lúa về phía tây. Có ruộng bậc thang, cột cờ Lũng Cú giữa đồng tam giác mạch, nhà rông, bản nhà sàn, đóng đủ 4 dấu có thưởng. Ở sân nhà rông bấm Đánh cồng chiêng (phím 1 tới 5), người đứng quanh đều nghe; học nhịp với già làng ngày 3 lượt, mỗi nhịp đúng được 10k.
    Bờ Nam: qua Cầu Rồng, Cầu Khỉ hay Cầu Trường Tiền (hoặc đi nhanh trên bản đồ). Có 10 danh thắng để đóng dấu, vòng quay ở phố đi bộ, hái chè, nhặt vỏ sò, câu cá biển, ghe thu mua ở chợ nổi, 9 lô nhà biển và mỗi ngày một kho báu: bấm nút đào để biết nóng hay lạnh.
    Ở nhà (mục Nghề trên lô đất): nấu bếp, làm thủ công, nuôi vịt heo cá ong, mở quán. Chợ quê có đơn đặt hàng.
