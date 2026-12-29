@@ -1920,6 +1920,14 @@ test('BN13', 'Bạn máy: chỉ ngồi khi bể vắng, nhường ghế cho ngư
   BC.sit(a); a.money = 1e9; a.stats.caVeAll = 1499; a.stats.caVe = 0; a.stats.caCap = 0; let id = 1; const ha = () => { const f = BC.add(0, t, { d: 10000, a: 0, dir: 1 }); f.b = t - 5000; a.bn = null; BC.shot(a, { b: id, a: 0, bet: K }, t); const q = Math.random; Math.random = () => .004; BC.hit(a, { b: id++, f: f.i }, t); Math.random = q; }; ha(); eq(a.stats.caCap, 2); const v = B.CAP[1][3] + B.CAP[2][3], x = a.stats.caVe; ok(x >= v && x < v + 60, 'thưởng gộp ' + x); ha(); ok(a.stats.caVe < v + 90, 'một lần thôi'); BC.open();
 });
 
+test('BN14', 'Đơn hàng mỗi ngày: ba loài khác nhóm, đếm đúng loài, trả phiếu một lần, sang ngày làm lại', async () => {
+  const B = S.BANCA; const thay = new Set(); for (let i = 0; i < 200; i++) { const D = S.bnDon(S.addDays('2026-12-30', i)); eq(D.length, 3); D.forEach((q, j) => { ok(q.k >= 0 && B.DON.NHOM[j].K.includes(B.FISH[q.k].id)); ok(q.n > 0 && q.n < 100); thay.add(q.k); }); } ok(thay.size > 15, 'đổi loài ' + thay.size);
+  BC.open(); const a = await acc('don_a', 'banca'); a.money = 1e9; a.stats.caCap = 9; const d = PG.ensureDay(a); d.quests = []; BC.sit(a); const t = Date.now(), D = S.bnDon(d.day), khac = B.FISH.findIndex((f, k) => !f.sp && !f.boss && !D.some((q) => q.k === k)); let id = 1;
+  const ha = (k) => { const f = BC.add(k, t, { d: 10000, a: 0, dir: 1 }); f.b = t - 5000; a.bn = null; BC.shot(a, { b: id, a: 0, bet: K }, t); const q = Math.random; Math.random = () => .0021; BC.hit(a, { b: id++, f: f.i }, t); Math.random = q; ok(!BC.fish.has(f.i)); };
+  ha(khac); eq(d.caDon, 0, 'khác loài không tính'); const v = (k) => { const x = a.stats.caVe; ha(k); return a.stats.caVe - x; }, thuong = v(D[1].k); ok(thuong < 60); eq(S.bnDonLa(d.caDon, 1), 1); for (let i = 1; i < D[1].n - 1; i++) ha(D[1].k); ok(v(D[1].k) >= D[1].ve, 'đủ thì trả'); eq(S.bnDonLa(d.caDon, 1), D[1].n); ok(v(D[1].k) < 60, 'không trả lần hai'); eq(S.bnDonLa(d.caDon, 1), D[1].n);
+  ok(v(D[2].k) >= D[2].ve); for (let i = 0; i < D[0].n - 1; i++) ha(D[0].k); ok(v(D[0].k) >= D[0].ve + B.DON.THEM, 'xong cả ba có thêm'); ok(a.msgs.filter((m) => m.t === 'bn' && m.het).length === 1); eq(PG.pubFor(a).caDon, d.caDon); a.daily.day = '2020-01-01'; eq(PG.ensureDay(a).caDon, 0); BC.open();
+});
+
 // ---------- chạy & kết quả ----------
 (async () => {
   const [part, of] = (process.argv[2] || '0/1').split('/').map(Number); // node test.js 0/4 … 3/4: chia ra chạy song song cho nhanh

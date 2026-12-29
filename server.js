@@ -159,7 +159,7 @@ function cleanDaily(d) {
   const o = P.blankDaily();
   if (!d || typeof d !== 'object') return o;
   if (typeof d.day === 'string') o.day = d.day;
-  o.claimed = !!d.claimed; o.fb = clamp(num(d.fb) | 0, 0, 99); o.beg = clamp(num(d.beg) | 0, 0, 999); o.pig = clamp(num(d.pig) | 0, 0, S.PIG_DAY); o.thuyen = clamp(num(d.thuyen) | 0, 0, 99); o.trau = clamp(num(d.trau) | 0, 0, 99); o.nieu = clamp(num(d.nieu) | 0, 0, 99); o.cong = clamp(num(d.cong) | 0, 0, 99); o.con = clamp(num(d.con) | 0, 0, 99); o.sap = clamp(num(d.sap) | 0, 0, 99); o.tl = clamp(num(d.tl) | 0, -1e9, 1e9); o.got = clamp(num(d.got) | 0, 0, 1e9); o.ca = clamp(num(d.ca) | 0, 0, 1e9);
+  o.claimed = !!d.claimed; o.fb = clamp(num(d.fb) | 0, 0, 99); o.beg = clamp(num(d.beg) | 0, 0, 999); o.pig = clamp(num(d.pig) | 0, 0, S.PIG_DAY); o.thuyen = clamp(num(d.thuyen) | 0, 0, 99); o.trau = clamp(num(d.trau) | 0, 0, 99); o.nieu = clamp(num(d.nieu) | 0, 0, 99); o.cong = clamp(num(d.cong) | 0, 0, 99); o.con = clamp(num(d.con) | 0, 0, 99); o.sap = clamp(num(d.sap) | 0, 0, 99); o.caDon = clamp(num(d.caDon) | 0, 0, 999999); o.tl = clamp(num(d.tl) | 0, -1e9, 1e9); o.got = clamp(num(d.got) | 0, 0, 1e9); o.ca = clamp(num(d.ca) | 0, 0, 1e9);
   o.streak = clamp(num(d.streak) | 0, 0, 7); if (typeof d.streakDay === 'string') o.streakDay = d.streakDay;
   if (Array.isArray(d.quests)) o.quests = d.quests.filter((q) => q && S.QUESTS[q.id]).slice(0, S.QUESTS_PER_DAY).map((q) => ({ id: q.id, n: clamp(num(q.n) | 0, 0, S.QUESTS[q.id].goal), done: !!q.done }));
   if (typeof d.gift === 'string') o.gift = d.gift; if (typeof d.oaq === 'string') o.oaq = d.oaq; if (typeof d.ngua === 'string') o.ngua = d.ngua; if (typeof d.caro === 'string') o.caro = d.caro; if (typeof d.cot === 'string') o.cot = d.cot;

@@ -288,8 +288,14 @@ function count(p, kinds) { // cá vừa hạ có đúng loài đang cần không
   const n = nv ? kinds.filter((k) => k === nv.k).length : 0; if (!n) return; nv.n += n; nv.by.set(p, (nv.by.get(p) || 0) + n);
   const t = now(); if (nv.n >= nv.need) missionOver(t, true); else say({ nv: nvPub(t) });
 }
+function donHang(p, kinds) { // hạ đúng loài trong đơn hàng của ngày thì đếm, đủ thì trả phiếu ngay
+  const d = P.ensureDay(p), don = S.bnDon(d.day); let ve = 0, xong = -1, doi = false;
+  don.forEach((q, i) => { const co = S.bnDonLa(d.caDon, i), them = Math.min(q.n - co, kinds.filter((k) => k === q.k).length); if (them <= 0) return; doi = true; d.caDon += them * 100 ** i; if (co + them >= q.n) { ve += q.ve; xong = i; } });
+  if (!doi) return; const het = xong >= 0 && don.every((q, i) => S.bnDonLa(d.caDon, i) >= q.n); if (het) ve += C.DON.THEM;
+  if (ve) { p.stats.caVe += ve; p.stats.caVeAll += ve; d.ca = (d.ca || 0) + ve; } send(p, { t: 'bn', now: now(), don: d.caDon, xong, ve, het }); if (ve) lenCap(p);
+}
 function collect(p, kinds) { // ghi loài mới vào sổ cá, chỉ lấy tiếng, không thưởng tiền
-  count(p, kinds);
+  count(p, kinds); donHang(p, kinds);
   for (const k of kinds) if (!S.dexHas(p.stats.caDex, k)) {
     p.stats.caDex = (p.stats.caDex || 0) + 2 ** k;
     toast(p, `📘 Sổ cá có thêm ${C.FISH[k].name} (${S.dexCount(p.stats.caDex)}/${C.FISH.length})`);
