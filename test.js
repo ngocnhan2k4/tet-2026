@@ -1855,6 +1855,14 @@ test('BN10', 'Săn Thuồng Luồng: thanh máu chung, tiền rơi đúng phần
   BC.raidMo(t); const g = BC.raid(); const w = a.stats.caVe; t += 2000; ban(a, 6, .9); t = g.until + 1; for (const p of [a, b]) BC.seats()[BC.seatOf(p)].last = t; BC.tick(t); eq(BC.raid(), null); ok(!BC.fish.has(g.f.i)); eq(a.stats.caVe - w, R.AN_UI, 'hết giờ có phiếu an ủi'); eq(a.stats.caRaid, 1); BC.open();
 });
 
+test('BN11', 'Bảy viên ngọc: nhặt viên còn thiếu, đủ bảy viên thì quay phiếu một lần rồi gom lại, lưu qua khởi động', async () => {
+  const B = S.BANCA, N = B.NGOC; ok(Math.abs(N.QUAY.reduce((a, [, w]) => a + w, 0) - 1) < 1e-9); BC.open(); const a = await acc('ngoc_a', 'banca'); a.money = 1e9; PG.ensureDay(a).quests = []; BC.sit(a); const t = Date.now(); let id = 1;
+  const ha = (r) => { const f = BC.add(0, t, { d: 10000, a: 0, dir: 1 }); f.b = t - 5000; a.bn = null; BC.shot(a, { b: id, a: 0, bet: K }, t); const q = Math.random; fixRandom(r); BC.hit(a, { b: id++, f: f.i }, t); Math.random = q; };
+  ha(.2); eq(a.stats.caNgoc, 0, 'không hên thì chưa có'); const m = () => a.msgs.filter((x) => x.t === 'bn' && x.ngoc !== undefined);
+  for (let i = 0; i < 6; i++) { ha(0); eq(m().length, i + 1); ok(!m().pop().rong); } eq(new Set(m().map((x) => x.vien)).size, 6, 'không trùng viên'); eq(G.playerFromDoc({ _id: 'x', username: 'ngoc_x', ...JSON.parse(JSON.stringify(G.snapshot(a))) }).stats.caNgoc, a.stats.caNgoc);
+  const v = a.stats.caVe; ha(0); eq(m().pop().rong, N.QUAY[0][0]); eq(a.stats.caNgoc, 0); eq(a.stats.caRong, 1); eq(a.stats.caVe - v, N.QUAY[0][0] + B.FISH[0].x); ok(a.ach.includes('rong_than')); BC.open();
+});
+
 // ---------- chạy & kết quả ----------
 (async () => {
   const [part, of] = (process.argv[2] || '0/1').split('/').map(Number); // node test.js 0/4 … 3/4: chia ra chạy song song cho nhanh

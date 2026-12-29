@@ -214,7 +214,14 @@ function raidTick(t) {
 }
 // PHIẾU QUÀ: như máy ngoài siêu thị nhả phiếu, đổi quà ở quầy. Chỉ lấy đồ để khoe, không đổi ra tiền
 function tickets(p, x, bet) {
-  const n = Math.max(1, Math.round(x * C.VE[C.BETS.indexOf(bet)] * (S.bnVang(core.time()) ? C.VANG.X : 1))), d = P.ensureDay(p); p.stats.caVe += n; p.stats.caVeAll += n; d.ca = (d.ca || 0) + n; thiDiem(p, x);
+  const n = Math.max(1, Math.round(x * C.VE[C.BETS.indexOf(bet)] * (S.bnVang(core.time()) ? C.VANG.X : 1))), d = P.ensureDay(p); p.stats.caVe += n; p.stats.caVeAll += n; d.ca = (d.ca || 0) + n; thiDiem(p, x); nhatNgoc(p, n);
+}
+// BẢY VIÊN NGỌC: kiếm phiếu thì thỉnh thoảng nhặt được một viên còn thiếu, đủ bảy viên Rồng Thần hiện ra quay phiếu rồi gom lại từ đầu
+function nhatNgoc(p, n) {
+  const N = C.NGOC, s = p.stats; if (Math.random() >= Math.min(.6, n * N.P)) return; const thieu = [0, 1, 2, 3, 4, 5, 6].filter((i) => !(s.caNgoc >> i & 1)), i = core.pick(thieu); s.caNgoc |= 1 << i;
+  if (thieu.length > 1) { send(p, { t: 'bn', now: now(), ngoc: s.caNgoc, vien: i }); return; }
+  let r = Math.random(); const v = (N.QUAY.find(([, w]) => (r -= w) < 0) || N.QUAY[0])[0], d = P.ensureDay(p); s.caNgoc = 0; s.caRong++; s.caVe += v; s.caVeAll += v; d.ca += v; send(p, { t: 'bn', now: now(), ngoc: 127, vien: i, rong: v }); P.checkAch(p);
+  toastAll(`🐲 ${p.name} gom đủ bảy viên ngọc, Rồng Thần hiện ra tặng ${v.toLocaleString('vi-VN')} phiếu!`, v >= 5000 ? 'big' : undefined);
 }
 const topDay = () => { const day = S.vnDay(core.time()); return [...players.values()].filter((p) => p.username && p.daily && p.daily.day === day && p.daily.ca > 0).sort((a, b) => b.daily.ca - a.daily.ca).slice(0, 5).map((p) => ({ i: p.id, n: p.name, v: p.daily.ca })); };
 function shelf(p) { if (inZone(p, 'banca')) send(p, { t: 'bn', now: now(), qua: topDay() }); } // quầy quà: bảng tay súng hôm nay

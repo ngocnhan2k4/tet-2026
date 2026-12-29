@@ -72,7 +72,7 @@ const Banca = (() => {
     const f = fish.get(m.die); if (!f) return; fish.delete(m.die); if (lock === m.die) lock = null; if (!on) return; const p = S.fishPos(f, now()), F = C.FISH[f.k]; if (F.sp === 'raid') { fx.push({ k: 'chim', x: p.x, y: p.y, t: 0 }); return; } const x = clamp(p.x, 40, W - 40), y = clamp(p.y, 60, H - 120), own = m.by === mine;
     if (!(!m.win && fx.some((e) => e.k === 'swirl' && e.t < .1))) fx.push({ k: 'die', id: F.id, r: F.r, x: p.x, y: p.y, ang: p.ang, t: 0, boss: !!F.boss });
     spark(x, y, F.boss ? 70 : Math.min(30, 8 + m.x), ['#fff3b0', '#ffffff', '#ffc52e'], F.boss ? 420 : 220, 180);
-    if (!m.win) return; // con bị nổ lây: tiền đã gộp vào con chính
+    if (own) cho = [x, y]; if (!m.win) return; // con bị nổ lây: tiền đã gộp vào con chính
     won[m.by] = (won[m.by] || 0) + m.win;
     fx.push({ k: 'txt', txt: '+' + S.short(m.win) + (m.x >= 12 ? '  ×' + m.x : ''), x, y, t: 0, z: own ? 22 + Math.min(20, m.x * .4) : 15, c: own ? '#ffe27a' : '#cfe8f5' });
     const n = Math.min(own ? 34 : 8, 3 + Math.round(m.x * .6)); for (let i = 0; i < n; i++) coins.push({ x: x + rnd(-F.r, F.r) * .5, y: y + rnd(-F.r, F.r) * .5, dx: rnd(-130, 130), dy: rnd(-130, 80), tx: sx(m.by), ty: BASE - 10, t: -i * .022 });
@@ -133,6 +133,7 @@ const Banca = (() => {
     if ((down || auto) && lock === null && mine >= 0) { const a = muzzle(mine, ang, 80), b = muzzle(mine, ang, 270); g.setLineDash([4, 12]); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); line('rgba(255,255,255,.4)', 2.5); g.setLineDash([]); }
     if (armed) { if (armed === 'nguloi') { const id = pick(mouse.x, mouse.y), q = id !== null && at.get(id); if (q) reticle(q[1].x, q[1].y, q[2].r, t); } else if (armed === 'bom') { g.setLineDash([10, 8]); g.beginPath(); g.arc(mouse.x, mouse.y, C.SKILLS.bom.r, 0, TAU); line('#ffb02e', 3); g.setLineDash([]); } else { const a = muzzle(mine, aimAt(mouse.x, mouse.y), 60), b = muzzle(mine, aimAt(mouse.x, mouse.y), 1100); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); line('rgba(90,230,255,.45)', C.SKILLS.laser.wide * 2); } tag(armed === 'nguloi' ? 'Chạm con cá muốn phóng ngư lôi' : armed === 'bom' ? 'Chạm chỗ muốn thả bom' : 'Chạm hướng muốn quét laser', W / 2, 76, 20, '#fff'); }
     if (ice) { const left = (frozen - T) / 1000; g.fillStyle = 'rgba(180,230,255,.13)'; g.fillRect(0, 0, W, H); g.lineWidth = 16; g.strokeStyle = 'rgba(220,245,255,.45)'; g.strokeRect(8, 8, W - 16, H - 16); tag(`❄ ĐÓNG BĂNG ${Math.ceil(left)}s`, W / 2, 104, 26, '#dff6ff'); }
+    dayNgoc(dt, t); if (rong) goiRong(dt, t);
     if (banner) warn(dt, t);
     if (big) bigWin(dt, t);
     if (jp) burst(dt, t);
@@ -201,8 +202,8 @@ const Banca = (() => {
     const r = g.createRadialGradient(0, -20, 10, 0, 0, 108); r.addColorStop(0, '#ffef9a'); r.addColorStop(.6, '#f0a81e'); r.addColorStop(1, '#a3121c'); g.fillStyle = r; g.beginPath(); g.arc(0, 0, 104, 0, TAU); g.fill(); line('#ffd23f', 7);
     for (let i = 0; i < 24; i++) { const a = i / 24 * TAU + t; g.fillStyle = (i + (t * 8 | 0)) % 2 ? '#fff' : '#ff4a3a'; g.beginPath(); g.arc(Math.cos(a) * 104, Math.sin(a) * 104, 5, 0, TAU); g.fill(); }
     if (wheel && big.t < wait + .35) spin(wheel, wait, t);
-    else { tag(big.x >= 90 ? 'ĐẠI THẮNG!' : 'TRÚNG LỚN!', 0, -54, 27, '#fff'); tag('×' + big.x, 0, 20, 70, '#ffe27a'); tag(big.name, 0, 56, 16, '#fff');
-      tag('+' + S.fmt(Math.round(big.win * Math.min(1, (big.t - wait) / 1.4))), 0, 146, 36, '#ffe27a'); }
+    else { tag(big.ve ? 'PHIẾU QUÀ!' : big.x >= 90 ? 'ĐẠI THẮNG!' : 'TRÚNG LỚN!', 0, -54, 27, '#fff'); tag(big.ve ? num(big.x) : '×' + big.x, 0, 20, big.x > 9999 ? 54 : 70, '#ffe27a'); tag(big.name, 0, 56, 16, '#fff');
+      if (big.ve) tag('+' + num(big.x) + ' phiếu quà', 0, 146, 36, '#ffe27a'); else tag('+' + S.fmt(Math.round(big.win * Math.min(1, (big.t - wait) / 1.4))), 0, 146, 36, '#ffe27a'); }
     g.restore(); if (Math.random() < dt * 14) coins.push({ x: rnd(80, W - 80), y: rnd(-20, 40), dx: rnd(-40, 40), dy: 60, tx: sx(mine), ty: BASE - 10, t: -.1 });
   }
 
@@ -210,7 +211,7 @@ const Banca = (() => {
   function spin(xs, wait, t) {
     const seg = [...xs, ...xs], n = seg.length, a = TAU / n, to = 6 * TAU - (xs.indexOf(big.x) + .5) * a, q = Math.min(1, big.t / wait), rot = to * (1 - Math.pow(1 - q, 3));
     g.save(); g.rotate(rot - Math.PI / 2);
-    for (let i = 0; i < n; i++) { g.fillStyle = ['#d7263d', '#f6a81e', '#1f8a70', '#6a3fb5'][i % xs.length % 4]; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 96, i * a, (i + 1) * a); g.fill(); line('#ffe27a', 2); g.save(); g.rotate((i + .5) * a); g.translate(66, 0); g.rotate(Math.PI / 2); tag('×' + seg[i], 0, 7, 21, '#fff'); g.restore(); }
+    for (let i = 0; i < n; i++) { g.fillStyle = ['#d7263d', '#f6a81e', '#1f8a70', '#6a3fb5'][i % xs.length % 4]; g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, 96, i * a, (i + 1) * a); g.fill(); line('#ffe27a', 2); g.save(); g.rotate((i + .5) * a); g.translate(66, 0); g.rotate(Math.PI / 2); tag(big.ve ? S.short(seg[i]) : '×' + seg[i], 0, 7, 21, '#fff'); g.restore(); }
     g.restore(); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(-14, -122); g.lineTo(14, -122); g.lineTo(0, -88); g.closePath(); g.fill(); line('#a3121c', 3);
     g.fillStyle = '#a3121c'; g.beginPath(); g.arc(0, 0, 20, 0, TAU); g.fill(); line('#ffe27a', 3); tag(big.name, 0, 146, 24, '#ffe27a');
     const tick = Math.floor(rot / a); if (tick !== big.tick && q < 1) { big.tick = tick; Sound.play('click', 45); }
@@ -222,6 +223,17 @@ const Banca = (() => {
     g.fillStyle = 'rgba(255,255,255,.16)'; g.beginPath(); g.roundRect(x + 52, y + 27, w - 112, 7, 4); g.fill(); g.fillStyle = '#7dff9a'; g.beginPath(); g.roundRect(x + 52, y + 27, Math.max(7, (w - 112) * Math.min(1, nv.n / nv.need)), 7, 4); g.fill();
     const k = Math.min(1, 15 / F.r); g.save(); g.translate(x + 27, y + 20); g.scale(k, k); drawFish(g, F.id, F.r, 0, 0, 0, t); g.restore();
     tag(`Cả bể hạ ${F.name}: ${Math.min(nv.n, nv.need)}/${nv.need}`, x + 52 + (w - 112) / 2, y + 20, 15, '#fff'); tag(Math.ceil(left) + 's', x + w - 28, y + 27, 19, hot ? '#ff8a7a' : '#ffe27a'); g.restore();
+  }
+  let ngoc = 0, vien = [], rong = null, cho = [W / 2, 200]; // ngọc đang có (bit), viên đang bay về ô, Rồng Thần đang hiện, chỗ con cá vừa hạ
+  const oNgoc = (i) => [W - 25, 172 + i * 29];
+  function dayNgoc(dt, t) { // bảy ô ngọc ở mép phải bể
+    const co = rong ? 0 : ngoc; for (let i = 0; i < 7; i++) RongThan.ngoc(g, ...oNgoc(i), 11, i, co >> i & 1 && !vien.some((v) => v.i === i), t);
+    for (let n = vien.length - 1; n >= 0; n--) { const v = vien[n]; v.t += dt; const q = Math.min(1, v.t / 1.5), e = q * q * (3 - 2 * q), [x, y] = oNgoc(v.i); RongThan.ngoc(g, v.x + (x - v.x) * e, v.y + (y - v.y) * e - Math.sin(q * Math.PI) * 90, 11 + Math.sin(q * Math.PI) * 17, v.i, true, t); if (Math.random() < .6) spark(v.x + (x - v.x) * e, v.y + (y - v.y) * e - Math.sin(q * Math.PI) * 90, 1, [RongThan.MAU[v.i]], 60); if (q >= 1) { vien.splice(n, 1); spark(x, y, 16, [RongThan.MAU[v.i], '#ffffff'], 200); Sound.play('coin', 60); if (v.v) { rong = { t: 0, v: v.v }; ngoc = 0; Sound.play('bao', 200); shout('Rồng Thần xuất hiện!'); } } }
+  }
+  function goiRong(dt, t) { // bảy viên ngọc xoay giữa bể, rồng bay quanh, xong thì quay phiếu
+    rong.t += dt; const s = rong.t; if (s > 4.7) { big = { ve: 1, x: rong.v, name: 'Rồng Thần ban phiếu', xs: C.NGOC.QUAY.map((q) => q[0]), t: 0 }; rong = null; return; }
+    g.fillStyle = `rgba(14,6,40,${.55 * Math.min(1, s * 2, (4.7 - s) * 2)})`; g.fillRect(-20, -20, W + 40, H + 40); const R = 78 * Math.min(1, s * 1.4) * (1 - Math.max(0, s - 4) / .7); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + s * 2.2; RongThan.ngoc(g, W / 2 + Math.cos(a) * R, 250 + Math.sin(a) * R, 20, i, true, t); }
+    RongThan.draw(g, s, t, !!settings.low); if (s < 3) tag('RỒNG THẦN XUẤT HIỆN!', W / 2, 88, 38, '#ffe27a');
   }
   let tuKhoa = false, nv = null, chestTm = 0, raid = null; // raid: trùm chung { i, mau, dau, end, hien: máu đang vẽ }
   function thanhMau(t, dt) { // thanh máu của Thuồng Luồng, treo dưới hũ
@@ -293,6 +305,7 @@ const Banca = (() => {
     if (m.fish) { fish.clear(); for (const f of m.fish) fish.set(f.i, f); }
     if (m.add) for (const f of m.add) fish.set(f.i, f);
     if (m.open !== undefined) { frozen = 0; for (const f of m.fish || []) if (f.fa !== undefined) frozen = Math.max(frozen, f.fa + f.fd); show(m.open); }
+    if (m.ngoc !== undefined && on) { ngoc = m.ngoc; vien.push({ i: m.vien, x: cho[0], y: cho[1], t: 0, v: m.rong || 0 }); if (!m.rong) addFeed(`🔮 Nhặt được viên ngọc thứ ${[0, 1, 2, 3, 4, 5, 6].filter((i) => m.ngoc >> i & 1).length}/7, đủ bảy viên thì Rồng Thần hiện ra!`); Sound.play('ach', 200); }
     if (m.raid !== undefined || m.raidXong) sanTrum(m);
     if (m.thi !== undefined || m.thiXong) hoiThi(m);
     if (m.nv !== undefined) mission(m); if (m.ruong || m.mo) chests(m);
@@ -322,7 +335,7 @@ const Banca = (() => {
   cv.addEventListener('contextrestored', () => { if (on) { repaint(); $('#bnInfo').innerHTML = ''; bar(); } });
 
   /* ---------- mở / đóng, điều khiển ---------- */
-  function show(i) { mine = i; if (on) return; dan = 0; repaint(); on = window.BANCA_ON = true; for (const q in keys) keys[q] = false; bullets = []; fx = []; coins = []; parts = []; stacks = []; down = auto = lockOn = false; lock = armed = banner = big = jp = null; won.length = 0; Sound.arcade(true); root.classList.remove('hidden'); document.body.classList.add('fishing'); info = false; barTxt = ''; bar(); resize(); last = performance.now(); raf = requestAnimationFrame(frame); Analytics.log('bet', { game: 'banca', amount: C.BETS[bi] }); }
+  function show(i) { mine = i; if (on) return; dan = 0; ngoc = (ME && ME.prog && ME.prog.stats.caNgoc) || 0; vien = []; rong = null; repaint(); on = window.BANCA_ON = true; for (const q in keys) keys[q] = false; bullets = []; fx = []; coins = []; parts = []; stacks = []; down = auto = lockOn = false; lock = armed = banner = big = jp = null; won.length = 0; Sound.arcade(true); root.classList.remove('hidden'); document.body.classList.add('fishing'); info = false; barTxt = ''; bar(); resize(); last = performance.now(); raf = requestAnimationFrame(frame); Analytics.log('bet', { game: 'banca', amount: C.BETS[bi] }); }
   function hide(tell = true) { if (tell) sendMsg({ t: 'bn_leave' }); if (!on) return; on = window.BANCA_ON = false; Talk.refresh(); down = auto = false; mine = -1; Sound.arcade(false); cancelAnimationFrame(raf); root.classList.add('hidden'); $('#bnRuong').classList.add('hidden'); nv = null; document.body.classList.remove('fishing'); fish.clear(); }
   function skills(cd) { for (const [id, key] of [['#bnLaser', 'laser'], ['#bnBom', 'bom'], ['#bnLoi', 'nguloi']]) { const b = $(id); b.querySelector('small').textContent = cd ? cd + 's' : S.short(C.BETS[bi] * C.SKILLS[key].cost); b.disabled = cd > 0; b.classList.toggle('on', armed === key); b.setAttribute('aria-pressed', armed === key); } }
   function bar() {
@@ -343,7 +356,7 @@ const Banca = (() => {
   $('#bnInfo').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.doi) { sendMsg({ t: 'bn_doi', i: +b.dataset.doi }); sendMsg({ t: 'bn_qua' }); } if (b.dataset.sung) sendMsg({ t: 'bn_sung', i: +b.dataset.sung }); Sound.play('click'); });
   const panel = (k) => { info = info === k ? false : k; quaKey = ''; $('#bnInfo').innerHTML = ''; if (info === 'qua') sendMsg({ t: 'bn_qua' }); bar(); };
   function help() {
-    $('#bnInfo').innerHTML = `<b>Hạ được con nào thì ăn tiền đạn × hệ số</b><p class="bnHow">📘 Sổ cá của bạn: <b>${S.dexCount(dex())}/${C.FISH.length}</b> loài. Đủ bộ được danh hiệu Vua Biển.</p><p class="bnHow"><b>🌊 Sóng lớn</b>: vài phút một lần cuốn sạch bể, đổi cảnh rồi thả đội hình cá xếp chữ, xoay vòng, đám rước trùm.</p><p class="bnHow"><b>🐉 Thuồng Luồng ba đầu</b>: trùm chung có thanh máu, đứng giữa bể 90 giây. Viên nào trúng cũng có thể rơi ×2, ×5, ×20; hạ được thì cả bàn chia phiếu theo công.</p><p class="bnHow"><b>🎯 Nhiệm vụ cả bể</b>: cả bàn cùng hạ đủ số con được giao trong một phút. Ai hạ được dù chỉ một con cũng được chọn một trong ba rương phiếu (100 tới 2.000 phiếu).</p><div class="bnGrid">${[...C.FISH.keys()].sort((a, b) => C.FISH[a].x - C.FISH[b].x).map((n) => { const f = C.FISH[n]; return `<div class="${f.boss ? 'boss' : ''} ${S.dexHas(dex(), n) ? 'da' : ''}"><canvas width="150" height="96" data-n="${n}"></canvas><span>${f.name}</span><i>×${payOf(f)}</i>${f.tip ? `<em>${f.tip}</em>` : ''}</div>`; }).join('')}</div>
+    $('#bnInfo').innerHTML = `<b>Hạ được con nào thì ăn tiền đạn × hệ số</b><p class="bnHow">📘 Sổ cá của bạn: <b>${S.dexCount(dex())}/${C.FISH.length}</b> loài. Đủ bộ được danh hiệu Vua Biển.</p><p class="bnHow"><b>🌊 Sóng lớn</b>: vài phút một lần cuốn sạch bể, đổi cảnh rồi thả đội hình cá xếp chữ, xoay vòng, đám rước trùm.</p><p class="bnHow"><b>🐉 Thuồng Luồng ba đầu</b>: trùm chung có thanh máu, đứng giữa bể 90 giây. Viên nào trúng cũng có thể rơi ×2, ×5, ×20; hạ được thì cả bàn chia phiếu theo công.</p><p class="bnHow"><b>🔮 Bảy viên ngọc</b>: hạ cá thỉnh thoảng nhặt được ngọc, đạn to và cá to thì dễ có hơn. Đủ bảy viên (cột bên phải bể), Rồng Thần hiện ra quay thưởng 500 tới 10.000 phiếu.</p><p class="bnHow"><b>🎯 Nhiệm vụ cả bể</b>: cả bàn cùng hạ đủ số con được giao trong một phút. Ai hạ được dù chỉ một con cũng được chọn một trong ba rương phiếu (100 tới 2.000 phiếu).</p><div class="bnGrid">${[...C.FISH.keys()].sort((a, b) => C.FISH[a].x - C.FISH[b].x).map((n) => { const f = C.FISH[n]; return `<div class="${f.boss ? 'boss' : ''} ${S.dexHas(dex(), n) ? 'da' : ''}"><canvas width="150" height="96" data-n="${n}"></canvas><span>${f.name}</span><i>×${payOf(f)}</i>${f.tip ? `<em>${f.tip}</em>` : ''}</div>`; }).join('')}</div>
       <p class="bnHow"><b>🔒 Khoá</b>: chạm con nào, đạn đuổi theo con đó. <b>⚡ Laser</b> (${C.SKILLS.laser.cost} viên): quét một đường. <b>💣 Bom</b> (${C.SKILLS.bom.cost} viên): nổ một vùng. <b>🚀 Ngư lôi</b> (${C.SKILLS.nguloi.cost} viên): dồn hết vào một con, hợp săn trùm. Tiền vũ khí chia đều cho các con trong tầm.</p>
       <p class="bnHow"><b>👑 Cá vua</b>: có vương miện và vòng vàng, hạ được thì ăn luôn cả đàn cùng loại.</p><p class="bnHow"><b>🏮 Hũ Thần Tài</b>: mỗi viên trúng cá góp ${Math.round(C.JACKPOT * 100)}% vào hũ và có cơ may nổ hũ, đạn càng to cơ may càng cao.</p><small>Cá càng to càng khó hạ. Súng nào, vũ khí nào cũng hoàn vốn trung bình ${Math.round(C.RTP * 100)}%, hên xui thật. Đạn dội thành bể tới khi trúng cá, chưa trúng mà bạn rời bàn thì được trả lại.</small>`;
     BancaArt.mau = raid ? raid.mau / raid.dau : 1; $('#bnInfo').querySelectorAll('canvas').forEach((c) => { const f = C.FISH[+c.dataset.n], x = c.getContext('2d'), z = Math.min(1.3, 36 / f.r); x.translate(75, 50); x.scale(z, z); BancaArt.draw(x, f.id, f.r, 1); });
