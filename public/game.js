@@ -157,11 +157,13 @@ async function doLogout() {
     connect();
   };
   $('#joinBtn').addEventListener('click', go);
+  if (sessionStorage.getItem('chotet_vaolai')) { sessionStorage.removeItem('chotet_vaolai'); if (session && user) setTimeout(go, 300); }
   $('#name').addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
 })();
 
 /* =================== MẠNG =================== */
 function sendMsg(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
+let banDau = null; // bản của máy chủ lúc mở trang
 function connect() {
   ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host);
   ws.onopen = () => {
@@ -185,6 +187,9 @@ function connect() {
     }
     if (m.t === 'error') { addFeed(m.text); if (!joined) { $('#joinBtn').disabled = false; $('#joinBtn').textContent = 'VÀO CHỢ ▶'; } return; }
     if (m.t === 'welcome') {
+      // chợ lên bản mới trong lúc trang đang mở: mã cũ không hiểu đồ mới, tải lại rồi tự vào chợ
+      if (banDau && m.ver !== banDau) { sessionStorage.setItem('chotet_vaolai', '1'); location.reload(); return; }
+      banDau = m.ver;
       myId = m.id; st = ME = null; // kết nối mới thì server gửi lại trọn bộ
       if (m.admin) { chatEl.maxLength = 200; chatEl.placeholder = 'Chat, hoặc gõ /lenh để quản lý'; }
       if (user) { user.displayName = myName; user.look = { ...look }; store.set('chotet_user', JSON.stringify(user)); }

@@ -610,6 +610,7 @@ Bản mới nhất là v7.28.0 (26/12/2026): khu Danh lam, địa chỉ https://
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 29/12/2026 | v7.52.1 | Chợ lên bản mới thì trang đang mở tự tải lại và vào chợ (trước đó chạy mã cũ, gặp cá mới là lỗi) |
 | 29/12/2026 | v7.52.0 | Sửa lỗi bắn cá vỡ hình (trình duyệt xoá hình vẽ sẵn thì vẽ lại, nền đặc không để vệt); chọn ghế bằng cách chạm ghế trống; BXH hiện tên mọi người đang trong chợ |
 | 29/12/2026 | v7.51.2 | Màn đăng nhập bỏ câu "không đổi thưởng", ghi rõ cuối Tết chủ chợ tặng quà cho 3 người giàu nhất |
 | 29/12/2026 | v7.51.1 | Người mới mở sẵn tab Đăng ký; điện thoại cầm ngang thấy được nút Tạo tài khoản, khỏi cuộn |

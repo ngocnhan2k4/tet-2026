@@ -511,7 +511,7 @@ wss.on('connection', (ws, req) => {
         if (cleanText(m.name, 16)) me.name = safeName(me, m.name);
         if (m.look) me.look = cleanLook(m.look);
         P.ensureDay(me);
-        send(me, { t: 'welcome', id: me.id, username: me.username, x: me.x, y: me.y, tutorial: !me.tutorial, chats: chatLog, admin: admin.isAdmin(me) || undefined });
+        send(me, { t: 'welcome', id: me.id, username: me.username, x: me.x, y: me.y, tutorial: !me.tutorial, chats: chatLog, admin: admin.isAdmin(me) || undefined, ver: require('./package.json').version });
         if (now() - (me.lastHello || 0) > 30000) { me.lastHello = now(); toastAll(`👋 ${me.name} đã tới chợ Tết`); } // vào ra liên tục thì không báo ầm lên
         if (!me.daily.claimed) toast(me, '🧧 Hôm nay bạn chưa điểm danh nhận lì xì! Bấm nút 📜 để nhận.', 'secret');
         village.welcome(me);
