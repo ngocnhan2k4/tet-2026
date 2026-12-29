@@ -1748,6 +1748,19 @@ test('VH11', 'Thú cưng: mua, mặc, cởi như đồ khác; không cho lợi t
   const p = await acc('nuoi_cho', 'shop'); p.money = 3e6; PG.ensureDay(p).quests = []; PG.ensureWeek(p).q = []; G.buy(p, 'pet_cho'); // bỏ nhiệm vụ ngẫu nhiên: thưởng của nó làm lệch số tiền eq(p.money, 2e6); eq(p.equip.pet, 'pet_cho'); ok(p.ach.includes('ban_nho')); eq(G.snapshot(p).equip.pet, 'pet_cho'); for (const i of Object.values(S.ITEMS)) if (i.slot === 'pet') eq(i.perk, '');
 });
 
+test('OC1', 'Ô chữ Tết: chấm màu đúng cả chữ lặp, đáp án không lộ trước, thưởng một lần, mỗi ngày một từ, lưu lại đúng', async () => {
+  const O = G.ochu, C = S.OCHU, H = G.HANDLERS; eq(O.marks('AAB', 'ABA').join(''), '211'); eq(O.marks('AAA', 'ABB').join(''), '200'); eq(O.marks('XYZ', 'ABC').join(''), '000'); eq(O.marks('BBA', 'ABB').join(''), '121');
+  for (const [w, full, hint] of O.WORDS) { ok(/^[A-Z]{4,}$/.test(w) && w.length <= C.MAX, w); eq(full.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').replace(/\s/g, '').toUpperCase(), w); ok(hint.length > 5); } eq(new Set(O.WORDS.map((w) => w[0])).size, O.WORDS.length);
+  const n = O.WORDS.length, k0 = Math.ceil(20800 / n) * n, day = (i) => new Date((k0 + i) * 86400000).toISOString().slice(0, 10); eq(new Set(Array.from({ length: n }, (_, i) => O.word(day(i))[0])).size, n, 'hết một vòng mới lặp');
+  const p = await acc('oc_a'), q = await acc('oc_b'), last = (z) => z.msgs.filter((m) => m.t === 'ochu').pop(), ans = O.word(S.vnDay(G.core ? G.core.time() : Date.now())), go = (z, w) => { z.lastOc = 0; H.oc_doan(z, { w }); };
+  H.oc_xem(p); eq(last(p).ans, ''); ok(!JSON.stringify(last(p)).includes(ans[0]) && !JSON.stringify(last(p)).includes(ans[1])); eq(G.ochu.me(p).oc, 0);
+  for (const w of [undefined, null, 5, {}, '', 'A', 'A'.repeat(99), '1'.repeat(ans[0].length)]) go(p, w); eq(p.ochu.g.length, 0, 'gõ bậy không mất lượt');
+  const bad = (i) => 'Q'.repeat(ans[0].length - 1) + 'WXZJFK'[i], m0 = p.money; go(p, bad(0)); go(p, bad(0)); eq(p.ochu.g.length, 1, 'từ lặp không mất lượt'); go(p, ans[1]); eq(p.ochu.win, 1, 'gõ có dấu cũng được'); ok(p.money >= m0 + C.PRIZE[1]); const m1 = p.money; go(p, ans[0]); eq(p.money, m1, 'không lãnh hai lần'); eq(last(p).ans, ans[1]); eq(G.ochu.me(p).oc, 1); eq(p.stats.ochuWins, 1); eq(last(p).solved, 1);
+  for (let i = 0; i < 6; i++) go(q, bad(i)); eq(last(q).over, 1); eq(last(q).ans, ans[1]); go(q, ans[0]); eq(q.ochu.win, 0, 'hết lượt là hết');
+  eq(JSON.stringify(O.clean(JSON.parse(JSON.stringify(p.ochu)))), JSON.stringify(p.ochu)); eq(O.clean({ day: 'x', g: 1 }), null); eq(O.clean({ day: '2026-12-30', g: ['ab', 5, 'ABCD'] }).g.length, 1);
+  p.ochu.day = new Date(Date.parse(p.ochu.day) - 86400000).toISOString().slice(0, 10); H.oc_xem(p); eq(p.ochu.g.length, 0, 'ngày mới, từ mới'); eq(p.ochu.s, 1, 'giữ chuỗi ngày');
+});
+
 // ---------- chạy & kết quả ----------
 (async () => {
   const [part, of] = (process.argv[2] || '0/1').split('/').map(Number); // node test.js 0/4 … 3/4: chia ra chạy song song cho nhanh

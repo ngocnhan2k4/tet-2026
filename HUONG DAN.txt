@@ -1,4 +1,4 @@
-CHỢ TẾT v7.64 - game 3D nhiều người, có tài khoản, lưu tiền ở MongoDB
+CHỢ TẾT v7.65 - game 3D nhiều người, có tài khoản, lưu tiền ở MongoDB
 Tiền trong game là tiền ảo để vui: không nạp, không rút. Cuối Tết chủ chợ trao Giải Phú Ông Chợ Tết cho 3 người giàu nhất.
 Mọi trò đều hên xui thật, không ai bịp được.
 
@@ -44,6 +44,7 @@ Mọi trò đều hên xui thật, không ai bịp được.
    Sổ cá (trong nút 📖 Hệ số) ghi loài bạn đã hạ, đủ bộ được danh hiệu Vua Biển.
    Mở 🎪 Vui hội, tab Cá ngựa để đánh cờ cá ngựa 4 người (thiếu người thì máy ngồi thế), không mất tiền.
    Cờ caro 15 x 15 (Vui hội, thẻ Caro): mở bàn chờ người vào hoặc đánh với máy 3 mức, năm quân liền là thắng, không cược tiền.
+   Ô chữ Tết (Vui hội, thẻ Ô chữ): mỗi ngày một từ, đoán sáu lần. Ô xanh đúng chỗ, ô vàng có chữ nhưng sai chỗ. Thưởng 150k nếu trúng ngay lần đầu.
    Kết bạn: bấm tên người chơi, bấm Kết bạn. Nút 👥 Bạn bè cho biết bạn đang ở đâu, bấm Tới chỗ là tới liền.
    Ra Đồng lúa mở hội chọi trâu: chọn trâu rồi bấm HÒ hoặc Space, không mất tiền.
    Ra Bến sông mở đua thuyền: chèo bằng nút CHÈO hoặc Space, không mất tiền, về nhất được thưởng.

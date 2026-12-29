@@ -118,6 +118,7 @@
     SLOTS: ['hat', 'shirt', 'acc', 'chu', 'xe', 'pet'],
     HOI: { DEN: 20 * K, DEN_CD: 12000, WISH: 40, PHAO: 50 * K, PHAO_CD: 15000 }, // đèn trời, pháo hoa
     NGUA: { reward: 50 * K, HORSES: 2, WAIT: 25, THINK: 14, BOTS: ['Bé Na', 'Bà Tám', 'Chú Bảy', 'Thằng Tí', 'Cô Ba', 'Ông Đồ'] }, // cờ cá ngựa: WAIT giây chờ đủ người, THINK giây nghĩ mỗi bước
+    OCHU: { TRIES: 6, MAX: 9, PRIZE: [150 * K, 120 * K, 100 * K, 80 * K, 60 * K, 50 * K] },
     CARO: { reward: 50 * K, TURN: 40000, WAIT: 180000, END: 60000, BOTS: [{ name: 'Bé Na' }, { name: 'Cô Ba' }, { name: 'Ông Đồ' }] },
     OAQ: { reward: 50 * K, BOTS: [{ name: 'Bé Na', depth: 1 }, { name: 'Bà Tám', depth: 2 }, { name: 'Ông Đồ', depth: 4 }] },
     KEO: { LEN: 40000, NPC: 5, FORCE: 2.4, GAP: 105, MIN: 15, WIN: 100 * K, LOSE: 30 * K }, // kéo co: NPC là số nhịp mỗi giây của dân làng khi một bên không có ai
@@ -139,7 +140,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '7.64', list: ['🐵 Ba trùm mới ở sạp bắn cá: Tề Thiên Đại Thánh cưỡi mây (tới ×284), Thuỷ Tinh dâng nước, Chằn Tinh vác chuỳ gai'] },
+    NEWS: { v: '7.65', list: ['🧩 Ô chữ Tết: mỗi ngày một từ mới, sáu lần đoán, thưởng tới 150k. Bấm Vui hội rồi chọn Ô chữ'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -206,6 +207,7 @@
       ban_nho: { name: 'Có bạn đồng hành', desc: 'Nuôi một con thú cưng' },
       su_ngu: { name: 'Sành cá', desc: 'Câu đủ 5 loài ở bến sông' },
       dong_vui: { name: 'Đông vui', desc: 'Có 3 người bạn trong chợ' },
+      hay_chu: { name: 'Hay chữ', desc: 'Giải được 7 ô chữ Tết' },
       cao_co: { name: 'Cao cờ', desc: 'Thắng 5 ván cờ caro (máy mức vừa trở lên hoặc bạn bè)' },
       ky_ma: { name: 'Mã đáo thành công', desc: 'Thắng 5 ván cờ cá ngựa' },
       ky_thu: { name: 'Kỳ thủ ô ăn quan', desc: 'Thắng 5 ván ô ăn quan (máy mức vừa trở lên hoặc người)' },
