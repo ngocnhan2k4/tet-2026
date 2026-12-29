@@ -4,8 +4,8 @@
 const Banca = (() => {
   const C = S.BANCA, W = C.W, H = C.H, BASE = H - 20, TAU = Math.PI * 2;
   const root = $('#banca'), cv = $('#bnCv'), g = cv.getContext('2d'), stage = cv.parentElement;
-  const DAU = { no: '💥', set: '⚡', khoan: '🔩', xoay: '🌀', dan: '🎁', quay: '🎡', lien3: '🧨', nap: '🔫', nuot: '🍴', de: '🍼', doi: '💞', mau: '🎨' }, tre = new Map(); // tre: con dính vụ nổ sau thì chờ tới lượt mới chìm
-  const UPRIGHT = { antiem: 1, sontinh: 1, teu: 1, cuoi: 1, ocmuon: 1, thoivang: 1, kynhong: 1, tiendan: 1, laclongquan: 1, cuabom: 1, cuaphao: 1, kraken: 1, auco: 1, saobien: 1, cutcanh: 1, thachsanh: 1, thienloi: 1, tauma: 1, tam: 1, haicau: 1, giong: 1, changhang: 1, ongtao: 1, natra: 1, trai: 1, ngokhong: 1, thuytinh: 1, chantinh: 1, denlong: 1, cuavua: 1, kimquy: 1, congchua: 1, cocvang: 1, tuongtom: 1, haitac: 1, cua: 1, cuakhoan: 1, ngua: 1, sua: 1, bachtuoc: 1, tienca: 1, thantai: 1, longvuong: 1 }; // quay đầu thì lật ngang, không chổng ngược
+  const DAU = { no: '💥', set: '⚡', khoan: '🔩', xoay: '🌀', dan: '🎁', quay: '🎡', lien3: '🧨', nap: '🔫', nuot: '🍴', de: '🍼', doi: '💞', mau: '🎨', trong: '🥁' }, tre = new Map(); // tre: con dính vụ nổ sau thì chờ tới lượt mới chìm
+  const UPRIGHT = { trongdong: 1, antiem: 1, sontinh: 1, teu: 1, cuoi: 1, ocmuon: 1, thoivang: 1, kynhong: 1, tiendan: 1, laclongquan: 1, cuabom: 1, cuaphao: 1, kraken: 1, auco: 1, saobien: 1, cutcanh: 1, thachsanh: 1, thienloi: 1, tauma: 1, tam: 1, haicau: 1, giong: 1, changhang: 1, ongtao: 1, natra: 1, trai: 1, ngokhong: 1, thuytinh: 1, chantinh: 1, denlong: 1, cuavua: 1, kimquy: 1, congchua: 1, cocvang: 1, tuongtom: 1, haitac: 1, cua: 1, cuakhoan: 1, ngua: 1, sua: 1, bachtuoc: 1, tienca: 1, thantai: 1, longvuong: 1 }; // quay đầu thì lật ngang, không chổng ngược
   const fish = new Map(); let bullets = [], fx = [], coins = [], parts = [], seats = [], kick = [], angs = [], betOf = [], stacks = [];
   let on = false, mine = -1, off = null, bi = Math.max(0, C.BETS.indexOf(+store.get('chotet_dan'))), tia = +store.get('chotet_tia') === 3 ? 3 : 1, auto = false, lockOn = false, lock = null, armed = null, down = false, ang = 0, lastShot = 0, bid = 1, raf = 0, last = 0;
   const won = []; let dan = 0, danB = 0; /* đạn miễn phí còn lại và mức đạn của nó */ let pot = 0, potShown = 0, jp = null, shake = 0, scene = 0, surge = null, banner = null, big = null, frozen = 0, ready = 0, back = null, k = 1, dpr = 1, moneyTxt = '', barTxt = '', info = false, mouse = { x: W / 2, y: H / 2 };
@@ -335,9 +335,10 @@ const Banca = (() => {
     if (!pot) return; potShown = potShown && Math.abs(pot - potShown) < pot * 2 ? potShown + (pot - potShown) * Math.min(1, dt * 4) : pot;
     const s = 'HŨ THẦN TÀI  ' + S.fmt(Math.round(potShown / 100) * 100);
     g.font = '900 18px "Segoe UI",sans-serif'; const w = g.measureText(s).width + 44; g.fillStyle = 'rgba(122,10,18,.85)'; g.beginPath(); g.roundRect(W / 2 - w / 2, 8, w, 32, 16); g.fill(); line('#ffd23f', 2.5); tag(s, W / 2, 30, 18, '#ffe27a'); coin(W / 2 - w / 2 + 6, 24, 11, 1); coin(W / 2 + w / 2 - 6, 24, 11, 1);
-    const gv = S.bnVang(now()); if (gv) { const x = W / 2 + w / 2 + 104, s2 = `⏰ Phiếu ×${C.VANG.X} · ${Math.floor(gv / 60000)}:${String(Math.floor(gv / 1000) % 60).padStart(2, '0')}`; g.fillStyle = 'rgba(16,92,52,.9)'; g.beginPath(); g.roundRect(x - 80, 11, 160, 26, 13); g.fill(); line('#7dff9a', 2); tag(s2, x, 29, 15, '#eaffdc'); }
+    const tr = trongDen - now(); if (tr > 0) { const x = W / 2 + w / 2 + 104, z = 1 + Math.abs(Math.sin(tr / 160)) * .06; g.save(); g.translate(x, 24); g.scale(z, z); g.fillStyle = 'rgba(150,84,10,.95)'; g.beginPath(); g.roundRect(-84, -14, 168, 28, 14); g.fill(); line('#ffe27a', 2.5); tag(`🥁 Phiếu ×${C.TRONG.X * (S.bnVang(now()) ? C.VANG.X : 1)} · ${Math.ceil(tr / 1000)} giây`, 0, 5, 15, '#fff2c0'); g.restore(); for (let i = 0; i < 2; i++) { const u = (tr / 1100 + i / 2) % 1; g.globalAlpha = u * .3; g.beginPath(); g.arc(W / 2, H * .52, 60 + (1 - u) * 520, 0, TAU); line('#ffd23f', 5); } g.globalAlpha = 1; }
+    const gv = tr > 0 ? 0 : S.bnVang(now()); if (gv) { const x = W / 2 + w / 2 + 104, s2 = `⏰ Phiếu ×${C.VANG.X} · ${Math.floor(gv / 60000)}:${String(Math.floor(gv / 1000) % 60).padStart(2, '0')}`; g.fillStyle = 'rgba(16,92,52,.9)'; g.beginPath(); g.roundRect(x - 80, 11, 160, 26, 13); g.fill(); line('#7dff9a', 2); tag(s2, x, 29, 15, '#eaffdc'); }
   }
-  let hu = null; const huHien = [0, 0, 0], HU_MAU = [['#e8a070', '#8a4a20'], ['#e8f0fa', '#6a7890'], ['#ffe27a', '#b87a10']];
+  let trongDen = 0, hu = null; const huHien = [0, 0, 0], HU_MAU = [['#e8a070', '#8a4a20'], ['#e8f0fa', '#6a7890'], ['#ffe27a', '#b87a10']];
   function baHu(dt, t) { // ba hũ phiếu xếp dọc góc phải, hũ nào gần tới mức nổ thì lắc
     if (!hu) return; hu.forEach((v, k) => {
       huHien[k] += (v - huHien[k]) * Math.min(1, dt * 4); const H0 = C.HU[k], q = clamp((v - H0.bat) / (H0.den - H0.bat), 0, 1), x = W - 146, y = 8 + k * 23, rung = v >= H0.tu ? Math.sin(t * 22 + k) * 1.4 : 0, [c0, c1] = HU_MAU[k];
@@ -411,6 +412,7 @@ const Banca = (() => {
     if (m.nac) nac(m.nac); if (m.an) an(m.an); if (m.doi) doi(m.doi); if (m.kl && on) banner = { a: '👑 KỶ LỤC HÔM NAY!', b: `${m.kl.n} hạ ${C.FISH[m.kl.k].name} ×${m.kl.x}, lên đầu Bảng vàng`, t: 0 };
     if (m.shot && on) launch(m.shot[0], m.shot[1], m.shot[2]);
     if (m.fx && on) weapon(m.fx);
+    if (m.trong) { trongDen = now() + m.trong; if (m.ten && on) { banner = { a: '🥁 TRỐNG ĐỒNG VANG!', b: `${m.ten} đánh trống, cả bể nhân đôi phiếu trong ${Math.round(m.trong / 1000)} giây`, t: 0 }; Sound.play('trong', 100); shout('Trống đồng vang!'); } }
     if (m.bang) { frozen = now() + m.bang; if (on) Sound.play('bang', 200); }
     if (m.tran && on) { banner = { a: '⚔ SƠN TINH ĐẤU THUỶ TINH! ⚔', b: `Chọn một bên mà bắn: bên đó thua thì ai trúng từ ${C.DAU.TOI} phát được ${C.DAU.VE} phiếu`, boss: true, t: 0 }; Sound.play('bao', 500); shout('Sơn Tinh đấu Thuỷ Tinh!'); }
     if (m.tranXong && on) { const q = m.tranXong; banner = { a: C.FISH[q.k].id === 'sontinh' ? '⛰ SƠN TINH THẮNG TRẬN!' : '🌊 THUỶ TINH THẮNG TRẬN!', b: `${q.ten} vừa hạ ${C.FISH[q.thua].name}`, t: 0 }; }

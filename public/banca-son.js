@@ -67,4 +67,19 @@
       at(g, q.duoi, -34, 0, w * .08); at(g, q.chan, -14, 34, w * .2); at(g, q.chan, 34, 32, -w * .2); put(g, q.than); at(g, q.mat, 56, -16, Math.sin(t * 1.3) * .5); if (m === 2) sparkle(g, t, 7, 104, 70, 11, '#fff2ff', 10, 0); g.restore();
     };
   });
+
+  /* ---------- trống đồng Đông Sơn: mặt trống sao mười bốn cánh, vành chim Lạc xoay, hai con tôm khiêng ---------- */
+  BancaArt.add('trongdong', (k) => {
+    const e = 1.25 / k, ink = '#3a1c06', D = ['#ffe9a8', '#d8983a', '#8a4c12', '#5a2c08'];
+    const than = sprite(-84, -40, 84, 74, k, (x) => { const p = P('M-76 -18 C-78 4 -60 14 -56 28 C-54 44 -66 58 -72 66 C-40 74 40 74 72 66 C66 58 54 44 56 28 C60 14 78 4 76 -18 Z'); vol(x, p, lin(x, -78, 0, 78, 0, D[3], [.22, D[1]], [.42, D[0]], [.66, D[1]], D[3]), { d: 9, edge: ink, ew: e * 2.8, rim: 'rgba(255,245,200,.8)', deco: () => { for (const y of [8, 30, 36, 56]) stroke(x, P(`M-80 ${y} Q0 ${y + 13} 80 ${y}`), 'rgba(70,30,4,.55)', e * 2.4); for (let i = -7; i <= 7; i++) stroke(x, P(`M${i * 9} ${44 - Math.abs(i) * .4} l4 6 l4 -6`), 'rgba(70,30,4,.6)', e * 1.8); } });
+      for (const m of [-1, 1]) { stroke(x, P(`M${m * 66} -2 C${m * 84} 0 ${m * 82} 20 ${m * 58} 20`), ink, e * 8); stroke(x, P(`M${m * 66} -2 C${m * 84} 0 ${m * 82} 20 ${m * 58} 20`), D[1], e * 4.4); } });
+    const matT = sprite(-82, -82, 82, 82, k, (x) => { vol(x, E(0, 0, 78, 78), rad(x, -20, -24, 6, 104, '#fff0b8', D[1], D[2]), { d: 5, edge: ink, ew: e * 3 }); for (const r of [70, 50, 46, 30]) stroke(x, E(0, 0, r, r), 'rgba(70,30,4,.6)', e * 2.2); for (let i = 0; i < 40; i++) { const a = i / 40 * TAU; fill(x, E(Math.cos(a) * 74, Math.sin(a) * 74, 1.7, 1.7), 'rgba(70,30,4,.7)'); }
+      let d = ''; for (let i = 0; i < 28; i++) { const a = i / 28 * TAU, r = i % 2 ? 9 : 28; d += `${i ? 'L' : 'M'}${(Math.cos(a) * r).toFixed(2)} ${(Math.sin(a) * r).toFixed(2)} `; } shape(x, P(d + 'Z'), rad(x, 0, 0, 2, 28, '#fffbe0', '#ffd24a'), ink, e * 1.6); fill(x, E(0, 0, 5, 5), '#ff8a2a');
+      for (let i = 0; i < 6; i++) { x.save(); x.rotate(i / 6 * TAU); x.translate(0, -60); shape(x, P('M-15 2 C-8 -3 -2 -4 4 -3 L17 -7 L8 0 C4 4 -4 5 -8 4 L-17 8 Z'), '#7a3c0a', 'rgba(50,20,0,.7)', e); shape(x, P('M-4 -3 C-8 -9 -2 -9 4 -4 Z'), '#7a3c0a'); x.restore(); } });
+    const tom = sprite(-30, -22, 30, 26, k, (x) => { for (const a of [-14, -5, 4]) stroke(x, P(`M${a} 8 q-3 7 -1 12`), ink, e * 3); const p = P('M24 -8 C12 -18 -8 -16 -18 -4 C-24 4 -24 12 -20 16 C-12 8 -4 8 6 8 C18 8 26 2 24 -8 Z'); vol(x, p, lin(x, 0, -16, 0, 12, '#ffb08a', '#f0502a', '#a01e10'), { d: 5, edge: ink, ew: e * 2.2, deco: () => { for (const a of [-12, -4, 4]) stroke(x, P(`M${a} -16 q5 12 0 24`), 'rgba(110,10,0,.5)', e * 2); } }); fill(x, E(15, -7, 5, 5), '#fff'); stroke(x, E(15, -7, 5, 5), ink, e * 1.4); fill(x, E(16.6, -7, 2.6, 3), '#1a0a08'); stroke(x, P('M22 -10 q8 -8 6 -12 M24 -6 q6 -2 6 -8'), '#a01e10', e * 2); });
+    return (g, t) => {
+      const w = Math.sin(t * 3), q = Math.max(0, Math.sin(t * 5)); g.save(); g.translate(0, w * 3); glow(g, '255,210,100', 0, -10, 150, .4 + q * .2); for (const m of [-1, 1]) { g.save(); g.translate(m * 74, 50 + m * w * 3); g.scale(m, 1); put(g, tom); g.restore(); }
+      at(g, than, 0, 6); g.save(); g.translate(0, -18); g.scale(1, .52); g.rotate(t * .35); put(g, matT); g.restore(); g.globalAlpha = q * .7; g.strokeStyle = '#fff2b0'; g.lineWidth = 3; g.beginPath(); g.ellipse(0, -18, 40 + (1 - q) * 46, 20 + (1 - q) * 24, 0, 0, TAU); g.stroke(); g.globalAlpha = 1; sparkle(g, t, 6, 92, 70, 10, '#fff6c0', 0, -16); g.restore();
+    };
+  });
 })();

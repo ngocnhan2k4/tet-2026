@@ -2147,6 +2147,13 @@ test('BN35', 'Bắn cá: tắc kè đổi màu thì hệ số và cơ hội hạ
   BC.fish.clear(); const f = BC.add(k, t0, { d: 30000 }), t = t0 + 5300; eq(S.bnHe(f, t), Math.max(...M)); a.bn = null; const m = a.money; Math.random = () => NEN / Math.max(...M) - 1e-5; BC.skill(a, { k: 'nguloi', bet: K, f: f.i }, t); Math.random = R0; eq(Math.round((a.money - m) / K), S.BANCA.SKILLS.nguloi.cost * (Math.max(...M) - 1)); BC.open();
 });
 
+test('BN36', 'Bắn cá: trống đồng vang thì cả bể nhân đôi phiếu mười lăm giây, tiền không đổi, người ngồi vào sau cũng biết', () => {
+  BC.open(); const F = S.BANCA.FISH, k = F.findIndex((f) => f.sp === 'trong'), T = S.BANCA.TRONG, a = sitDown('A', { money: 1e10 }), b = sitDown('B', { money: 1e10 }), R0 = Math.random; setNow('2026-12-30T08:00:00'); for (const p of [a, b]) { p.stats.caCap = 9; p.stats.caNgoc = 0; } let id = 1; const t = Date.now();
+  const ban = (p, loai) => { BC.fish.clear(); const f = BC.add(loai, t - 9000, { d: 20000 }), v = p.stats.caVe, m = p.money; p.bn = null; BC.shot(p, { b: id, a: 0, bet: 10 * K }, t); Math.random = () => 1e-6; BC.hit(p, { b: id++, f: f.i }, t); Math.random = R0; return [p.stats.caVe - v, p.money - m]; };
+  const kn = F.findIndex((f) => f.id === 'ca' || f.id === 'casutu'), th = ban(b, kn); ban(a, k); ok(b.msgs.some((m) => m.trong === T.MS && m.ten)); const x2 = ban(b, kn); eq(x2[1], th[1], 'tiền như cũ'); ok(x2[0] >= th[0] * T.X - 3 && x2[0] > th[0] * 1.8, th + ' → ' + x2);
+  const c = sitDown('C', { money: 1e9 }); ok(c.msgs.some((m) => m.open !== undefined && m.trong > 0)); BC.open(); const d = sitDown('D', { money: 1e9 }); ok(!d.msgs.some((m) => m.trong));
+});
+
 // ---------- chạy & kết quả ----------
 (async () => {
   const [part, of] = (process.argv[2] || '0/1').split('/').map(Number); // node test.js 0/4 … 3/4: chia ra chạy song song cho nhanh

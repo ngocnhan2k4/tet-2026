@@ -147,7 +147,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '8.18', list: ['🎨 Bắn cá: cá tắc kè đổi màu, xanh ×10, cam ×24, cầu vồng ×60, canh đúng màu mà bắn'] },
+    NEWS: { v: '8.19', list: ['🥁 Bắn cá: hạ được trống đồng Đông Sơn thì trống vang, cả bể nhân đôi phiếu trong 15 giây'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -377,6 +377,7 @@
         { id: 'antiem', name: 'Mai An Tiêm cưỡi dưa hấu', x: 110, xs: [60, 90, 110, 180], r: 72, d: 30, w: 0, y: [240, 320], wave: 24, boss: 'Dưa đỏ trôi về từ đảo hoang: ăn từ 60 tới 180 lần!' },
         { id: 'sontinh', name: 'Sơn Tinh dời núi', x: 125, xs: [70, 100, 130, 200], r: 74, d: 31, w: 0, y: [240, 320], wave: 22, boss: 'Nước dâng bao nhiêu núi cao bấy nhiêu: ăn từ 70 tới 200 lần!' },
         { id: 'tacke', name: 'Cá tắc kè đổi màu', x: 10, mau: [10, 24, 60, 24], r: 42, d: 27, w: 1, y: [150, 380], wave: 20, sp: 'mau', tip: 'Cứ 2,6 giây đổi màu một lần: xanh ×10, cam ×24, cầu vồng ×60. Canh đúng màu mà bắn' },
+        { id: 'trongdong', name: 'Trống đồng Đông Sơn', x: 24, r: 44, d: 25, w: .8, y: [160, 380], wave: 16, sp: 'trong', tip: 'Hạ được thì trống vang: cả bể nhân đôi phiếu trong 15 giây' },
       ],
       // SĂN TRÙM CHUNG: Thuồng Luồng đứng giữa bể, mỗi viên trúng trừ 1 máu và quay `nho` [hệ số, xác suất] (tổng đúng bằng RTP trừ phần hũ). Hạ được trong MS thì chia phiếu theo công
       RAID: { MS: 90000, MAU: 280, THEM: 160, DAU: 240000, NGHI: [660000, 900000], VE: 200, CHIA: 500, AN_UI: 60 },
@@ -403,6 +404,7 @@
       BINGO: { HANG: 60, DU: 500, DE: ['ro', 'he', 'tom', 'buom', 'chep', 'mucong', 'ngua', 'cavang', 'long', 'tre', 'saobien', 'thantien', 'tomtit'], VUA: ['cutcanh', 'cua', 'lixi', 'rua', 'mattrang', 'duoi', 'kiem', 'trai', 'haicau', 'cocvang', 'caheo', 'kimlong'], LA: ['noc', 'sua', 'dongho', 'cuakhoan', 'ocxoay', 'tiepdan', 'vongquay'] }, // thẻ bingo mỗi ngày: phiếu một hàng, phiếu đủ thẻ, ba nhóm loài
       DON: { THEM: 200, NHOM: [{ K: ['ro', 'he', 'tom', 'buom', 'chep', 'mucong', 'ngua', 'cavang', 'saobien', 'thantien'], N: 12, VE: 50 }, { K: ['tre', 'cua', 'mattrang', 'kiem', 'trai', 'lixi', 'duoi', 'rua', 'haicau', 'tomtit', 'cutcanh'], N: 4, VE: 120 }, { K: ['cocvang', 'kimlong', 'map', 'tuongtom', 'sau', 'bachtuoc', 'bua', 'sathu', 'nhatang'], N: 1, VE: 250 }] },
       // mưa lì xì: N bao rơi trong bể, mỗi người lượm tối đa TRAN bao; GIA là [phiếu, xác suất]
+      TRONG: { MS: 15000, X: 2 }, // trống đồng vang: cả bể nhân phiếu
       DAU: { P: .2, TOI: 8, VE: 60, MAY: 40 }, // Sơn Tinh đấu Thuỷ Tinh: P lượt trùm là một trận; trúng một bên đủ TOI phát mà bên đó thua thì được VE phiếu, người hạ thêm MAY
       MUA: { N: 30, MS: 10000, TRAN: 12, DAU: 150000, NGHI: [300000, 480000], GIA: [[5, 0.5], [10, 0.3], [20, 0.15], [50, 0.05]] },
       NGOC: { P: 0.0015, QUAY: [[500, 0.42], [1000, 0.35], [2000, 0.17], [5000, 0.05], [10000, 0.01]] }, // bảy viên ngọc: mỗi phiếu kiếm được có P cơ may kèm một viên còn thiếu; đủ bảy viên thì Rồng Thần quay [phiếu, xác suất]

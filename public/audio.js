@@ -108,6 +108,7 @@ const Sound = (() => {
     miss(t) { noise(sfxG, t, 0.15, 0.18, 'bandpass', 2200, 0.7); },
     no(t) { noise(sfxG, t, 0.5, 0.55, 'lowpass', 700, 1); tone(sfxG, 'sine', 130, t, 0.45, 0.45, { slide: 35 }); noise(sfxG, t + 0.05, 0.3, 0.2, 'highpass', 2500); }, // bom nổ
     laser(t) { tone(sfxG, 'sawtooth', 1400, t, 0.6, 0.13, { slide: 220, filter: ['lowpass', 3200] }); tone(sfxG, 'square', 2200, t, 0.5, 0.05, { slide: 500 }); },
+    trong(t) { [0, .28, .56, .7, .84].forEach((d, i) => { tone(sfxG, 'sine', i > 1 && i < 4 ? 118 : 88, t + d, 0.5, 0.34); tone(sfxG, 'triangle', 236, t + d, 0.12, 0.08); noise(sfxG, t + d, 0.06, 0.12, 'lowpass', 900); }); }, // trống đồng
     bang(t) { [1568, 2093, 2637, 3136].forEach((f, i) => tone(sfxG, 'sine', f, t + i * 0.09, 0.4, 0.09)); noise(sfxG, t, 0.6, 0.1, 'highpass', 6000); }, // đóng băng
     dien(t) { for (let i = 0; i < 8; i++) { noise(sfxG, t + i * 0.05, 0.035, 0.3, 'bandpass', 3000 + Math.random() * 3000, 3); tone(sfxG, 'sawtooth', 90 + i * 30, t + i * 0.05, 0.04, 0.12); } },
     bao(t) { for (let i = 0; i < 3; i++) { tone(sfxG, 'square', 660, t + i * 0.36, 0.17, 0.1, { filter: ['lowpass', 2400] }); tone(sfxG, 'square', 440, t + i * 0.36 + 0.18, 0.17, 0.1, { filter: ['lowpass', 2400] }); } }, // còi báo trùm
