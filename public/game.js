@@ -190,6 +190,7 @@ function connect() {
       // chợ lên bản mới trong lúc trang đang mở: mã cũ không hiểu đồ mới, tải lại rồi tự vào chợ
       if (banDau && m.ver !== banDau) { sessionStorage.setItem('chotet_vaolai', '1'); location.reload(); return; }
       banDau = m.ver;
+      window.gioLech = (m.now || Date.now()) - Date.now(); // giờ máy chủ, để thấy người bán dạo đúng chỗ
       myId = m.id; st = ME = null; // kết nối mới thì server gửi lại trọn bộ
       if (m.admin) { chatEl.maxLength = 200; chatEl.placeholder = 'Chat, hoặc gõ /lenh để quản lý'; }
       if (user) { user.displayName = myName; user.look = { ...look }; store.set('chotet_user', JSON.stringify(user)); }
@@ -471,6 +472,8 @@ function drawOverlay(time, dt, plist, mine) {
   ctx.globalAlpha = 1;
   for (const [txt, x, y, h = 0] of NPC_TAGS) { const p = P(x * T, y * T, 1.62 + h); if (p.vis && p.d < 9) text(txt, p.x, p.y, base - 2, '#ffe9c0', '#1c0508', 800, 3); }
   Vil.overlay(P, base);
+  const gioCho = Date.now() + (window.gioLech || 0);
+  S.XOSO.NGUOI.forEach((ng, i) => { const a = S.vsAt(i, gioCho), p = P(a.x * T, a.y * T, 1.72); if (!p.vis || p.d > 14) return; text('🎟️ ' + ng.ten, p.x, p.y, base - 2, '#ffe9c0', '#1c0508', 800, 3); if (p.d < 9 && (gioCho / 1000 + i * 4) % 13 < 3) bubble(['Vé số đây! Chiều xổ liền nè!', 'Mua giùm con tờ vé số đi!', 'Số đẹp còn vài tờ, ai lấy hông?'][i], p.x, p.y - base * 1.4, base - 2); });
   for (const w of W3.walkers()) { const p = P(w.x, w.y, 1.6); if (p.vis && p.d < 12) bubble(w.say, p.x, p.y, base - 2); }
   const lo = st && st.loto;
   if (lo && lo.phase === 'call' && lo.called.length) { const n = lo.called[lo.called.length - 1], p = P(11.6 * T, 42.5 * T, 2.2); if (p.vis && p.d < 16) bubble(LOTO_CALL[(n * 7 + lo.called.length) % LOTO_CALL.length].replace('{n}', n), p.x, p.y, base); }
@@ -853,7 +856,8 @@ function renderSocial() {
   const rp = ME.rps, ev = st.ev, mp = mySelf(), cb = $('#carBtn'), xeQ = q && !mp.ride && !mp.xe && S.XE[q.xe] && bd <= S.XE_REACH && st.players.filter((p) => p.ride === q.id).length < S.XE[q.xe].seats - 1;
   $('#hornBtn').classList.toggle('hidden', !(mp.xe || mp.ride));
   cb.classList.toggle('hidden', !ME.equip.xe && !mp.ride); cb.classList.toggle('on', !!(mp.xe || mp.ride)); cb.title = mp.ride ? 'Xuống xe (G)' : mp.xe ? 'Cất xe (G)' : 'Lái xe (G)'; cb.textContent = ME.equip.xe === 'xe_dap' && !mp.ride ? '🚲' : ME.equip.xe === 'xe_may' && !mp.ride ? '🛵' : '🚗';
-  setHTML($('#near'), q && !rp && !(IS_MOBILE && mobOpen) ? `<button class="nm" data-hoi="prof" data-id="${q.id}" title="Xem hồ sơ">${esc(q.name)}</button>${!ME.oaq ? `<button class="btn sm" data-hoi="inv" data-id="${q.id}" title="Rủ đánh ô ăn quan" aria-label="Rủ đánh ô ăn quan">♟️</button>` : ''}${xeQ ? `<button class="btn sm green" data-act="xeride" data-id="${q.id}">🛵 Lên xe</button>` : ''}<button class="btn sm" data-act="rpsamt" title="Đổi mức cược">${sh(selChip)} ⇅</button><button class="btn sm green" data-act="rpsinv" data-id="${q.id}" ${bd > S.RPS_RANGE ? 'disabled title="Lại gần hơn"' : ''}>✊ Oẳn tù tì</button><button class="btn sm red" data-act="prank" data-id="${q.id}">${st.noel ? '⛄ Ném tuyết' + (IS_MOBILE ? '' : ' (F)') : '🧨 Trêu'}</button><button class="btn sm" data-ui='{"gift":"${q.id}"}' title="Tặng quà">🎁</button>` : '');
+  const nb = Xoso.near(), veBtn = nb < 0 || (IS_MOBILE && mobOpen) ? '' : `<button class="btn sm green" data-vsnear="${nb}">🎟️ Mua vé của ${S.XOSO.NGUOI[nb].ten}</button>`;
+  setHTML($('#near'), veBtn + (q && !rp && !(IS_MOBILE && mobOpen) ? `<button class="nm" data-hoi="prof" data-id="${q.id}" title="Xem hồ sơ">${esc(q.name)}</button>${!ME.oaq ? `<button class="btn sm" data-hoi="inv" data-id="${q.id}" title="Rủ đánh ô ăn quan" aria-label="Rủ đánh ô ăn quan">♟️</button>` : ''}${xeQ ? `<button class="btn sm green" data-act="xeride" data-id="${q.id}">🛵 Lên xe</button>` : ''}<button class="btn sm" data-act="rpsamt" title="Đổi mức cược">${sh(selChip)} ⇅</button><button class="btn sm green" data-act="rpsinv" data-id="${q.id}" ${bd > S.RPS_RANGE ? 'disabled title="Lại gần hơn"' : ''}>✊ Oẳn tù tì</button><button class="btn sm red" data-act="prank" data-id="${q.id}">${st.noel ? '⛄ Ném tuyết' + (IS_MOBILE ? '' : ' (F)') : '🧨 Trêu'}</button><button class="btn sm" data-ui='{"gift":"${q.id}"}' title="Tặng quà">🎁</button>` : ''));
   // chạy taxi: chỉ hiện khi đang lái xe máy, xe hơi
   const tx = ME.taxi, can = S.V.TAXI.k[mp.xe];
   setHTML($('#taxi'), !can || (IS_MOBILE && mobOpen) ? '' : !tx ? '<button class="btn sm green" data-act="taxi">🚕 Đón khách</button>' : `<span>${tx.ph === 'wait' ? '🚕 Đang chờ khách gọi...' : tx.ph === 'go' ? `🙋 Đón <b>${esc(tx.who)}</b> ở ${esc(tx.n)}` : `🚕 Chở <b>${esc(tx.who)}</b> tới ${esc(tx.n)}`}${tx.fare ? ` · <b class="price">${sh(tx.fare)}</b>` : ''}</span><button class="btn sm red" data-act="taxi">Nghỉ</button>`);

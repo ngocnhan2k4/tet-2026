@@ -677,6 +677,18 @@ test('X2', 'Vé số: mua trừ tiền, giới hạn mỗi kỳ, sau 16:15 là k
     const d = XS.save(); XS.reset(); XS.load(d); eq(XS.draws().length, 2);
   } finally { core.time = real; XS.reset(); }
 });
+test('X3', 'Vé số dạo: phải đứng gần, mua đúng số trong xấp, mỗi số một tờ, mỗi người bán tối đa 5 tờ, người bán đi đúng đoạn đường', async () => {
+  const XS = require('./games/xoso'), core = require('./lib/core'), real = core.time; const T0 = Date.parse('2026-12-29T02:00:00Z'); core.time = () => T0;
+  try {
+    for (let i = 0; i < 3; i++) { const [a, b] = S.XOSO.NGUOI[i].path; for (let k = 0; k < 200; k += 7) { const q = S.vsAt(i, T0 + k * 1000); ok(q.x >= Math.min(a[0], b[0]) && q.x <= Math.max(a[0], b[0]) && q.y === a[1]); ok(!S.solidAt(q.x * S.TILE, q.y * S.TILE), `người bán ${i} đi xuyên vật cản ở ${q.x},${q.y}`); } }
+    const sheaf = S.vsSheaf('2026-12-29', 0); eq(sheaf.length, 10); ok(sheaf.every((x) => /^\d{6}$/.test(x)) && new Set(sheaf).size === 10);
+    XS.reset(); const p = await acc('veso2'); p.money = 1e6; const q = S.vsAt(0, T0);
+    p.x = 0; p.y = 0; XS.buy(p, { nb: 0, so: sheaf[0] }); eq(p.money, 1e6, 'đứng xa');
+    p.x = q.x * S.TILE; p.y = q.y * S.TILE; XS.buy(p, { nb: 0, so: 'abc' }); XS.buy(p, { nb: 9, so: sheaf[0] }); eq(p.money, 1e6);
+    XS.buy(p, { nb: 0, so: sheaf[0] }); XS.buy(p, { nb: 0, so: sheaf[0] }); eq(p.money, 990000, 'một số một tờ');
+    for (const so of sheaf) XS.buy(p, { nb: 0, so }); eq(p.vso.t.length, 5); eq(p.money, 950000);
+  } finally { core.time = real; XS.reset(); }
+});
 test('Y5', 'Bắn cá: có nhiệm vụ, thành tựu và tính BXH tuần; sạp đi bộ tới được; cá tính ra cùng chỗ ở mọi máy', async () => {
   BC.open(); const a = await acc('sanca', 'banca'); BC.sit(a); a.stats.bancas = 199; const f = target(1); BC.shot(a, { b: 1, a: 0, bet: 50 * K }); fixRandom(0); BC.hit(a, { b: 1, f: f.i }); ok(a.ach.includes('sat_ca'), 'thành tựu'); eq(a.season.profit, 100 * K); BC.open();
   const z = S.ZONES.banca, seen = new Set(), q = [[Math.floor(S.SPAWN.x / 16), Math.floor(S.SPAWN.y / 16)]]; while (q.length) { const [x, y] = q.pop(), k = x + ',' + y; if (seen.has(k) || x < 0 || y < 0 || x >= S.MAP_W || y >= S.MAP_H || S.solidAt(x * 16 + 8, y * 16 + 8)) continue; seen.add(k); q.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]); } ok(seen.has((z.x / 16 + 2) + ',' + (z.y / 16 + 2)), 'tới được sạp');

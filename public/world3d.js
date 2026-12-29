@@ -431,7 +431,21 @@ function stall(g, gl, x, z, col, fruit) { g.box(x, 0, z, 1.7, .6, .8, '#a8743a')
 /* ---- vật động ---- */
 const WALKERS = [], LINES = ['Mứt gừng đây bà con!', 'Năm mới vui vẻ nha!', 'Mai vàng nở đẹp quá!', 'Ai bánh chưng hông?', 'Con nhà ai xinh thế!', 'Bao giờ cưới đó con?', 'Lộc xuân đầy nhà!', 'Chợ năm nay đông ghê!'];
 const PATHS = [[[2, 15.6], [42, 15.6]], [[41, 16.5], [3, 16.5]], [[2, 27.6], [42, 27.6]], [[42, 28.5], [2, 28.5]], [[2, 39.6], [42, 39.6]], [[15.7, 18], [15.7, 27]], [[41, 40.5], [3, 40.5]], [[-27, 54.6], [20, 54.6]], [[70, 55.4], [24, 55.4]], [[-1.2, 3], [-1.2, 62]], [[45.2, 60], [45.2, 3]], [[106, 33.4], [156, 33.4]], [[133.5, 53], [133.5, 35]]];
+const BAN_VE = [];
+function buildBanVe() { // ba người bán vé số dạo: đội nón lá, tay cầm xấp vé
+  S.XOSO.NGUOI.forEach((ng, i) => {
+    const c = makeChar({ skin: i % 3, hair: [3, 2, 0][i], shirt: [0, 1, 2][i], pants: i }, { hat: 'non_la', shirt: 'ao_ba_ba' });
+    const xap = new THREE.Group();
+    for (let n = -2; n <= 2; n++) { const to = new THREE.Mesh(new THREE.BoxGeometry(.13, .2, .012), new THREE.MeshLambertMaterial({ color: n % 2 ? '#ffd23a' : '#ff7a59' })); to.position.set(n * .05, -.34 - Math.abs(n) * .012, .1 + n * .004); to.rotation.z = -n * .22; xap.add(to); }
+    c.userData.armR.add(xap); scene.add(c); BAN_VE.push(c);
+  });
+}
+function banVeTick(dt) {
+  const t = Date.now() + (window.gioLech || 0);
+  BAN_VE.forEach((c, i) => { const a = S.vsAt(i, t); c.position.set(a.x, 0, a.y); if (!seen(c, a.x, a.y)) return; animChar(c, dt, { moving: true, face: Math.atan2(a.dx, a.dy) }); c.userData.armR.rotation.set(-1.25, 0, 0); });
+}
 function buildActors() {
+  buildBanVe();
   const put = (o, x, y, z, ry = 0) => { o.position.set(x, y, z); o.rotation.y = ry; if (o.userData) o.userData.ry = ry; scene.add(o); return o; };
   D.racers = S.RACERS.map((_, i) => put(makeRacer(i), 23, 0, 4.5 + i)); D.racerX = S.RACERS.map(() => 0);
   D.cocks = [0, 1].map((s) => put(makeRooster(s), 9 + (s ? .9 : -.9), 0, 34, s ? Math.PI : 0));
@@ -594,6 +608,7 @@ function frame(f) { // f: { time, dt, me, players, myId, st, sky:{dark,a,c}, cel
   }
   for (const [id, e] of charCache) if (!e.seen) { drop(e.c); dropXe(e); charCache.delete(id); }
   vehicles(f, dt, time); petsTick(f, dt, time); lansTick(dt, time);
+  banVeTick(dt);
   // ---- khách chợ ----
   for (const w of WALKERS) { const [a, b] = w.p, l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (w.wait > 0) w.wait -= dt; else { w.u += w.to * w.v * dt / l; if (w.u > 1 || w.u < 0) { w.u = clamp(w.u, 0, 1); w.to *= -1; w.wait = 2; } } w.c.position.set(lerp(a[0], b[0], w.u), 0, lerp(a[1], b[1], w.u)); if (seen(w.c, w.c.position.x, w.c.position.z)) animChar(w.c, dt, { moving: w.wait <= 0, face: Math.atan2((b[0] - a[0]) * w.to, (b[1] - a[1]) * w.to), emote: w.wait > 0 ? 0 : -1 }); w.next -= dt; w.sayT -= dt; if (w.next < 0) { w.next = 14 + R() * 20; w.say = LINES[Math.floor(R() * LINES.length)]; w.sayT = 4; w.wait = 2.4; } }
   D.npc.forEach((c, i) => { if (!seen(c, c.position.x, c.position.z)) return; const y = i === 4 ? .42 : i === 9 ? .12 : 0; animChar(c, dt, { emote: i === 4 && st && st.loto && st.loto.phase === 'call' ? 0 : (i === 2 || i === 9) && (time + i) % 9 < 2 ? 0 : -1, face: 0 }); c.position.y += y; }); if (D.npc[3]) D.npc[3].userData.armR.rotation.x = -1.1 + Math.sin(time * 3) * .25;

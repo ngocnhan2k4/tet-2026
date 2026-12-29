@@ -47,8 +47,24 @@ function tick() {
     toast(p, l.win ? `🎟️ Vé số ngày ${dm(l.day)}: bạn trúng ${fmt(l.win)}!` : `🎟️ Vé số ngày ${dm(l.day)}: ${l.n} tờ chưa trúng, mai thử lại nhé`, l.win ? 'win' : 'lose');
   }
 }
+// mua của người bán dạo: phải đứng gần, số phải nằm trong xấp của họ, mỗi khách một tờ một số, tối đa PER tờ
+function buyNear(p, m) {
+  const i = m.nb, ng = X.NGUOI[i], day = S.xsoDay(core.time());
+  if (!ng || typeof m.so !== 'string') return;
+  const at = S.vsAt(i, core.time());
+  if (Math.hypot(p.x - at.x * S.TILE, p.y - at.y * S.TILE) > X.NEAR * S.TILE) return toast(p, `${ng.ten} đi xa mất rồi, đuổi theo chút nha`);
+  if (!S.vsSheaf(day, i).includes(m.so)) return;
+  const his = mine(p).t.filter((v) => v[0] === day && v[2] === i);
+  if (his.some((v) => v[1] === m.so)) return toast(p, 'Tờ này bạn mua rồi');
+  if (his.length >= X.PER) return toast(p, `Mỗi người chỉ mua của ${ng.ten} tối đa ${X.PER} tờ một ngày`);
+  if (holds(p, day) >= X.MAX) return toast(p, `Mỗi kỳ mua tối đa ${X.MAX} tờ, bạn mua đủ rồi`);
+  if (!pay(p, X.PRICE)) return toast(p, `Không đủ ${fmt(X.PRICE)} mua vé`);
+  mine(p).t.push([day, m.so, i]); P.seasonNet(p, -X.PRICE);
+  toast(p, `🎟️ ${ng.ten}: "Tờ ${m.so} đẹp lắm, chúc trúng nha!"`);
+}
 function buy(p, m) {
   if (!playing()) return;
+  if (Number.isInteger(m.nb)) return buyNear(p, m);
   const so = typeof m.so === 'string' && m.so ? m.so : null, n = Number.isInteger(m.n) && m.n > 0 ? Math.min(m.n, X.MAX) : 1;
   if (so && !/^\d{6}$/.test(so)) return toast(p, 'Số vé gồm đúng 6 chữ số');
   const day = S.xsoDay(core.time()), left = X.MAX - holds(p, day);

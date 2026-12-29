@@ -132,7 +132,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '7.53', list: ['🎟️ Mở bán xổ số kiến thiết: vé 6 số 10k, xổ 16:15 mỗi ngày, đặc biệt 2 tỷ. Bấm nút Vé số để mua và dò','🪑 Bắn cá: chạm vào ghế trống để đổi chỗ; bảng xếp hạng hiện tên mọi người đang trong chợ; sửa lỗi hình bị vỡ','🌀 Bắn cá có Cua mũi khoan: hạ được thì mũi khoan xuyên bể, trúng con nào ăn con đó','⚖️ Để giải Tết công bằng: tiến lên thắng ròng tối đa 1 triệu mỗi ngày; lộc tặng quà mỗi người nhận tối đa 5 lần một ngày','👑 Bắn cá có Cá vua (hạ là ăn cả đàn cùng loại) và đàn cá bơi thành vòng tròn','📘 Bắn cá có Sổ cá: hạ đủ mọi loài được danh hiệu Vua Biển','🏴‍☠️ Bể cá có thêm Cóc vàng, Tướng tôm hùm và trùm Hải tặc kho báu','🏮 Sạp bắn cá có Hũ Thần Tài: bắn càng nhiều hũ càng to, viên nào cũng có cơ may nổ hũ','🐟 Sạp bắn cá làm mới kiểu máy siêu thị: nàng tiên cá, Long Vương, Thần Tài, cá mập, cá voi...', '🔒 Khoá mục tiêu, ⚡ laser, 💣 bom sấm; súng đổi theo mức đạn', '🐃 Đồng lúa có chọi trâu, Bến sông có đua thuyền', '🏆 Giải Phú Ông Chợ Tết: 3 người giàu nhất hết mùng 5 được chủ chợ thưởng'] },
+    NEWS: { v: '7.54', list: ['🎟️ Mở bán xổ số kiến thiết: vé 6 số 10k, xổ 16:15 mỗi ngày, đặc biệt 2 tỷ. Bấm nút Vé số để mua và dò','🚶 Bé Na, Cô Út, Anh Tèo đi bán vé số dạo trong chợ, lại gần là mua được','🪑 Bắn cá: chạm vào ghế trống để đổi chỗ; bảng xếp hạng hiện tên mọi người đang trong chợ; sửa lỗi hình bị vỡ','🌀 Bắn cá có Cua mũi khoan: hạ được thì mũi khoan xuyên bể, trúng con nào ăn con đó','⚖️ Để giải Tết công bằng: tiến lên thắng ròng tối đa 1 triệu mỗi ngày; lộc tặng quà mỗi người nhận tối đa 5 lần một ngày','👑 Bắn cá có Cá vua (hạ là ăn cả đàn cùng loại) và đàn cá bơi thành vòng tròn','📘 Bắn cá có Sổ cá: hạ đủ mọi loài được danh hiệu Vua Biển','🏴‍☠️ Bể cá có thêm Cóc vàng, Tướng tôm hùm và trùm Hải tặc kho báu','🏮 Sạp bắn cá có Hũ Thần Tài: bắn càng nhiều hũ càng to, viên nào cũng có cơ may nổ hũ','🐟 Sạp bắn cá làm mới kiểu máy siêu thị: nàng tiên cá, Long Vương, Thần Tài, cá mập, cá voi...', '🔒 Khoá mục tiêu, ⚡ laser, 💣 bom sấm; súng đổi theo mức đạn', '🐃 Đồng lúa có chọi trâu, Bến sông có đua thuyền', '🏆 Giải Phú Ông Chợ Tết: 3 người giàu nhất hết mùng 5 được chủ chợ thưởng'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -222,6 +222,9 @@
     // ---- xổ số kiến thiết ---- [khoá, tên giải, số chữ số, số lượng, tiền một tờ trúng], đúng cơ cấu vé miền Nam
     XOSO: {
       PRICE: 10000, MAX: 20, AT: (16 * 60 + 15) * 60000, PHU: 50e6, KK: 6e6, LOUD: 1e6,
+      // người bán dạo: mỗi người cầm SHEAF tờ số riêng mỗi kỳ, một khách mua của họ tối đa PER tờ; đứng cách dưới NEAR ô thì mua được
+      SHEAF: 10, PER: 5, NEAR: 3.5,
+      NGUOI: [{ ten: 'Bé Na', path: [[4, 28], [40, 28]], ph: 0 }, { ten: 'Cô Út', path: [[40, 16], [5, 16]], ph: 21 }, { ten: 'Anh Tèo', path: [[5, 40], [38, 40]], ph: 43 }],
       GIAI: [['g8', 'Giải tám', 2, 1, 100e3], ['g7', 'Giải bảy', 3, 1, 200e3], ['g6', 'Giải sáu', 4, 3, 400e3], ['g5', 'Giải năm', 4, 1, 1e6], ['g4', 'Giải tư', 5, 7, 3e6],
         ['g3', 'Giải ba', 5, 2, 10e6], ['g2', 'Giải nhì', 5, 1, 15e6], ['g1', 'Giải nhất', 5, 1, 30e6], ['db', 'Đặc biệt', 6, 1, 2e9]],
     },
@@ -298,6 +301,18 @@
   S.xsoDay = (t) => S.vnDay(t + 86400e3 - S.XOSO.AT);
   S.xsoDrawn = (t) => S.vnDay(t - S.XOSO.AT);
   S.xsoAt = (day) => Date.parse(day + 'T00:00:00Z') - VN + S.XOSO.AT;
+  // chỗ đứng (tính theo ô) của người bán dạo thứ i lúc t: đi tới đi lui trên đoạn đường của mình, máy chủ và máy khách tính như nhau
+  S.vsAt = (i, t) => {
+    const { path: [a, b], ph } = S.XOSO.NGUOI[i], len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const d = (((t / 1000) * 0.7 + ph) % (2 * len) + 2 * len) % (2 * len), back = d > len, u = (back ? 2 * len - d : d) / len;
+    return { x: a[0] + (b[0] - a[0]) * u, y: a[1] + (b[1] - a[1]) * u, dx: (b[0] - a[0]) * (back ? -1 : 1), dy: (b[1] - a[1]) * (back ? -1 : 1) };
+  };
+  // xấp vé của người bán i cho kỳ day
+  S.vsSheaf = (day, i) => Array.from({ length: S.XOSO.SHEAF }, (_, n) => {
+    let h = 2166136261; for (const c of `${day}|${i}|${n}`) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+    h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13;
+    return String((h >>> 0) % 1e6).padStart(6, '0');
+  });
   // một tờ vé số so với kết quả: các giải trúng [tên, tiền] (trúng nhiều giải thì lãnh hết)
   S.xsoDo = (so, kq) => {
     const out = [], db = kq.db[0];
