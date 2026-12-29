@@ -46,6 +46,9 @@ const GAMES = [baucua, race, cards, tienlen, shop, thaydo, daga, loto, bocGame, 
 
 const PORT = Number(process.env.PORT) || 3979;
 const IS_MAIN = require.main === module; // false khi test.js require file này
+// Math.random đoán được: thấy đủ số nó sinh ra (vị trí cá gửi xuống máy khách) là tính ngược ra ván sau. Chạy thật thì
+// mọi trò (bầu cua, bài, lô tô, bắn cá...) đều rút bằng bộ sinh số của hệ điều hành
+if (IS_MAIN) Math.random = () => crypto.randomInt(2 ** 47) / 2 ** 47;
 const PUB = path.join(__dirname, 'public');
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8',
@@ -274,7 +277,7 @@ async function syncOnce(p) {
   if (IS_MAIN && now() - bootAt < 5 * 60000) { await village.load(store); await loadChat(); }
 }
 // Lịch sử chat và bảng tỉ lệ: gom lại, chat ghi mỗi 5 giây, bảng ghi mỗi phút
-const misc = { chat: false, chatAt: 0, boardAt: 0, jobs: 0 };
+const misc = { jpAt: 0, chat: false, chatAt: 0, boardAt: 0, jobs: 0 };
 function saveMisc(t, all) {
   const put = (id, doc, undo) => { misc.jobs++; store.setMeta(id, doc).catch((e) => { undo(); console.error('[!] Lỗi lưu ' + id + ':', e.message); }).finally(() => { misc.jobs--; }); };
   if (misc.chat && (all || t - misc.chatAt > 5000)) { misc.chat = false; misc.chatAt = t; put('chat', { list: chatLog.slice() }, () => { misc.chat = true; }); }
@@ -282,6 +285,7 @@ function saveMisc(t, all) {
     if (t - bootAt < 90000) return; misc.based = true; misc.boardAt = t; misc.jobs++;
     store.getMeta('board').then((d) => board.rebase(d)).catch(() => { misc.based = false; }).finally(() => { misc.jobs--; }); return;
   }
+  if (banca.potDirty() && (all || t - misc.jpAt > 20000)) { misc.jpAt = t; put('jackpot', banca.savePot(), () => banca.touchPot()); }
   if (board.dirty && (all || t - misc.boardAt > 60000)) { board.dirty = false; misc.boardAt = t; put('board', JSON.parse(JSON.stringify(board.data)), () => { board.dirty = true; }); }
 }
 async function loadChat() {
@@ -626,7 +630,7 @@ async function main() {
   P.season.last = await st.lastSeason();
   shop.loadMarket(await st.getMeta('market'));
   await village.load(st);
-  board.load(await st.getMeta('board')); await loadChat(); await giai.load(st);
+  board.load(await st.getMeta('board')); await loadChat(); await giai.load(st); banca.loadPot(await st.getMeta('jackpot'));
   openMarket();
   startLoops();
   let closing = false;

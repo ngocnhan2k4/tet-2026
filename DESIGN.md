@@ -610,6 +610,7 @@ Bản mới nhất là v7.28.0 (26/12/2026): khu Danh lam, địa chỉ https://
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 29/12/2026 | v7.49.1 | Vá lỗ hổng: số ngẫu nhiên chuyển sang bộ sinh của hệ điều hành (trước đó có thể tính ngược ra ván sau); ngồi lại không nạp lại vũ khí; tiền trong hũ được lưu |
 | 29/12/2026 | v7.49.0 | Bắn cá: Cá vua (ăn cả đàn cùng loại, vẫn hoàn vốn như mọi con), đàn cá quây vòng tròn |
 | 29/12/2026 | v7.48.1 | Trùm hiếm (từ ×90) ra thì báo cả chợ vô bắn chung, mười phút một lần |
 | 29/12/2026 | v7.48.0 | Bắn cá: Sổ cá (ghi loài đã hạ, đủ bộ được danh hiệu Vua Biển, không thưởng tiền), tiếng hô tiếng Việt khi trùm ra, trúng lớn, nổ hũ |
