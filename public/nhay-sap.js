@@ -10,7 +10,7 @@ const NhaySap = (() => {
   }
   function start(bai) {
     o = { bai, t0: performance.now() + C.DAU, d: bai.map(() => -1), nhip: -99, hop: -1, combo: 0, max: 0, chu: null, bui: [], chan: 0, gui: false }; $('#modalBody').innerHTML = `<h2>🎋 NHẢY SẠP</h2><canvas id="nsCv" width="${W * 2}" height="${H * 2}"></canvas>`;
-    const cv = $('#nsCv'); cv.addEventListener('pointerdown', (e) => { const b = cv.getBoundingClientRect(); go(e.clientX < b.left + b.width / 2 ? 0 : 1); e.preventDefault(); });
+    const cv = $('#nsCv');
     cancelAnimationFrame(raf); raf = requestAnimationFrame(function loop(ts) { if (!o || modalKind !== 'nhaysap' || !cv.isConnected) { o = null; return; } ve(cv.getContext('2d'), ts); if (o) raf = requestAnimationFrame(loop); });
   }
   function go(chan) { // gõ một chân: ăn nốt gần nhất đúng chân đó
@@ -19,6 +19,7 @@ const NhaySap = (() => {
     o.d[best] = Math.round(bd); o.combo++; o.max = Math.max(o.max, o.combo); const [, k, bac] = o.bai[best]; Sound.note(SCALE[bac], k === 2 ? .7 : .34); if (k === 2) Sound.note(SCALE[Math.max(0, bac - 2)], .7); o.chu = { t: performance.now(), s: bd <= C.DEP ? 'Rất đều!' : 'Được!', c: bd <= C.DEP ? '#ffe27a' : '#a8f0b8' };
     for (let i = 0; i < 12; i++) o.bui.push({ x: X0, y: k === 2 ? 81 : YR[k], vx: (Math.random() - .3) * 240, vy: (Math.random() - .5) * 220, c: MAU[k], t: 0 });
   }
+  addEventListener('pointerdown', (e) => { if (!o || modalKind !== 'nhaysap' || e.target.closest('.mclose')) return; go(e.clientX < innerWidth / 2 ? 0 : 1); e.preventDefault(); }, true); // chạm đâu cũng được, ngón cái hay đặt ngoài khung vẽ
   function mat(i, s) { o.d[i] = 999; o.combo = 0; o.chu = { t: performance.now(), s: s || 'Trượt', c: '#ff8a7a' }; }
   addEventListener('keydown', (e) => { if (!o || modalKind !== 'nhaysap' || e.repeat) return; const c = { ArrowLeft: 0, KeyA: 0, ArrowRight: 1, KeyD: 1 }[e.code]; if (c === undefined) return; e.preventDefault(); e.stopImmediatePropagation(); go(c); }, true);
 

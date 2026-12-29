@@ -73,6 +73,38 @@ const BancaSung = (() => {
         base: base('#ff8a6a', '#c8142a', '#5a0410', '#2a0206', (x, p) => { x.save(); x.clip(p); for (let i = -2; i <= 2; i++) { stroke(x, P(`M${i * 13 - 6} 16 a6 6 0 1 1 9 0 a3.4 3.4 0 1 1 -5 -2`), '#ffd23f', 1.7); } x.restore(); }), glow: '255,200,50', spark: '#fff6b0', gem: true,
       };
     },
+    trong() { // trống đồng Đông Sơn: nòng đồng xanh, đế là mặt trống có ngôi sao và chim Lạc
+      return {
+        barrel: sprite(-28, -66, 28, 18, 1.7, (x) => {
+          const b = P('M-10 14 C-14 -4 -8 -26 -12 -44 L12 -44 C8 -26 14 -4 10 14 Z'); vol(x, b, steel(x, 13, '#1f4a3a', '#4f9a78', '#d8f2c8'), { d: 5, edge: '#0c2418', ew: 1.6 }); for (const [y, w] of [[6, 12], [-12, 10.6], [-28, 10.4]]) { shape(x, P(`M${-w} ${y} h${w * 2} v5 h${-w * 2} Z`), steel(x, w, '#6a4a10', '#e0b040', '#fff6c8'), '#2a1c04', .9); for (let i = -2; i <= 2; i++) stroke(x, E(i * w * .36, y + 2.5, 1.3), '#6a3a08', .7); }
+          shape(x, P('M-13 -42 C-20 -50 -21 -58 -17 -63 L17 -63 C21 -58 20 -50 13 -42 Z'), steel(x, 19, '#1f4a3a', '#5fae88', '#e8fbd8'), '#0c2418', 1.6); shape(x, E(0, -62, 17, 4.8), lin(x, -17, 0, 17, 0, '#b87a10', '#fff0a0', '#b87a10'), '#2a1c04', 1.3); fill(x, E(0, -62, 11, 3), '#0c1810'); for (let i = -3; i <= 3; i++) shape(x, P(`M${i * 4.6} -57 l2 5 l-4 0 Z`), '#ffe27a', '#5a3a00', .4);
+          for (const s of [-1, 1]) stroke(x, P(`M${s * 11} -34 C${s * 22} -34 ${s * 22} -20 ${s * 11} -20`), '#2a1c04', 5.4); for (const s of [-1, 1]) stroke(x, P(`M${s * 11} -34 C${s * 22} -34 ${s * 22} -20 ${s * 11} -20`), '#e0b040', 3); gloss(x, b, -5, -16, 2.2, 16, .75);
+        }),
+        base: base('#c8f0c0', '#4a9a78', '#123a2a', '#081c14', (x, p) => { x.save(); x.clip(p); for (const r of [24, 18, 12]) stroke(x, E(0, 8, r, r * .72), '#ffe27a', 1.1); const st = []; for (let i = 0; i < 28; i++) { const a = i / 28 * TAU, r = i % 2 ? 4 : 10.4; st.push(`${i ? 'L' : 'M'}${(Math.cos(a) * r).toFixed(1)} ${(8 + Math.sin(a) * r * .72).toFixed(1)}`); } fill(x, P(st.join(' ') + ' Z'), '#fff0a0'); for (let i = 0; i < 7; i++) { const a = -2.9 + i * .44, cx = Math.cos(a) * 21, cy = 8 + Math.sin(a) * 15; stroke(x, P(`M${cx - 3} ${cy + 1} q3 -3.4 6 0 M${cx} ${cy - .6} l3.6 -2.4`), '#ffe27a', 1.1); } x.restore(); }), glow: '120,240,180', spark: '#e8ffd8',
+      };
+    },
+    phuong() { // phượng hoàng lửa: đầu phượng ngẩng, cánh xoè hai bên
+      return {
+        barrel: sprite(-36, -72, 36, 18, 1.7, (x) => {
+          for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { x.save(); x.translate(s * 7, -10 - i * 5); x.rotate(s * (1.15 - i * .26)); shape(x, P('M-4 4 C-7 -10 -4 -24 0 -30 C4 -24 7 -10 4 4 Z'), lin(x, 0, -30, 0, 4, '#ffe86a', i % 2 ? '#ff8a1e' : '#ff5a2a', '#b80c1c'), '#5a0810', 1); stroke(x, P('M0 -26 V0'), 'rgba(255,255,200,.7)', .9); x.restore(); }
+          const b = P('M-9 14 C-14 -4 -9 -22 -8 -36 L8 -36 C9 -22 14 -4 9 14 Z'); vol(x, b, steel(x, 12, '#a80c1c', '#ff5a2a', '#ffd88a'), { d: 5, edge: '#4a0408', ew: 1.5 }); for (let r = 0; r < 5; r++) for (let i = -1; i <= 1; i++) stroke(x, P(`M${i * 6 - 3 + (r % 2) * 3} ${8 - r * 8} q3 4 6 0`), 'rgba(255,230,120,.85)', 1.1);
+          for (const [a, l, c] of [[-.5, 15, '#ffc21e'], [0, 19, '#fff08a'], [.5, 15, '#ffc21e']]) { x.save(); x.translate(0, -52); x.rotate(a); shape(x, P(`M-2 0 C-5 ${-l * .6} -2 ${-l} 0 ${-l} C2 ${-l} 5 ${-l * .6} 2 0 Z`), c, '#5a0810', .9); shape(x, E(0, -l + 1, 2.6), '#3ae0e8', '#0a4a5a', .7); x.restore(); }
+          const h = P('M-11 -32 C-14 -46 -8 -55 0 -55 C8 -55 14 -46 11 -32 C6 -28 -6 -28 -11 -32 Z'); vol(x, h, lin(x, 0, -55, 0, -30, '#ffb03a', '#ff4a2a', '#c0101c'), { d: 5, edge: '#4a0408', ew: 1.5 }); shape(x, P('M-4.6 -42 L4.6 -42 L0 -31 Z'), lin(x, 0, -42, 0, -31, '#fff0a0', '#e89a10'), '#6a3400', 1); for (const s of [-1, 1]) { eye(x, s * 6.4, -44, 3.3, '#d8142a', '#ffd08a'); stroke(x, P(`M${s * 3} -49 L${s * 11} -47`), '#ffe27a', 1.7); }
+        }),
+        base: base('#ffe27a', '#ff6a2a', '#8a0818', '#3a0206', (x, p) => { x.save(); x.clip(p); for (let i = -3; i <= 3; i++) shape(x, P(`M${i * 9 - 4.5} 24 C${i * 9 - 6} 10 ${i * 9} 6 ${i * 9} -2 C${i * 9} 6 ${i * 9 + 6} 10 ${i * 9 + 4.5} 24 Z`), i % 2 ? '#ffd23f' : '#ff8a2a', '#7a0c10', .8); x.restore(); }), glow: '255,120,40', spark: '#ffe27a',
+      };
+    },
+    nguasat() { // ngựa sắt của Thánh Gióng: đầu ngựa phun lửa
+      return {
+        barrel: sprite(-30, -70, 30, 18, 1.7, (x) => {
+          for (let i = 0; i < 4; i++) for (const s of [-1, 1]) { x.save(); x.translate(s * 9, 2 - i * 11); x.rotate(s * .9); shape(x, P('M-4 3 C-8 -6 -2 -12 0 -20 C2 -12 8 -6 4 3 Z'), lin(x, 0, -20, 0, 3, '#fff08a', '#ff8a1e', '#ff3a0a'), '#7a1a04', .8); x.restore(); }
+          const b = P('M-11 14 C-15 -6 -11 -20 -10 -32 L10 -32 C11 -20 15 -6 11 14 Z'); vol(x, b, steel(x, 13, '#3a4a68', '#8aa0c0', '#f4f8ff'), { d: 5, edge: '#141a28', ew: 1.6 }); for (const y of [4, -10, -22]) { stroke(x, P(`M-12 ${y} Q0 ${y + 5} 12 ${y}`), 'rgba(20,30,60,.6)', 1.5); for (const s of [-1, 1]) shape(x, E(s * 8, y - 3, 1.5), '#fff', '#28344c', .6); }
+          for (const s of [-1, 1]) shape(x, P(`M${s * 5} -48 L${s * 13} -62 L${s * 13} -44 Z`), lin(x, 0, -62, 0, -44, '#e8f0ff', '#6a80a4'), '#141a28', 1.3); const h = P('M-13 -30 C-15 -46 -10 -52 -8 -62 C-6 -67 6 -67 8 -62 C10 -52 15 -46 13 -30 C6 -25 -6 -25 -13 -30 Z'); vol(x, h, lin(x, 0, -66, 0, -28, '#f4f8ff', '#9ab0cc', '#50648a'), { d: 5, edge: '#141a28', ew: 1.6 });
+          stroke(x, P('M-13 -36 L13 -36 M0 -36 V-54 M-9 -54 H9'), '#c1272d', 2.6); shape(x, E(0, -36, 2.8), '#ffd23f', '#5a3a00', .8); for (const s of [-1, 1]) { shape(x, E(s * 7.4, -44, 3.8, 3.3), '#fff4a0', '#141a28', 1); fill(x, E(s * 7.4, -44, 1.8), '#ff2a0a'); fill(x, E(s * 3.4, -60, 1.7, 2.2), '#ff5a1a'); } gloss(x, b, -5, -10, 2.2, 14, .85);
+        }),
+        base: base('#f0f6ff', '#7a90b4', '#28344c', '#10141f', (x) => { shape(x, P('M-24 6 C-10 14 10 14 24 6 L27 15 C10 23 -10 23 -27 15 Z'), lin(x, 0, 6, 0, 22, '#ff5a3a', '#a80c1c'), '#3a0408', 1); for (let i = -2; i <= 2; i++) shape(x, E(i * 9, 14 - Math.abs(i), 2.3), '#ffd23f', '#5a3a00', .6); }), glow: '255,110,40', spark: '#ffd8a0',
+      };
+    },
   };
   const ready = new Map(), get = (id) => { let q = ready.get(id); if (!q) ready.set(id, q = GUN[id]()); return q; };
   function draw(ctx, id, mine, kick, t, angle = 0) {

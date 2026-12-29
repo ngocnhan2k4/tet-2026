@@ -13,12 +13,13 @@ const KeoCo = (() => {
   function dem() { const e = $('#kcHen'); if (!e || !trong) return; e.textContent = Math.max(0, Math.ceil((hen - performance.now()) / 1000)); setTimeout(dem, 250); }
   function start(ms) {
     trong = false; o = { t0: performance.now() + ms, x: 0, hien: 0, nhip: -99, gay: -9e9, danh: -99, chu: null, f: [50, 50] }; $('#modalBody').innerHTML = `<h2>🪢 KÉO CO</h2><canvas id="kcCv" width="${W * 2}" height="${H * 2}"></canvas>`;
-    const cv = $('#kcCv'); cv.addEventListener('pointerdown', (e) => { go(); e.preventDefault(); }); cancelAnimationFrame(raf); raf = requestAnimationFrame(function loop(ts) { if (!o || modalKind !== 'keoco' || !cv.isConnected) { if (o) { o = null; sendMsg({ t: 'kc_ra' }); } return; } ve(cv.getContext('2d'), ts); raf = requestAnimationFrame(loop); });
+    const cv = $('#kcCv'); cancelAnimationFrame(raf); raf = requestAnimationFrame(function loop(ts) { if (!o || modalKind !== 'keoco' || !cv.isConnected) { if (o) { o = null; sendMsg({ t: 'kc_ra' }); } return; } ve(cv.getContext('2d'), ts); raf = requestAnimationFrame(loop); });
   }
   function go() {
     if (!o) return; const ms = performance.now() - o.t0, n = Math.round(ms / C.NHIP); if (n < 0 || o.danh === n) return; o.danh = n; const d = Math.round(Math.abs(ms - n * C.NHIP)); o.gay = performance.now(); sendMsg({ t: 'kc_keo', d }); o.chu = { t: performance.now(), s: d <= C.DEP ? 'DÔ TA!' : d <= C.DUOC ? 'Được!' : ms > n * C.NHIP ? 'Trễ nhịp' : 'Sớm quá', c: d <= C.DEP ? '#ffe27a' : d <= C.DUOC ? '#a8f0b8' : '#ff9a8a' }; Sound.play(d <= C.DEP ? 'trong' : 'sap');
   }
   addEventListener('keydown', (e) => { if (!o || modalKind !== 'keoco' || e.code !== 'Space') return; e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) go(); }, true);
+  addEventListener('pointerdown', (e) => { if (!o || modalKind !== 'keoco' || e.target.closest('.mclose')) return; go(); e.preventDefault(); }, true); // chạm đâu cũng được
   function nguoi(g, x, y, m, b, i, keo, t, q, thua) { // m: hướng quay mặt vào giữa (1 nhìn phải), ngả người ra sau khi giật
     g.save(); g.translate(x, y); g.fillStyle = 'rgba(60,30,0,.25)'; g.beginPath(); g.ellipse(0, 2, 24, 5, 0, 0, TAU); g.fill(); g.scale(m, 1); g.rotate(-.2 - keo * .28 + Math.sin(t * 3 + i) * .02 + thua * .5); g.lineCap = 'round'; const [c, d] = MAU[b];
     g.strokeStyle = '#e8b48a'; g.lineWidth = 7; g.beginPath(); g.moveTo(-2, -28); g.lineTo(8, -14); g.lineTo(16 + keo * 4, 0); g.stroke(); g.beginPath(); g.moveTo(-6, -28); g.lineTo(-8, -13); g.lineTo(-2, 1); g.stroke(); g.fillStyle = '#2a3a6a'; g.beginPath(); g.roundRect(-13, -38, 24, 15, 5); g.fill();

@@ -147,7 +147,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '7.87', list: ['🐎 Bắn cá có Thánh Gióng cưỡi ngựa sắt phun lửa, ăn từ 80 tới 230 lần', '🌙 Chị Hằng ngồi trăng ôm thỏ ngọc và cá vàng ba đuôi cũng ghé bể'] },
+    NEWS: { v: '7.88', list: ['🔱 Quầy quà bắn cá có Súng Trống Đồng, Súng Phượng Hoàng và Súng Ngựa Sắt', '👍 Nhảy sạp, kéo co trên điện thoại: chạm chỗ nào trên màn hình cũng ăn'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -344,6 +344,7 @@
       QUA: [
         { g: 'dao', n: 'Súng Hoa Đào', ve: 1500 }, { id: 'gau_bong', ve: 3000 }, { id: 'kinh_lan', ve: 4000 }, { g: 'map', n: 'Súng Cá Mập', ve: 6000 }, { id: 'mu_map', ve: 9000 },
         { g: 'lan', n: 'Súng Đầu Lân', ve: 14000 }, { g: 'phao', n: 'Súng Thần Công', ve: 22000 }, { id: 'pet_vit', ve: 30000 }, { g: 'rong', n: 'Súng Rồng Vàng', ve: 50000 },
+        { g: 'trong', n: 'Súng Trống Đồng', ve: 80000 }, { g: 'phuong', n: 'Súng Phượng Hoàng', ve: 120000 }, { g: 'nguasat', n: 'Súng Ngựa Sắt', ve: 200000 },
       ],
     },
     RPS: ['✌️', '✊', '🖐️'], RPS_NAME: ['Kéo', 'Búa', 'Bao'], RPS_RANGE: 72,
