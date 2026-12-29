@@ -54,6 +54,7 @@ const Banca = (() => {
     if (e.k === 'laser') { fx.push({ k: 'laser', s: e.s, a: e.a, t: 0 }); angs[e.s] = e.a; kick[e.s] = 1; shake = .5; Sound.play('laser', 120); for (const id of e.ids) { const p = where(id); if (p) spark(p.x, p.y, 14, ['#bfffff', '#4ad8ff', '#ffffff'], 260); } }
     else if (e.k === 'bom') { const m = muzzle(e.s, 0); fx.push({ k: 'lob', x0: m.x, y0: m.y, x: e.x, y: e.y, r: C.SKILLS.bom.r, t: 0 }); kick[e.s] = 1; }
     else if (e.k === 'no') boom(e.x, e.y, 170);
+    else if (e.k === 'vua') { fx.push({ k: 'bolts', gold: true, x: e.x, y: e.y, to: e.ids.map(where).filter(Boolean), t: 0 }); Sound.play('dien', 120); Sound.play('ach', 200); shake = .5; shout('Cá vua!'); }
     else if (e.k === 'set') { fx.push({ k: 'bolts', x: e.x, y: e.y, to: e.ids.map(where).filter(Boolean), t: 0 }); Sound.play('dien', 120); shake = .35; }
   }
   function kill(m) {
@@ -85,7 +86,7 @@ const Banca = (() => {
         const aim = b.tgt !== null ? at.get(b.tgt) : null; if (b.tgt !== null && !aim) b.tgt = null;
         if (aim) { const u = aim[1].x - b.x, v = aim[1].y - b.y, d = Math.hypot(u, v) || 1; b.vx = u / d * C.SPEED; b.vy = v / d * C.SPEED; }
         b.x += b.vx * dt / 3; b.y += b.vy * dt / 3; if (b.x < 5 || b.x > W - 5) { b.vx *= -1; b.x = clamp(b.x, 5, W - 5); } if (b.y < 5 || b.y > H - 5) { b.vy *= -1; b.y = clamp(b.y, 5, H - 5); }
-        for (const [f, p, F] of pos) { if (b.tgt !== null && f.i !== b.tgt) continue; if (Math.hypot(p.x - b.x, p.y - b.y) >= F.r + 7) continue; gone = true; f.hurt = 1; if (b.own) sendMsg({ t: 'bn_hit', b: b.id, f: f.i }); fx.push({ k: 'net', x: b.x, y: b.y, t: 0, r: 26 + b.b * 6, c: COL[b.b], own: b.own }); if (b.own) { Sound.play('luoi', 70); spark(b.x, b.y, 5, [COL[b.b], '#ffffff'], 150); } break; }
+        for (const [f, p, F] of pos) { if (b.tgt !== null && f.i !== b.tgt) continue; if (Math.hypot(p.x - b.x, p.y - b.y) >= F.r * (f.vua ? 1.4 : 1) + 7) continue; gone = true; f.hurt = 1; if (b.own) sendMsg({ t: 'bn_hit', b: b.id, f: f.i }); fx.push({ k: 'net', x: b.x, y: b.y, t: 0, r: 26 + b.b * 6, c: COL[b.b], own: b.own }); if (b.own) { Sound.play('luoi', 70); spark(b.x, b.y, 5, [COL[b.b], '#ffffff'], 150); } break; }
       } if (gone) bullets.splice(n, 1);
     }
     // nền
@@ -98,8 +99,9 @@ const Banca = (() => {
     for (const [f, p, F] of pos) {
       f.hurt = Math.max(0, (f.hurt || 0) - dt * 5); const j = f.hurt ? rnd(-3, 3) * f.hurt : 0, at2 = ice ? (f.still || (f.still = t)) : t; if (!ice) f.still = 0;
       if (F.boss) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = .16 + Math.sin(t * 4) * .06; g.fillStyle = '#ffd75e'; g.beginPath(); g.arc(p.x, p.y, F.r * (1.25 + Math.sin(t * 3) * .08), 0, TAU); g.fill(); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
-      drawFish(g, F.id, F.r, p.x + j, p.y + j, p.ang, at2 + f.i);
-      if (f.hurt > .25 && !settings.low) { g.globalCompositeOperation = 'lighter'; drawFish(g, F.id, F.r, p.x + j, p.y + j, p.ang, at2 + f.i, f.hurt * .55); g.globalCompositeOperation = 'source-over'; }
+      if (f.vua) { g.save(); g.translate(p.x, p.y); g.rotate(t * 1.6); g.beginPath(); g.arc(0, 0, F.r * 1.7, 0, TAU); g.fillStyle = 'rgba(255,205,60,.2)'; g.fill(); g.setLineDash([10, 8]); line('#ffd23f', 3); g.restore(); g.save(); g.translate(p.x, p.y); g.scale(1.4, 1.4); drawFish(g, F.id, F.r, 0, 0, p.ang, at2 + f.i); g.restore(); tag('👑 VUA', p.x, p.y - F.r * 1.7 - 4, 15, '#ffe27a'); }
+      else drawFish(g, F.id, F.r, p.x + j, p.y + j, p.ang, at2 + f.i);
+      if (f.hurt > .25 && !settings.low && !f.vua) { g.globalCompositeOperation = 'lighter'; drawFish(g, F.id, F.r, p.x + j, p.y + j, p.ang, at2 + f.i, f.hurt * .55); g.globalCompositeOperation = 'source-over'; }
       if (ice) { g.fillStyle = 'rgba(190,235,255,.3)'; g.beginPath(); g.ellipse(p.x, p.y, F.r * 1.3, F.r * .95, 0, 0, TAU); g.fill(); g.strokeStyle = 'rgba(235,250,255,.8)'; g.lineWidth = 2; g.stroke(); }
       if (F.boss) tag(`${F.name} ×${payOf(F)}`, p.x, Math.max(58, p.y - F.r - 22), 17, '#ffe27a') /* né biển số hũ trên đỉnh bể */; else if (F.x >= 10) tag(F.sp ? `×${F.x} ${F.sp === 'no' ? '💥' : F.sp === 'set' ? '⚡' : '❄'}` : '×' + (F.xs ? '?' : F.x), p.x, p.y - F.r - 12, F.x >= 50 ? 16 : 13, F.x >= 50 ? '#ffe27a' : '#fff');
     }
@@ -132,7 +134,7 @@ const Banca = (() => {
     else if (e.k === 'boom') { const q = e.t / .6; if (q >= 1) return true; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - q; g.fillStyle = q < .15 ? '#fffbe0' : '#ff9a2a'; g.beginPath(); g.arc(e.x, e.y, e.r * (.2 + q * .6), 0, TAU); g.fill(); g.beginPath(); g.arc(e.x, e.y, e.r * Math.min(1, q * 1.5), 0, TAU); line('#ffe27a', 12 * (1 - q) + 2); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
     else if (e.k === 'lob') { const q = e.t / .45; if (q >= 1) { boom(e.x, e.y, e.r); return true; } const x = e.x0 + (e.x - e.x0) * q, y = e.y0 + (e.y - e.y0) * q - Math.sin(q * Math.PI) * 110; g.fillStyle = '#23272f'; g.beginPath(); g.arc(x, y, 14, 0, TAU); g.fill(); line('#ffd23f', 2.5); spark(x, y - 16, 2, ['#ffe27a', '#ff6a2a'], 80); g.beginPath(); g.arc(e.x, e.y, 20 + Math.sin(e.t * 30) * 5, 0, TAU); line('#ff4a3a', 3); }
     else if (e.k === 'laser') { const q = e.t / .75; if (q >= 1) return true; const a = muzzle(e.s, e.a, 58), b = muzzle(e.s, e.a, 1200), w = C.SKILLS.laser.wide * (q < .12 ? q / .12 : 1 - (q - .12) / .88) * (2.2 + Math.sin(e.t * 60) * .3); g.globalCompositeOperation = 'lighter'; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); line('rgba(40,160,255,.35)', w * 2); line('rgba(80,230,255,.75)', w); line('#ffffff', w * .4); g.beginPath(); const z = bolt(a.x, a.y, a.x + Math.sin(e.a) * 620, a.y - Math.cos(e.a) * 620); z.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x, y)); line('rgba(200,250,255,.8)', 2); g.fillStyle = '#bff6ff'; g.beginPath(); g.arc(a.x, a.y, w * .8, 0, TAU); g.fill(); g.globalCompositeOperation = 'source-over'; }
-    else if (e.k === 'bolts') { if (e.t >= .7) return true; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - e.t / .7; for (const p of e.to) { g.beginPath(); bolt(e.x, e.y, p.x, p.y).forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x, y)); line('rgba(90,200,255,.7)', 7); line('#ffffff', 2); } g.fillStyle = '#bff6ff'; g.beginPath(); g.arc(e.x, e.y, 24, 0, TAU); g.fill(); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
+    else if (e.k === 'bolts') { if (e.t >= .7) return true; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - e.t / .7; for (const p of e.to) { g.beginPath(); bolt(e.x, e.y, p.x, p.y).forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x, y)); line(e.gold ? 'rgba(255,190,40,.8)' : 'rgba(90,200,255,.7)', 7); line('#ffffff', 2); } g.fillStyle = e.gold ? '#ffe27a' : '#bff6ff'; g.beginPath(); g.arc(e.x, e.y, 24, 0, TAU); g.fill(); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
     else { const q = e.t / 1.5; if (q >= 1) return true; g.globalAlpha = Math.min(1, (1 - q) * 2.5); tag(e.txt, e.x, e.y - 46 * Math.min(1, q * 2), e.z * (1 + Math.max(0, .3 - q) * 1.4), e.c); g.globalAlpha = 1; }
     return false;
   }
@@ -225,7 +227,7 @@ const Banca = (() => {
   function help() {
     $('#bnInfo').innerHTML = `<b>Hạ được con nào thì ăn tiền đạn × hệ số</b><p class="bnHow">📘 Sổ cá của bạn: <b>${S.dexCount(dex())}/${C.FISH.length}</b> loài. Đủ bộ được danh hiệu Vua Biển.</p><div class="bnGrid">${[...C.FISH.keys()].sort((a, b) => C.FISH[a].x - C.FISH[b].x).map((n) => { const f = C.FISH[n]; return `<div class="${f.boss ? 'boss' : ''} ${S.dexHas(dex(), n) ? 'da' : ''}"><canvas width="150" height="96" data-n="${n}"></canvas><span>${f.name}</span><i>×${payOf(f)}</i>${f.tip ? `<em>${f.tip}</em>` : ''}</div>`; }).join('')}</div>
       <p class="bnHow"><b>🔒 Khoá</b>: chạm con nào, đạn đuổi theo con đó. <b>⚡ Laser</b> (${C.SKILLS.laser.cost} viên): quét một đường. <b>💣 Bom</b> (${C.SKILLS.bom.cost} viên): nổ một vùng. Tiền vũ khí chia đều cho các con trong tầm.</p>
-      <p class="bnHow"><b>🏮 Hũ Thần Tài</b>: mỗi viên trúng cá góp ${Math.round(C.JACKPOT * 100)}% vào hũ và có cơ may nổ hũ, đạn càng to cơ may càng cao.</p><small>Cá càng to càng khó hạ. Súng nào, vũ khí nào cũng hoàn vốn trung bình ${Math.round(C.RTP * 100)}%, hên xui thật. Đạn dội thành bể tới khi trúng cá, chưa trúng mà bạn rời bàn thì được trả lại.</small>`;
+      <p class="bnHow"><b>👑 Cá vua</b>: có vương miện và vòng vàng, hạ được thì ăn luôn cả đàn cùng loại.</p><p class="bnHow"><b>🏮 Hũ Thần Tài</b>: mỗi viên trúng cá góp ${Math.round(C.JACKPOT * 100)}% vào hũ và có cơ may nổ hũ, đạn càng to cơ may càng cao.</p><small>Cá càng to càng khó hạ. Súng nào, vũ khí nào cũng hoàn vốn trung bình ${Math.round(C.RTP * 100)}%, hên xui thật. Đạn dội thành bể tới khi trúng cá, chưa trúng mà bạn rời bàn thì được trả lại.</small>`;
     $('#bnInfo').querySelectorAll('canvas').forEach((c) => { const f = C.FISH[+c.dataset.n], x = c.getContext('2d'), z = Math.min(1.3, 36 / f.r); x.translate(75, 50); x.scale(z, z); BancaArt.draw(x, f.id, f.r, 1); });
   }
   const step = (d) => { bi = clamp(bi + d, 0, C.BETS.length - 1); store.set('chotet_dan', C.BETS[bi]); Sound.play('click'); bar(); };

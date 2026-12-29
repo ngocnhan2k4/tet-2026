@@ -29,7 +29,13 @@ function add(k, t, o = {}) {
   fish.set(f.i, f); return f;
 }
 const randomKind = () => { let r = Math.random() * C.FISH.reduce((a, f) => a + f.w, 0); for (let i = 0; i < C.FISH.length; i++) { if (r < C.FISH[i].w) return i; r -= C.FISH[i].w; } return 0; };
-function tide(t) { // thủy triều cá: ba hàng cá nhỏ cùng chiều bơi ngang bể
+function ring(t) { // đàn cá quây thành vòng tròn, giữa là cá lì xì
+  const dir = Math.random() < .5 ? 1 : -1, R = 120, cy = 250, born = [], D = 18000, one = (k, x, y) => { const v = (C.W + 4.4 * C.FISH[k].r) / D; born.push(add(k, t + 1500 + Math.round(x / v), { dir, y0: y, y1: y, a: 0, w: 0, ph: 0, d: D })); };
+  const k = core.pick([0, 10, 12]); for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; one(k, R * (1 - Math.cos(a)), Math.round(cy + R * Math.sin(a))); }
+  one(6, R, cy); return born;
+}
+function tide(t) { // thủy triều cá: ba hàng cá nhỏ cùng chiều bơi ngang bể, hoặc một vòng tròn
+  if (Math.random() < .5) return ring(t);
   const dir = Math.random() < .5 ? 1 : -1, born = [], rows = [core.pick([0, 10]), core.pick([1, 12]), core.pick([3, 2])];
   rows.forEach((k, r) => { const y = 130 + r * 120; for (let c = 0; c < 8; c++) born.push(add(k, t + 1500 + c * 650 + r * 200, { dir, y0: y, y1: y, a: 14, w: 6, ph: c * .7, d: 15000 })); });
   return born;
@@ -82,13 +88,13 @@ function hit(p, m, t = now()) {
   if (!f || t < f.b || gone(f, t, 500)) { p.money += b.bet; return; } // cá vừa bị người khác hạ: trả lại đạn
   const K = C.FISH[f.k];
   // cá nổ, sứa điện: hạ được là ăn luôn cả đám bị lây, nên khó hạ tương ứng (vẫn hoàn vốn như nhau)
-  const caught = K.sp === 'no' || K.sp === 'set' ? around(f, K.sp, t) : [];
+  const sp = f.vua ? 'vua' : K.sp, caught = sp === 'no' || sp === 'set' || sp === 'vua' ? around(f, sp, t) : [];
   const total = K.x + caught.reduce((a, q) => a + C.FISH[q.k].x, 0);
   jackpot(p, i, b.bet);
   if (Math.random() >= (C.RTP - C.JACKPOT) / total) { board.add('banca', b.bet, 0); return P.seasonNet(p, -b.bet); }
   const x = caught.length ? total : K.xs ? core.pick(K.xs) : K.x, win = b.bet * x, net = win - b.bet;
   board.add('banca', b.bet, win); p.money += win; P.seasonNet(p, net);
-  if (K.sp === 'no' || K.sp === 'set') { const at = S.fishPos(f, t); say({ fx: { k: K.sp, s: i, x: Math.round(at.x), y: Math.round(at.y), ids: caught.map((q) => q.i) } }); }
+  if (sp === 'no' || sp === 'set' || sp === 'vua') { const at = S.fishPos(f, t); say({ fx: { k: sp, s: i, x: Math.round(at.x), y: Math.round(at.y), ids: caught.map((q) => q.i) } }); }
   fish.delete(f.i); say({ die: f.i, by: i, win, x });
   for (const q of caught) { fish.delete(q.i); say({ die: q.i, by: i, win: 0, x: C.FISH[q.k].x }); }
   collect(p, [f.k, ...caught.map((q) => q.k)]);
@@ -123,7 +129,8 @@ function celebrate(p, K, x, win, net, n) {
 const visible = (t) => [...fish.values()].map((f) => ({ f, at: S.fishPos(f, t) })).filter((q) => q.at.u >= 0 && q.at.u <= 1 && q.at.x >= 0 && q.at.x <= C.W);
 function around(f, sp, t) { // đám bị lây: nóc bom nổ theo vòng, sứa điện giật 6 con gần nhất; không lây sang trùm và cá đặc biệt
   const c = S.fishPos(f, t);
-  const near = visible(t).filter((q) => q.f !== f && !C.FISH[q.f.k].boss && !C.FISH[q.f.k].sp).map((q) => ({ f: q.f, d: Math.hypot(q.at.x - c.x, q.at.y - c.y) })).sort((a, b) => a.d - b.d);
+  if (sp === 'vua') return visible(t).filter((q) => q.f !== f && q.f.k === f.k && !q.f.vua).slice(0, C.SKILL_MAX).map((q) => q.f);
+  const near = visible(t).filter((q) => q.f !== f && !q.f.vua && !C.FISH[q.f.k].boss && !C.FISH[q.f.k].sp).map((q) => ({ f: q.f, d: Math.hypot(q.at.x - c.x, q.at.y - c.y) })).sort((a, b) => a.d - b.d);
   return (sp === 'no' ? near.filter((q) => q.d <= 170).slice(0, C.SKILL_MAX) : near.slice(0, 6)).map((q) => q.f);
 }
 function freeze(t) {
@@ -176,7 +183,11 @@ function tick(t) {
     bossAt = t + 35000 + Math.random() * 20000;
     if (![...fish.values()].some((f) => C.FISH[f.k].boss)) { const k = core.pick(BOSSES.filter((i) => i !== lastBoss)); lastBoss = k; born.push(add(k, t)); say({ boss: k }); call(C.FISH[k], t); }
   }
-  if (t >= spawnAt && fish.size < FULL) { spawnAt = t + 450; born.push(...spawn(t)); }
+  if (t >= spawnAt && fish.size < FULL) {
+    spawnAt = t + 450; const fresh = spawn(t);
+    if (Math.random() < 0.05 && C.FISH[fresh[0].k].x <= 8 && ![...fish.values()].some((f) => f.vua)) fresh[0].vua = 1;
+    born.push(...fresh);
+  }
   if (born.length) say({ add: born });
 }
 const pending = (tk) => seats.reduce((a, s) => a + (s && s.p.token === tk ? [...s.live.values()].reduce((x, b) => x + b.bet, 0) : 0), 0);
