@@ -610,6 +610,7 @@ Bản mới nhất là v7.28.0 (26/12/2026): khu Danh lam, địa chỉ https://
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 29/12/2026 | v7.53.1 | Bảng xếp hạng ghi rõ tài sản gồm những gì (theo góp ý) |
 | 29/12/2026 | v7.53.0 | Xổ số kiến thiết kiểu miền Nam: vé 6 số 10k, 20 tờ/kỳ, xổ 16:15, đủ 9 giải + phụ, khuyến khích (trả lại 50%), bảng dò 7 kỳ |
 | 29/12/2026 | v7.52.1 | Chợ lên bản mới thì trang đang mở tự tải lại và vào chợ (trước đó chạy mã cũ, gặp cá mới là lỗi) |
 | 29/12/2026 | v7.52.0 | Sửa lỗi bắn cá vỡ hình (trình duyệt xoá hình vẽ sẵn thì vẽ lại, nền đặc không để vệt); chọn ghế bằng cách chạm ghế trống; BXH hiện tên mọi người đang trong chợ |
