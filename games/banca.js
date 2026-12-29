@@ -138,6 +138,10 @@ function shot(p, m, t = now()) {
   if (!s.counted) { s.counted = true; p.stats.games++; }
   say({ shot: [i, Math.round(core.clamp(m.a, -1.5, 1.5) * 1000) / 1000, C.BETS.indexOf(bet)] }, p);
 }
+function lenNac(p, f) { // cá chép vượt Vũ Môn: trúng thì ăn hệ số của nấc này rồi lên nấc sau, chỉ nấc cuối mới chịu đi
+  const N = C.FISH[f.k].nac; if (!N) return false; f.n = (f.n || 0) + 1; if (f.n < N.length) return true;
+  p.stats.caHoaRong++; P.checkAch(p); toastAll(`🐲 ${p.name} đưa cá chép vượt Vũ Môn hoá rồng ở sạp bắn cá!`, 'big'); return false;
+}
 function hit(p, m, t = now()) {
   const i = seatOf(p), s = seats[i], b = s && s.live.get(m.b); if (!b) return;
   s.live.delete(m.b);
@@ -146,7 +150,7 @@ function hit(p, m, t = now()) {
   const K = C.FISH[f.k];
   // cá nổ, sứa điện: hạ được là ăn luôn cả đám bị lây, nên khó hạ tương ứng (vẫn hoàn vốn như nhau)
   const sp = f.vua ? 'vua' : K.sp, chain = sp === 'no' || sp === 'set' || sp === 'vua' || sp === 'khoan' || sp === 'xoay' || sp === 'lien3', caught = chain ? around(f, sp, t, i) : [];
-  const total = K.x + caught.reduce((a, q) => a + C.FISH[q.k].x, 0);
+  const HX = S.bnHe(f), total = HX + caught.reduce((a, q) => a + C.FISH[q.k].x, 0);
   jackpot(p, i, b.bet);
   if (sp === 'raid') { const x = rutNho(K), win = x * b.bet; board.add('banca', b.bet, win); if (win) { p.money += win; say({ roi: { f: f.i, s: i, win } }); tickets(p, x, b.bet); } P.seasonNet(p, win - b.bet); return danhRaid(p, 1, t); }
   // trùm nhả ngọc (drip): mỗi phát trúng có thể rơi ngay một món nhỏ, phần đó trừ bớt vào cơ hội hạ nên hoàn vốn vẫn y như con khác
@@ -155,12 +159,12 @@ function hit(p, m, t = now()) {
     const win = K.drip && r < kill + K.drip[1] ? K.drip[0] * b.bet : 0; board.add('banca', b.bet, win);
     if (win) { p.money += win; say({ roi: { f: f.i, s: i, win } }); } return P.seasonNet(p, win - b.bet);
   }
-  const nap = sp === 'nap' ? K.nap : 0, x = caught.length ? total : K.xs ? core.pick(K.xs) : K.x, win = b.bet * (x - nap), net = win - b.bet; // nap: phần thưởng đổ vào bình Siêu Pháo thay vì trả tiền
+  const nap = sp === 'nap' ? K.nap : 0, x = caught.length ? total : K.xs ? core.pick(K.xs) : HX, win = b.bet * (x - nap), net = win - b.bet; // nap: phần thưởng đổ vào bình Siêu Pháo thay vì trả tiền
   if (nap) { p.stats.caNo = Math.round((p.stats.caNo || 0) + nap * b.bet); send(p, { t: 'bn', now: t, nap: C.BETS.indexOf(b.bet) }); }
   board.add('banca', b.bet, win); p.money += win; P.seasonNet(p, net);
   if (sp === 'dan') { p.money += freeVal(s) - K.free * b.bet; s.free = K.free; s.fbet = b.bet; send(p, { t: 'bn', now: t, dan: K.free, db: C.BETS.indexOf(b.bet) }); } // một phần thưởng là đạn; đạn miễn phí cũ quy ra tiền
   if (chain) { const at = S.fishPos(f, t); say({ fx: { k: sp, s: i, x: Math.round(at.x), y: Math.round(at.y), ids: caught.map((q) => q.i), ...(sp === 'lien3' ? { pts: caught.pts, lan: caught.lan } : {}) } }); }
-  const fr = sp === 'dan' ? K.free : 0, xt = x - nap; fish.delete(f.i); say({ die: f.i, by: i, win: win - fr * b.bet, x: xt - fr });
+  const fr = sp === 'dan' ? K.free : 0, xt = x - nap; if (lenNac(p, f)) say({ nac: { f: f.i, n: f.n, s: i, win, x } }); else { fish.delete(f.i); say({ die: f.i, by: i, win: win - fr * b.bet, x: xt - fr }); }
   for (const q of caught) { fish.delete(q.i); say({ die: q.i, by: i, win: 0, x: C.FISH[q.k].x }); }
   collect(p, [f.k, ...caught.map((q) => q.k)], [win - fr * b.bet]); tickets(p, x - nap, b.bet);
   celebrate(p, K, x, win, net, 1 + caught.length);
@@ -407,16 +411,16 @@ function skill(p, m, t = now()) {
   if (!sieu) rate(p, t).skillAt = t + C.SKILL_CD; s.last = t; if (!s.counted) { s.counted = true; p.stats.games++; }
   say({ fx: { k: m.k, s: i, x, y, a, ids: list.map((q) => q.f.i) } });
   if (!sieu) jackpot(p, i, cost, m.bet); const von = sieu ? 0 : cost, them = sieu ? 1 / NEN : 1; // Siêu Pháo trả lại đủ phần đã cất nên tính theo 100%
-  const share = cost / list.length; let got = 0, n = 0, best = null; const an = [];
+  const share = cost / list.length; let got = 0, n = 0, best = null; const an = [], da = [];
   for (const q of list) {
     const F = C.FISH[q.f.k];
     if (F.sp === 'raid') { const w = Math.round(share * them * rutNho(F)); got += w; if (w) say({ roi: { f: q.f.i, s: i, win: w } }); danhRaid(p, K.cost / list.length, t); continue; }
-    if (Math.random() >= NEN * them / F.x) continue;
-    const mul = F.xs ? core.pick(F.xs) : F.x, win = Math.round(share * mul);
-    got += win; n++; an.push(win); fish.delete(q.f.i); say({ die: q.f.i, by: i, win, x: mul }); if (!best || mul > best.mul) best = { F, mul, win };
+    if (Math.random() >= NEN * them / S.bnHe(q.f)) continue;
+    const mul = F.xs ? core.pick(F.xs) : S.bnHe(q.f), win = Math.round(share * mul);
+    got += win; n++; an.push(win); da.push(q.f.k); if (lenNac(p, q.f)) say({ nac: { f: q.f.i, n: q.f.n, s: i, win, x: mul } }); else { fish.delete(q.f.i); say({ die: q.f.i, by: i, win, x: mul }); } if (!best || mul > best.mul) best = { F, mul, win };
   }
   p.money += got; board.add('banca', von, got); P.seasonNet(p, got - von);
-  collect(p, list.filter((q) => !fish.has(q.f.i)).map((q) => q.f.k), an); if (got) tickets(p, got / m.bet, m.bet);
+  collect(p, da, an); if (got) tickets(p, got / m.bet, m.bet);
   if (best) celebrate(p, best.F, best.mul, got, got - von, n);
   if (list.some((q) => C.FISH[q.f.k].sp === 'bang' && !fish.has(q.f.i))) freeze(t); // hạ rùa đồng hồ bằng bom, laser cũng đóng băng
 }

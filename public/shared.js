@@ -147,7 +147,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '8.0', list: ['🔧 Máy gắp thú: rớt mạng giữa lượt thì tự nối lại và vẫn cho xem đúng kết quả lượt đó', '🔧 Hồ cá và máy gắp hiện số phiếu mới ngay sau mỗi lần bấm'] },
+    NEWS: { v: '8.1', list: ['🐲 Trùm mới Cá Chép Vượt Vũ Môn: trúng thì ăn liền mà cá chưa đi, hoá thêm một nấc ×25, ×50, ×90 rồi thành rồng ×180'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -219,6 +219,7 @@
       su_ke: { name: 'Sư kê', desc: 'Gà chiến của bạn thắng 20 trận' },
       vo_dich_ca: { name: 'Vô địch bể cá', desc: 'Đứng đầu 3 hội thi bắn cá có từ hai người' },
       keo_khoe: { name: 'Lực điền bãi biển', desc: 'Thắng 10 trận kéo co' },
+      hoa_rong: { name: 'Cá chép hoá rồng', desc: 'Đưa Cá Chép Vượt Vũ Môn lên tới nấc rồng' },
       huy_ca: { name: 'Bảo tàng cá', desc: 'Đạt 30 huy chương loài ở sạp bắn cá' },
       dan_du: { name: 'Bộ sưu tập đạn', desc: 'Có đủ 8 kiểu đạn ở sạp bắn cá' },
       thu_bong: { name: 'Tay gắp thú', desc: 'Có 6 loại thú bông trên kệ' },
@@ -355,6 +356,7 @@
         { id: 'kraken', name: 'Bạch Tuộc Khổng Lồ', x: 150, xs: [90, 120, 150, 240], r: 72, d: 32, w: 0, y: [220, 310], wave: 26, boss: 'Vua biển sâu ôm rương vàng: ăn từ 90 tới 240 lần!' },
         { id: 'auco', name: 'Mẹ Âu Cơ', x: 95, xs: [60, 80, 100, 140], r: 72, d: 31, w: 0, y: [225, 315], wave: 24, boss: 'Bọc trăm trứng nở ra lộc: ăn từ 60 tới 140 lần!' },
         { id: 'ngutinh', name: 'Ngư Tinh', x: 200, r: 118, d: 95, w: 0, sp: 'raid', nho: [[50, 0.004], [10, 0.024], [3, 0.15]], moc: ['Vảy cứng đã nứt!', 'Ngư Tinh nổi giận!'], bt: '🐡', tip: 'Trùm chung trong truyện Lạc Long Quân: có thanh máu, trúng là có thể rơi ×3, ×10, ×50' },
+        { id: 'vumon', name: 'Cá Chép Vượt Vũ Môn', x: 25, nac: [25, 50, 90, 180], r: 74, d: 40, w: 0, y: [240, 330], wave: 34, boss: 'Trúng một lần là hoá thêm một nấc: ×25, ×50, ×90 rồi hoá rồng ×180!', tip: 'Trúng thì ăn liền mà cá chưa chết: nó lên nấc và hệ số tăng theo' },
       ],
       // SĂN TRÙM CHUNG: Thuồng Luồng đứng giữa bể, mỗi viên trúng trừ 1 máu và quay `nho` [hệ số, xác suất] (tổng đúng bằng RTP trừ phần hũ). Hạ được trong MS thì chia phiếu theo công
       RAID: { MS: 90000, MAU: 280, THEM: 160, DAU: 240000, NGHI: [660000, 900000], VE: 200, CHIA: 500, AN_UI: 60 },
@@ -421,6 +423,7 @@
   S.HUY = { MOC: [[12, [30, 150, 600]], [50, [10, 50, 200]], [1e9, [3, 12, 40]]], VE: [40, 120, 400], TEN: ['Đồng', 'Bạc', 'Vàng'], BT: ['🥉', '🥈', '🥇'] };
   S.huyMoc = (k) => S.HUY.MOC.find(([x]) => S.BANCA.FISH[k].x <= x)[1];
   S.huyBac = (k, n) => S.huyMoc(k).filter((q) => n >= q).length; // 0 chưa có, 1 đồng, 2 bạc, 3 vàng
+  S.bnHe = (f) => { const F = S.BANCA.FISH[f.k]; return F.nac ? F.nac[f.n || 0] : F.x; }; // hệ số lúc này của một con đang bơi
   S.hcGia = (k) => S.BANCA.FISH[k].x * 10; // phiếu rước một con về hồ
   S.GAP = { // máy gắp thú bông: phiếu mỗi lượt, lượt miễn phí một ngày, số con trong thùng (còn ít hơn IT thì xếp thùng mới), chỗ xếp, bán kính kẹp dính, độ chắc theo cỡ, phiếu đổi lại con trùng
     X: 42.5, Y: 45.6, GIA: 60, FREE: 1, N: 9, IT: 5, X0: .235, X1: .95, R: .045, NGHI: 2500, CHAC: [.6, .4, .22], BAN: [15, 30, 80],

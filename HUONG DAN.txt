@@ -1,4 +1,4 @@
-CHỢ TẾT v8.0 - game 3D nhiều người, có tài khoản, lưu tiền ở MongoDB
+CHỢ TẾT v8.1 - game 3D nhiều người, có tài khoản, lưu tiền ở MongoDB
 Tiền trong game là tiền ảo để vui: không nạp, không rút. Cuối Tết chủ chợ trao Giải Phú Ông Chợ Tết cho 3 người giàu nhất.
 Mọi trò đều hên xui thật, không ai bịp được.
 
@@ -54,6 +54,7 @@ Mọi trò đều hên xui thật, không ai bịp được.
    Z quét laser (giá 10 viên), X thả bom (giá 20 viên), C phóng ngư lôi vào một con (giá 15 viên).
    Hạ cá được phiếu quà, bấm nút 🎟️ để đổi súng rồng, súng cá mập, gấu bông, mũ cá mập (chỉ để khoe). Trùm thay phiên nhau: cá chép hoá rồng, nàng tiên cá, Thần Tài lặn biển,
    Long Vương, hải tặc kho báu, Công chúa Thuỷ Cung, Thần Kim Quy, Cua Hoàng Đế, cá đèn lồng, Tề Thiên Đại Thánh, Thuỷ Tinh, Chằn Tinh, Kình Ngư nhả ngọc, Hoả Kỳ Lân, Phượng Hoàng lửa. Cá vòng quay hạ được là quay thưởng.
+   Cá Chép Vượt Vũ Môn: trúng thì ăn liền mà cá vẫn ở lại, lên nấc ×25, ×50, ×90 rồi hoá rồng ×180. Ai trúng cũng được, không cần là người bắn đầu tiên.
    Huy chương từng loài: bấm Hệ số rồi chạm một loài để xem đã hạ mấy con, ăn lớn nhất bao nhiêu. Đủ mốc thì được huy chương Đồng, Bạc, Vàng kèm 40, 120, 400 phiếu.
    Thuồng Luồng ba đầu và Ngư Tinh: hai trùm chung thay phiên trồi lên giữa bể khoảng 15 phút một lần, có thanh máu. Trúng viên nào cũng có thể rơi ngay ×2, ×5, ×20; cả bàn bắn cạn máu trong 90 giây thì chia phiếu theo công.
    Siêu Pháo: bắn trúng cá thì vòng quanh nút Laser đầy dần. Đầy thì nút thành Siêu Pháo, bắn một phát lớn không tốn tiền. Đứng dậy bình vẫn giữ nguyên.

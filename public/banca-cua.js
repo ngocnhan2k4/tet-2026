@@ -154,3 +154,38 @@
     };
   });
 })();
+
+/* ---------- CÁ CHÉP VƯỢT VŨ MÔN: trúng một lần là hoá thêm một nấc, chép đỏ → chép vàng → mọc sừng → rồng vàng (BancaArt.nac: đang ở nấc mấy) ---------- */
+(() => {
+  const { P, E, sprite, put, at, lin, rad, fill, stroke, shape, gloss, vol, fin, scales, eye, glow, sparkle, TAU } = BancaArt.kit;
+  BancaArt.add('vumon', (k) => {
+    const e = 1.2 / k, MAU = [['#ffc49a', '#f0502a', '#8a1610', '#ffb03a', '#d8301a'], ['#fff0b0', '#f8b020', '#96500a', '#fff0a0', '#f08a1a'], ['#d8ffd0', '#2eb87a', '#0a4a3c', '#ffe27a', '#ff7a2a'], ['#fff8d0', '#ffc020', '#a8480a', '#ff9a2a', '#e8203a']], INK = ['#3a0808', '#3a1c04', '#04241c', '#3a0c04'];
+    const than = P('M90 2 C84 -26 46 -48 4 -45 C-34 -42 -66 -22 -90 -7 C-94 -2 -94 4 -90 9 C-66 24 -36 42 4 45 C48 47 86 30 90 2 Z');
+    const mk = MAU.map((m, i) => {
+      const ink = INK[i], rong = i >= 2;
+      return {
+        duoi: sprite(-74, -58, 10, 58, k, (x) => { for (const s of [-1, 1]) fin(x, P(rong ? `M4 0 C-14 ${s * 8} -30 ${s * 12} -46 ${s * 36} L-50 ${s * 22} L-62 ${s * 52} L-62 ${s * 28} L-72 ${s * 30} C-62 ${s * 12} -40 ${s * 2} -26 0 Z` : `M4 0 C-14 ${s * 6} -34 ${s * 16} -52 ${s * 50} C-64 ${s * 46} -70 ${s * 30} -66 ${s * 16} C-54 ${s * 8} -40 ${s * 3} -28 0 Z`), [0, 0], [-66, s * 40], m[4], m[3], [[-52, s * 42], [-60, s * 24]], ink, e * 2.2); }),
+        lung: sprite(-66, -92, 62, -24, k, (x) => { if (!rong) fin(x, P('M36 -38 C30 -66 6 -80 -26 -72 C-20 -60 -34 -54 -46 -56 C-42 -44 -42 -36 -44 -28 Z'), [0, -36], [-24, -72], m[4], m[3], [[22, -62], [4, -70], [-16, -70], [-36, -54]], ink, e * 2.2); else for (let j = 0; j < 8; j++) { const a = 46 - j * 14, h = 34 + Math.sin(j / 7 * 3.14) * 14; fin(x, P(`M${a + 9} ${-36 + Math.abs(j - 3.5) * 1.6} Q${a - 6} ${-44 - h * .5} ${a - 18} ${-38 - h} Q${a - 14} ${-46} ${a - 9} ${-34 + Math.abs(j - 3.5) * 2} Z`), [a, -36], [a - 18, -38 - h], m[4], m[3], [[a - 15, -34 - h * .8]], ink, e * 2); } }),
+        than: sprite(-98, -52, 98, 52, k, (x) => { vol(x, than, rad(x, 10, -22, 6, 116, m[0], m[1], m[2]), { d: 11, edge: ink, ew: e * 2.8, rim: 'rgba(255,255,240,.9)', deco: () => { for (let r = 0; r < 7; r++) for (let c = 0; c < 10; c++) { const a = -80 + c * 13 + (r % 2) * 6.5; if (a < 34) stroke(x, P(`M${a} ${-44 + r * 14} q9 7 0 14`), i === 0 ? 'rgba(110,12,8,.42)' : 'rgba(90,50,0,.4)', e * 1.7); } fill(x, P('M-88 12 C-50 26 30 22 90 6 L70 60 L-60 60 Z'), i === 2 ? 'rgba(255,240,170,.6)' : 'rgba(255,246,214,.6)'); if (rong) for (let c = 0; c < 9; c++) stroke(x, P(`M${-66 + c * 14} ${23 + Math.sin(c / 3) * 3} q3 10 -4 22`), 'rgba(150,80,10,.45)', e * 1.6); stroke(x, P('M42 -40 C30 -18 30 18 44 40'), 'rgba(60,10,0,.55)', e * 2.6); } }); gloss(x, than, 14, -28, 40, 8, .6, -.05); }),
+        vay: sprite(-44, -8, 14, 44, k, (x) => fin(x, P('M8 -4 C-8 0 -30 14 -38 34 C-24 40 -4 32 8 12 Z'), [4, 0], [-36, 34], m[4], m[3], [[-30, 28], [-14, 30]], ink, e * 2)),
+        sung: rong && sprite(-52, -62, 12, 8, k, (x) => { const c = P('M4 2 C-2 -16 -14 -28 -34 -34 C-26 -36 -20 -36 -15 -34 C-20 -44 -28 -50 -40 -54 C-20 -54 -6 -42 0 -26 C6 -16 10 -8 10 0 Z'); shape(x, c, lin(x, 0, -54, 0, 4, '#fffbe0', '#c88a2a'), '#4a2606', e * 2.2); }),
+        vuot: rong && sprite(-22, -6, 26, 40, k, (x) => { for (const a of [-12, 0, 12]) shape(x, P(`M${a - 4} 20 Q${a - 2} 32 ${a + 7} 36 Q${a + 6} 26 ${a + 5} 19 Z`), '#fff8e0', ink, e * 1.6); shape(x, P('M-10 -4 C-18 8 -20 16 -16 23 C-4 28 10 28 18 22 C20 12 14 2 10 -4 Z'), lin(x, 0, -4, 0, 26, m[1], m[2]), ink, e * 2.2); }),
+      };
+    });
+    return (g, t) => {
+      const n = Math.max(0, Math.min(3, BancaArt.nac || 0)), s = mk[n], ink = INK[n], w = Math.sin(t * (5 + n)), rong = n >= 2; g.save(); glow(g, ['255,120,60', '255,210,80', '90,255,190', '255,190,50'][n], 0, 0, 120 + n * 16, .4 + n * .12);
+      g.lineCap = 'round'; for (let i = 0; i < 3; i++) { const u = (t * .55 + i / 3) % 1; g.strokeStyle = `rgba(200,240,255,${.6 * (1 - u)})`; g.lineWidth = 7 * (1 - u) + 1; g.beginPath(); g.moveTo(-100 - u * 34, 52 + i * 6); g.quadraticCurveTo(-30, 78 + i * 5 + w * 3, 66 - u * 20, 54 + i * 5); g.stroke(); } // sóng nâng
+      for (let i = 0; i < 7; i++) { const u = (t * .8 + i / 7) % 1; g.fillStyle = `rgba(225,248,255,${.85 * (1 - u)})`; g.beginPath(); g.arc(-84 + i * 27 + Math.sin(i * 9) * 8, 62 - Math.sin(u * 3.14) * (34 + (i % 3) * 18), 3.6 - u * 2, 0, TAU); g.fill(); }
+      if (n === 3) for (let i = 0; i < 6; i++) { const u = (t * 1.3 + i / 6) % 1; g.globalCompositeOperation = 'lighter'; g.fillStyle = `rgba(255,${150 + i * 14},40,${.42 * (1 - u)})`; g.beginPath(); g.ellipse(-70 - u * 74, Math.sin(i * 3 + t * 4) * 24, 28 * (1 - u) + 5, 13 * (1 - u) + 3, 0, 0, TAU); g.fill(); g.globalCompositeOperation = 'source-over'; }
+      at(g, s.duoi, -82, 1, w * .24, 1 + w * .06, 1); if (s.vuot) { at(g, s.vuot, -34, 36, .3 + w * .16); } at(g, s.lung, 0, 2, w * .03); put(g, s.than); if (s.vuot) at(g, s.vuot, 22, 38, -.2 - w * .16); at(g, s.vay, 24, 20, w * .3);
+      if (s.sung) { at(g, s.sung, 46, -36, -.12); at(g, s.sung, 58, -32, .2, .86, .86); }
+      // mõm: chép thì chúm chím, rồng thì há miệng có nanh
+      if (!rong) { g.fillStyle = '#ffe2c0'; g.strokeStyle = ink; g.lineWidth = 2.6; g.beginPath(); g.ellipse(90, 7, 7, 9 + w * 2, 0, 0, TAU); g.fill(); g.stroke(); g.fillStyle = '#5a0c10'; g.beginPath(); g.ellipse(91, 7, 3, 4.6 + w * 1.6, 0, 0, TAU); g.fill(); }
+      else { const h = 13 + Math.max(0, w) * 7; g.fillStyle = '#5a0414'; g.strokeStyle = ink; g.lineWidth = 2.8; g.beginPath(); g.moveTo(56, 8); g.quadraticCurveTo(88, 2, 106, -4); g.quadraticCurveTo(108, 10, 98, 10 + h); g.quadraticCurveTo(76, 18 + h, 56, 8); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#ff5a6a'; g.beginPath(); g.ellipse(84, 9 + h * .6, 11, 4, .1, 0, TAU); g.fill(); g.fillStyle = '#fff'; for (const [a, b, c] of [[72, 5, 9], [84, 2, 9], [97, -1, 12]]) { g.beginPath(); g.moveTo(a - 4, b); g.lineTo(a + 4, b - 1); g.lineTo(a + 1, b + c); g.closePath(); g.fill(); } g.fillStyle = MAU[n][1]; g.beginPath(); g.moveTo(60, -10); g.quadraticCurveTo(88, -26, 108, -14); g.quadraticCurveTo(113, -6, 106, -3); g.quadraticCurveTo(84, 4, 58, 9); g.closePath(); g.fill(); g.stroke(); g.fillStyle = ink; g.beginPath(); g.ellipse(102, -13, 3, 2, -.3, 0, TAU); g.fill(); }
+      eye(g, 62, rong ? -18 : -11, rong ? 11 : 12, n === 3 ? '#e8203a' : n === 2 ? '#ffb01a' : '#ff9a16'); if (rong) { g.strokeStyle = ink; g.lineWidth = 5; g.beginPath(); g.moveTo(48, -30); g.lineTo(76, -26); g.stroke(); }
+      if (n) for (const q of [-1, 1]) { const v = (z, c) => { g.lineWidth = z; g.strokeStyle = c; g.beginPath(); if (rong) { g.moveTo(103, -13); if (q < 0) g.bezierCurveTo(126, -22 + w * 4, 132, -58, 104 + w * 5, -76 + w * 5); else g.bezierCurveTo(132, -8, 140, 34 + w * 5, 118 + w * 6, 56 + w * 4); } else { g.moveTo(84 + q * 3, 13); g.quadraticCurveTo(90 + q * 5, 28, 82 + q * 8 + w * 4, 38 + q * 2); } g.stroke(); }; v(rong ? 5.4 : 4.4, ink); v(rong ? 2.8 : 2.2, n === 3 ? '#ffe27a' : '#fff0c0'); }
+      if (n === 3) { const a = 150, b = -14 + Math.sin(t * 2.4) * 7; glow(g, '120,220,255', a, b, 34, .9); const q = g.createRadialGradient(a - 4, b - 5, 1, a, b, 13); q.addColorStop(0, '#fff'); q.addColorStop(.5, '#a0ecff'); q.addColorStop(1, '#2a8ae0'); g.fillStyle = q; g.strokeStyle = '#0c3a6a'; g.lineWidth = 2; g.beginPath(); g.arc(a, b, 12, 0, TAU); g.fill(); g.stroke(); }
+      sparkle(g, t, 3 + n * 2, 112, 62, 8 + n, ['#ffe0b0', '#fff0a0', '#b0ffe0', '#fff6c0'][n]); g.restore();
+    };
+  });
+})();

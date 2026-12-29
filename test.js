@@ -2039,6 +2039,13 @@ test('BN22', 'Bắn cá: huy chương từng loài trao đúng mốc, đúng m�
   for (const x of [null, 5, 'x', { n: 'a', m: [NaN, -1, 'z'] }, { n: [1.5, 2] }]) { const q = BC.cleanSo(x); eq(q.n.length, F.length); eq(q.n[0], 0); eq(q.m[1], 0); } BC.open();
 });
 
+test('BN23', 'Bắn cá: cá chép vượt Vũ Môn ăn từng nấc, nấc cuối mới đi, mỗi nấc vẫn hoàn vốn như cá thường', () => {
+  BC.open(); const F = S.BANCA.FISH, k = F.findIndex((f) => f.nac), N = F[k].nac, a = sitDown('A', { money: 1e10 }); a.username = 'vumon_a'; a.stats.caCap = 9; let t = Date.now(), id = 1; eq(F[k].x, N[0]); ok(N.every((x, i) => !i || x > N[i - 1]));
+  const f = BC.add(k, t); t += 9000; const ban = (r) => { const m = a.money; a.bn = null; BC.shot(a, { b: id, a: 0, bet: K }, t); fixRandom(r); BC.hit(a, { b: id++, f: f.i }, t); Math.random = R0; return (a.money - m) / K + 1; }, R0 = Math.random;
+  const NEN = S.BANCA.RTP - S.BANCA.JACKPOT - S.BANCA.SIEU; for (let i = 0; i < N.length; i++) { eq(S.bnHe(f), N[i]); ok(BC.fish.has(f.i)); eq(Math.round(ban(NEN / N[i] + 1e-4)), 0); eq(Math.round(ban(NEN / N[i] - 1e-4)), N[i]); } ok(!BC.fish.has(f.i)); eq(a.stats.caHoaRong, 1); eq(a.cs.n[k], N.length); ok(S.dexHas(a.stats, k));
+  const g = BC.add(k, t); t += 9000; let tra = 0, ton = 0; for (let i = 0; i < 6000; i++) { a.bn = null; g.n = i % 4; if (!BC.fish.has(g.i)) BC.fish.set(g.i, g); const m = a.money, bet = K; BC.skill(a, { k: 'nguloi', bet, f: g.i }, t); ton += S.BANCA.SKILLS.nguloi.cost * bet; tra += a.money - m + S.BANCA.SKILLS.nguloi.cost * bet; } ok(tra / ton > .6 && tra / ton < 1.3, 'ngư lôi ' + (tra / ton).toFixed(2)); BC.open();
+});
+
 // ---------- chạy & kết quả ----------
 (async () => {
   const [part, of] = (process.argv[2] || '0/1').split('/').map(Number); // node test.js 0/4 … 3/4: chia ra chạy song song cho nhanh
