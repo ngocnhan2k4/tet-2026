@@ -147,7 +147,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '7.84', list: ['🧧 Bắn cá có mưa lì xì: vài phút một lần bao đỏ rơi khắp bể, chạm nhanh để lượm phiếu'] },
+    NEWS: { v: '7.85', list: ['🪢 Kéo co ở bãi biển: rủ nhau vào đội, giật dây theo nhịp dô ta, thiếu người có bạn máy'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -218,6 +218,7 @@
       dong_vui: { name: 'Đông vui', desc: 'Có 3 người bạn trong chợ' },
       su_ke: { name: 'Sư kê', desc: 'Gà chiến của bạn thắng 20 trận' },
       vo_dich_ca: { name: 'Vô địch bể cá', desc: 'Đứng đầu 3 hội thi bắn cá có từ hai người' },
+      keo_khoe: { name: 'Lực điền bãi biển', desc: 'Thắng 10 trận kéo co' },
       mua_sap: { name: 'Chân sáo nhảy sạp', desc: 'Nhảy sạp được 95 điểm trở lên' },
       tay_con: { name: 'Tay ném còn', desc: 'Ném 25 quả còn qua vòng' },
       nghe_cong: { name: 'Nghe nhân cồng', desc: 'Nhớ đúng 60 nhịp cồng của già làng' },
@@ -376,6 +377,7 @@
   S.CON = { X: -80.5, Y: 48.6, R: 2.6, LUOT: 6, THUONG: 20 * K, THEM: 10 * K, PX: 98, PY: 262, LUC: 720, KEO: 5, GIO: 130, VONG: 27, XEM: 26 }; // ném còn ở bản nhà sàn: LUC lực mạnh nhất, GIO gió mạnh nhất, VONG bán kính vòng, XEM số bước được thấy trước
   // đường bay quả còn: 60 bước mỗi giây, gió đẩy ngang; trúng khi cắt qua mặt phẳng của vòng ở trong lòng vòng
   S.conBay = (vx, vy, o) => { let x = S.CON.PX, y = S.CON.PY, ok = false, tv = 0; const pts = [[x, y]]; for (let i = 0; i < 260; i++) { const px = x, py = y; vx += o.gio / 60; vy += 560 / 60; x += vx / 60; y += vy / 60; pts.push([x, y]); if (!ok && (px - o.x) * (x - o.x) <= 0 && px !== x) { const q = py + (y - py) * (o.x - px) / (x - px); if (Math.abs(q - o.y) < S.CON.VONG - 5) { ok = true; tv = (i + 1) / 60; } } if (y > 334 || x > 760 || x < -120) break; } return { pts, ok, tv }; };
+  S.DAY = { X: 26.5, Y: 126.2, R: 3, LUOT: 4, THANG: 60 * K, THUA: 15 * K, CHO: 20000, DAU: 3500, NHIP: 800, DEP: 90, DUOC: 190, SO: 36, K: 0.36, DOI: 5, IT: 3, MAY: ['Cu Tèo', 'Bé Na', 'Chú Tư', 'Cô Ba', 'Anh Hai', 'Dì Út', 'Thằng Bờm', 'Cụ Kỳ', 'Chị Sen', 'Anh Ba Khía'] }; // kéo co: NHIP ms một nhịp, SO nhịp là hết giờ, K độ dời mỗi nhịp
   S.SAP = { X: -73.6, Y: 45.8, R: 2, LUOT: 3, THUONG: 60 * K, PHACH: 48, NUA: 270, DAU: 2600, DEP: 65, DUOC: 135 }; // nhảy sạp: PHACH số phách, NUA ms một nửa phách, DAU ms chờ đầu bài, DEP / DUOC ms lệch cho phép
   S.CONG = { X: -112, Y: 47, R: 3.4, NGHE: 20, LUOT: 3, DAU: 3, TOP: 8, THUONG: 10 * K, NHANH: 90, CHO: 60000 }; // cồng chiêng ở sân nhà rông: R tầm đánh, NGHE tầm nghe (ô), DAU số tiếng của nhịp đầu, TOP số nhịp một bài
   S.NIEU = { W: 620, H: 400, X0: 310, Y0: 360, SO: 5, DI: 62, R: 30, NHIN: 3500, GIAY: 16, LUOT: 5, DO: [['kẹo lạc', 20 * K, .34], ['bao lì xì', 50 * K, .28], ['nước', 0, .1], ['bột phấn', 0, .08], ['bao lì xì dày', 100 * K, .15], ['nén bạc', 200 * K, .05]] }; // đập niêu đất: DI điểm mỗi giây, R tầm gậy, DO [đồ trong niêu, tiền, phần]

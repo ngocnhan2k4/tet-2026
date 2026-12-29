@@ -1936,6 +1936,16 @@ test('BN15', 'Mưa lì xì: tới giờ thì rơi, chạm đúng lúc mới lư�
   BC.tick(t + M.MS + 3100); eq(BC.mua(), null); const z = a.msgs.filter((m) => m.t === 'bn' && m.mua === null).pop(); eq(z.ve, a.stats.caVe); eq(z.nhat.v, Math.max(a.stats.caVe, b.stats.caVe)); BC.leave(a); BC.leave(b); BC.muaMo(); BC.tick(t + 1e6); eq(BC.mua(), null, 'bể trống thì thôi'); BC.open();
 });
 
+test('KC1', 'Kéo co: chờ người, bạn máy vào thế, giật đúng nhịp thì thắng, bỏ giữa trận có máy thay, thưởng có hạn', async () => {
+  const C = S.DAY, H = G.HANDLERS, N = G.keoco, a = await acc('keo_a'), b = await acc('keo_b'), real = Date.now; let t = real(); N.open(); for (const p of [a, b]) PG.ensureDay(p).quests = []; ok(!S.solidAt(C.X * 16, C.Y * 16)); const kc = (p) => p.msgs.filter((m) => m.t === 'kc');
+  Date.now = () => t; try {
+    H.kc_vao(a, {}); eq(N.tran(), null, 'xa sân'); for (const p of [a, b]) spot(p, { x: C.X, y: C.Y }); H.kc_keo(a, { d: 0 }); H.kc_ra(a); H.kc_dau(a); H.kc_vao(a, {}); H.kc_vao(b, {}); eq(N.tran().doi.map((d) => d.length).join(), '1,1', 'tự chia đội'); H.kc_vao(b, { b: 0 }); eq(N.tran().doi.map((d) => d.length).join(), '2,0'); H.kc_vao(b, { b: 0 }); eq(N.tran().doi[0].length, 2); H.kc_vao(b, { b: 1 }); eq(N.pub().n, 2); H.kc_ra(b); H.kc_ra(a); eq(N.tran(), null, 'về hết thì thôi');
+    const tran = (d, m) => { H.kc_vao(a, { b: 1 }); H.kc_dau(a); const o = N.tran(); eq(o.doi.map((q) => q.length).join(), [C.IT, C.IT].join()); let n = 0; t = o.at; while (N.tran() && n < 60) { t = o.at + n * C.NHIP; if (d !== null) for (let k = 0; k < (m || 1); k++) H.kc_keo(a, { d }); t += C.NHIP * .5 + 5; N.tick(t); n++; } eq(N.tran(), null); return kc(a).pop().kq; };
+    const m0 = a.money; let w = 0; for (let i = 0; i < 30; i++) w += tran(0, 5).w; ok(w >= 27, 'đúng nhịp thì gần như luôn thắng ' + w); eq(a.daily.keo, C.LUOT); ok(a.money - m0 <= C.LUOT * C.THANG && a.money > m0, 'chỉ mấy trận đầu có thưởng'); eq(a.stats.keoCo, w); ok(a.ach.includes('keo_khoe')); w = 0; for (let i = 0; i < 20; i++) w += tran(null).w; ok(w <= 1, 'đứng im thì thua ' + w);
+    H.kc_vao(a, {}); H.kc_vao(b, {}); t += C.CHO + 10; N.tick(t); ok(N.tran().at, 'hết giờ chờ thì vào trận'); for (const d of [-1, 'x', 1.5, null, 9999]) H.kc_keo(a, { d }); H.kc_vao(b, { b: 0 }); H.kc_ra(a); eq(N.tran().doi.flat().filter((q) => q.p).length, 1); eq(N.tran().doi[0].length, C.IT); spot(b, { x: 10, y: 20 }); N.tick(t); eq(N.tran(), null, 'đi mất thì huỷ');
+  } finally { Date.now = real; N.open(); }
+});
+
 // ---------- chạy & kết quả ----------
 (async () => {
   const [part, of] = (process.argv[2] || '0/1').split('/').map(Number); // node test.js 0/4 … 3/4: chia ra chạy song song cho nhanh

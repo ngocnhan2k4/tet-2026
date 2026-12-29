@@ -51,10 +51,11 @@ const dapnieu = require('./games/dapnieu');
 const cong = require('./games/cong');
 const nemcon = require('./games/nemcon');
 const nhaysap = require('./games/nhaysap');
+const keoco = require('./games/keoco');
 const taxi = require('./games/taxi');
 const thuyen = require('./games/thuyen');
 const choitrau = require('./games/choitrau');
-const GAMES = [baucua, race, cards, tienlen, shop, thaydo, daga, loto, bocGame, banca, rps, events, noel, village, xe, taxi, hoi, oaq, ngua, caro, cotuong, banbe, ochu, thiep, gachien, dapnieu, cong, nemcon, nhaysap, thuyen, choitrau, xoso];
+const GAMES = [baucua, race, cards, tienlen, shop, thaydo, daga, loto, bocGame, banca, rps, events, noel, village, xe, taxi, hoi, oaq, ngua, caro, cotuong, banbe, ochu, thiep, gachien, dapnieu, cong, nemcon, nhaysap, keoco, thuyen, choitrau, xoso];
 
 const PORT = Number(process.env.PORT) || 3979;
 const IS_MAIN = require.main === module; // false khi test.js require file này
@@ -159,7 +160,7 @@ function cleanDaily(d) {
   const o = P.blankDaily();
   if (!d || typeof d !== 'object') return o;
   if (typeof d.day === 'string') o.day = d.day;
-  o.claimed = !!d.claimed; o.fb = clamp(num(d.fb) | 0, 0, 99); o.beg = clamp(num(d.beg) | 0, 0, 999); o.pig = clamp(num(d.pig) | 0, 0, S.PIG_DAY); o.thuyen = clamp(num(d.thuyen) | 0, 0, 99); o.trau = clamp(num(d.trau) | 0, 0, 99); o.nieu = clamp(num(d.nieu) | 0, 0, 99); o.cong = clamp(num(d.cong) | 0, 0, 99); o.con = clamp(num(d.con) | 0, 0, 99); o.sap = clamp(num(d.sap) | 0, 0, 99); o.caDon = clamp(num(d.caDon) | 0, 0, 999999); o.tl = clamp(num(d.tl) | 0, -1e9, 1e9); o.got = clamp(num(d.got) | 0, 0, 1e9); o.ca = clamp(num(d.ca) | 0, 0, 1e9);
+  o.claimed = !!d.claimed; o.fb = clamp(num(d.fb) | 0, 0, 99); o.beg = clamp(num(d.beg) | 0, 0, 999); o.pig = clamp(num(d.pig) | 0, 0, S.PIG_DAY); o.thuyen = clamp(num(d.thuyen) | 0, 0, 99); o.trau = clamp(num(d.trau) | 0, 0, 99); o.nieu = clamp(num(d.nieu) | 0, 0, 99); o.cong = clamp(num(d.cong) | 0, 0, 99); o.con = clamp(num(d.con) | 0, 0, 99); o.sap = clamp(num(d.sap) | 0, 0, 99); o.keo = clamp(num(d.keo) | 0, 0, 99); o.caDon = clamp(num(d.caDon) | 0, 0, 999999); o.tl = clamp(num(d.tl) | 0, -1e9, 1e9); o.got = clamp(num(d.got) | 0, 0, 1e9); o.ca = clamp(num(d.ca) | 0, 0, 1e9);
   o.streak = clamp(num(d.streak) | 0, 0, 7); if (typeof d.streakDay === 'string') o.streakDay = d.streakDay;
   if (Array.isArray(d.quests)) o.quests = d.quests.filter((q) => q && S.QUESTS[q.id]).slice(0, S.QUESTS_PER_DAY).map((q) => ({ id: q.id, n: clamp(num(q.n) | 0, 0, S.QUESTS[q.id].goal), done: !!q.done }));
   if (typeof d.gift === 'string') o.gift = d.gift; if (typeof d.oaq === 'string') o.oaq = d.oaq; if (typeof d.ngua === 'string') o.ngua = d.ngua; if (typeof d.caro === 'string') o.caro = d.caro; if (typeof d.cot === 'string') o.cot = d.cot;
@@ -607,7 +608,7 @@ function broadcast(t) {
     crowd.last = now1; crowd.seq++;
   }
   Object.assign(pub, {
-    bc: baucua.pub(t), race: race.pub(t), cards: cards.pub(t), daga: daga.pub(t), shop: shop.pub(t), loto: loto.pub(t), banca: banca.pub(), ev: events.pub(t), noel: noel.pub(), xoso: xoso.pub(), thuyen: thuyen.pub(t), trau: choitrau.pub(t), ngua: ngua.pub(), caro: caro.pub(), cot: cotuong.pub(),
+    bc: baucua.pub(t), race: race.pub(t), cards: cards.pub(t), daga: daga.pub(t), shop: shop.pub(t), loto: loto.pub(t), banca: banca.pub(), ev: events.pub(t), noel: noel.pub(), xoso: xoso.pub(), thuyen: thuyen.pub(t), trau: choitrau.pub(t), ngua: ngua.pub(), caro: caro.pub(), cot: cotuong.pub(), kc: keoco.pub(),
   });
   const pubStr = Object.entries(pub).map(([k, v]) => [k, JSON.stringify(v === undefined ? null : v)]);
   for (const p of online()) {
@@ -725,7 +726,7 @@ module.exports = {
   ...pick(race, ['raceNew', 'raceBet', 'raceItem', 'raceTick', 'racePayout']),
   ...pick(cards, ['tables', 'KINDS', 'xdTotal', 'xdEval', 'xdCompare', 'caoEval', 'caoCompare', 'tblNew', 'cdBet', 'cdUndo', 'cdDeal', 'cdHit', 'cdStand', 'cdShowdown', 'cdTick']),
   buy: shop.buy, sell: shop.sell, equip: shop.equip, beg: shop.beg, shop, thaydo, daga, loto, boc: bocGame, banca, rps, events, noel, village, changePassword, lixi: checkin,
-  openMarket, pendingFor, topList, short, fmt, feedback, HANDLERS, tienlen, chatLog, board, admin, safeName, syncOnce, loadChat, broadcast, gameTick, guard, xe, hoi, oaq, ngua, caro, cotuong, banbe, ochu, thiep, gachien, dapnieu, cong, nemcon, nhaysap, taxi, clientIp,
+  openMarket, pendingFor, topList, short, fmt, feedback, HANDLERS, tienlen, chatLog, board, admin, safeName, syncOnce, loadChat, broadcast, gameTick, guard, xe, hoi, oaq, ngua, caro, cotuong, banbe, ochu, thiep, gachien, dapnieu, cong, nemcon, nhaysap, keoco, taxi, clientIp,
   thuyen, choitrau, giai, clientError, useStore, signup, login, logout, userFromSession, playerFromDoc, snapshot, syncDirty, flushWrites, verifyPassword, server, startLoops, stopLoops, clientConfig,
   get phase() { return core.state.phase; }, set phase(v) { core.state.phase = v; },
   get bc() { return baucua.bc; }, get race() { return race.race; },
