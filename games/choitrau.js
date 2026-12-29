@@ -5,12 +5,14 @@ const core = require('../lib/core');
 const P = require('../lib/progress');
 const { S, toast, toastAll, playing, fmt } = core;
 
-const C = { WAIT: 20000, MAX: 25000, SHOW: 8000, REST: 30000, HO: 240, NEAR: 10, WIN: 30000, JOIN: 10000, MIN_HO: 20, PER_DAY: 3, PUSH: 3, CROWD: 7 };
+const C = { WAIT: 20000, MAX: 25000, SHOW: 8000, REST: 30000, HO: 240, NEAR: 10, WIN: 30000, JOIN: 10000, MIN_HO: 20, PER_DAY: 3, PUSH: 3, CROWD: 7, LULL: 4000 };
 const NAMES = ['Trâu Đỏ', 'Trâu Xanh'];
 const idle = () => ({ ph: 'idle', until: 0, fans: [], pos: 0, win: -1, form: [0, 0] });
 let d = idle();
 
 const near = (p) => { const s = S.V.SPOT_GO.dong; return Math.hypot(p.x / S.TILE - s.x, p.y / S.TILE - s.y) < C.NEAR; };
+// còn hò thật: có mặt, đang nối mạng và vừa hò trong vài giây; người rớt mạng hay đứng im không kéo phe mình xuống
+const live = (f, t) => !!f.p.ws && near(f.p) && t - Math.max(f.last, d.from || 0) < C.LULL;
 const fan = (p) => d.fans.find((f) => f.id === p.id);
 const sideOf = (m) => (m && m.side === 1 ? 1 : 0);
 function join(p, side) {
@@ -32,7 +34,7 @@ function choose(p, m) { // vào phe hoặc đổi phe trước giờ đánh
 function cheer(p) {
   const f = d.ph === 'dau' && fan(p), t = core.now(); if (!f || t - f.last < C.HO) return;
   f.last = t; f.ho++;
-  const n = d.fans.filter((x) => x.side === f.side).length;
+  const n = d.fans.filter((x) => x === f || (x.side === f.side && live(x, t))).length;
   d.pos += (f.side ? -1 : 1) * (C.PUSH / n); // pos dương: Trâu Đỏ đang lấn
   if (Math.abs(d.pos) >= 100) finish();
 }
@@ -50,9 +52,9 @@ function finish() {
 }
 function tick(t, dt) {
   if (d.ph === 'idle') return;
-  if (d.ph === 'cho' && t >= d.until) { d.ph = 'dau'; d.until = t + C.MAX; d.form = [Math.random() * 5, Math.random() * 5]; return; }
+  if (d.ph === 'cho' && t >= d.until) { d.ph = 'dau'; d.from = t; d.until = t + C.MAX; d.form = [Math.random() * 5, Math.random() * 5]; return; }
   if (d.ph === 'dau') {
-    const sec = Math.min(.5, dt), has = (s) => d.fans.some((f) => f.side === s);
+    const sec = Math.min(.5, dt), has = (s) => d.fans.some((f) => f.side === s && live(f, t));
     // phe không người thì có dân làng hò giúp; thêm phong độ trâu và cú húc bất ngờ
     d.pos += ((has(0) ? 0 : C.CROWD) - (has(1) ? 0 : C.CROWD) + d.form[0] - d.form[1] + (Math.random() - .5) * 30) * sec;
     if (t >= d.until || Math.abs(d.pos) >= 100) finish();

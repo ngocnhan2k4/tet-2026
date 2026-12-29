@@ -665,7 +665,7 @@ function sideRace(side) {
     sideKey = key;
     let h = `<h3>🏇 ĐUA CON GIÁP — Lượt ${r.round}</h3><div class="phaseline"><span id="rPh"></span><b id="rLeft"></b></div>`;
     if (r.phase === 'bet') h += chipsHTML();
-    if (r.phase === 'run') h += `<p class="note12" style="margin-top:0">🧨 🧧 ${sh(S.ITEM_COST)} mỗi món, còn <b id="rUsed"></b>. Con bị ném vọt lên rồi khựng lại, hoặc khựng rồi chạy bù: hên xui, chỉ để cuộc đua gay cấn hơn.</p>`;
+    if (r.phase === 'run') h += `<p class="note12" style="margin-top:0">🧨 🧧 ${sh(S.ITEM_COST)} mỗi món, còn <b id="rUsed"></b>. Con bị ném vọt lên rồi khựng lại, hoặc khựng rồi chạy bù: chỉ cho vui mắt, không đổi được con nào thắng.</p>`;
     h += S.RACERS.map((rc, i) => `<div class="racer" id="rc${i}"><img src="${iconURL('racer', i)}" alt=""><div><div><span class="nm">${rc.name}</span> <span class="odds">x${r.racers[i].odds}</span> <span class="sub2" id="rcB${i}"></span></div><div class="sub2" id="rcE${i}"></div><div class="bar"><i id="rcP${i}"></i></div></div><div class="acts">` +
       (r.phase === 'bet' ? `<button class="btn sm" data-act="rbet" data-i="${i}">Cược</button>` : r.phase === 'run' ? `<button class="btn sm red" data-act="phao" data-i="${i}" title="Ném pháo">🧨</button><button class="btn sm" data-act="lixi" data-i="${i}" title="Lì xì">🧧</button>` : '') +
       `</div></div>`).join('');

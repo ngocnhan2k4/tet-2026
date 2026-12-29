@@ -60,7 +60,7 @@ Mọi mốc ngày tính theo giờ Việt Nam (00:00). Nút 📜 mở cửa sổ
 
 - Vòng: đặt cược 15 giây → đua (tối đa 45 giây) → kết quả 7 giây.
 - 6 con giáp: Tý, Sửu, Dần, Mão, Thìn, Mùi. Mỗi lượt mỗi con có phong độ ngẫu nhiên. **Tỉ lệ tính từ xác suất thắng** (server chạy thử 900 cuộc đua trước mỗi lượt), trả lại khoảng 92% tiền cược, tối đa x25. Thắng thì nhận lại tiền cược x tỉ lệ.
-- Trong lúc đua: 🧨 pháo hoặc 🧧 lì xì, 10k mỗi món. Con bị ném **vọt lên rồi khựng lại, hoặc khựng rồi chạy bù**, hai phần bù trừ nhau nên ném chỉ làm cuộc đua gay cấn chứ không mua được chiến thắng. Mỗi người 3 món mỗi lượt, mỗi con dính tối đa 4 lần, cách nhau ít nhất 1,2 giây. Có con chạy quá 75% đường thì thôi ném.
+- Trong lúc đua: 🧨 pháo hoặc 🧧 lì xì, 10k mỗi món. Con bị ném **vọt lên rồi khựng lại, hoặc khựng rồi chạy bù**, đó chỉ là hình trên đường đua, quãng đường thật và các sự kiện ngẫu nhiên không bị đụng tới, nên một người hay cả nhóm ném bao nhiêu cũng không đổi được con nào thắng (trước v7.61 một nhóm 7 người ném vào các con yếu có thể ăn lời). Mỗi người 3 món mỗi lượt, mỗi con dính tối đa 4 lần, cách nhau ít nhất 1,2 giây. Có con chạy quá 75% đường thì thôi ném.
 - Sự kiện ngẫu nhiên dọc đường: bị hỏi bao giờ cưới (chạy lùi), mẹ gọi về ăn cơm (đứng im), được lì xì (tăng tốc), say rượu nếp (tốc độ lung tung), thấy crush (tăng tốc), giẫm vỏ hạt dưa (đứng im), bị so sánh con nhà người ta (chạy lùi).
 - Đứng ở khán đài thì máy quay tự chạy theo đoàn đua.
 
@@ -317,7 +317,7 @@ Mức lời / lỗ trung bình của người chơi trên mỗi đồng cược,
 | Trò | Trung bình | Ghi chú |
 | --- | --- | --- |
 | Bầu cua | −7,9%; đeo cả mũ lẫn áo vẫn từ −5% tới 0% | Test R1 tính đủ 216 trường hợp |
-| Đua | −6,8% tới −9,9% tuỳ con | Ném pháo vào con mình cược: con mạnh nhất từ 35,2% lên 36,9% thắng, con yếu nhất từ 4,1% xuống 2,8% |
+| Đua | −6,8% tới −9,9% tuỳ con | Ném pháo, lì xì không đổi kết quả (từ v7.61) |
 | Xì dách | −1,2% nếu dằn từ 18; −3,7% nếu dằn từ 17 | Biết chơi thì đỡ thua hơn |
 | Cào | −0,8% |  |
 | Đá gà | khoảng −7%; mặc vest −4,2% |  |
@@ -610,6 +610,7 @@ Bản mới nhất là v7.28.0 (26/12/2026): khu Danh lam, địa chỉ https://
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 30/12/2026 | v7.61.0 | Vá các trò cược sau đợt rà lỗi: pháo và lì xì ở trường đua chỉ đổi hình, không đụng quãng đường thật (trước đó nhóm 7 người ném có thể lời khoảng 3,8% mỗi lượt); tiến lên có hạn phần ăn từ tài khoản mới (`guard.fromYoung`); tiến lên, bốc lì xì, oẳn tù tì có cược tính vào số ván nên hết là tài khoản mới; chọi trâu không tính người rớt mạng hay đứng im; cờ hai người bỏ cuộc sớm không ăn nhiệm vụ; bốc trúng lớn và nổ hũ tính nhiệm vụ lãi lớn; bể cá đầy mà ngồi không 2,5 phút thì nhường ghế. Máy đánh caro nhanh hơn chục lần (chậm nhất khoảng 30 ms một nước). Test BG1–BG3 |
 | 30/12/2026 | v7.60.0 | Cờ caro 15 × 15 (public/caro-rules.js luật và máy đánh, games/caro.js giữ ván, public/caro.js vẽ kiểu giấy ô ly): mở bàn chờ người vào hoặc đánh máy 3 mức, 40 giây một nước, hết giờ đánh thay, bỏ hai lượt là thua; không cược, thắng máy mức vừa trở lên thưởng 50k ván đầu mỗi ngày; điện thoại chạm hai lần mới đánh. Thành tựu Cao cờ. Test CR1, CR2 |
 | 30/12/2026 | v7.59.0 | Bắn cá có quầy quà như máy siêu thị: hạ cá được phiếu = hệ số × `VE` theo mức đạn, đổi 5 kiểu súng (Hoa Đào, Cá Mập, Đầu Lân, Thần Công, Rồng Vàng, vẽ ở public/banca-sung.js) và gấu bông, kính lặn, mũ cá mập, vịt vàng (`qua: true`, không mua bán bằng tiền); phiếu không đổi ra tiền, súng chỉ khác hình; bảng Tay súng hôm nay. Vũ khí thứ ba: ngư lôi (15 viên đạn, dồn một con, phím C). Loài mới: Ốc xoáy nước hút đám cá nhỏ (hệ số từ 8 trở xuống, trong 280 px). Test BN5 |
 | 30/12/2026 | v7.58.0 | Rà máy chủ, vá 11 lỗi: người trong chợ chỉ gửi ai thay đổi (`pl`, `wh`, `out`, đo 60 người từ 168 xuống 72 KB/s mỗi người); cắt kết nối chết (ping 30 giây) và kết nối nghẽn quá 4 MB; thưởng BXH tuần không trả hai lần khi kho lỗi; mua rẻ nhiều phiên đấu giá cùng lúc vẫn tính vào hạn nhận tiền trong ngày; đổi mật khẩu thì máy khác bị ngắt; tên hiển thị không mượn được tên đăng nhập người khác; bảng giải Tết chụp đúng một lần lúc hết giờ; dấu mạng của người rủ được lưu (dạng băm); số ngẫu nhiên hệ điều hành lấy theo mẻ nên mở ván đua, đá gà không khựng; tắt máy chủ thì ngừng nhận lệnh trước khi ghi. Test LS3–LS6 |

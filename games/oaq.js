@@ -51,7 +51,7 @@ function end(g, t, quit = -1) { // quit: bên bỏ cuộc
   g.phase = 'end'; g.win = quit >= 0 ? 1 - quit : a === b ? -1 : a > b ? 0 : 1; g.quit = quit; g.until = t + END;
   const w = g.win >= 0 && (g.win ? g.b : g.a) && seat(g, g.win); if (!w) return;
   if (g.lv === 0 || g.n < 6) return; // máy mức dễ, hay bỏ cuộc sớm quá, thì không tính
-  P.track(w, 'oaq_win');
+  if (g.lv > 0 || quit < 0) P.track(w, 'oaq_win'); // hai người thì phải đánh tới hết ván, kẻo rủ nhau bỏ cuộc lấy thưởng nhiệm vụ
   if (g.lv > 0 && w.username && w.daily.oaq !== S.vnDay(core.time())) {
     w.daily.oaq = S.vnDay(core.time()); w.money += S.OAQ.reward; toast(w, `♟️ Thắng ${S.OAQ.BOTS[g.lv].name}: thưởng ${fmt(S.OAQ.reward)} (mỗi ngày một lần)`, 'win');
   }

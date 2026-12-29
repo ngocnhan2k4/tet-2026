@@ -125,9 +125,9 @@ test('D2', 'Khăn đóng: lãi đua +5%', () => {
 });
 test('D3', 'Pháo / lì xì: 10k, có hồi chiêu, mỗi người 3 món mỗi lượt; vọt và khựng bù nhau; gần đích thì thôi ném', () => {
   const a = mkP('A', 'race'); G.raceNew(); G.race.phase = 'run'; G.race.start = Date.now();
-  fixRandom(0.9); G.raceItem(a, { kind: 'phao', racer: 1 }); eq(a.money, 990 * K, 'lần 1'); eq(G.race.racers[1].st, 'stun', 'xui'); eq(G.race.racers[1].next[0], 'boost', 'rồi chạy bù');
+  fixRandom(0.9); G.raceItem(a, { kind: 'phao', racer: 1 }); eq(a.money, 990 * K, 'lần 1'); eq(G.race.racers[1].st, '', 'chạy thật không đổi'); eq(require('./games/race').pub(Date.now() + 1).racers[1].st, 'stun', 'xui'); eq(require('./games/race').pub(Date.now() + 1200).racers[1].st, 'boost', 'rồi chạy bù');
   G.raceItem(a, { kind: 'phao', racer: 1 }); eq(a.money, 990 * K, 'hồi chiêu');
-  fixRandom(0.1); a.lastItem = 0; G.raceItem(a, { kind: 'lixi', racer: 2 }); eq(G.race.racers[2].st, 'boost', 'hên');
+  fixRandom(0.1); a.lastItem = 0; G.raceItem(a, { kind: 'lixi', racer: 2 }); eq(require('./games/race').pub(Date.now() + 1).racers[2].st, 'boost', 'hên');
   for (let k = 3; k < 6; k++) { a.lastItem = 0; G.raceItem(a, { kind: 'phao', racer: k }); } eq(a.money, 970 * K, 'tối đa 3 món');
   const b = mkP('B', 'race'); G.race.racers[0].pos = 0.8; G.raceItem(b, { kind: 'phao', racer: 0 }); eq(b.money, 1000 * K, 'sắp tới đích');
 });
@@ -687,10 +687,31 @@ test('BN5', 'Bắn cá: phiếu quà theo hệ số, đổi quà đúng giá m�
   BC.fish.clear(); const oc = put(idx('ocxoay'), .5), c1 = put(3, .6), c2 = put(0, .4), to = put(idx('rua'), .52), xa = put(0, .95); eq(BC.around(oc, 'xoay', t, 0).map((q) => q.i).sort().join(), [c1.i, c2.i].sort().join()); ok(to && xa);
   Math.random = real; BC.fish.clear(); let spent = 0; m2 = a.money; for (let i = 0; i < 60000; i++) { t += B.SKILL_CD; BC.fish.clear(); f = put([3, 0, 7][i % 3], .5); BC.skill(a, { k: 'nguloi', f: f.i, bet: K }, t); spent += 15 * K; } const back = 1 + (a.money - m2) / spent; ok(back > .88 && back < 1, 'hoàn vốn ngư lôi ' + back.toFixed(3)); BC.open();
 });
+test('BG1', 'Đua con giáp: cả nhóm ném pháo cũng không đổi con nào thắng, hình lệch rồi về đúng chỗ, chưa ai tới đích thì hình cũng chưa tới', () => {
+  const R = require('./games/race'), real = Math.random; const run = (nem) => {
+    let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }; const ps = nem ? Array.from({ length: 7 }, (_, i) => mkP('n' + i, 'race')) : []; Math.random = rnd; R.raceNew(); const r = G.race; let t = Date.now(), n = 0; r.phase = 'run'; r.start = t; const now = Date.now;
+    try { while (r.phase === 'run') { t += 50; Date.now = () => t; R.raceTick(t, 0.05); if (r.phase !== 'run') break; const keep = Math.random; Math.random = real; for (let i = 1; i < 6; i++) for (const p of ps) { const b = p.money; R.raceItem(p, { racer: i, kind: 'phao' }); if (p.money < b) { n++; break; } } for (const [i, x] of R.pub(t).racers.entries()) { ok(x.pos < 1 && x.pos >= 0); ok(Math.abs(x.pos - r.racers[i].pos) < 0.12); if (!r.racers[i].tr) eq(x.pos, +r.racers[i].pos.toFixed(4)); } Math.random = keep; } } finally { Date.now = now; Math.random = real; }
+    return [r.winner, n, r.racers.map((x) => x.pos.toFixed(6)).join()];
+  }; const a = run(false), b = run(true); eq(a[1], 0); ok(b[1] >= 10, 'ném ' + b[1]); eq(b[0], a[0]); eq(b[2], a[2]);
+});
+test('BG2', 'Tài khoản mới cố tình thua tiến lên thì người thắng không nhận quá hạn; chơi tiến lên, bốc lì xì cũng tính là đã quen chợ; bốc trúng lớn tính nhiệm vụ', async () => {
+  const D = S.GUARD, big = await acc('gom_chinh', 'tienlen'); big.born = 1; big.stats.games = 99; big.money = 1e8; const m0 = big.money, bet = S.TIENLEN.BETS[2]; let lost = 0;
+  for (let k = 0; k < 4; k++) {
+    G.tienlen.open(); const ps = [big]; for (let i = 0; i < 3; i++) { const q = await acc('gom_' + k + i, 'tienlen'); q.money = 1e6; q.born = Date.now(); ps.push(q); } ps.forEach((p) => { at(p, 'tienlen'); th.tl_join(p, { b: 2 }); }); const tb = TX.tables()[2]; eq(tb.phase, 'play');
+    const s = (p) => tb.seats.findIndex((x) => x.tk === p.token), last = s(ps[2]); tb.rank = [s(big), s(ps[1])]; for (const i of tb.rank) tb.seats[i].hand = []; tb.turn = last; tb.first = false; tb.last = null; tb.pass.clear(); tb.seats[last].hand = tb.seats[last].hand.slice(0, 1); G.HANDLERS.tl_play(ps[2], { c: [...tb.seats[last].hand] }); eq(tb.phase, 'result'); eq(ps[3].stats.games, 1); lost += 1e6 - ps[3].money; ok((ps[3].vday.out || 0) <= D.NEW_OUT);
+  }
+  eq(lost, bet * 4); ok(big.money - m0 <= D.NEW_IN, 'nhận ' + (big.money - m0)); eq(big.vday.inn, D.NEW_IN);
+  const p = await acc('boc_lon', 'boc'); p.money = 1e6; const g0 = p.stats.games; PG.ensureDay(p).quests = []; const real = Math.random; Math.random = () => 0.9999999; try { G.boc.boc(p, { i: 1 }); } finally { Math.random = real; } eq(p.stats.games, g0 + 1); ok(p.stats.bestWin >= 300000);
+});
+test('BG3', 'Chọi trâu không tính người rớt mạng; cờ hai người bỏ cuộc sớm không ăn nhiệm vụ; ngồi bắn cá không bắn mà bể đầy thì nhường ghế', async () => {
+  const T = G.choitrau, h = G.HANDLERS, s = V.SPOT_GO.dong, a = await acc('tr_a'), b = await acc('tr_b'); T.open(); for (const p of [a, b]) { p.x = s.x * S.TILE; p.y = s.y * S.TILE; } h.ct_mo(a, { side: 0 }); h.ct_phe(b, { side: 0 }); T.tick(T.state.until, 0); b.ws = null; h.ct_ho(a, {}); eq(T.state.pos, T.C.PUSH, 'hò một mình vẫn đủ sức'); T.open();
+  const x = await acc('oq_x'), y = await acc('oq_y'); const g = { a: x.token, b: y.token, lv: -1, phase: 'play', n: 10, st: { c: Array(12).fill(0), q: [0, 0], cap: [40, 30] } }; G.oaq.games.set(x.token, g); G.oaq.end(g, Date.now(), 1); eq(x.stats.oaqWins, 0, 'bên kia bỏ cuộc'); g.phase = 'play'; G.oaq.end(g, Date.now()); eq(x.stats.oaqWins, 1); G.oaq.open();
+  BC.open(); const ps = []; for (let i = 0; i < S.BANCA.SEATS; i++) { const p = await acc('ngu_' + i, 'banca'); BC.sit(p); ps.push(p); } const t = Date.now(); BC.seats().forEach((q, i) => { q.last = t + i; }); BC.tick(t + 100000); eq(BC.seats().filter(Boolean).length, S.BANCA.SEATS); BC.tick(t + 150003); eq(BC.seatOf(ps[0]), -1, 'nghỉ lâu nhất thì nhường'); eq(BC.seats().filter(Boolean).length, S.BANCA.SEATS - 1); BC.tick(t + 900000); eq(BC.seats().filter(Boolean).length, S.BANCA.SEATS - 1, 'còn ghế trống thì thôi'); BC.open();
+});
 test('CR1', 'Cờ caro: năm quân liền mọi hướng là thắng, máy biết thắng ngay và chặn bốn; máy khó mạnh hơn máy dễ; mỗi nước dưới 150 ms', () => {
   const R = require('./public/caro-rules.js'), at = (x, y) => y * 15 + x; for (const [dx, dy] of [[1, 0], [0, 1], [1, 1], [1, -1]]) { const b = R.fresh(); for (let i = 0; i < 4; i++) b[at(5 + dx * i, 7 + dy * i)] = 1; eq(R.five(b, at(5, 7)), null); for (const lv of [1, 2]) { const c = R.best(b, 1, lv), d = R.best(b, 2, lv); b[c] = 1; ok(R.five(b, c), 'thắng ngay'); b[c] = 1; b[c] = 0; ok([at(5 - dx, 7 - dy), at(5 + dx * 4, 7 + dy * 4)].includes(d), 'chặn bốn'); } }
   const w = R.fresh(); for (const x of [11, 12, 13, 14]) w[at(x, 3)] = 1; w[at(0, 4)] = 1; eq(R.five(w, at(14, 3)), null, 'không nối vòng qua mép');
-  let hard = 0, slow = 0; for (let k = 0; k < 6; k++) { const b = R.fresh(); let s = 1, c, n = 0; const lv = k % 2 ? [2, 0] : [0, 2]; for (; ;) { const t = performance.now(); c = R.best(b, s, lv[s - 1]); slow = Math.max(slow, performance.now() - t); eq(b[c], 0); b[c] = s; n++; if (R.five(b, c)) { if (lv[s - 1] === 2) hard++; break; } if (R.full(b)) break; s = 3 - s; } } ok(hard >= 5, 'khó thắng ' + hard + '/6'); ok(slow < 600, 'chậm nhất ' + slow.toFixed(0));
+  let hard = 0, slow = 0; for (let k = 0; k < 6; k++) { const b = R.fresh(); let s = 1, c, n = 0; const lv = k % 2 ? [2, 0] : [0, 2]; for (; ;) { const t = performance.now(); c = R.best(b, s, lv[s - 1]); slow = Math.max(slow, performance.now() - t); eq(b[c], 0); b[c] = s; n++; if (R.five(b, c)) { if (lv[s - 1] === 2) hard++; break; } if (R.full(b)) break; s = 3 - s; } } ok(hard >= 5, 'khó thắng ' + hard + '/6'); ok(slow < 200, 'chậm nhất ' + slow.toFixed(0));
 });
 test('CR2', 'Cờ caro: mở bàn chờ, vào bàn, đánh đúng lượt, thắng tính công; thưởng máy ngày một lần; bỏ cuộc, hết giờ, dữ liệu rác', async () => {
   const H = G.HANDLERS, CR = G.caro, a = await acc('cr_a', 'shop'), b = await acc('cr_b', 'choque'); CR.open(); const real = Date.now; let t = real(); Date.now = () => t;

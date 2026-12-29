@@ -55,6 +55,7 @@ function reveal(d, t) {
   w.money += d.amt * 2; d.paid = true; guard.gave(l, w, d.amt, 'oẳn tù tì');
   toast(w, `🏆 Thắng ${l.name}${d.amt ? `: +${fmt(d.amt)}` : '!'}`, 'win'); toast(l, `😵 Thua ${w.name}${d.amt ? `: -${fmt(d.amt)}` : ' rồi!'}`, 'lose');
   if (d.amt >= 500000) toastAll(`✊ ${w.name} hạ ${l.name} oẳn tù tì, ăn ${fmt(d.amt)}!`);
+  if (d.amt) { w.stats.games++; l.stats.games++; }
   P.track(w, 'rps_play'); P.track(l, 'rps_play'); P.track(w, 'rps_win');
 }
 function tick(t) {

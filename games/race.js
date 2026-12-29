@@ -1,7 +1,7 @@
 'use strict';
 // ĐUA CON GIÁP: 6 con giáp đua. Tỉ lệ cược tính từ xác suất thắng thật (mô phỏng trước mỗi lượt).
-// Pháo / lì xì chỉ để cuộc đua kịch tính: vọt lên bao nhiêu thì khựng lại bấy nhiêu (hoặc ngược lại),
-// tổng quãng đường không đổi nên không ai mua được chiến thắng.
+// Pháo / lì xì chỉ đổi hình con vật trên đường đua: vọt lên rồi khựng lại đúng chừng đó (hoặc ngược lại). Quãng đường thật (pos) và các sự kiện
+// ngẫu nhiên không hề bị đụng tới, nên một người hay cả nhóm ném bao nhiêu cũng không đổi được ai thắng.
 const core = require('../lib/core');
 const P = require('../lib/progress');
 const board = require('../lib/board');
@@ -51,7 +51,7 @@ function raceNew() {
   const odds = winChances(bases).map(oddsOf);
   G.race = {
     phase: 'bet', until: now() + R_BET, start: 0, round: old ? old.round + 1 : 1,
-    racers: bases.map((base, i) => ({ pos: 0, base, odds: odds[i], ev: '', evUntil: 0, st: '', stUntil: 0, next: null, hits: 0 })),
+    racers: bases.map((base, i) => ({ pos: 0, base, odds: odds[i], ev: '', evUntil: 0, st: '', stUntil: 0, tr: null, hits: 0 })),
     bets: new Map(), used: new Map(), winner: -1, paid: false,
   };
 }
@@ -73,6 +73,15 @@ function raceUndo(p) {
   p.money += b.reduce((a, c) => a + c, 0); race.bets.delete(p.token);
 }
 function setState(r, st, d, ev, t) { r.st = st; r.stUntil = t + d; if (ev) { r.ev = ev; r.evUntil = t + Math.max(d, 1500); } }
+const trick = (r, t) => (r.tr && t < r.tr.at + r.tr.d1 + r.tr.d2 ? r.tr : null);
+function shift(r, t) { // hình đang lệch bao nhiêu so với quãng đường thật vì vừa bị ném
+  const k = trick(r, t); if (!k) return 0; const u = t - k.at;
+  return k.far * (u < k.d1 ? u / k.d1 : 1 - (u - k.d1) / k.d2);
+}
+function look(r, t, run) { // con vật trông ra sao trên đường đua
+  const k = run ? trick(r, t) : null, one = k && t - k.at < k.d1, off = k ? shift(r, t) : 0;
+  return { pos: +(off > 0 ? Math.max(r.pos, Math.min(0.985, r.pos + off)) : Math.max(0, r.pos + off)).toFixed(4), odds: r.odds, ev: k ? k.txt[one ? 0 : 1] : r.evUntil > t ? r.ev : '', st: k ? (one === k.far > 0 ? 'boost' : 'stun') : r.st };
+}
 function raceItem(p, m) {
   const race = G.race;
   if (!playing() || !race || race.phase !== 'run' || !inZone(p, 'race')) return;
@@ -82,7 +91,7 @@ function raceItem(p, m) {
   const used = race.used.get(p.token) || 0, r = race.racers[ri];
   if (used >= S.ITEM_PER_RACE) return toast(p, `Mỗi lượt đua chỉ được ném ${S.ITEM_PER_RACE} món thôi!`);
   if (r.hits >= S.ITEM_PER_RACER) return toast(p, `${S.RACERS[ri].name} bị ném nhiều quá rồi, tha cho nó đi!`);
-  if (r.st || r.next) return toast(p, `${S.RACERS[ri].name} đang bận, chờ chút hoặc ném con khác!`);
+  if (r.st || trick(r, t)) return toast(p, `${S.RACERS[ri].name} đang bận, chờ chút hoặc ném con khác!`);
   if (race.racers.some((x) => x.pos > S.ITEM_STOP)) return toast(p, 'Sắp tới đích rồi, thôi ném!');
   if (!pay(p, S.ITEM_COST)) return toast(p, 'Không đủ tiền!');
   p.lastItem = t; race.used.set(p.token, used + 1); r.hits++;
@@ -90,8 +99,8 @@ function raceItem(p, m) {
   const txt = m.kind === 'phao'
     ? [`🧨 ${p.name} ném: hoảng quá chạy vọt!`, 'Hết hồn, đứng thở 😮‍💨', `💥 ${p.name} ném: đứng hình`, 'Hoàn hồn, chạy bù! 💨']
     : [`🧧 ${p.name} lì xì: sung lên!`, 'Dừng lại đếm tiền 🤑', `🧧 ${p.name} lì xì: dừng lại đếm tiền`, 'Có tiền có sức! 💨'];
-  const boost = (ev) => ['boost', d, ev], stun = (ev) => ['stun', d * 0.9, ev]; // boost nhanh hơn 0,9 lần nên khựng 0,9 lần thời gian là hoà
-  if (up) { setState(r, ...boost(txt[0]), t); r.next = stun(txt[1]); } else { setState(r, ...stun(txt[2]), t); r.next = boost(txt[3]); }
+  const far = 0.9 * r.base * d / 1000; // vọt nhanh gấp 1,9 trong d, rồi đứng yên 0,9 d là về đúng chỗ
+  r.tr = up ? { at: t, d1: d, d2: d * 0.9, far, txt: txt.slice(0, 2) } : { at: t, d1: d * 0.9, d2: d, far: -far, txt: txt.slice(2) };
   P.track(p, 'race_item');
 }
 function raceTick(t, dt) {
@@ -103,7 +112,7 @@ function raceTick(t, dt) {
   } else if (race.phase === 'run') {
     let best = -1, bestPos = 1;
     race.racers.forEach((r, i) => {
-      if (r.st && t >= r.stUntil) { r.st = ''; if (r.next) { setState(r, ...r.next, t); r.next = null; } }
+      if (r.st && t >= r.stUntil) r.st = '';
       if (!r.st && t - race.start > 1500 && Math.random() < EV_PER_SEC * dt) { const e = pick(EVENTS); setState(r, e.type, e.d, e.txt, t); }
       let mult = rnd(0.55, 1.45);
       if (r.st === 'stun') mult = 0;
@@ -138,7 +147,7 @@ function racePayout() {
 module.exports = {
   zone: 'race',
   get race() { return G.race; },
-  raceNew, raceBet, raceUndo, raceItem, raceTick, racePayout, winChances, oddsOf,
+  raceNew, raceBet, raceUndo, raceItem, raceTick, racePayout, look, winChances, oddsOf,
   open() { G.race = null; raceNew(); },
   tick(t, dt) { raceTick(t, dt); },
   handlers: { race_bet: raceBet, race_undo: raceUndo, race_item: raceItem },
@@ -147,7 +156,7 @@ module.exports = {
     const race = G.race; if (!race) return null;
     return {
       phase: race.phase, left: race.phase === 'run' ? 0 : Math.max(0, race.until - t), round: race.round, winner: race.winner,
-      racers: race.racers.map((r) => ({ pos: +r.pos.toFixed(4), odds: r.odds, ev: r.evUntil > t ? r.ev : '', st: r.st })),
+      racers: race.racers.map((r) => look(r, t, race.phase === 'run')),
       totals: betSummary(race.bets),
     };
   },

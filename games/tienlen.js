@@ -85,7 +85,12 @@ function finish(tb, t) {
   const lost = (me) => tb.rank.reduce((s, i, r) => s + (tb.seats[i] !== me && man(tb.seats[i]) ? Math.max(0, bet - Math.round(bet * C.PAY[r])) : 0), 0);
   tb.rank.forEach((i, r) => {
     const s = tb.seats[i], p = man(s); s.out = Math.round(bet * C.PAY[r]) - bet; if (!p) return;
-    const human = Math.min(Math.max(0, s.out), lost(s)), over = Math.max(0, human - guard.room(p));
+    const all = lost(s); let human = Math.min(Math.max(0, s.out), all), cutNew = 0; p.stats.games++;
+    if (human) tb.rank.forEach((k, r2) => { // phần ăn từ tài khoản mới có hạn trong ngày, như tặng tiền
+      const o = man(tb.seats[k]), l = o && o !== p ? Math.max(0, bet - Math.round(bet * C.PAY[r2])) : 0; if (!l || !guard.young(o)) return; const part = Math.round(human * l / all); cutNew += part - guard.fromYoung(o, p, part);
+    });
+    if (cutNew > 0) { human -= cutNew; s.out -= cutNew; toast(p, `🌱 Phần ăn từ tài khoản mới có hạn mỗi ngày, ${fmt(cutNew)} không được cộng`); }
+    const over = Math.max(0, human - guard.room(p));
     if (over) { s.out -= over; toast(p, `🧧 Hôm nay bạn đã nhận đủ tiền từ người khác, phần ${fmt(over)} không được cộng`); }
     guard.receive(p, human - over);
     const d = P.ensureDay(p), cut = Math.max(0, (d.tl || 0) + s.out - C.DAY_WIN);

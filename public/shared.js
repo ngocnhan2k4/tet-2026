@@ -139,7 +139,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '7.60', list: ['❌⭕ Cờ caro ở 🎪 Vui hội: mở bàn chờ bạn vào, hoặc thử sức với Bé Na, Cô Ba, Ông Đồ. Thắng máy mức vừa trở lên được 50k ván đầu mỗi ngày'] },
+    NEWS: { v: '7.61', list: ['🏇 Trường đua: pháo và lì xì giờ chỉ để vui mắt, ném bao nhiêu cũng không đổi được con nào thắng', '🐟 Bể bắn cá đầy mà ai ngồi không lâu quá thì nhường ghế cho người tới sau', '🃏 Chơi tiến lên, bốc lì xì, oẳn tù tì giờ cũng được tính là quen chợ; bốc trúng lớn được tính nhiệm vụ'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -168,7 +168,7 @@
       pick: { txt: 'Nhặt {n} bao lì xì, hộp quà rơi', goal: 25, reward: 300 * K },
       nien: { txt: 'Góp sức đuổi Niên thú {n} lần', goal: 3, reward: 300 * K },
       den: { txt: 'Thả {n} chiếc đèn trời', goal: 5, reward: 200 * K },
-      oaq_win: { txt: 'Thắng {n} ván ô ăn quan (máy mức vừa trở lên)', goal: 3, reward: 300 * K },
+      oaq_win: { txt: 'Thắng {n} ván ô ăn quan (máy mức vừa trở lên, hoặc đánh hết ván với bạn)', goal: 3, reward: 300 * K },
       quiz: { txt: 'Trả lời đúng {n} câu Đố vui Tết', goal: 8, reward: 300 * K },
       keo: { txt: 'Góp sức kéo co {n} trận', goal: 3, reward: 300 * K },
     },

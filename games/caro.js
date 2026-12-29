@@ -42,7 +42,7 @@ function put(g, c, t) {
 function end(g, t, win, quit = -1) {
   g.phase = 'end'; g.win = win; g.quit = quit; g.until = t + C.END; const w = win >= 0 && g.tk[win] && seat(g, win);
   if (!w || g.lv === 0 || g.n < 9) return; // máy mức dễ, hay bỏ cuộc sớm quá, thì không tính
-  P.track(w, 'caro_win'); const day = S.vnDay(core.time());
+  if (g.lv > 0 || quit < 0) P.track(w, 'caro_win'); const day = S.vnDay(core.time());
   if (g.lv > 0 && w.username && w.daily.caro !== day) { w.daily.caro = day; w.money += C.reward; toast(w, `❌⭕ Thắng ${C.BOTS[g.lv].name}: thưởng ${fmt(C.reward)} (mỗi ngày một lần)`, 'win'); }
   if (g.lv < 0) toastAll(`❌⭕ ${w.name} thắng ${nameOf(g, 1 - win)} một ván cờ caro sau ${g.n} nước!`);
 }

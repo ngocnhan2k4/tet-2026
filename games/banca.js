@@ -8,6 +8,7 @@ const board = require('../lib/board');
 const { S, now, toast, toastAll, toastZone, inZone, pay, fmt, playing, send, players } = core;
 const C = S.BANCA;
 
+const IDLE = 150000; // bể đầy mà ngồi không bắn lâu chừng này thì nhường ghế
 const LIFE = 8000; // đạn sống lâu nhất (ms), quá thì trả tiền lại
 const RATE = 8, BURST = 5, MAX_LIVE = 25; // tốc độ bắn: 8 viên/giây, tối đa 25 viên cùng lúc
 const FULL = 22; // số cá trong bể
@@ -95,7 +96,7 @@ function sit(p, m) {
   if (i < 0) {
     i = want >= 0 ? want : seats.findIndex((s) => !s); if (i < 0) return toast(p, `Bể đang đủ ${C.SEATS} người, chờ xíu nhé!`);
     if (!seated().length) fill(t);
-    seats[i] = { p, live: new Map() };
+    seats[i] = { p, live: new Map(), last: t };
     say({ seats: seatPub() }, p);
   }
   send(p, { t: 'bn', now: t, pot: Math.round(pot), scene, open: i, seats: seatPub(), fish: [...fish.values()] });
@@ -115,7 +116,7 @@ function shot(p, m, t = now()) {
   const r = rate(p, t); r.tok = Math.min(BURST, r.tok + Math.max(0, t - r.tokAt) / 1000 * RATE); r.tokAt = t;
   if (r.tok < 1 || s.live.size >= MAX_LIVE) return no();
   if (!pay(p, m.bet)) return no('Hết tiền mua đạn rồi! Giảm mức đạn hoặc ghé Ông Địa nhé.');
-  r.tok--; s.live.set(m.b, { bet: m.bet, at: t });
+  s.last = t; r.tok--; s.live.set(m.b, { bet: m.bet, at: t });
   if (!s.counted) { s.counted = true; p.stats.games++; }
   say({ shot: [i, Math.round(core.clamp(m.a, -1.5, 1.5) * 1000) / 1000, C.BETS.indexOf(m.bet)] }, p);
 }
@@ -147,6 +148,7 @@ function jackpot(p, i, bet) {
   if (!(Math.random() > 1 - add / pot)) { pot += add; return; }
   const win = Math.round(pot); pot = C.JP_SEED; p.money += win; P.seasonNet(p, win); board.add('banca', 0, win);
   if (win - bet > p.stats.bestWin) p.stats.bestWin = win - bet;
+  if (win - bet >= 300000) P.track(p, 'big_win');
   say({ jp: { s: i, win } }); board.result('banca', `Nổ hũ ${fmt(win)}`);
   toastAll(`🏮 NỔ HŨ! ${p.name} trúng Hũ Thần Tài ${fmt(win)} ở sạp bắn cá!`, 'big');
 }
@@ -218,7 +220,7 @@ function skill(p, m, t = now()) {
   const list = visible(t).filter((q) => dist(q) <= 0).sort((q, w) => Math.hypot(q.at.x - gx, q.at.y - GUN_Y) - Math.hypot(w.at.x - gx, w.at.y - GUN_Y)).slice(0, C.SKILL_MAX);
   if (!list.length) return toast(p, 'Không có con cá nào trong tầm, chưa tốn tiền');
   const cost = m.bet * K.cost; if (!pay(p, cost)) return toast(p, `${K.n} tốn ${fmt(cost)}, không đủ tiền`);
-  rate(p, t).skillAt = t + C.SKILL_CD; if (!s.counted) { s.counted = true; p.stats.games++; }
+  rate(p, t).skillAt = t + C.SKILL_CD; s.last = t; if (!s.counted) { s.counted = true; p.stats.games++; }
   say({ fx: { k: m.k, s: i, x, y, a, ids: list.map((q) => q.f.i) } });
   jackpot(p, i, cost);
   const share = cost / list.length; let got = 0, n = 0, best = null;
@@ -239,6 +241,7 @@ function tick(t) {
     if (!s.p.ws || players.get(s.p.id) !== s.p || !inZone(s.p, 'banca')) return leave(s.p); // rời sạp hoặc rớt mạng
     for (const [id, b] of s.live) if (t - b.at > LIFE) { s.live.delete(id); s.p.money += b.bet; }
   });
+  if (seats.every(Boolean)) { const s = seats.reduce((a, b) => (b.last < a.last ? b : a)); if (t - s.last > IDLE) { leave(s.p); toast(s.p, '🐟 Bể đang đủ người mà bạn nghỉ tay lâu rồi, nhường ghế một chút nhé. Ngồi lại lúc nào cũng được!'); } }
   if (!seated().length) { if (fish.size) fish.clear(); return; }
   for (const f of fish.values()) if (gone(f, t)) fish.delete(f.i);
   const born = [];
