@@ -240,7 +240,20 @@ function tickets(p, x, bet) {
   const n = Math.max(1, Math.round(x * C.VE[C.BETS.indexOf(bet)] * (S.bnVang(core.time()) ? C.VANG.X : 1))), d = P.ensureDay(p); p.stats.caVe += n; p.stats.caVeAll += n; d.ca = (d.ca || 0) + n; congTuan(p, n); thiDiem(p, x); nhatNgoc(p, n); lenCap(p);
 }
 core.sangTuan = () => tuanTick();
-function chao(p) { const h = p.stats.caTuan; if (!h) return; p.stats.caTuan = 0; if (C.TUAN[h - 1]) toast(p, `🎟️ Lúc bạn vắng: bạn hạng ${h} Đua phiếu tuần ở sạp bắn cá, đã nhận ${C.TUAN[h - 1].toLocaleString('vi-VN')} phiếu!`, 'big'); }
+// BẢNG VÀNG HÔM NAY: mỗi người một cú ăn hệ số cao nhất trong ngày; nửa đêm trao phiếu ba người đầu. Lưu chung với hũ
+let bang = { d: '', ds: [], qua: null }; const soNgay = (d) => +d.replace(/-/g, '');
+function ngayTick() {
+  const d = S.vnDay(core.time()); if (bang.d === d) return; const cu = bang; bang = { d, ds: [], qua: cu.ds[0] ? { n: cu.ds[0].n, k: cu.ds[0].k, x: cu.ds[0].x } : null }; potDirty = true; if (!cu.d || cu.d > d || !cu.ds.length) return;
+  const m = soNgay(cu.d), top = cu.ds.slice(0, C.NGAY.length); top.forEach((q, i) => { const p = players.get(q.i); if (!p || p.stats.caNgay >= m) return; p.stats.caNgay = m; /* mỗi ngày chỉ nhận một lần, máy chủ có sập cũng không trao lại */ p.stats.caVe += C.NGAY[i]; p.stats.caVeAll += C.NGAY[i]; lenCap(p); if (p.ws) toast(p, `👑 Cú ăn ×${q.x} hôm qua đứng hạng ${i + 1} Bảng vàng sạp bắn cá, thưởng ${C.NGAY[i]} phiếu!`, 'big'); else p.stats.caNgayH = i + 1; });
+  toastAll(`👑 Bảng vàng bắn cá hôm qua: ${top.map((q, i) => `${['🥇', '🥈', '🥉'][i]} ${q.n} ×${q.x}`).join(' ')}. Ngày mới, bảng trống trơn, ai mở hàng nào!`, 'big');
+}
+function ghiBang(p, k, x, win) {
+  if (!p.username || x < 10) return; ngayTick(); const cu = bang.ds.find((q) => q.i === p.id), dau = bang.ds[0]; if (cu && (x < cu.x || (x === cu.x && win <= cu.w))) return;
+  if (cu) Object.assign(cu, { n: p.name, k, x, w: win }); else bang.ds.push({ i: p.id, n: p.name, k, x, w: win }); const pha = !dau || x > dau.x; bang.ds.sort((a, b) => b.x - a.x || b.w - a.w); bang.ds.length = Math.min(bang.ds.length, 10); potDirty = true;
+  if (pha && x >= 50) say({ kl: { n: p.name, k, x } });
+}
+function chao(p) { const g = p.stats.caNgayH; if (g) { p.stats.caNgayH = 0; if (C.NGAY[g - 1]) toast(p, `👑 Lúc bạn vắng: bạn hạng ${g} Bảng vàng ngày ở sạp bắn cá, đã nhận ${C.NGAY[g - 1]} phiếu!`, 'big'); }
+  const h = p.stats.caTuan; if (!h) return; p.stats.caTuan = 0; if (C.TUAN[h - 1]) toast(p, `🎟️ Lúc bạn vắng: bạn hạng ${h} Đua phiếu tuần ở sạp bắn cá, đã nhận ${C.TUAN[h - 1].toLocaleString('vi-VN')} phiếu!`, 'big'); }
 const congTuan = (p, n) => { const w = P.ensureWeek(p); w.ca = (w.ca || 0) + n; };
 let tuan = null; // tuần đang đua; sang tuần mới thì trao thưởng tuần cũ một lần
 const topTuan = (wk, n = 5) => [...players.values()].filter((p) => p.username && p.daily && p.daily.wk && p.daily.wk.week === wk && p.daily.wk.ca > 0).sort((a, b) => b.daily.wk.ca - a.daily.wk.ca).slice(0, n);
@@ -292,7 +305,7 @@ function nhatNgoc(p, n) {
 }
 const topAll = () => [...players.values()].filter((p) => p.username && p.stats.caVeAll > 0).sort((a, b) => b.stats.caVeAll - a.stats.caVeAll).slice(0, 5).map((p) => ({ i: p.id, n: p.name, v: p.stats.caVeAll, c: p.stats.caCap || 0 })); // bảng vàng từ trước tới nay
 const topDay = () => { const day = S.vnDay(core.time()); return [...players.values()].filter((p) => p.username && p.daily && p.daily.day === day && p.daily.ca > 0).sort((a, b) => b.daily.ca - a.daily.ca).slice(0, 5).map((p) => ({ i: p.id, n: p.name, v: p.daily.ca })); };
-function shelf(p) { if (inZone(p, 'banca')) send(p, { t: 'bn', now: now(), qua: topDay(), vang: topAll(), tuan: topTuan(S.vnWeek(core.time())).map((q) => ({ i: q.id, n: q.name, v: q.daily.wk.ca })) }); } // quầy quà: bảng tay súng hôm nay
+function shelf(p) { if (inZone(p, 'banca')) send(p, { t: 'bn', now: now(), qua: topDay(), vang: topAll(), tuan: topTuan(S.vnWeek(core.time())).map((q) => ({ i: q.id, n: q.name, v: q.daily.wk.ca })), bang: bang.ds.slice(0, 5), homqua: bang.qua }); } // quầy quà: bảng tay súng hôm nay
 const hasGun = (p, k) => !!(p.stats.caSung & (1 << k));
 function swap(p, m) { // đổi phiếu lấy quà
   const k = Number.isInteger(m.i) ? m.i : -1, q = C.QUA[k]; if (!q || !inZone(p, 'banca')) return;
@@ -381,7 +394,7 @@ function collect(p, kinds, an) { // ghi loài mới vào sổ cá, chỉ lấy t
 }
 function celebrate(p, K, x, win, net, n) {
   if (x >= 8) board.result('banca', `${K.name} ×${x}`);
-  if (net > p.stats.bestWin) p.stats.bestWin = net;
+  if (net > p.stats.bestWin) p.stats.bestWin = net; ghiBang(p, C.FISH.indexOf(K), x, win);
   for (let k = 0; k < n; k++) P.track(p, 'ban_ca');
   if (net >= 300000) P.track(p, 'big_win');
   if (net >= S.BIG_WIN) toastAll(`🐟 ${p.name} ${K.nac ? 'bắn trúng' : 'hạ'} ${K.name} ở sạp ông Cường, ăn ${fmt(win)}!`, 'big');
@@ -466,7 +479,7 @@ function skill(p, m, t = now()) {
 }
 let vang = null; // vừa vào Giờ vàng thì báo cả chợ một câu
 function tick(t) {
-  tuanTick();
+  tuanTick(); ngayTick();
   const v = S.bnVang(core.time()) > 0; if (v !== vang) { if (v && vang === false) toastAll(`🎟️ Giờ vàng ở sạp bắn cá: từ giờ tới ${new Date(core.time() + 7 * 3600e3).getUTCHours() + 1} giờ, hạ cá được gấp đôi phiếu quà!`, 'big'); vang = v; }
   seats.forEach((s) => {
     if (!s) return;
@@ -495,16 +508,20 @@ function tick(t) {
   }
   if (born.length) say({ add: born });
 }
+function napBang(b) { // bản ghi cũ: ô nào hỏng thì bỏ ô đó
+  if (!b || typeof b.d !== 'string' || !/^\d{4}-\d\d-\d\d$/.test(b.d) || !Array.isArray(b.ds)) return; const so = (v) => Number.isFinite(v) && v >= 0, ok = (q) => q && typeof q.n === 'string' && C.FISH[q.k] && so(q.x);
+  bang = { d: b.d, ds: b.ds.filter((q) => ok(q) && q.i !== undefined && so(q.w)).slice(0, 10).map((q) => ({ i: q.i, n: q.n.slice(0, 24), k: q.k, x: q.x, w: q.w })), qua: ok(b.qua) ? { n: b.qua.n.slice(0, 24), k: b.qua.k, x: b.qua.x } : null };
+}
 const pending = (tk) => seats.reduce((a, s) => a + (s && s.p.token === tk ? [...s.live.values()].reduce((x, b) => x + b.bet, freeVal(s)) : 0), 0);
 module.exports = {
   zone: 'banca', sit, leave, shot, hit, skill, freeze, nuot, haiTrinh, themVe, around, tide, sweep, scene: () => scene, FORMS, tick, pending, fish, seatOf, add, spawn, seats: () => seats, may: () => may, mission, muaMo, luom, mua: () => mua, raidMo, raid: () => raid, nv: () => nv, ruong, pot: () => pot, LIFE,
   // tiền trong hũ lưu lại để khởi động lại không mất phần người chơi đã góp
-  potDirty: () => potDirty, touchPot() { potDirty = true; }, savePot() { potDirty = false; return { pot: Math.round(pot), tuan, hu: hu.map((q) => [Math.round(q.v * 100) / 100, Math.round(q.no)]) }; }, hu: () => hu, huPhieu,
-  tuanTick, chao, tuan: () => tuan,
-  loadPot(d) { if (d && typeof d.tuan === 'string' && /^\d{4}-\d\d-\d\d$/.test(d.tuan)) tuan = d.tuan; if (!potDirty && d && core.isNum(d.pot)) pot = core.clamp(Math.round(d.pot), C.JP_SEED, 1e9); if (!potDirty && d && Array.isArray(d.hu)) d.hu.forEach((q, k) => { if (hu[k] && Array.isArray(q) && core.isNum(q[0]) && core.isNum(q[1])) hu[k] = { v: core.clamp(q[0], C.HU[k].bat, C.HU[k].den), no: core.clamp(q[1], C.HU[k].tu, C.HU[k].den) }; }); },
+  potDirty: () => potDirty, touchPot() { potDirty = true; }, savePot() { potDirty = false; return { pot: Math.round(pot), tuan, bang: JSON.parse(JSON.stringify(bang)), hu: hu.map((q) => [Math.round(q.v * 100) / 100, Math.round(q.no)]) }; }, hu: () => hu, huPhieu,
+  tuanTick, ngayTick, ghiBang, bang: () => bang, chao, tuan: () => tuan,
+  loadPot(d) { napBang(d && d.bang); if (d && typeof d.tuan === 'string' && /^\d{4}-\d\d-\d\d$/.test(d.tuan)) tuan = d.tuan; if (!potDirty && d && core.isNum(d.pot)) pot = core.clamp(Math.round(d.pot), C.JP_SEED, 1e9); if (!potDirty && d && Array.isArray(d.hu)) d.hu.forEach((q, k) => { if (hu[k] && Array.isArray(q) && core.isNum(q[0]) && core.isNum(q[1])) hu[k] = { v: core.clamp(q[0], C.HU[k].bat, C.HU[k].den), no: core.clamp(q[1], C.HU[k].tu, C.HU[k].den) }; }); },
   open() { seats.forEach((s) => s && refund(s)); seats = Array(C.SEATS).fill(null); may.fill(null); fish.clear(); nv = null; raid = null; trumKe = 0; mua = null; thi = null; nvAt = raidAt = muaAt = 0; ruong.clear(); },
   handlers: { bn_sit: (p, m) => sit(p, m), bn_leave: leave, bn_shot: (p, m) => shot(p, m), bn_hit: (p, m) => hit(p, m), bn_skill: (p, m) => skill(p, m), bn_doi: swap, bn_lixi: (p, m) => luom(p, m), bn_sung: wield, bn_kieu: kieuDan, bn_qua: shelf, bn_ruong: openChest, bn_so: xemSo },
-  pub() { return { pot: Math.round(pot / 1000) * 1000, who: seated().map((s) => s.p.name) }; },
+  pub() { return { pot: Math.round(pot / 1000) * 1000, who: seated().map((s) => s.p.name), kl: bang.ds[0] ? [bang.ds[0].n, bang.ds[0].k, bang.ds[0].x] : null }; },
   me() { return null; },
   cleanSo, huyChuong, gio: () => [nvAt, raidAt, muaAt], openChest, lienHoan, themVe,
 };

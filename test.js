@@ -2101,6 +2101,14 @@ test('BN29', 'Bắn cá: sang tuần mà máy chủ gọi việc khác trước 
   BC.loadPot(cu); BC.tuanTick(); eq(A.map((p, i) => p.stats.caVeAll - v[i]).join(), [0, 0, 0, ...[...S.BANCA.TUAN].reverse()].join(), 'không trao cho hạng 4 tới 6'); eq(A[5].stats.caTuan, 1); eq(A[4].stats.caTuan, 0); A[5].ws = wsc; BC.chao(A[5]); ok(said(A[5], /Lúc bạn vắng/)); eq(A[5].stats.caTuan, 0);
 });
 
+test('BN30', 'Bắn cá: bảng vàng ngày giữ cú to nhất mỗi người, nửa đêm trao ba người một lần, dữ liệu hỏng thì bỏ', async () => {
+  setNow('2027-02-10T10:00:00'); BC.tuanTick(); BC.loadPot({ pot: BC.pot(), bang: { d: '2027-02-10', ds: [], qua: null } }); const A = []; for (let i = 0; i < 4; i++) { const p = await acc('bang' + i); p.stats.caCap = 9; A.push(p); }
+  BC.ghiBang(A[0], 1, 9, 5); eq(BC.bang().ds.length, 0, 'dưới ×10 không ghi'); BC.ghiBang(A[0], 5, 15, 100); BC.ghiBang(A[0], 4, 12, 9e6); eq(BC.bang().ds[0].x, 15); BC.ghiBang(A[0], 5, 15, 200); eq(BC.bang().ds.length, 1); eq(BC.bang().ds[0].w, 200);
+  [20, 50, 100].forEach((x, i) => BC.ghiBang(A[i + 1], 6 + i, x, 1)); eq(BC.bang().ds.map((q) => q.x).join(), '100,50,20,15'); const luu = JSON.parse(JSON.stringify(BC.savePot())), v = A.map((p) => p.stats.caVe), W = S.BANCA.NGAY, sau = () => A.map((p, i) => p.stats.caVe - v[i]).join();
+  const wsc = A[3].ws; A[3].ws = null; setNow('2027-02-11T00:00:01'); BC.ngayTick(); eq(sau(), [0, W[2], W[1], W[0]].join()); eq(BC.bang().ds.length, 0); eq(BC.bang().qua.x, 100); ok(said(A[2], /hạng 2 Bảng vàng/)); BC.loadPot(luu); BC.ngayTick(); eq(sau(), [0, W[2], W[1], W[0]].join(), 'sập rồi chạy lại không trao lần hai'); A[3].ws = wsc; BC.chao(A[3]); ok(said(A[3], /Lúc bạn vắng/)); eq(A[3].stats.caNgayH, 0);
+  const ds = [null, 5, { n: 'a', k: 9999, x: 5, i: 1, w: 1 }, { n: 'ok', k: 1, x: 30, i: 'z', w: 2 }]; BC.loadPot({ bang: { d: '2027-02-11', ds, qua: { n: 5 } } }); eq(BC.bang().ds.length, 1); eq(BC.bang().qua, null); BC.loadPot({ bang: { d: 'x', ds: 3 } }); eq(BC.bang().ds.length, 1); setNow('2027-02-12T00:00:01'); BC.ngayTick(); eq(BC.bang().ds.length, 0, 'người trong bảng không còn tài khoản cũng không sập');
+});
+
 // ---------- chạy & kết quả ----------
 (async () => {
   const [part, of] = (process.argv[2] || '0/1').split('/').map(Number); // node test.js 0/4 … 3/4: chia ra chạy song song cho nhanh

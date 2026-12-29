@@ -147,7 +147,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '8.12', list: ['💞 Bắn cá có Đôi sam: hạ một con thì con còn lại nổi giận, hệ số gấp đôi thành ×28', '🎟️ Sửa giải đua phiếu tuần: sang tuần là chắc chắn trao đủ ba người, ai vắng thì vào lại sẽ thấy tin'] },
+    NEWS: { v: '8.13', list: ['👑 Bảng vàng bắn cá mỗi ngày: ai ăn hệ số cao nhất thì lên đầu bảng, nửa đêm ba người đầu có phiếu'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -390,6 +390,7 @@
         ['🦈', 'Vực Cá Mập', [['ca', 1, 'bua'], ['to', 12], ['ca', 1, 'haudoi'], ['ca', 2, 'map'], ['ca', 2, 'sathu']]],
         ['🌀', 'Vùng Xoáy Nước', [['ca', 2, 'ocxoay'], ['sp', 8], ['ca', 1, 'vongquay'], ['lien', 20], ['trum', 3]]],
         ['🏯', 'Long Cung', [['ca', 2, 'bachtuoc'], ['ca', 2, 'nhatang'], ['to', 25], ['ca', 1, 'voi'], ['trum', 5]]]], VE: [50, 10], VUNGVE: 400 },
+      NGAY: [600, 400, 200], // bảng cú ăn to nhất trong ngày: phiếu thưởng ba người đầu, trao lúc nửa đêm
       TUAN: [5000, 3000, 2000], // đua phiếu tuần: phiếu thưởng ba tay súng kiếm nhiều phiếu nhất, trao lúc sang thứ Hai
       LIEN: { CACH: 3500, MOC: [[5, 2], [10, 5], [20, 12], [40, 30]] }, // liên hoàn: hạ con sau cách con trước dưới CACH ms; [số con, phiếu thưởng], tới mốc cuối thì đếm lại
       HU: [{ n: 'Đồng', bat: 50, tu: 100, den: 300, gop: .04 }, { n: 'Bạc', bat: 300, tu: 600, den: 1500, gop: .03 }, { n: 'Vàng', bat: 2000, tu: 4000, den: 10000, gop: .03 }], // ba hũ phiếu của cả bể: số phiếu lúc mới, nổ trong khoảng tu tới den, mỗi viên trúng góp bao nhiêu phiếu

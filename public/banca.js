@@ -392,12 +392,12 @@ const Banca = (() => {
     if (m.nv !== undefined) mission(m); if (m.ruong || m.mo) chests(m);
     if (m.close) hide(false);
     if (m.so) { so = m.so; if (info && $('#bnInfo .bnGrid')) help(); }
-    if (m.qua) { top5 = m.qua; vang5 = m.vang || []; tuan5 = m.tuan || []; quaKey = ''; }
+    if (m.qua) { top5 = m.qua; vang5 = m.vang || []; tuan5 = m.tuan || []; bang5 = m.bang || []; homqua = m.homqua; quaKey = ''; }
     if (m.no !== undefined) bullets = bullets.filter((b) => { if (!(b.own && b.id === m.no)) return true; if (b.fr) { dan++; bar(); } return false; });
     if (m.dan !== undefined) { dan = m.dan; if (dan) { danB = m.db; if (on) { banner = { a: `🎁 ${dan} VIÊN MIỄN PHÍ!`, b: `Mỗi viên ${S.short(C.BETS[danB])}, bắn thoải mái không trừ tiền`, t: 0 }; Sound.play('ach', 200); shout('Đạn miễn phí!'); } } if (on) bar(); }
     if (m.roi && on) drip(m.roi);
     if (m.de && on) { const [x, y] = m.de; spark(x, y, 46, ['#ffffff', '#ffd9a0', '#8ae8ff'], 330, 120); fx.push({ k: 'boom', x, y, r: 70, t: 0 }, { k: 'txt', txt: 'Đàn cá bống con!', x, y: y - 46, t: 0, z: 24, c: '#ffe27a' }); Sound.play('ach', 200); }
-    if (m.nac) nac(m.nac); if (m.an) an(m.an); if (m.doi) doi(m.doi);
+    if (m.nac) nac(m.nac); if (m.an) an(m.an); if (m.doi) doi(m.doi); if (m.kl && on) banner = { a: '👑 KỶ LỤC HÔM NAY!', b: `${m.kl.n} hạ ${C.FISH[m.kl.k].name} ×${m.kl.x}, lên đầu Bảng vàng`, t: 0 };
     if (m.shot && on) launch(m.shot[0], m.shot[1], m.shot[2]);
     if (m.fx && on) weapon(m.fx);
     if (m.bang) { frozen = now() + m.bang; if (on) Sound.play('bang', 200); }
@@ -432,7 +432,7 @@ const Banca = (() => {
     $('#bnInfo').classList.toggle('hidden', !info); document.body.classList.toggle('bnopen', !!info); if (info === 'help' && !$('#bnInfo').firstChild) help(); if (info === 'qua') gifts(); if (info === 'don' && !$('#bnInfo').firstChild) donHTML();
   }
   /* ---------- quầy quà: phiếu đổi súng, mũ, gấu bông ---------- */
-  let veTxt = -1, top5 = [], vang5 = [], tuan5 = [], quaKey = ''; const num = (n) => n.toLocaleString('vi-VN');
+  let veTxt = -1, top5 = [], vang5 = [], tuan5 = [], bang5 = [], homqua = null, quaKey = ''; const num = (n) => n.toLocaleString('vi-VN');
   function capHTML(s) { // thanh cấp tay súng
     const k = s.caCap || 0, c = C.CAP[k], n = C.CAP[k + 1], q = n ? Math.max(0, Math.min(1, (s.caVeAll - c[0]) / (n[0] - c[0]))) : 1; return `<div class="bnCap"><span>${c[2]} <b>${c[1]}</b></span><i><u style="width:${Math.round(q * 100)}%"></u></i><span>${n ? `${num(Math.max(0, n[0] - s.caVeAll))} phiếu nữa lên ${n[2]} ${n[1]}` : 'Cấp cao nhất rồi!'}</span></div>`;
   }
@@ -441,9 +441,11 @@ const Banca = (() => {
     box.innerHTML = `<b>🎟️ Bạn có ${num(s.caVe)} phiếu quà</b><p class="bnHow">Hạ cá là máy nhả phiếu, cá hệ số càng cao, đạn càng to thì phiếu càng nhiều. Quà chỉ để khoe, súng nào cũng bắn như nhau.</p>${capHTML(s)}<div class="vbtns"><button data-gt="mo">🧸 Máy gắp thú</button><button data-hc="mo_hc">🐠 Rước cá về hồ của bạn</button></div><div class="bnQuaG">${C.QUA.map((q, i) => { const own = q.g ? s.caSung & (1 << i) : ME.owned.includes(q.id), use = q.g ? s.sung === i + 1 : own && ME.equip[S.ITEMS[q.id].slot] === q.id;
       return `<div class="${own ? 'co' : ''}">${q.g ? `<canvas width="184" height="148" data-g="${q.g}"></canvas>` : `<span class="ic">${{ gau_bong: '🧸', kinh_lan: '🤿', mu_map: '🦈', pet_vit: '🐥' }[q.id]}</span>`}<b>${q.g ? q.n : S.ITEMS[q.id].name}</b>${own ? (q.g ? `<button data-sung="${use ? 0 : i + 1}">${use ? 'Cất súng' : 'Dùng'}</button>` : `<button disabled>${use ? 'Đang mang' : 'Đã có'}</button>`) : `<button data-doi="${i}" ${s.caVe < q.ve ? 'disabled' : ''}>🎟️ ${num(q.ve)}</button>`}</div>`; }).join('')}</div>
       <b>✨ Kiểu đạn và lưới</b><p class="bnHow">Chỉ khác bề ngoài, cả bể đều thấy.</p><div class="bnQuaG">${C.DAN.map((q, i) => { const own = s.caDanCo & (1 << i), use = s.caKieu === i + 1; return `<div class="${own ? 'co' : ''}"><canvas width="184" height="148" data-dan="${i + 1}"></canvas><b>Đạn ${q.n}</b>${own ? `<button data-kieu="${use ? 0 : i + 1}">${use ? 'Cất' : 'Dùng'}</button>` : `<button data-kieu="${i + 1}" data-mua="1" ${s.caVe < q.ve ? 'disabled' : ''}>🎟️ ${num(q.ve)}</button>`}</div>`; }).join('')}</div>
+      <b>👑 Bảng vàng hôm nay</b><p class="bnHow">Cú ăn hệ số cao nhất của mỗi người trong ngày, đạn 1k hay 50k đều như nhau. Nửa đêm ba người đầu được ${C.NGAY.join(', ')} phiếu.${homqua ? ` Hôm qua: <b>${esc(homqua.n)}</b> với ${C.FISH[homqua.k].name} ×${homqua.x}.` : ''}</p><div class="bnBang">${bang5.length ? bang5.map((p, i) => `<div><span>${['🥇', '🥈', '🥉', '4.', '5.'][i]} ${p.i === myId ? 'Bạn' : esc(p.n)}</span><canvas width="150" height="96" data-bang="${p.k}"></canvas><b>×${p.x}</b><small>${C.FISH[p.k].name}</small></div>`).join('') : '<p class="bnHow">Bảng còn trống, hạ một con từ ×10 là có tên bạn liền!</p>'}</div>
       <b>🎟️ Đua phiếu tuần này</b><p class="bnHow">Phiếu kiếm được cả tuần cộng dồn. Đêm Chủ nhật chốt sổ, ba người đầu được ${C.TUAN.map(num).join(', ')} phiếu.</p><div class="bnTop5">${tuan5.length ? tuan5.map((p, i) => `<span>${['🥇', '🥈', '🥉', '4.', '5.'][i]} ${p.i === myId ? 'Bạn' : esc(p.n)} <b>${num(p.v)}</b></span>`).join('') : '<span>Tuần này chưa ai mở hàng, bạn lên đầu bảng dễ lắm!</span>'}</div>
       <b>🏅 Tay súng hôm nay</b><div class="bnTop5">${top5.length ? top5.map((p, i) => `<span>${i + 1}. ${p.i === myId ? 'Bạn' : esc(p.n)} <b>${num(p.v)}</b></span>`).join('') : '<span>Chưa ai có phiếu nào, bắn phát mở hàng đi!</span>'}</div>${vang5.length ? `<b>🏆 Bảng vàng từ trước tới nay</b><div class="bnTop5">${vang5.map((p, i) => `<span>${['🥇', '🥈', '🥉', '4.', '5.'][i]} ${C.CAP[p.c][2]} ${p.i === myId ? 'Bạn' : esc(p.n)} <b>${num(p.v)}</b></span>`).join('')}</div>` : ''}`;
     box.querySelectorAll('[data-dan]').forEach((c) => { const x = c.getContext('2d'), k = +c.dataset.dan; x.scale(1.3, 1.3); BancaDan.net(x, k, 92, 50, 42, .35, 1, .95); x.translate(38, 88); x.rotate(-.5); BancaDan.bullet(x, k, 9, 1.05); });
+    box.querySelectorAll('[data-bang]').forEach((c) => { const f = C.FISH[+c.dataset.bang], x = c.getContext('2d'), z = Math.min(1.3, 36 / f.r); x.translate(75, 50); x.scale(z, z); BancaArt.draw(x, f.id, f.r, 1); });
     box.querySelectorAll('[data-g]').forEach((c) => { const x = c.getContext('2d'); x.translate(92, 116); x.scale(1.65, 1.65); BancaSung.draw(x, c.dataset.g, false, 0, 1, .35); }); box.scrollTop = y;
   }
   $('#bnInfo').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.doi) { sendMsg({ t: 'bn_doi', i: +b.dataset.doi }); sendMsg({ t: 'bn_qua' }); } if (b.dataset.kieu) sendMsg({ t: 'bn_kieu', i: +b.dataset.kieu, mua: b.dataset.mua ? 1 : 0 }); if (b.dataset.sung) sendMsg({ t: 'bn_sung', i: +b.dataset.sung }); Sound.play('click'); });
@@ -504,10 +506,10 @@ const Banca = (() => {
   addEventListener('keyup', (e) => { if (on && e.code === 'Space') { down = false; e.preventDefault(); } }, true);
   addEventListener('blur', () => { down = false; }); addEventListener('resize', () => { if (on) resize(); });
   function side(el) { // bảng bên phải khi đứng ở sạp
-    const who = (st.banca && st.banca.who) || [], jar = (st.banca && st.banca.pot) || 0, key = 'bn' + who.join('|') + '|' + jar + '|' + S.dexCount(dex()); if (key === sideKey) return; sideKey = key;
+    const who = (st.banca && st.banca.who) || [], jar = (st.banca && st.banca.pot) || 0, kl = st.banca && st.banca.kl, key = 'bn' + who.join('|') + '|' + jar + '|' + kl + '|' + S.dexCount(dex()); if (key === sideKey) return; sideKey = key;
     el.innerHTML = `<h3>🐟 SẠP BẮN CÁ ÔNG CƯỜNG</h3><p class="note12" style="margin-top:0">"Vô đây con, súng chú mới lau dầu, nghe đâu có nàng tiên cá ghé bể đó!"</p>
       <div class="bnSeats">${Array.from({ length: C.SEATS }, (_, i) => `<span class="${who[i] ? 'on' : ''}">${who[i] ? esc(who[i]) : 'Trống'}</span>`).join('')}</div>
-      ${jar ? `<p class="center" style="margin:8px 0;font:900 18px 'Segoe UI',sans-serif;color:#ffe27a">🏮 Hũ Thần Tài: ${S.fmt(jar)}</p>` : ''}
+      ${jar ? `<p class="center" style="margin:8px 0;font:900 18px 'Segoe UI',sans-serif;color:#ffe27a">🏮 Hũ Thần Tài: ${S.fmt(jar)}</p>` : ''}${kl && C.FISH[kl[1]] ? `<p class="center" style="margin:8px 0">👑 Kỷ lục hôm nay: <b>${esc(kl[0])}</b> hạ ${C.FISH[kl[1]].name} <b style="color:#ffe27a">×${kl[2]}</b></p>` : ''}
       <button class="btn big" data-act="bnsit" ${who.length >= C.SEATS ? 'disabled' : ''}>🔫 NGỒI VÀO BẮN</button>
       <p class="note12 center">📘 Sổ cá của bạn: ${S.dexCount(dex())}/${C.FISH.length} loài</p>
       <div class="bnPay">${[...C.FISH].sort((a, b) => b.x - a.x).map((f) => `<span>${f.name} <b>×${payOf(f)}</b></span>`).join('')}</div><p class="note12">Đạn từ ${S.short(C.BETS[0])} tới ${S.short(C.BETS[C.BETS.length - 1])} một viên. Có khoá mục tiêu, laser, bom, ngư lôi. Hạ cá được phiếu đổi quà. Hoàn vốn trung bình ${Math.round(C.RTP * 100)}%. Chung một bể, ai hạ trước người đó ăn.</p>`;
