@@ -967,7 +967,8 @@ test('CN1', 'Cô Năm hàng xén: trừ đúng tiền, chỉ bán ở chợ quê
 test('CN2', 'Không có vòng lời: mua của cô Năm rồi bán lại, nấu hay đóng đồ đem bán cho máy đều lỗ', () => {
   const best = (id) => V.item(id).v * Math.max(1, V.NPC_BAND * (1 - V.STALL_FEE)); // giá cao nhất mà máy chịu mua
   for (const id in V.HX) ok(V.hxPrice(id) > best(id), 'bán lại ' + id); ok(V.HX_DEAL > best('ghe') / V.item('ghe').v, 'hàng hời');
-  for (const [id, c] of Object.entries(V.CRAFT)) { const need = Object.entries(c.need); if (need.some(([k]) => k === 'sen')) { ok(!V.HX.sen, 'sen chỉ tự hái, không mua được nên không có vòng lời'); continue; } ok(need.every(([k]) => V.HX[k]), 'đủ nguyên liệu ' + id); ok(need.reduce((s, [k, q]) => s + V.hxPrice(k) * q, 0) > best(id), 'làm ' + id); }
+  for (const [id, c] of Object.entries(V.CRAFT)) { const need = Object.entries(c.need); if (need.some(([k]) => ['sen', 'che', 'vo_so'].includes(k))) { ok(!V.HX.sen && !V.HX.che && !V.HX.vo_so, 'chỉ tự hái, không mua được nên không có vòng lời'); continue; } if (V.GHE.pool.includes(id)) ok(need.reduce((s, [k, q]) => s + V.hxPrice(k) * q, 0) > V.ghePrice(id), 'làm rồi bán ghe ' + id); ok(need.every(([k]) => V.HX[k]), 'đủ nguyên liệu ' + id); ok(need.reduce((s, [k, q]) => s + V.hxPrice(k) * q, 0) > best(id), 'làm ' + id); }
+  for (const id of V.GHE.pool) { ok(V.item(id), id); if (V.HX[id]) ok(V.hxPrice(id) > V.ghePrice(id), 'mua cô Năm bán ghe ' + id); }
   const seen = new Set(); for (let i = 0; i < Object.keys(V.FURN).length; i++) seen.add(V.hxDeal(Date.UTC(2026, 11, 24 + i, 5))); eq(seen.size, Object.keys(V.FURN).length, 'lần lượt đủ mọi món'); eq(V.hxDeal(Date.UTC(2026, 11, 24, 16, 59)), V.hxDeal(Date.UTC(2026, 11, 24, 1))); ok(V.hxDeal(Date.UTC(2026, 11, 24, 17)) !== V.hxDeal(Date.UTC(2026, 11, 24, 16)), 'đổi lúc 0h giờ VN');
 });
 
@@ -999,7 +1000,7 @@ test('NM1', 'Vùng ngoại ô: đồng lúa, đình giữa hồ, chùa đều đ
   const V = S.V, seen = new Set(), st = [[Math.floor(S.SPAWN.x / 16), Math.floor(S.SPAWN.y / 16)]]; while (st.length) { const [x, y] = st.pop(), k = x + ',' + y; if (seen.has(k) || S.solidAt(x * 16 + 8, y * 16 + 8)) continue; seen.add(k); st.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]); }
   for (const [n, x, y] of [['đồng lúa', -50, 6], ['góc tây', -60, 1], ['góc đông', 103, 62], ['đình', 90, 16], ['sân chùa', 90, 43], ['bãi trâu', -47, 58]]) ok(seen.has(x + ',' + y), 'không tới được ' + n);
   for (const k of seen) { const [x, y] = k.split(',').map(Number); ok(x > V.X0 && x < V.X1 - 1 && y > V.Y0 && y < V.Y1 - 1, 'lọt ra ngoài ' + k); }
-  for (const q of V.PROPS) ok(!V.LOTS.some((l) => !l.field && q.x >= l.x && q.x < l.x + 9 && q.y >= l.y && q.y < l.y + 9)); eq(V.LOTS.filter((l) => !l.field).length, 30); eq(V.LOTS.length, 40); eq(V.LOTS[0].x, -11); eq(V.LOTS[8].x, -29); ok(S.solidAt(90.5 * 16, 38.5 * 16), 'chùa'); ok(S.solidAt(82 * 16, 17 * 16), 'hồ');
+  for (const q of V.PROPS) ok(!V.LOTS.some((l) => !l.field && q.x >= l.x && q.x < l.x + 9 && q.y >= l.y && q.y < l.y + 9)); eq(V.LOTS.filter((l) => !l.field && !l.bien).length, 30); eq(V.LOTS.length, 49); ok(V.LOTS.slice(40).every((l) => l.bien)); eq(V.LOTS[0].x, -11); eq(V.LOTS[8].x, -29); ok(S.solidAt(90.5 * 16, 38.5 * 16), 'chùa'); ok(S.solidAt(82 * 16, 17 * 16), 'hồ');
   const a = await acc('di_choi'); a.owned.push('xe_dap'); a.equip.xe = 'xe_dap'; const xe = require('./games/xe'); for (const k of ['dong', 'hosen', 'chua']) { a.lastGo = 0; vh.v_go(a, { to: k }); near2(a, V.SPOT_GO[k], k); if (!a.drive) xe.drive(a); xe.tick(); ok(a.drive, 'phải lái được ở ' + k); }
   function near2(p, q, k) { ok(Math.hypot(p.x - q.x * 16, p.y - q.y * 16) < 32, 'phải tới ' + k); }
 });
@@ -1293,9 +1294,26 @@ test('IP1', 'IP thật của khách: chỉ tin nginx trên cùng máy, khách t�
   eq(ip('127.0.0.1', { 'x-real-ip': '1.2.3.4' }), '1.2.3.4'); eq(ip('::ffff:127.0.0.1', { 'x-real-ip': '1.2.3.4' }), '1.2.3.4'); eq(ip('9.9.9.9', { 'x-real-ip': '1.2.3.4' }), '9.9.9.9'); eq(ip('9.9.9.9'), '9.9.9.9');
 });
 test('DL1', 'Danh lam: phải tới bục mới đóng dấu, mỗi nơi mỗi ngày một lần, đủ bộ có thưởng và thành tựu, tắt máy chủ mở lại vẫn còn', async () => {
-  const a = await acc('phuot_a'), X = V.TRIP; let m = a.money; setNow('2027-03-01T10:00:00'); vh.v_dau(a, {}); eq(a.money, m); eq(Object.keys(a.trip).length, 0);
-  for (const d of V.DANH) { ok(!S.solidAt(d.x * 16, d.y * 16), d.id); spot(a, d); vh.v_dau(a, {}); vh.v_dau(a, {}); } ok([0, 70000].includes(a.money - m - V.DANH.length * X.first - X.all), 'thưởng đóng dấu, có thể kèm nhiệm vụ ngày'); ok(a.ach.includes('phuot')); eq(G.playerFromDoc(JSON.parse(JSON.stringify(G.snapshot(a)))).trip.halong, a.trip.halong);
+  const a = await acc('phuot_a'), X = V.TRIP, DN = V.DANH.filter((d) => !d.b), NAM = V.DANH.filter((d) => d.b); let m = a.money; setNow('2027-03-01T10:00:00'); vh.v_dau(a, {}); eq(a.money, m); eq(Object.keys(a.trip).length, 0);
+  for (const d of DN) { ok(!S.solidAt(d.x * 16, d.y * 16), d.id); spot(a, d); vh.v_dau(a, {}); vh.v_dau(a, {}); } ok([0, 70000].includes(a.money - m - DN.length * X.first - X.all), 'thưởng đóng dấu, có thể kèm nhiệm vụ ngày'); ok(a.ach.includes('phuot')); ok(!a.ach.includes('xuyen_viet')); m = a.money; for (const d of NAM) { ok(!S.solidAt(d.x * 16, d.y * 16), d.id); ok(V.reach(Math.floor(d.x), Math.floor(d.y)), 'đi bộ tới ' + d.id); spot(a, d); vh.v_dau(a, {}); } ok([0, 70000].includes(a.money - m - NAM.length * X.first - X.all2), 'bộ bờ Nam'); ok(a.ach.includes('xuyen_viet')); eq(G.playerFromDoc(JSON.parse(JSON.stringify(G.snapshot(a)))).trip.halong, a.trip.halong);
   m = a.money; setNow('2027-03-02T10:00:00'); for (const d of V.DANH) { spot(a, d); vh.v_dau(a, {}); } ok([0, 70000].includes(a.money - m - V.DANH.length * X.again), 'ngày sau chỉ còn tiền ghé lại, không thưởng đủ bộ lần nữa');
+});
+test('BN1', 'Bờ Nam: kho báu mỗi ngày một rương, đào đúng chỗ mới có, chỗ chôn luôn đi bộ tới được, tắt máy chủ mở lại không đổi chỗ', async () => {
+  const B = G.village.NAM, a = await acc('kho_a'); setNow('2027-03-01T10:00:00'); for (let k = 0; k < 300; k++) { const [x, y] = B.hide(); ok(V.reach(x, y) && !S.solidAt(x * 16 + 8, y * 16 + 8) && y >= V.NAM_Y); }
+  spot(a, { x: 22, y: 30 }); vh.v_dao(a, {}); eq(a.stats.kho, 0); spot(a, { x: 22, y: 100 }); const [x, y] = B.spot(a), q = G.playerFromDoc(JSON.parse(JSON.stringify(G.snapshot(a)))); eq(q.vday.kho.join(), x + ',' + y);
+  const xa = [[-59, 79], [157, 79], [22, 121]].find(([p, r]) => Math.hypot(p - x, r - y) > 20); let m = a.money; spot(a, { x: xa[0] + .5, y: xa[1] + .5 }); vh.v_dao(a, {}); eq(a.money, m); eq(a.stats.kho, 0);
+  a.lastDig = 0; spot(a, { x: x + .5, y: y + .5 }); eq(B.me(a).kho, 5); vh.v_dao(a, {}); ok(a.money - m >= V.KHO.pay[0] && a.money - m <= V.KHO.pay[1] + 70000); eq(a.stats.kho, 1); eq(B.me(a).kho, -1); m = a.money; a.lastDig = 0; vh.v_dao(a, {}); eq(a.money, m, 'một ngày một rương'); eq(G.playerFromDoc(JSON.parse(JSON.stringify(G.snapshot(a)))).vday.khoXong, 1);
+});
+test('BN2', 'Chợ nổi: ghe chỉ mua món cần hôm nay, đúng giá, mỗi món tối đa 10 cái một người; gửi rác không sao', async () => {
+  const a = await acc('ghe_a'); setNow('2027-03-01T10:00:00'); const day = S.vnDay(G.core.time()), [id] = V.gheHang(day), la = V.GHE.pool.find((k) => !V.gheHang(day).includes(k)); eq(new Set(V.gheHang(day)).size, V.GHE.n); a.bag = { [id]: 14, [la]: 5 }; let m = a.money;
+  spot(a, { x: 22, y: 30 }); vh.v_ghe(a, { id, n: 1 }); eq(a.money, m); spot(a, { x: 69, y: 100 }); vh.v_ghe(a, { id: la, n: 1 }); for (const n of [0, -1, 1.5, NaN, '3', null, 1e9]) if (n !== 1e9) vh.v_ghe(a, { id, n }); vh.v_ghe(a, { id: '__proto__', n: 1 }); eq(a.money, m); eq(a.bag[id], 14);
+  vh.v_ghe(a, { id, n: 7 }); vh.v_ghe(a, { id, n: 7 }); vh.v_ghe(a, { id, n: 1 }); eq(a.bag[id], 4); ok(a.money - m >= 10 * V.ghePrice(id)); eq(G.playerFromDoc(JSON.parse(JSON.stringify(G.snapshot(a)))).vday.ghe[id], 10);
+});
+test('BN3', 'Bờ Nam: câu cá biển, hái chè, nhặt vỏ sò, đi vòng quay, mua nhà biển (mỗi người một lô, giá riêng)', async () => {
+  const a = await acc('bien_a'); a.money = 5000 * K; spot(a, { x: 21, y: 134 }); let m = a.money; vh.v_cast(a); eq(a.money, m - V.BAIT_BIEN); ok(a.fish); a.fish.at = Date.now() - 100; a.fish.end = Date.now() + 1500; vh.v_pull(a); eq(Object.keys(a.bag).filter((k) => V.FISH_BIEN.some(([f]) => f === k)).length, 1); ok(V.FISH_BIEN.some(([f]) => a.stats['w_' + f] > 0));
+  for (const [z, x, y] of [['doiche', -11, 90], ['baibien', 10, 126]]) { a.bag = {}; spot(a, { x, y }); a.moving = false; vh.v_chop(a); eq(a.chopAt, z); G.village.tick(a.chop + 1); ok(a.bag[V.HAI[z].id] >= 1, z); }
+  m = a.money; spot(a, { x: 10, y: 97 }); vh.v_quay(a); eq(a.money, m - V.QUAY.price); ok(G.village.NAM.me(a).quay > 0); spot(a, { x: 22, y: 30 }); eq(G.village.NAM.me(a).quay, 0, 'đi chỗ khác thì xuống');
+  m = a.money; spot(a, { x: V.LOTS[40].x + 4, y: V.LOTS[40].y + 6 }); vh.v_land(a, { lot: 40 }); eq(a.money, m - V.LAND_BIEN); spot(a, { x: V.LOTS[41].x + 4, y: V.LOTS[41].y + 6 }); vh.v_land(a, { lot: 41 }); eq(VL.lots[41].owner, null, 'mỗi người một nhà biển'); spot(a, { x: V.LOTS[LO].x + 4, y: V.LOTS[LO].y + 6 }); vh.v_land(a, { lot: LO }); eq(VL.lots[LO].owner, a.token, 'vẫn mua được thêm lô thường');
 });
 test('MB1', 'Rủ bạn: chỉ tính tài khoản khác địa chỉ mạng, đủ 3 ngày điểm danh thì cả hai có quà một lần, tắt máy chủ mở lại vẫn nhớ', async () => {
   const C = S.MOI, host = await acc('moi_chu'); host.ip = '9.9.9.1';

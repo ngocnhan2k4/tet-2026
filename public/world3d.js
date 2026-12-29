@@ -2,6 +2,7 @@
    Quy ước: 1 ô bản đồ = 1 đơn vị. Toạ độ game (px) x → X = x/16, y → Z = y/16, chiều cao là Y. */
 import * as THREE from './vendor/three.min.js';
 import * as Village from './village3d.js';
+import * as Nam from './nam3d.js';
 
 const T = S.TILE, MW = S.MAP_W, MH = S.MAP_H, GRID = S.GRID;
 const lerp = (a, b, k) => a + (b - a) * k, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -283,7 +284,9 @@ function canvasTex(w, h, f) { const c = document.createElement('canvas'); c.widt
 const plane = (tex, w, h, x, y, z, flat = true) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ map: tex, transparent: true })); m.position.set(x, y, z); if (flat) m.rotation.x = -Math.PI / 2; m.receiveShadow = true; return m; };
 
 /* ================= DỰNG CHỢ ================= */
+const FAR = 85, FAR_LOW = 60; // tầm nhìn; máy yếu thì nhìn gần hơn cho nhẹ
 let renderer, scene, camera, sun, hemi, ground, water, stars, glowPts, lights = [], lanternPos = [], faders = [], D = {}, charCache = new Map(), W = 1, H = 1, ready = false;
+let rideK = -1, rideY = 0, rx = 0, rz = 0; // đang ngồi cabin nào của vòng quay
 let scale = 1, yaw = 0, pitch = .74, dist = 13.5, camT = new THREE.Vector3(), dark = 0, pitchTo = null, watchK = 0, watchX = 0, low = false, mobile = false, visW = 0, orbit = 0, follow = true, handAt = -9, turned = 0, stillAt = 0, faceNow = Math.PI, turnV = 0;
 const lantern = (g, gl, x, y, z, s = 1) => { gl.sph(x, y, z, .2 * s, '#ff3b2a', { sy: 1.05, seg: 12 }); g.cyl(x, y + .17 * s, z, .1 * s, .1 * s, .05 * s, '#ffd23f', { seg: 8 }); g.cyl(x, y - .23 * s, z, .1 * s, .1 * s, .05 * s, '#ffd23f', { seg: 8 }); g.cone(x, y - .45 * s, z, .05 * s, .24 * s, '#ffd23f', { seg: 6 }); lanternPos.push([x, y, z, s]); };
 function fader(mesh, x0, z0, x1, z1) { mesh.material = cutter(mesh.material.clone()); mesh.material.transparent = true; scene.add(mesh); faders.push({ mesh, x0, z0, x1, z1, k: 1 }); }
@@ -292,7 +295,7 @@ function buildWorld() {
   const g = new Geo(), gl = new Geo();
   ground = new THREE.Mesh(new THREE.PlaneGeometry(MW, MH), new THREE.MeshLambertMaterial({ map: groundTexture() })); ground.rotation.x = -Math.PI / 2; ground.position.set(MW / 2, 0, MH / 2); ground.receiveShadow = true; scene.add(ground);
   const out = new THREE.Mesh(new THREE.PlaneGeometry(420, 420), new THREE.MeshLambertMaterial({ color: SNOW ? '#d3e0e6' : '#5f9c46' })); out.rotation.x = -Math.PI / 2; out.position.set(MW / 2, -.12, MH / 2); scene.add(out);
-  for (let k = 0; k < 26; k++) { const a = k / 26 * 6.283, r = rnd(88, 115); g.cone(MW / 2 + Math.cos(a) * r * 1.5 + (Math.cos(a) > .3 ? 54 : 0), -1, 39 + Math.sin(a) * r, rnd(14, 24), rnd(10, 24), pickR(SNOW ? ['#e6eef5', '#d3e0ea', '#c4d6e0', '#eef5fa'] : ['#4f8a4a', '#5f9a58', '#6aa58a', '#4a7f62']), { seg: 7 }); }
+  for (let k = 0; k < 26; k++) { const a = k / 26 * 6.283, r = rnd(88, 115); if (Math.sin(a) > .35) continue; /* phía nam là biển */ g.cone(MW / 2 + Math.cos(a) * r * 1.5 + (Math.cos(a) > .3 ? 54 : 0), -1, 39 + Math.sin(a) * r, rnd(14, 24), rnd(10, 24), pickR(SNOW ? ['#e6eef5', '#d3e0ea', '#c4d6e0', '#eef5fa'] : ['#4f8a4a', '#5f9a58', '#6aa58a', '#4a7f62']), { seg: 7 }); }
   for (let k = 0; k < 90; k++) { const a = rnd(6.283), r = rnd(42, 78), x = MW / 2 + Math.cos(a) * r * 1.6, z = 39 + Math.sin(a) * r; if (x > S.V.X0 - 2 && x < S.V.X1 + 2 && z > -2 && z < S.V.Y1 + 2) continue; g.cyl(x, 0, z, .12, .18, 1, '#6b4a2e', { seg: 6 }); g.ico(x, 1.9, z, rnd(.9, 1.6), pickR(['#4f8f3f', '#3f7f3f', '#6aa84a']), { sy: 1.2 }); }
   const T1 = new Geo();
   for (let j = 0; j < MH; j++) for (let i = 0; i < MW; i++) {
@@ -383,7 +386,7 @@ function buildWorld() {
   // hào quang đèn lồng
   const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(lanternPos.flatMap(([x, y, z]) => [x, y, z])), 3));
   glowPts = new THREE.Points(pg, new THREE.PointsMaterial({ map: glowTex('255,130,50'), size: 3, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0, color: '#ffb070' })); scene.add(glowPts);
-  const sg = new Float32Array(900); for (let i = 0; i < 300; i++) { const a = Math.random() * 6.283, e = Math.random() * 1.3 + .05; sg.set([MW / 2 + Math.cos(a) * Math.cos(e) * 120, Math.sin(e) * 120, MH / 2 + Math.sin(a) * Math.cos(e) * 120], i * 3); }
+  const sg = new Float32Array(900); for (let i = 0; i < 300; i++) { const a = Math.random() * 6.283, e = Math.random() * 1.3 + .05; sg.set([Math.cos(a) * Math.cos(e) * 120, Math.sin(e) * 120, Math.sin(a) * Math.cos(e) * 120], i * 3); }
   const stg = new THREE.BufferGeometry(); stg.setAttribute('position', new THREE.BufferAttribute(sg, 3)); stars = new THREE.Points(stg, new THREE.PointsMaterial({ size: 2, sizeAttenuation: false, color: '#fff8e0', transparent: true, fog: false })); scene.add(stars);
 }
 /* ---- Sạp bắn cá ông Cường: nhà sàn trên ao sen, bể kính có cá bơi ---- */
@@ -430,7 +433,7 @@ function stall(g, gl, x, z, col, fruit) { g.box(x, 0, z, 1.7, .6, .8, '#a8743a')
 
 /* ---- vật động ---- */
 const WALKERS = [], LINES = ['Mứt gừng đây bà con!', 'Năm mới vui vẻ nha!', 'Mai vàng nở đẹp quá!', 'Ai bánh chưng hông?', 'Con nhà ai xinh thế!', 'Bao giờ cưới đó con?', 'Lộc xuân đầy nhà!', 'Chợ năm nay đông ghê!'];
-const PATHS = [[[2, 15.6], [42, 15.6]], [[41, 16.5], [3, 16.5]], [[2, 27.6], [42, 27.6]], [[42, 28.5], [2, 28.5]], [[2, 39.6], [42, 39.6]], [[15.7, 18], [15.7, 27]], [[41, 40.5], [3, 40.5]], [[-27, 54.6], [20, 54.6]], [[70, 55.4], [24, 55.4]], [[-1.2, 3], [-1.2, 62]], [[45.2, 60], [45.2, 3]], [[106, 33.4], [156, 33.4]], [[133.5, 53], [133.5, 35]]];
+const PATHS = [[[2, 15.6], [42, 15.6]], [[41, 16.5], [3, 16.5]], [[2, 27.6], [42, 27.6]], [[42, 28.5], [2, 28.5]], [[2, 39.6], [42, 39.6]], [[15.7, 18], [15.7, 27]], [[41, 40.5], [3, 40.5]], [[-27, 54.6], [20, 54.6]], [[70, 55.4], [24, 55.4]], [[-1.2, 3], [-1.2, 62]], [[45.2, 60], [45.2, 3]], [[106, 33.4], [156, 33.4]], [[133.5, 53], [133.5, 35]], [[21, 81], [21, 103]], [[23.4, 103], [23.4, 82]], [[45.2, 62], [45.2, 103]], [[4, 122.6], [98, 122.6]], [[60, 126.2], [-30, 126.2]], [[122, 115.2], [130, 115.2]]];
 const BAN_VE = [];
 function buildBanVe() { // ba người bán vé số dạo: đội nón lá, tay cầm xấp vé
   S.XOSO.NGUOI.forEach((ng, i) => {
@@ -592,7 +595,7 @@ function frame(f) { // f: { time, dt, me, players, myId, st, sky:{dark,a,c}, cel
   TMP.copy(DAY).lerp(NIGHT, dark).lerp(DUSK, dusk * .6); const inside = f.joined && f.me.y / T > S.V.ROOM_Y - 2; if (inside) TMP.set('#24130e'); scene.background.copy(TMP); scene.fog.color.copy(TMP);
   sun.intensity = lerp(2.7, .55, dark); sun.color.set(dark > .6 ? '#8fa8ff' : '#fff1d6').lerp(DUSK, dusk * .5); hemi.intensity = lerp(1.75, .95, dark); hemi.color.set('#e8f4ff').lerp(NIGHT, dark * .35); hemi.groundColor.set(dark > .5 ? '#5a4a6a' : '#b8a27a');
   if (inside) { sun.intensity = 1.5; sun.color.set('#ffe2b0'); hemi.intensity = 1.5; hemi.color.set('#fff0d8'); }
-  GLOW.color.setScalar(lerp(.95, 1.9, dark)); glowPts.material.opacity = lerp(.05, .85, dark) * (.94 + Math.sin(time * 7) * .06); stars.material.opacity = dark; stars.visible = dark > .05 && !inside;
+  GLOW.color.setScalar(lerp(.95, 1.9, dark)); glowPts.material.opacity = lerp(.05, .85, dark) * (.94 + Math.sin(time * 7) * .06); stars.material.opacity = dark; stars.visible = dark > .05 && !inside; if (stars.visible) { stars.position.copy(camera.position); stars.scale.setScalar(camera.far / 125); }
   // ---- người chơi ----
   for (const e of charCache.values()) e.seen = false;
   const mx = f.me.x / T, mz = f.me.y / T;
@@ -601,7 +604,7 @@ function frame(f) { // f: { time, dt, me, players, myId, st, sky:{dark,a,c}, cel
     const e = getChar(p.id, p.look, p.equip); glide(e, p.x / T, p.y / T); e.c.position.set(e.x, 0, e.z); seen(e.c, e.x, e.z);
     const dx = p.x / T - e.x, dz = p.y / T - e.z; animChar(e.c, dt, { moving: p.moving || Math.hypot(dx, dz) > .06, face: Math.hypot(dx, dz) > .06 ? Math.atan2(dx, dz) : DIR[p.dir], emote: p.emote, stun: f.stunned(p.id) }); if (e.jump) { const k = (performance.now() - e.jump) / 550; if (k < 1) hop(e.c, k); else e.jump = 0; } work(e.c, p.act, time);
   }
-  if (f.joined) { const e = getChar('me', f.me.look, f.me.equip); e.c.position.set(mx, 0, mz); animChar(e.c, dt, { moving: f.me.moving, face: f.me.face, emote: f.me.emote, stun: f.stunned(f.myId) }); if (e.jump) { const k = (performance.now() - e.jump) / 550; if (k < 1) hop(e.c, k); else e.jump = 0; } work(e.c, f.me.act, time, f.me.bite); }
+  if (f.joined) { const e = getChar('me', f.me.look, f.me.equip); if (rideK >= 0) { const c = Nam.cabin(rideK); e.c.position.set(c.x, c.y - 1, c.z); } else e.c.position.set(mx, 0, mz); animChar(e.c, dt, { moving: f.me.moving, face: f.me.face, emote: f.me.emote, stun: f.stunned(f.myId) }); if (e.jump) { const k = (performance.now() - e.jump) / 550; if (k < 1) hop(e.c, k); else e.jump = 0; } work(e.c, f.me.act, time, f.me.bite); }
   D.fare = null; if (f.joined && f.taxi && f.taxi.x !== undefined) { // khách gọi xe: đứng vẫy ở chỗ đón, lên xe thì ngồi ghế sau
     const q = f.taxi, k = q.who.length + q.who.charCodeAt(0), e = D.fare = getChar('khach', { skin: k % 3, hair: k % 5, shirt: k % 6, pants: k % 4 }, { hat: ['non_la', null, 'khan_dong'][k % 3], shirt: ['ao_ba_ba', 'ao_dai_do', null][k % 3] });
     e.ride = q.ph === 'ride'; if (!e.ride) { e.c.position.set(q.x / T, 0, q.y / T); seen(e.c, q.x / T, q.y / T); animChar(e.c, dt, { moving: false, face: Math.atan2(mx - q.x / T, mz - q.y / T), emote: 0 }); }
@@ -625,7 +628,8 @@ function frame(f) { // f: { time, dt, me, players, myId, st, sky:{dark,a,c}, cel
   // ---- máy quay ----
   const rc = st && st.race, watch = f.joined && rc && rc.phase !== 'bet' && mx > 21 && mz > 10 && mz < 15.5 && f.me && !f.me.moving && time - stillAt > 1.2; // đứng yên ở khán đài thì máy quay mới chạy theo đoàn đua, đang đi ngang thì vẫn theo người
   watchK = lerp(watchK, watch ? 1 : 0, Math.min(1, dt * 2)); if (watch) { const lead = Math.max(...D.racers.map((o) => o.position.x)); watchX = lerp(watchX, clamp(lead - 2 - mx, -9, 9), Math.min(1, dt * 3)); }
-  if (f.joined) { orbit = 0; V.set(mx + watchX * watchK, 0, mz - 2.2 * watchK); if (camT.distanceTo(V) > 12) camT.copy(V); camT.lerp(V, ease(7, dt)); } else { orbit += dt * .05; camT.set(22 + Math.sin(orbit) * 9, 0, 20 + Math.cos(orbit * .8) * 8); }
+  if (f.joined && f.me.quay && !inside) { if (rideK < 0) rideK = Nam.seat(); const c = Nam.cabin(rideK); rx = c.x; rz = c.z; rideY = lerp(rideY, c.y - .8, ease(5, dt)); } else { rideK = -1; rx = mx; rz = mz; rideY = lerp(rideY, 0, ease(5, dt)); }
+  if (f.joined) { orbit = 0; V.set(rx + watchX * watchK, 0, rz - 2.2 * watchK); if (camT.distanceTo(V) > 12) camT.copy(V); camT.lerp(V, ease(7, dt)); } else { orbit += dt * .05; camT.set(22 + Math.sin(orbit) * 9, 0, 20 + Math.cos(orbit * .8) * 8); }
   if (f.celebrate && !D.celeb) { D.celeb = true; pitchTo = .22; } // giao thừa: máy quay tự ngước lên xem pháo hoa
   if (pitchTo !== null) { pitch = lerp(pitch, pitchTo, Math.min(1, dt * 1.5)); if (Math.abs(pitch - pitchTo) < .01) pitchTo = null; }
   // bám sau lưng: chỉ xoay nhẹ (tối đa khoảng 26 độ/giây) khi đi chéo tới trước. Đi ngang hoặc lùi thì không xoay, nếu không giữ A/D là quay vòng tròn; vừa tự xoay tay thì chờ 1,5 giây
@@ -636,9 +640,9 @@ function frame(f) { // f: { time, dt, me, players, myId, st, sky:{dark,a,c}, cel
     if (lock && !watch && (f.me.ride || time - stillAt > .5) && time - handAt > 1.5) { const d = faceNow + Math.PI - yaw; yaw += Math.atan2(Math.sin(d), Math.cos(d)) * ease(3, dt); }
   }
   const Y = f.joined ? yaw : orbit * .6, P2 = f.joined ? pitch : .6, d2 = f.joined ? (inside ? Math.min(dist, 11) : dist) * (1 + watchK * .12) : 17;
-  camera.position.set(camT.x + Math.sin(Y) * Math.cos(P2) * d2, Math.sin(P2) * d2, camT.z + Math.cos(Y) * Math.cos(P2) * d2); camera.lookAt(camT.x, .7 + Math.max(0, .5 - P2) * 9, camT.z); // góc càng thấp càng nhìn lên trời
+  camera.position.set(camT.x + Math.sin(Y) * Math.cos(P2) * d2, rideY + Math.sin(P2) * d2, camT.z + Math.cos(Y) * Math.cos(P2) * d2); camera.lookAt(camT.x, rideY + .7 + Math.max(0, .5 - P2) * 9, camT.z); // góc càng thấp càng nhìn lên trời
   visW = lerp(visW, f.sideW || 0, Math.min(1, dt * 10)); if (Math.abs(visW) > 1) camera.setViewOffset(W, H, visW / 2, 0, W, H); else camera.clearViewOffset(); camera.updateMatrixWorld();
-  CUT.cutOn.value = f.joined ? 1 : 0; CUT.cutA.value.copy(camera.position); CUT.cutB.value.set(mx, .85, mz);
+  CUT.cutOn.value = f.joined ? 1 : 0; CUT.cutA.value.copy(camera.position); CUT.cutB.value.set(rx, rideY + .85, rz);
   sun.position.set(camT.x + 7, 16, camT.z + 6); sun.target.position.set(camT.x, 0, camT.z); sun.target.updateMatrixWorld();
   for (const o of faders) { if (!o.mesh.visible) continue; // mái nhà che mất người chơi thì mờ đi
     let hide = false; if (f.joined) { const cx = camera.position, b = o.box || (o.box = (o.mesh.geometry.computeBoundingBox(), o.mesh.geometry.boundingBox)); if (b.min.x < Math.max(mx, cx.x) + 3.3 && b.max.x > Math.min(mx, cx.x) - 3.3 && b.min.z < Math.max(mz, cx.z) + 3.3 && b.max.z > Math.min(mz, cx.z) - 3.3) for (const off of [0, 1.6, 3.2]) for (let k = .06; k < .8 && !hide; k += .04) { const x = lerp(mx + Math.sin(yaw) * off, cx.x, k), z = lerp(mz + Math.cos(yaw) * off, cx.z, k), y = lerp(.8, cx.y, k); hide = x > b.min.x && x < b.max.x && z > b.min.z && z < b.max.z && y < b.max.y; } }
@@ -733,12 +737,12 @@ const World3D = window.World3D = {
   init(canvas, opt = {}) {
     mobile = !!opt.mobile;
     renderer = new THREE.WebGLRenderer({ canvas, antialias: !mobile, powerPreference: 'high-performance' }); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12; renderer.shadowMap.type = THREE.PCFShadowMap;
-    scene = new THREE.Scene(); scene.background = new THREE.Color('#a9dcf2'); scene.fog = new THREE.Fog('#a9dcf2', 32, 85); camera = new THREE.PerspectiveCamera(42, 1, .5, 180);
+    scene = new THREE.Scene(); scene.background = new THREE.Color('#a9dcf2'); scene.fog = new THREE.Fog('#a9dcf2', 32, FAR); camera = new THREE.PerspectiveCamera(42, 1, .5, FAR + 3); // xa hơn màn sương thì khỏi vẽ
     hemi = new THREE.HemisphereLight('#e8f4ff', '#b8a27a', 1.7); sun = new THREE.DirectionalLight('#fff1d6', 2.6); sun.castShadow = true; const s = sun.shadow; s.mapSize.set(mobile ? 1024 : 2048, mobile ? 1024 : 2048); Object.assign(s.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 1, far: 45 }); s.bias = -.0006; s.normalBias = .03; scene.add(hemi, sun, sun.target);
     buildWorld(); buildActors(); buildParticles(); ready = true; this.setLow(!!opt.low);
   },
   setScale(k) { scale = k; if (renderer) { renderer.setPixelRatio((low ? 1 : Math.min(devicePixelRatio || 1, mobile ? 1.5 : 2)) * k); this.resize(W, H); } }, // độ nét của cảnh 3D, chữ và bảng không đổi
-  setLow(v) { low = v; if (!renderer) return; renderer.shadowMap.enabled = !v; sun.castShadow = !v; this.setScale(scale); scene.traverse((o) => { if (o.material) for (const m of [].concat(o.material)) m.needsUpdate = true; }); },
+  setLow(v) { low = v; if (!renderer) return; renderer.shadowMap.enabled = !v; sun.castShadow = !v; this.setScale(scale); scene.fog.near = v ? 22 : 32; scene.fog.far = v ? FAR_LOW : FAR; camera.far = scene.fog.far + 3; camera.updateProjectionMatrix(); scene.traverse((o) => { if (o.material) for (const m of [].concat(o.material)) m.needsUpdate = true; }); },
   resize(w, h) { W = w; H = h; if (!renderer) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w / h < 1 ? 58 : 42; camera.updateProjectionMatrix(); },
   frame,
   board(a, b) { if (!ready || D.boardTxt === a) return; D.boardTxt = a; const x = D.boardCv.getContext('2d'); x.clearRect(0, 0, 1024, 176); x.textAlign = 'center'; x.fillStyle = '#ffcf9e'; x.font = '800 40px "Segoe UI",sans-serif'; x.fillText(b, 512, 48); x.fillStyle = '#ffd23f'; x.font = '900 96px "Segoe UI",sans-serif'; x.fillText(a, 512, 146, 1000); D.boardTex.needsUpdate = true; },

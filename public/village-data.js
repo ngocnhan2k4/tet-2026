@@ -4,9 +4,10 @@
   const S = typeof module !== 'undefined' && module.exports ? require('./shared.js') : root.S;
   const T = S.TILE, K = 1000, MIN = 60000;
   const V = S.V = {
-    X0: -62, Y0: 0, X1: 160, Y1: 78, // bờ của cả thế giới (ô)
+    X0: -62, Y0: 0, X1: 160, Y1: 140, // bờ của cả thế giới (ô)
+    NAM_Y: 78, BIEN_Y: 131, // bờ Nam bắt đầu từ hàng này, biển bắt đầu từ hàng này
     LOT: 9, // mỗi lô 9 × 9 ô
-    LAND: 500 * K, FRONT_MIN: 3000 * K, BID_STEP: 0.1, BID_MS: 10 * MIN, BID_EXTRA: MIN,
+    LAND: 500 * K, LAND_BIEN: 1500 * K, FRONT_MIN: 3000 * K, BID_STEP: 0.1, BID_MS: 10 * MIN, BID_EXTRA: MIN,
     HOUSES: [null,
       { name: 'Nhà lá', price: 1000 * K, w: 7, h: 6, decor: 10, hens: 3 },
       { name: 'Nhà ngói', price: 5000 * K, w: 9, h: 7, decor: 20, hens: 5 },
@@ -45,7 +46,7 @@
     SEN: { ms: 12000, two: 0.3 }, // hái sen: 30% được hai bông
     HUONG: 10 * K, // thắp hương ở chùa làng, mỗi ngày một lần, nhận một phần lộc
     LOC: [['nep', 4], ['gung', 3], ['trai_dua', 2], ['dua', 2], ['sen', 8], ['banh', 1], ['mut', 1]],
-    TRIP: { first: 30 * K, all: 200 * K, again: 5 * K, near: 2.6 }, // đóng dấu danh thắng: lần đầu mỗi nơi, đủ bộ, những ngày sau
+    TRIP: { first: 30 * K, all: 200 * K, all2: 500 * K, again: 5 * K, near: 2.6 }, // đóng dấu danh thắng: lần đầu mỗi nơi, đủ bộ, những ngày sau
     FURN_MARKUP: 2, // mua đồ nội thất ở xưởng đắt gấp đôi giá trị, tự đóng thì rẻ hơn nhiều
   };
   // ---- vật phẩm trong túi: v = giá thương lái thu mua ----
@@ -57,6 +58,8 @@
     go: { n: 'Gỗ', i: '🪵', v: 2 * K }, la: { n: 'Lá dong', i: '🍃', v: 1 * K },
     sen: { n: 'Bông sen', i: '🪷', v: 3 * K }, tra_sen: { n: 'Trà sen', i: '🍵', v: 32 * K },
     giay: { n: 'Giấy màu', i: '📜', v: 2 * K },
+    che: { n: 'Búp chè', i: '🌿', v: 4 * K }, tra_xanh: { n: 'Trà xanh', i: '🫖', v: 32 * K }, vo_so: { n: 'Vỏ sò', i: '🐚', v: 4 * K }, ngoc_trai: { n: 'Ngọc trai', i: '🦪', v: 150 * K }, vong_so: { n: 'Vòng vỏ sò', i: '📿', v: 36 * K },
+    ca_nuc: { n: 'Cá nục', i: '🐟', v: 4 * K }, muc: { n: 'Mực ống', i: '🦑', v: 9 * K }, ca_thu: { n: 'Cá thu', i: '🐠', v: 16 * K }, tom_hum: { n: 'Tôm hùm', i: '🦞', v: 45 * K }, ca_ngu: { n: 'Cá ngừ đại dương', i: '🐋', v: 120 * K },
     trung_vit: { n: 'Trứng vịt', i: '🪺', v: 30 * K }, thit: { n: 'Thịt heo', i: '🥩', v: 100 * K }, ca_tra: { n: 'Cá tra', i: '🎏', v: 35 * K }, mat: { n: 'Mật ong', i: '🍯', v: 150 * K },
     long_den: { n: 'Lồng đèn', i: '🏮', v: 38 * K }, cau_doi: { n: 'Câu đối', i: '🧧', v: 21 * K }, non_la: { n: 'Nón lá', i: '👒', v: 28 * K }, hop_qua: { n: 'Hộp quà Tết', i: '🎁', v: 95 * K },
     banh: { n: 'Bánh chưng', i: '🟩', v: 63 * K }, mut: { n: 'Mứt gừng', i: '🍬', v: 73 * K }, mut_dua: { n: 'Mứt dừa', i: '🍥', v: 93 * K }, thit_kho: { n: 'Thịt kho hột vịt', i: '🥘', v: 195 * K }, nem: { n: 'Nem rán', i: '🌯', v: 56 * K }, ca_kho: { n: 'Cá kho', i: '🍲', v: 38 * K },
@@ -79,16 +82,25 @@
   V.HAND = { ms: 8 * 60 * MIN, gone: 3 * 24 * 60 * MIN }; // người làm: tối đa 8 giờ mỗi ngày, chủ đi quá 3 ngày thì nghỉ
   V.handShare = (c) => { const x = V.CROPS[c], all = x.y * V.item(c).v; return (all - x.seed) / 2 / all; }; // phần nông sản chủ được: nửa tiền lời
   V.readyAt = (pl) => pl.at + V.CROPS[pl.c].ms * (pl.w ? 1 - V.WATER_CUT : 1);
-  V.FISH_G = { ca_ro: [80, 500], ca_chep: [300, 5000], tom: [30, 350], ca_loc: [400, 6000], ca_vang: [500, 8000] }; // cân nặng, gam
+  V.FISH_G = { ca_ro: [80, 500], ca_chep: [300, 5000], tom: [30, 350], ca_loc: [400, 6000], ca_vang: [500, 8000], ca_nuc: [80, 500], muc: [150, 2000], ca_thu: [800, 9000], tom_hum: [300, 4000], ca_ngu: [8000, 70000] }; // cân nặng, gam
   V.kg = (g) => (g >= 1000 ? (g / 1000).toFixed(2).replace(/\.?0+$/, '').replace('.', ',') + ' kg' : g + ' g');
   V.BOOK = { max: 8, len: 60, cd: 20000 }; // sổ lưu bút trước nhà
   V.FISH = [['ca_ro', 0.5], ['ca_chep', 0.3], ['tom', 0.15], ['ca_loc', 0.04], ['ca_vang', 0.01]];
+  V.FISH_BIEN = [['ca_nuc', 0.5], ['muc', 0.3], ['ca_thu', 0.14], ['tom_hum', 0.05], ['ca_ngu', 0.01]]; V.BAIT_BIEN = 3 * K;
+  // nhặt nhạnh ngoài trời: [mã đồ, thời gian, tỉ lệ được hai cái], thêm món hiếm
+  V.HAI = { doiche: { id: 'che', ms: 12000, two: 0.25, i: '🌿', n: 'Hái chè', ing: 'Đang hái' }, baibien: { id: 'vo_so', ms: 11000, two: 0.25, rare: ['ngoc_trai', 0.008], i: '🐚', n: 'Nhặt vỏ sò', ing: 'Đang nhặt' } };
+  // kho báu mỗi ngày: heat = các mốc khoảng cách từ gần tới xa
+  V.KHO = { near: 2.4, cd: 2500, pay: [150 * K, 400 * K], pearl: 0.25, heat: [2.4, 7, 14, 28, 55], word: ['Lạnh ngắt', 'Lạnh', 'Hơi ấm', 'Ấm rồi', 'Nóng lắm', 'Ngay dưới chân!'] };
+  V.GHE = { n: 4, cap: 10, k: 1.2, pool: ['rau', 'trai_dua', 'dua', 'trung', 'trung_vit', 'ca_loc', 'ca_tra', 'tom', 'banh', 'mut', 'nem', 'ca_kho', 'tra_sen', 'tra_xanh', 'vong_so', 'non_la', 'muc', 'ca_thu'] };
+  V.QUAY = { price: 10 * K, ms: 26000, x: 10.5, y: 92, r: 5.4, cy: 6.6 }; // vòng quay ở phố đi bộ
+  V.ghePrice = (id) => Math.round(V.item(id).v * V.GHE.k);
+  V.gheHang = (day) => { const pool = [...V.GHE.pool], out = []; let h = 7; for (const c of 'ghe' + day) h = (h * 31 + c.charCodeAt(0)) % 1000003; while (out.length < V.GHE.n) { h = (h * 16807 + 11) % 2147483647; out.push(pool.splice(h % pool.length, 1)[0]); } return out; };
   // ---- nghề: ba bếp / xưởng, mỗi nơi làm một mẻ một lúc ----
   V.STATIONS = { bep: '🔥 Bếp củi', lo: '🍯 Lò mứt', moc: '🪚 Xưởng mộc', nghe: '🏮 Bàn thủ công' };
   V.CRAFT = {
     banh: { st: 'bep', need: { nep: 2, la: 2 }, ms: 4 * MIN }, nem: { st: 'bep', need: { trung: 2, rau: 2 }, ms: 3 * MIN }, ca_kho: { st: 'bep', need: { ca_chep: 3 }, ms: 3 * MIN }, thit_kho: { st: 'bep', need: { thit: 1, trung_vit: 2 }, ms: 4 * MIN },
-    mut: { st: 'lo', need: { gung: 2 }, ms: 4 * MIN }, mut_dua: { st: 'lo', need: { trai_dua: 2 }, ms: 4 * MIN }, tra_sen: { st: 'lo', need: { sen: 5 }, ms: 3 * MIN },
-    long_den: { st: 'nghe', need: { go: 4, giay: 4 }, ms: 3 * MIN }, cau_doi: { st: 'nghe', need: { giay: 2, la: 4 }, ms: 2 * MIN }, non_la: { st: 'nghe', need: { la: 6, go: 2 }, ms: 3 * MIN }, hop_qua: { st: 'nghe', need: { mut: 1, la: 2, giay: 1 }, ms: 2 * MIN },
+    mut: { st: 'lo', need: { gung: 2 }, ms: 4 * MIN }, mut_dua: { st: 'lo', need: { trai_dua: 2 }, ms: 4 * MIN }, tra_sen: { st: 'lo', need: { sen: 5 }, ms: 3 * MIN }, tra_xanh: { st: 'lo', need: { che: 4 }, ms: 3 * MIN },
+    long_den: { st: 'nghe', need: { go: 4, giay: 4 }, ms: 3 * MIN }, cau_doi: { st: 'nghe', need: { giay: 2, la: 4 }, ms: 2 * MIN }, non_la: { st: 'nghe', need: { la: 6, go: 2 }, ms: 3 * MIN }, vong_so: { st: 'nghe', need: { vo_so: 5 }, ms: 2 * MIN }, hop_qua: { st: 'nghe', need: { mut: 1, la: 2, giay: 1 }, ms: 2 * MIN },
   };
   for (const [id, f] of Object.entries(V.FURN)) if (f.go) V.CRAFT[id] = { st: 'moc', need: { go: f.go }, ms: Math.round(f.go / 8) * MIN };
 
@@ -145,7 +157,7 @@
   V.door = (i) => ({ x: V.LOTS[i].x + 3.5, y: V.LOTS[i].y + 4.6 });
   V.gate = (i) => ({ x: V.LOTS[i].x + 3.5, y: V.LOTS[i].y + 8.5 });
   V.lotAt = (px, py) => { const x = px / T, y = py / T; return V.LOTS.findIndex((l) => x >= l.x && x < l.x + V.LOT && y >= l.y && y < l.y + V.LOT); };
-  V.landValue = (i, lv, up = 0) => { let v = (V.LOTS[i].front ? V.FRONT_MIN : V.LAND) + (up ? V.LAU.price : 0); for (let k = 1; k <= lv; k++) v += V.HOUSES[k].price; return v; };
+  V.landValue = (i, lv, up = 0) => { let v = (V.LOTS[i].front ? V.FRONT_MIN : V.LOTS[i].bien ? V.LAND_BIEN : V.LAND) + (up ? V.LAU.price : 0); for (let k = 1; k <= lv; k++) v += V.HOUSES[k].price; return v; };
   // ---- trong nhà: mỗi lô có một căn phòng riêng ở rất xa ngoài bản đồ ----
   V.ROOM_Y = 400; V.roomX = (i) => i * 40;
   V.UP_DY = 40; // phòng trên lầu nằm thẳng hàng với phòng dưới, cách 40 ô
@@ -164,6 +176,17 @@
     { id: 'chuacau', n: 'Chùa Cầu', o: 'Hội An', i: '🏮', x: 114, y: 49, s: 'Cây cầu có mái từ khoảng thế kỷ 17, in trên tờ 20.000 đồng.' },
     { id: 'ngomon', n: 'Ngọ Môn', o: 'Huế', i: '🏯', x: 133, y: 50, s: 'Cổng chính phía nam Hoàng thành Huế, xây năm 1833 đời vua Minh Mạng.' },
     { id: 'benthanh', n: 'Chợ Bến Thành', o: 'Sài Gòn', i: '🕰️', x: 150.5, y: 49.5, s: 'Khánh thành năm 1914, tháp đồng hồ ở cửa Nam ai tới Sài Gòn cũng ghé.' },
+    // bờ Nam (v7.55), bộ dấu thứ hai
+    { id: 'phanxipang', b: 2, n: 'Phan Xi Păng', o: 'Lào Cai', i: '🏔️', x: -46, y: 101.5, s: 'Cao 3.143 mét, được gọi là nóc nhà Đông Dương.' },
+    { id: 'bangioc', b: 2, n: 'Thác Bản Giốc', o: 'Cao Bằng', i: '💦', x: -26.5, y: 100.5, s: 'Thác nước nhiều tầng trên sông Quây Sơn, ngay biên giới Việt Trung.' },
+    { id: 'landmark', b: 2, n: 'Landmark 81', o: 'Sài Gòn', i: '🏙️', x: 36.5, y: 95.5, s: 'Toà nhà 81 tầng cao hơn 460 mét bên sông Sài Gòn, hoàn thành năm 2018.' },
+    { id: 'cairang', b: 2, n: 'Chợ nổi Cái Răng', o: 'Cần Thơ', i: '🛶', x: 60, y: 102, s: 'Ghe bán gì thì treo món đó lên cây bẹo cho khách nhìn từ xa.' },
+    { id: 'cauvang', b: 2, n: 'Cầu Vàng', o: 'Đà Nẵng', i: '🙌', x: 119, y: 101.5, s: 'Cây cầu trên Bà Nà mở cửa năm 2018, có đôi bàn tay khổng lồ nâng đỡ.' },
+    { id: 'thapcham', b: 2, n: 'Tháp Bà Ponagar', o: 'Nha Trang', i: '🛕', x: 146, y: 98, s: 'Cụm đền tháp gạch của người Chăm, dựng từ khoảng thế kỷ 8 tới 13.' },
+    { id: 'phongnha', b: 2, n: 'Động Phong Nha', o: 'Quảng Bình', i: '🦇', x: -46, y: 118, s: 'Phong Nha - Kẻ Bàng là di sản thiên nhiên thế giới từ năm 2003.' },
+    { id: 'muine', b: 2, n: 'Đồi cát Mũi Né', o: 'Bình Thuận', i: '🏜️', x: -18, y: 114, s: 'Gió thổi làm đồi cát đổi hình liên tục nên còn gọi là đồi cát bay.' },
+    { id: 'dalat', b: 2, n: 'Ga Đà Lạt', o: 'Lâm Đồng', i: '🚂', x: 124, y: 117.5, s: 'Nhà ga ba mái nhọn gợi dáng núi Lang Biang, khánh thành năm 1938.' },
+    { id: 'camau', b: 2, n: 'Mũi Cà Mau', o: 'Cà Mau', i: '⛵', x: 150, y: 127.5, s: 'Điểm cực nam trên đất liền, có biểu tượng hình con thuyền căng buồm.' },
   ];
   V.danhAt = (px, py) => V.DANH.find((d) => Math.hypot(px / T - d.x, py / T - d.y) < V.TRIP.near) || null;
   V.SPOTS = []; for (const y of [57.5, 61.5]) for (let i = 0; i < 6; i++) V.SPOTS.push({ x: 4.5 + i * 4, y });
@@ -173,6 +196,8 @@
     choque: tz(2, 56, 25, 7, 'CHỢ QUÊ'), nhalang: tz(29, 56, 12, 7, 'NHÀ LÀNG'), xuong: tz(47, 56, 15, 7, 'XƯỞNG NGHỀ'),
     rung: tz(-29, 56, 26, 7, 'RỪNG TRE'), ben: tz(-29, 64.5, 102, 5.9, 'BẾN SÔNG'),
     hosen: tz(86, 13, 8, 19, 'HỒ SEN'), chua: tz(84, 42, 12, 6, 'CHÙA LÀNG'),
+    doiche: tz(-18, 82, 14, 20, 'ĐỒI CHÈ'), duquay: tz(6, 95, 9, 5, 'VÒNG QUAY'), chonoi: tz(64, 98, 10, 5, 'CHỢ NỔI'),
+    baibien: tz(-60, 124, 218, 5, 'BÃI BIỂN'), bien: tz(-60, 129, 218, 9, 'CÂU CÁ BIỂN'),
   });
 
   // ---- lưới ô của làng ----
@@ -229,6 +254,31 @@
   for (let k = 0; k < 26; k++) wood(106 + Math.floor(rnd() * 52), 57 + Math.floor(rnd() * 7), rnd() < 0.4 ? 'dua' : 'cay');
   for (let x = 107; x < 158; x += 4) wood(x, 75, rnd() < 0.5 ? 'dua' : 'cay');
 
+  // ---- bờ Nam (v7.55): qua sông bằng ba cây cầu; bắc là núi, phố, chợ nổi, cầu Vàng; nam là hang động, đồi cát, xóm biển, Đà Lạt; dưới cùng là bãi biển ----
+  V.CAU = [{ x: -2, w: 2, k: 'khi', n: 'Cầu Khỉ' }, { x: 43, w: 4, k: 'rong', n: 'Cầu Rồng' }, { x: 102, w: 2, k: 'trangtien', n: 'Cầu Trường Tiền' }];
+  for (const c of V.CAU) { fill(c.x, 64, c.w, 14, 'b'); V.TREES = V.TREES.filter((t) => t.y < 64 || t.x < c.x - 1 || t.x > c.x + c.w); fill(c.x - 1, 64, 1, 2, '.'); fill(c.x + c.w, 64, 1, 2, '.'); fill(c.x - 1, 74, 1, 3, '.'); fill(c.x + c.w, 74, 1, 3, '.'); }
+  for (const y of [78, 104, 122]) fill(-60, y, 219, 2, ',');
+  for (const x of [-60, -2, 44, 102, 157]) fill(x, 78, 2, 46, ',');
+  const oval = (cx, cy, rx, ry, ch) => { for (let y = Math.floor(cy - ry); y <= cy + ry; y++) for (let x = Math.floor(cx - rx); x <= cx + rx; x++) if (Math.hypot((x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry) < 1) fill(x, y, 1, 1, ch); };
+  oval(-46, 90, 10.5, 8.5, 'S'); fill(-47, 98, 2, 6, ','); // Phan Xi Păng
+  fill(-33, 82, 13, 5, 'S'); oval(-26.5, 91.5, 7, 6, 'w'); fill(-27, 98, 2, 6, ','); // Bản Giốc
+  fill(-18, 82, 14, 20, 'n'); // đồi chè
+  fill(18, 80, 8, 24, 'q'); fill(3, 88, 14, 1, 'q'); fill(6, 95, 9, 5, 'q'); fill(8, 91, 5, 2, 'S'); fill(15, 96, 3, 2, 'q'); fill(26, 94, 14, 3, 'q'); fill(34, 85, 6, 6, 'S'); fill(28, 80, 4, 12, 'S'); fill(12, 80, 4, 7, 'S'); // phố đi bộ, vòng quay, Landmark
+  oval(74, 90, 22, 8.4, 'w'); fill(68, 91, 2, 13, 'b'); fill(64, 98, 10, 5, 'b'); fill(80, 97, 2, 7, 'b'); fill(59, 101, 2, 3, ','); // chợ nổi
+  fill(108, 88, 22, 2, 'b'); fill(108, 90, 2, 14, ','); fill(128, 90, 2, 14, ','); fill(110, 99, 18, 2, ','); fill(112, 92, 14, 4, 'S'); // cầu Vàng
+  for (const [x, y, w, h] of [[139, 88, 4, 4], [145, 85, 5, 5], [152, 88, 3, 4]]) fill(x, y, w, h, 'S'); fill(138, 92, 18, 5, 'q'); fill(145, 97, 2, 7, ','); // tháp Chăm
+  oval(-46, 111, 9.5, 4.8, 'S'); fill(-47, 116, 2, 6, ','); fill(-34, 107, 30, 14, 's'); oval(-27, 111, 5.2, 2.6, 'S'); oval(-10.5, 111, 4.6, 2.6, 'S'); // Phong Nha, Mũi Né
+  for (const x of [3, 13, 23, 33, 48, 58, 68, 78, 88]) { fill(x, 108, 9, 9, 'o'); V.LOTS.push({ x, y: 108, front: false, bien: true, id: V.LOTS.length, name: `Nhà biển ${V.LOTS.length - 39}` }); } // nối sau 40 lô cũ, đừng đổi thứ tự
+  fill(1, 117, 42, 1, ','); fill(47, 117, 54, 1, ',');
+  fill(117, 109, 14, 5, 'S'); fill(116, 114, 16, 3, 'q'); fill(105, 111, 10, 2, 'S'); fill(123, 117, 2, 5, ','); oval(146, 113, 7.5, 5, 'w'); // Đà Lạt
+  fill(-61, 124, 220, 7, 's'); fill(-61, V.BIEN_Y, 220, 8, 'w'); V.PIERS = [20, 72, 128]; for (const x of V.PIERS) fill(x, 129, 2, 8, 'b'); fill(149, 124, 3, 2, 'S'); // biển, cầu tàu, mốc Cà Mau
+  for (const [x, y] of [[-57, 82], [-57, 100], [-35, 101], [-37, 81], [4, 82], [14, 82], [30, 81], [41, 82], [30, 101], [41, 101], [2, 101], [49, 82], [50, 100], [98, 82], [97, 99], [92, 101], [86, 101], [106, 82], [133, 82], [133, 100], [137, 83], [155, 83], [155, 100], [-57, 108], [-36, 120], [-35, 108]]) wood(x, y, 'cay');
+  for (let k = 0; k < 46; k++) wood(105 + Math.floor(rnd() * 51), 106 + Math.floor(rnd() * 15), 'thong');
+  for (let k = 0; k < 16; k++) { wood(-56 + Math.floor(rnd() * 20), 81 + Math.floor(rnd() * 21), 'thong'); wood(90 + Math.floor(rnd() * 11), 81 + Math.floor(rnd() * 21), 'dua'); }
+  for (let x = -58; x < 157; x += 6) { const y = 124 + Math.floor(rnd() * 2); if (V.DANH.every((d) => Math.hypot(d.x - x, d.y - y) > 3)) { fill(x, y, 1, 1, 't'); V.TREES.push({ x, y, k: 'dua' }); } }
+  // ô nào đi bộ tới được (kho báu chỉ chôn ở đó); tính một lần khi cần
+  let reachSet = null; V.reach = (x, y) => { if (!reachSet) { reachSet = new Set(); const st = [[20, V.NAM_Y]]; while (st.length) { const [a, b] = st.pop(), k = a * 1000 + b; if (b < V.NAM_Y || reachSet.has(k) || S.solidAt(a * T + 8, b * T + 8)) continue; reachSet.add(k); st.push([a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]); } } return reachSet.has(x * 1000 + y); };
+
   // ---- mở cổng từ chợ ra làng ----
   const M = S.GRID;
   for (const y of [15, 16, 27, 28, 39, 40]) { M[y][0] = ','; M[y][S.MAP_W - 1] = ','; }
@@ -247,13 +297,15 @@
     if (ch === 'o') { const i = V.lotAt(px, py), l = V.LOTS[i]; if (V.levels[i] && x >= l.x + 1 && x < l.x + 6 && y >= l.y + 1 && y < l.y + 4) return true; }
     return false;
   };
-  V.SPOT_GO = { cho: { x: S.SPAWN.x / T, y: S.SPAWN.y / T, n: '🏮 Chợ Tết' }, choque: { x: 14.5, y: 59.4, n: '🧺 Chợ quê' }, nhalang: { x: 35, y: 60.5, n: '🏛️ Nhà làng' }, xuong: { x: 54, y: 60.5, n: '🔨 Xưởng nghề' }, rung: { x: -8, y: 60.5, n: '🎋 Rừng tre' }, ben: { x: 21.9, y: 65, n: '🎣 Bến sông' }, dong: { x: -33, y: 33, n: '🌾 Đồng lúa' }, hosen: { x: 90, y: 31.4, n: '🪷 Hồ sen' }, chua: { x: 90, y: 45.5, n: '🛕 Chùa làng' }, danhlam: { x: 114, y: 33, n: '🏯 Danh lam' } };
+  V.SPOT_GO = { cho: { x: S.SPAWN.x / T, y: S.SPAWN.y / T, n: '🏮 Chợ Tết' }, choque: { x: 14.5, y: 59.4, n: '🧺 Chợ quê' }, nhalang: { x: 35, y: 60.5, n: '🏛️ Nhà làng' }, xuong: { x: 54, y: 60.5, n: '🔨 Xưởng nghề' }, rung: { x: -8, y: 60.5, n: '🎋 Rừng tre' }, ben: { x: 21.9, y: 65, n: '🎣 Bến sông' }, dong: { x: -33, y: 33, n: '🌾 Đồng lúa' }, hosen: { x: 90, y: 31.4, n: '🪷 Hồ sen' }, chua: { x: 90, y: 45.5, n: '🛕 Chùa làng' }, pho: { x: 22, y: 100, n: '🎡 Phố đi bộ' }, doiche: { x: -11, y: 101.5, n: '🌿 Đồi chè' }, chonoi: { x: 68.8, y: 100.5, n: '🛶 Chợ nổi' }, cauvang: { x: 119, y: 103, n: '🙌 Cầu Vàng' }, dalat: { x: 124, y: 119, n: '🌲 Đà Lạt' }, baibien: { x: 21, y: 126.5, n: '🏖️ Bãi biển' }, danhlam: { x: 114, y: 33, n: '🏯 Danh lam' } };
 
   Object.assign(S.QUESTS, {
     fish: { txt: 'Câu {n} con cá ở bến sông', goal: 5, reward: 70 * K },
     craft: { txt: 'Làm {n} món ở xưởng nghề', goal: 3, reward: 100 * K },
     sen: { txt: 'Hái sen {n} lần ở đình giữa hồ', goal: 5, reward: 70 * K },
-    tour: { txt: 'Đóng dấu {n} danh thắng ở khu Danh lam', goal: 3, reward: 70 * K },
+    nam: { txt: 'Hái chè, nhặt vỏ sò {n} lần ở bờ Nam', goal: 5, reward: 70 * K },
+    ghe: { txt: 'Bán hàng cho ghe ở chợ nổi {n} lần', goal: 2, reward: 70 * K },
+    tour: { txt: 'Đóng dấu {n} danh thắng', goal: 3, reward: 70 * K },
     chop: { txt: 'Kiếm củi, hái lá {n} lần trong rừng', goal: 5, reward: 70 * K },
   });
   Object.assign(S.ACHIEVEMENTS, {
@@ -262,7 +314,7 @@
     ca_than: { name: 'Cá chép hoá rồng', desc: 'Câu được cá chép vàng' }, nghe_nhan: { name: 'Nghệ nhân', desc: 'Làm 50 món ở xưởng' },
     chu_trai: { name: 'Chủ trại', desc: 'Thu chuồng 30 lần' }, chu_quan: { name: 'Chủ quán', desc: 'Mở quán trước nhà' }, dau_bep: { name: 'Đôi tay vàng', desc: 'Làm khéo 10 mẻ' },
     giao_hang: { name: 'Mối ruột', desc: 'Giao 20 đơn đặt hàng' }, gop_co: { name: 'Tấm lòng làng', desc: 'Góp 50 món vào mâm cỗ' }, gia_nhanh: { name: 'Tay đấu giá', desc: 'Thắng 5 phiên đấu giá đồ' },
-    phuot: { name: 'Phượt thủ', desc: 'Đóng dấu đủ các danh thắng' }, tai_xe: { name: 'Bác tài', desc: 'Chở 30 lượt khách' }, tam_an: { name: 'Tâm an', desc: 'Thắp hương ở chùa làng 7 ngày' },
+    phuot: { name: 'Phượt thủ', desc: 'Đóng dấu đủ khu Danh lam' }, xuyen_viet: { name: 'Xuyên Việt', desc: 'Đóng dấu mọi danh thắng hai bờ sông' }, tho_san: { name: 'Thợ săn kho báu', desc: 'Đào được 5 kho báu ở bờ Nam' }, ngu_phu: { name: 'Ngư phủ', desc: 'Câu đủ 5 loài cá biển' }, tai_xe: { name: 'Bác tài', desc: 'Chở 30 lượt khách' }, tam_an: { name: 'Tâm an', desc: 'Thắp hương ở chùa làng 7 ngày' },
     tieu_thuong: { name: 'Tiểu thương', desc: 'Bán 50 món ở sạp' }, hang_xom: { name: 'Hàng xóm tốt', desc: 'Tưới cây hộ 30 lần' },
   });
   if (typeof module !== 'undefined' && module.exports) module.exports = S;
