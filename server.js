@@ -28,6 +28,7 @@ const daga = require('./games/daga');
 const loto = require('./games/loto');
 const bocGame = require('./games/boc');
 const banca = require('./games/banca');
+const chocu = require('./lib/chocu');
 const xoso = require('./games/xoso');
 const rps = require('./games/rps');
 const village = require('./games/village');
@@ -542,10 +543,12 @@ wss.on('connection', (ws, req) => {
         if (cleanText(m.name, 16)) me.name = safeName(me, m.name);
         if (m.look) me.look = cleanLook(m.look);
         P.ensureDay(me);
+        const ghe = chocu.ve(me, now()); // chợ vừa khởi động lại: về đúng chỗ đang đứng
         send(me, { t: 'welcome', id: me.id, username: me.username, x: me.x, y: me.y, tutorial: !me.tutorial, chats: chatLog, admin: admin.isAdmin(me) || undefined, now: core.time(), ver: require('./package.json').version });
         if (now() - (me.lastHello || 0) > 30000) { me.lastHello = now(); toastAll(`👋 ${me.name} đã tới chợ Tết`); } // vào ra liên tục thì không báo ầm lên
         if (!me.daily.claimed) toast(me, '🧧 Hôm nay bạn chưa điểm danh nhận lì xì! Bấm nút 📜 để nhận.', 'secret');
         village.welcome(me);
+        if (ghe >= 0) setTimeout(() => { if (me.ws === ws && !closing) banca.sit(me, { i: ghe }); }, 900);
         P.checkAch(me);
         syncDirty();
       }).catch((e) => { joining = false; console.error('[!] Lỗi vào chợ:', e.message); try { ws.send(JSON.stringify({ t: 'error', text: 'Lỗi máy chủ, thử lại sau' })); } catch { } });
@@ -677,11 +680,12 @@ async function main() {
   P.season.last = await st.lastSeason();
   shop.loadMarket(await st.getMeta('market'));
   await village.load(st);
-  board.load(await st.getMeta('board')); await loadChat(); await giai.load(st); banca.loadPot(await st.getMeta('jackpot')); xoso.load(await st.getMeta('xoso'));
+  board.load(await st.getMeta('board')); await loadChat(); await giai.load(st); banca.loadPot(await st.getMeta('jackpot')); xoso.load(await st.getMeta('xoso')); chocu.nap(await st.getMeta('chocu'), now());
   openMarket();
   startLoops();
   const shutdown = async (why) => {
     if (closing) return; closing = true; stopLoops(); // ngừng nhận lệnh thì mới ghi hết được
+    await st.setMeta('chocu', chocu.chup(online(), banca.seatOf, now())).catch((e) => console.error('[!] Lỗi lưu chỗ đứng:', e.message)); for (const p of online()) send(p, { t: 'lenban' });
     for (const p of online()) p.lastSeen = Date.now();
     const done = await flushWrites(5000);
     console.log(done ? '\n  💾 Đã ghi hết dữ liệu vào MongoDB. Hẹn gặp lại!' : '\n  [!] Hết 5 giây mà chưa ghi xong MongoDB, thoát luôn.');

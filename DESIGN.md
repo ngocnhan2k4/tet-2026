@@ -610,6 +610,7 @@ Bản mới nhất là v7.28.0 (26/12/2026): khu Danh lam, địa chỉ https://
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 30/12/2026 | v8.11.1 | Khởi động lại máy chủ êm hơn: trước khi tắt thì báo "Chợ đang lên bản mới", vào lại đúng chỗ đang đứng và đúng ghế bắn cá trong vòng 5 phút (lib/chocu.js, bản ghi meta `chocu`). Ca test CC1 |
 | 30/12/2026 | v8.11.0 | Bắn cá: trùm chung thứ ba Hồ Tinh chín đuôi, thay phiên với Thuồng Luồng và Ngư Tinh; trúng có thể rơi ×2, ×9, ×100, mất máu thì đuôi cụp dần rồi nổi giận; hoàn vốn như mọi con. 90 loài |
 | 30/12/2026 | v8.10.1 | Sổ cá có nút lọc: tất cả, cá nhỏ, cá lớn, có phép, trùm, chưa có; bảng loài đưa lên đầu, luật chơi xuống dưới |
 | 30/12/2026 | v8.10.0 | Bắn cá: cá bống mẹ ×22 (khăn mỏ quạ, giỏ cơm như truyện Tấm Cám), hạ được thì chín cá bống con bung ra từ chỗ đó và toả khắp bể, hoàn vốn không đổi; 89 loài. Ca test BN27 |

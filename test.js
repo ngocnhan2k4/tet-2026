@@ -2078,6 +2078,14 @@ test('TT1', 'Sổ tân thủ: việc nào thưởng việc đó một lần, đ�
   eq(a.money - m, T.VIEC.reduce((x, q) => x + q[3], 0) + T.QUA); eq(a.stats.caVe - v, 300); eq(a.stats.tanThu, 1); eq(PG.pubFor(a).tt, null); ok(a.ach.includes('tan_thu')); m = a.money; a.tt = null; for (const [ev, k] of T.VIEC) PG.track(a, ev, k); eq(a.money, m, 'một lần thôi'); eq(PG.cleanTT([1, 'x', 99, -1]).slice(0, 4).join(), '1,0,3,0'); eq(PG.cleanTT(null).length, 10);
 });
 
+test('CC1', 'Khởi động lại chợ: về đúng chỗ đứng và ghế bắn cá, chỉ một lần, để lâu thì bỏ, dữ liệu hỏng không sập', async () => {
+  const CC = require('./lib/chocu.js'), t = 1e12; BC.open(); const a = sitDown('A', { money: 1e9 }), b = await acc('cc_b'), c = await acc('cc_c'); a.username = 'cc_a'; c.username = ''; c.inside = null; b.inside = 0; const [ax, ay] = [Math.round(a.x), Math.round(a.y)], cua = S.V.door(0);
+  const d = JSON.parse(JSON.stringify(CC.chup([a, b, c], BC.seatOf, t))); eq(d.ds.length, 2); const ghe = BC.seatOf(a); ok(ghe >= 0); b.inside = null;
+  CC.nap(d, t + 9000); a.x = b.x = 0; a.y = b.y = 0; eq(CC.ve(a, t + 9000), ghe); eq([a.x, a.y].join(), [ax, ay].join()); a.x = 5; eq(CC.ve(a, t + 9000), -1); eq(a.x, 5, 'chỉ dùng một lần'); eq(CC.ve(b, t + 9000), -1); eq([b.x, b.y].join(), [Math.round(cua.x * S.TILE), Math.round(cua.y * S.TILE)].join(), 'đang trong nhà thì ra cửa');
+  b.x = 7; CC.nap(d, t + CC.HAN + 1); eq(CC.ve(b, t + CC.HAN + 1), -1); eq(b.x, 7, 'để lâu thì bỏ'); CC.nap(d, t); CC.ve(b, t + CC.HAN + 1); eq(b.x, 7);
+  for (const x of [null, {}, { t: 'x', ds: [] }, { t, ds: 5 }, { t, ds: [null, [], [b.id, 'a', 2, 1], [b.id, 1e9, 5, 0], [b.id, 1.5, 2, 0]] }]) { CC.nap(x, t); eq(CC.ve(b, t), -1); eq(b.x, 7); } BC.open();
+});
+
 // ---------- chạy & kết quả ----------
 (async () => {
   const [part, of] = (process.argv[2] || '0/1').split('/').map(Number); // node test.js 0/4 … 3/4: chia ra chạy song song cho nhanh

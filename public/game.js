@@ -164,6 +164,7 @@ async function doLogout() {
 })();
 
 /* =================== MẠNG =================== */
+const conTxt = $('#conn').textContent;
 const kickTxt = ['#kickedH', '#kickedP', '#rejoinBtn'].map((q) => $(q).textContent);
 function sendMsg(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
 const banTrang = document.querySelector('meta[name=ban]'); let banDau = (banTrang && banTrang.content) || null; // bản của máy chủ lúc mở trang
@@ -173,7 +174,7 @@ function connect() {
   const w = ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host);
   ws.onopen = () => {
     lastIn = Date.now();
-    $('#conn').classList.add('hidden');
+    $('#conn').classList.add('hidden'); $('#conn').textContent = conTxt;
     w.send(JSON.stringify({ t: 'join', session, name: myName, look }));
   };
   lastIn = Date.now();
@@ -185,6 +186,7 @@ function connect() {
       if (joined) location.reload(); else showAuth('Phiên đăng nhập đã hết hạn, đăng nhập lại nhé.');
       return;
     }
+    if (m.t === 'lenban') { $('#conn').textContent = '🔧 Chợ đang lên bản mới, vài giây là xong. Tiền bạc giữ nguyên, bạn vào lại đúng chỗ đang đứng.'; $('#conn').classList.remove('hidden'); return; }
     if (m.t === 'kicked') { kicked = true; $('#kickedH').textContent = kickTxt[0]; $('#kickedP').textContent = kickTxt[1]; $('#rejoinBtn').textContent = kickTxt[2]; $('#conn').classList.add('hidden'); $('#kicked').classList.remove('hidden'); return; }
     if (m.t === 'banned') { // ban quản lý mời ra ngoài
       kicked = true; $('#kickedH').textContent = '🚫 Bạn đang bị mời ra khỏi chợ'; $('#kickedP').textContent = m.text; $('#rejoinBtn').textContent = 'THỬ VÀO LẠI';
