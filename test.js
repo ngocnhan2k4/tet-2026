@@ -2109,6 +2109,24 @@ test('BN30', 'Bắn cá: bảng vàng ngày giữ cú to nhất mỗi người, 
   const ds = [null, 5, { n: 'a', k: 9999, x: 5, i: 1, w: 1 }, { n: 'ok', k: 1, x: 30, i: 'z', w: 2 }]; BC.loadPot({ bang: { d: '2027-02-11', ds, qua: { n: 5 } } }); eq(BC.bang().ds.length, 1); eq(BC.bang().qua, null); BC.loadPot({ bang: { d: 'x', ds: 3 } }); eq(BC.bang().ds.length, 1); setNow('2027-02-12T00:00:01'); BC.ngayTick(); eq(BC.bang().ds.length, 0, 'người trong bảng không còn tài khoản cũng không sập');
 });
 
+test('BN31', 'Bắn cá: linh vật cạnh súng trừ đúng phiếu một lần, thiếu phiếu hay gửi bậy thì thôi, cả bể thấy, đủ sáu con có danh hiệu', () => {
+  BC.open(); const a = sitDown('A', { money: 1e6 }), L = S.BANCA.LINH, h = BC.handlers; a.stats.caVe = L[0].ve + L[1].ve - 1; h.bn_linh(a, { i: 1 }); eq(a.stats.caLinh, 0); h.bn_linh(a, { i: 1, mua: 1 }); eq(a.stats.caLinh, 1); eq(a.stats.caVe, L[1].ve - 1); h.bn_linh(a, { i: 1, mua: 1 }); eq(a.stats.caVe, L[1].ve - 1); ok(a.msgs.some((m) => m.seats && m.seats[BC.seatOf(a)] && m.seats[BC.seatOf(a)].l === 1));
+  h.bn_linh(a, { i: 2, mua: 1 }); eq(a.stats.caLinh, 1); for (const i of [-1, 99, '1', 1.5, null, undefined]) h.bn_linh(a, { i, mua: 1 }); eq(a.stats.caLinh, 1); h.bn_linh(a, { i: 0 }); eq(a.stats.caLinh, 0); a.stats.caVe = 1e9; a.username = 'thulinh'; for (let i = 1; i <= L.length; i++) h.bn_linh(a, { i, mua: 1 }); ok(a.ach.includes('linh_du')); BC.open();
+  const src = require('fs').readFileSync('public/banca-vat.js', 'utf8'); for (const q of L) ok(src.includes('    ' + q.id + '(g, t, u)'), 'thiếu hình ' + q.id);
+});
+
+test('BN32', 'Bắn cá: loài nào cũng có hình vẽ riêng trong các tệp mà trang nạp, không tệp nào nạp trùng', () => {
+  const fs = require('fs'), ten = [...fs.readFileSync('public/index.html', 'utf8').matchAll(/<script[^>]* src="([a-z0-9-]+\.js)"/g)].map((m) => m[1]); eq(new Set(ten).size, ten.length, 'nạp trùng'); ok(ten.every((f) => fs.existsSync('public/' + f)));
+  const src = ten.filter((f) => f.startsWith('banca')).map((f) => fs.readFileSync('public/' + f, 'utf8')).join('\n'); for (const f of S.BANCA.FISH) ok(src.includes(`add('${f.id}'`) || src.includes(`    ${f.id}(k) {`) || src.includes(`MAKE.${f.id} = `), 'thiếu hình ' + f.id);
+});
+
+test('WEB1', 'Trang chủ: tệp mã mang dấu nội dung, đúng dấu thì máy khách giữ mãi, sai dấu hay không dấu thì hỏi lại', async () => {
+  const sv = require('http').createServer(G.server.listeners('request')[0]); await new Promise((ok2) => sv.listen(0, '127.0.0.1', ok2)); const goc = `http://127.0.0.1:${sv.address().port}/`, lay = async (u) => { const r = await fetch(goc + u); return { ma: r.status, giu: r.headers.get('cache-control'), txt: await r.text() }; };
+  try { const h = await lay(''); eq(h.ma, 200); eq(h.giu, 'no-cache'); const ds = [...h.txt.matchAll(/(?:src|href)="([a-z0-9-]+\.(?:js|css))(\?v=([\w-]{10}))?"/g)]; ok(ds.length > 45); ok(ds.every((m) => m[3]), 'thiếu dấu ' + ds.filter((m) => !m[3]).map((m) => m[1])); ok(!/%BAN%|%ORIGIN%/.test(h.txt));
+    for (const m of [ds[0], ds.find((q) => q[1] === 'banca.js')]) { const a = await lay(m[1] + m[2]), b = await lay(m[1]), c = await lay(m[1] + '?v=saidauroi0'); ok(/immutable/.test(a.giu)); eq(b.giu, 'no-cache'); eq(c.giu, 'no-cache'); ok(a.txt === b.txt && a.txt.length > 500); }
+    eq((await lay('../server.js?v=' + ds[0][3])).ma, 404); eq((await lay('khongco.js?v=1')).ma, 404); } finally { sv.close(); sv.closeAllConnections && sv.closeAllConnections(); }
+});
+
 // ---------- chạy & kết quả ----------
 (async () => {
   const [part, of] = (process.argv[2] || '0/1').split('/').map(Number); // node test.js 0/4 … 3/4: chia ra chạy song song cho nhanh

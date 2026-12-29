@@ -87,7 +87,8 @@ const server = http.createServer((req, res) => {
     if (err) { res.writeHead(404); return res.end('404'); }
     if (p === '/index.html') f = withOrigin(f, req);
     const { data, type } = f;
-    const head = { 'Content-Type': type, 'Cache-Control': p.startsWith('/vendor/') ? 'public, max-age=604800' : 'no-cache', ETag: f.tag }; // thư viện 3D ít đổi: máy khách giữ 1 tuần
+    const dau = (req.url.split('?v=')[1] || ''), dung = dau && dau === dauCua(f); // địa chỉ mang dấu nội dung: giữ mãi được, tệp đổi thì dấu đổi theo
+    const head = { 'Content-Type': type, 'Cache-Control': dung ? 'public, max-age=31536000, immutable' : p.startsWith('/vendor/') ? 'public, max-age=604800' : 'no-cache', ETag: f.tag }; // thư viện 3D ít đổi: máy khách giữ 1 tuần
     if (req.headers['if-none-match'] === f.tag) { res.writeHead(304, head); return res.end(); } // máy khách đã có bản này
     if (f.gz) head.Vary = 'Accept-Encoding';
     if (!f.gz || !/gzip/.test(req.headers['accept-encoding'] || '')) { res.writeHead(200, head); return res.end(data); }
@@ -109,12 +110,20 @@ function loadFile(fp, cb) {
   });
 }
 // Ảnh và link xem trước khi chia sẻ (thẻ og:) phải là địa chỉ đầy đủ: lấy theo tên miền khách đang mở, đổi nhà cung cấp cũng không phải sửa
-let shared = { from: null, origin: '', f: null };
+const dauCua = (f) => f.tag.slice(1, 11);
+const MA = /(<script[^>]* src="|<link rel="stylesheet" href=")([a-z0-9-]+\.(?:js|css))"/g; let ma = { key: '', dau: new Map() };
+function dauMa(html) { // dấu nội dung của mọi tệp mã trong trang; tệp nào đổi (kể cả lúc máy chủ đang chạy) thì tính lại
+  const ten = [...html.matchAll(MA)].map((m) => m[2]), key = ten.map((n) => { try { return fs.statSync(path.join(PUB, n)).mtimeMs; } catch { return 0; } }).join();
+  if (key !== ma.key) ma = { key, dau: new Map(ten.map((n) => { try { return [n, crypto.createHash('sha1').update(fs.readFileSync(path.join(PUB, n))).digest('base64url').slice(0, 10)]; } catch { return [n, '']; } })) };
+  return ma;
+}
+let shared = { from: null, origin: '', key: '', f: null };
 function withOrigin(f, req) {
   const host = String(req.headers.host || ''), origin = /^[a-z0-9.-]{1,120}(:\d{1,5})?$/i.test(host) ? `${req.headers['x-forwarded-proto'] === 'https' ? 'https' : 'http'}://${host}` : '';
-  if (shared.from !== f || shared.origin !== origin) {
-    const data = Buffer.from(f.data.toString('utf8').replaceAll('%ORIGIN%', origin).replace('%BAN%', require('./package.json').version));
-    shared = { from: f, origin, f: { ...f, data, gz: zlib.gzipSync(data), tag: '"' + crypto.createHash('sha1').update(data).digest('base64url').slice(0, 16) + '"' } };
+  const goc = f.data.toString('utf8'), d = dauMa(goc);
+  if (shared.from !== f || shared.origin !== origin || shared.key !== d.key) {
+    const data = Buffer.from(goc.replace(MA, (q, a, n) => (d.dau.get(n) ? `${a}${n}?v=${d.dau.get(n)}"` : q)).replaceAll('%ORIGIN%', origin).replace('%BAN%', require('./package.json').version));
+    shared = { from: f, origin, key: d.key, f: { ...f, data, gz: zlib.gzipSync(data), tag: '"' + crypto.createHash('sha1').update(data).digest('base64url').slice(0, 16) + '"' } };
   }
   return shared.f;
 }

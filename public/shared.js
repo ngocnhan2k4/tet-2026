@@ -147,7 +147,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '8.14', list: ['🦇 Bể bắn cá có cảnh Động Phong Nha, Sóng lớn thêm đội hình lồng đèn, mũi tên và cá mập rượt mồi'] },
+    NEWS: { v: '8.15', list: ['🐾 Rước linh vật về ngồi cạnh súng bắn cá: rùa con, cóc tía, gà trống, mèo thần tài, lân con, rồng con. Bạn ăn lớn là nó nhảy mừng'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -223,6 +223,7 @@
       hai_trinh: { name: 'Thuyền trưởng biển Đông', desc: 'Đi hết 40 ải Hành trình biển Đông ở sạp bắn cá' },
       hoa_rong: { name: 'Cá chép hoá rồng', desc: 'Đưa Cá Chép Vượt Vũ Môn lên tới nấc rồng' },
       huy_ca: { name: 'Bảo tàng cá', desc: 'Đạt 30 huy chương loài ở sạp bắn cá' },
+      linh_du: { name: 'Sáu linh vật', desc: 'Có đủ 6 linh vật ngồi cạnh súng ở sạp bắn cá' },
       dan_du: { name: 'Bộ sưu tập đạn', desc: 'Có đủ 8 kiểu đạn ở sạp bắn cá' },
       thu_bong: { name: 'Tay gắp thú', desc: 'Có 6 loại thú bông trên kệ' },
       thu_du: { name: 'Vua máy gắp', desc: 'Đủ bộ 18 loại thú bông' },
@@ -390,6 +391,7 @@
         ['🦈', 'Vực Cá Mập', [['ca', 1, 'bua'], ['to', 12], ['ca', 1, 'haudoi'], ['ca', 2, 'map'], ['ca', 2, 'sathu']]],
         ['🌀', 'Vùng Xoáy Nước', [['ca', 2, 'ocxoay'], ['sp', 8], ['ca', 1, 'vongquay'], ['lien', 20], ['trum', 3]]],
         ['🏯', 'Long Cung', [['ca', 2, 'bachtuoc'], ['ca', 2, 'nhatang'], ['to', 25], ['ca', 1, 'voi'], ['trum', 5]]]], VE: [50, 10], VUNGVE: 400 },
+      LINH: [['rua', 'Rùa con', 1000], ['coc', 'Cóc tía ngậm tiền', 2500], ['ga', 'Gà trống gáy sớm', 5000], ['meo', 'Mèo thần tài', 10000], ['lan', 'Lân con', 20000], ['rong', 'Rồng con ôm mây', 45000]].map(([id, n, ve]) => ({ id, n, ve })), // linh vật ngồi cạnh súng, đổi bằng phiếu, chỉ để vui
       NGAY: [600, 400, 200], // bảng cú ăn to nhất trong ngày: phiếu thưởng ba người đầu, trao lúc nửa đêm
       TUAN: [5000, 3000, 2000], // đua phiếu tuần: phiếu thưởng ba tay súng kiếm nhiều phiếu nhất, trao lúc sang thứ Hai
       LIEN: { CACH: 3500, MOC: [[5, 2], [10, 5], [20, 12], [40, 30]] }, // liên hoàn: hạ con sau cách con trước dưới CACH ms; [số con, phiếu thưởng], tới mốc cuối thì đếm lại
