@@ -1,7 +1,7 @@
 /* VÙNG CAO 3D (v7.74): ruộng bậc thang, cột cờ Lũng Cú và đồng tam giác mạch, nhà rông có dàn cồng chiêng, bản nhà sàn có cọn nước. village3d.js gọi lúc dựng làng.
    Ô chặn đường nằm ở village-data.js, sửa hình thì nhớ xem lại ô ở đó. */
 const V = S.V, TAU = Math.PI * 2;
-let con = null, khoi = [], cong = [], hit = [];
+let con = null, sap = [], khoi = [], cong = [], hit = [];
 
 export function buildTay({ E, G, gl, WOOD, DARK }) {
   const { THREE, Geo, scene, rnd, pickR } = E, fade = (f) => E.fader(f.build(), 0, 0, 0, 0), LEAF = ['#4f8f3f', '#3f7f3f', '#6aa84a'], ROCK = ['#8f958f', '#7f8781', '#9da39a'], TRANH = '#b08a4a';
@@ -37,6 +37,8 @@ export function buildTay({ E, G, gl, WOOD, DARK }) {
   // ---- cọn nước quay bên ao ----
   { const f = new Geo(); for (const s of [-.22, .22]) f.tor(0, 0, s, 1.55, .06, '#a8743a'); for (let k = 0; k < 12; k++) { const a = k * TAU / 12, c = Math.cos(a), n = Math.sin(a); f.bar(0, 0, -.22, c * 1.55, n * 1.55, -.22, .03, '#b9935a'); f.bar(0, 0, .22, c * 1.55, n * 1.55, .22, .03, '#b9935a'); f.bar(c * 1.6, n * 1.6, -.34, c * 1.6, n * 1.6, .34, .07, '#c9a86a'); } con = f.build(); con.position.set(-66.5, 1.35, 49.6); scene.add(con); const g = G(-66.5, 50); for (const s of [-.6, .6]) g.cyl(-66.5, 0, 49.6 + s, .08, .1, 1.45, DARK, { seg: 6 }); for (let k = 0; k < 14; k++) { const a = k * TAU / 14; g.ico(-66.5 + Math.cos(a) * 3.9, .05, 50 + Math.sin(a) * 2.8, rnd(.25, .45), pickR(ROCK), { d: 0, sy: .7 }); } }
   { const x = -82.6, z = 50.4, g = G(x, z); g.cyl(x, 0, z, .07, .13, 6.2, '#8fa04a', { seg: 7 }); g.add(new THREE.TorusGeometry(.62, .06, 7, 22).toNonIndexed(), x, 6.7, z, 1, 1, 1, '#c1272d'); for (let k = 0; k < 4; k++) g.bar(x, 6.05 - k * .3, z, x + (k % 2 ? .7 : -.7), 5.7 - k * .3, z + .15, .03, ['#ffd23f', '#c1272d', '#2a8f5a', '#2a6f9a'][k]); } // cây nêu có vòng để ném còn
+  { const x = -73.6, z = 45.8, g = G(x, z); for (const s of [-1.25, 1.25]) g.bar(x - 1.9, .1, z + s, x + 1.9, .1, z + s, .09, WOOD); // hai cây kê
+    sap = [-1.35, -.45, .45, 1.35].flatMap((k) => [-1, 1].map((m) => { const f = new Geo(); f.bar(0, 0, -1.6, 0, 0, 1.6, .05, '#a8c85a'); const q = f.build(); q.position.set(x + k, .24, z); q.userData = { x: x + k, m }; scene.add(q); return q; })); } // bốn cặp sào tre gõ theo nhịp
   // ---- bếp lửa trong sân bản, khói bay ----
   { const g = G(-79.5, 46); for (let k = 0; k < 7; k++) { const a = k * TAU / 7; g.ico(-79.5 + Math.cos(a) * .55, .08, 46.6 + Math.sin(a) * .55, .16, pickR(ROCK), { d: 0 }); } for (const a of [.3, 1.4, 2.5]) g.bar(-79.5 - Math.cos(a) * .4, .08, 46.6 - Math.sin(a) * .4, -79.5 + Math.cos(a) * .4, .16, 46.6 + Math.sin(a) * .4, .06, WOOD); gl.sph(-79.5, .22, 46.6, .2, '#ff8a2a', { sy: 1.5, seg: 7 }); gl.sph(-79.5, .4, 46.6, .11, '#ffd84a', { sy: 1.6, seg: 6 });
     khoi = [0, 1, 2].map((k) => { const m = new THREE.Mesh(new THREE.SphereGeometry(.24, 7, 6), new THREE.MeshBasicMaterial({ color: '#e8e8f0', transparent: true, opacity: 0, depthWrite: false })); m.userData.k = k / 3; scene.add(m); return m; }); }
@@ -45,5 +47,6 @@ export function buildTay({ E, G, gl, WOOD, DARK }) {
 export function tickTay(time, camT) {
   { const h = window.CONG_HIT; if (h) { hit[h.i] = h.at; window.CONG_HIT = null; } const t = performance.now(); cong.forEach((m, i) => { const u = (t - (hit[i] || -9e9)) / 1000; m.rotation.x = u < 2 ? Math.sin(u * 13) * .3 * Math.exp(-u * 2.2) : 0; }); }
   if (!con) return; const on = Math.hypot(camT.x + 72, camT.z - 47) < 40; con.visible = on; for (const m of khoi) m.visible = on; if (!on) return; con.rotation.z = -time * .5;
+  { const p = time / .54, u = p - Math.floor(p), mo = Math.floor(p) % 2 === 0 ? 1 - Math.max(0, u - .7) / .3 : Math.max(0, u - .7) / .3; for (const q of sap) q.position.x = q.userData.x + q.userData.m * (.07 + mo * .2); }
   for (const m of khoi) { const u = (time * .22 + m.userData.k) % 1; m.position.set(-79.5 + Math.sin(u * 4 + m.userData.k * 7) * .25, .7 + u * 2.4, 46.6); m.scale.setScalar(.5 + u * 1.5); m.material.opacity = .3 * (1 - u); }
 }

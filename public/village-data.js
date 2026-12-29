@@ -321,6 +321,7 @@
   V.SPOT_GO = { cho: { x: S.SPAWN.x / T, y: S.SPAWN.y / T, n: '🏮 Chợ Tết' }, choque: { x: 14.5, y: 59.4, n: '🧺 Chợ quê' }, nhalang: { x: 32.8, y: 61.6, n: '🏛️ Nhà làng' }, xuong: { x: 54, y: 60.5, n: '🔨 Xưởng nghề' }, rung: { x: -8, y: 60.5, n: '🎋 Rừng tre' }, ben: { x: 21.9, y: 65, n: '🎣 Bến sông' }, dong: { x: -33, y: 33, n: '🌾 Đồng lúa' }, hosen: { x: 90, y: 31.4, n: '🪷 Hồ sen' }, chua: { x: 90, y: 45.5, n: '🛕 Chùa làng' }, pho: { x: 22, y: 100, n: '🎡 Phố đi bộ' }, doiche: { x: -11, y: 101.5, n: '🌿 Đồi chè' }, chonoi: { x: 68.8, y: 100.5, n: '🛶 Chợ nổi' }, cauvang: { x: 119, y: 103, n: '🙌 Cầu Vàng' }, dalat: { x: 124, y: 119, n: '🌲 Đà Lạt' }, baibien: { x: 21, y: 126.5, n: '🏖️ Bãi biển' }, danhlam: { x: 114, y: 33, n: '🏯 Danh lam' }, bacthang: { x: -104.5, y: 30.5, n: '🌾 Ruộng bậc thang' }, lungcu: { x: -73.5, y: 28.6, n: '🚩 Lũng Cú' }, nharong: { x: -104, y: 51, n: '🛖 Nhà rông' }, banlac: { x: -72.6, y: 47, n: '🏘️ Bản nhà sàn' } };
 
   Object.assign(S.QUESTS, {
+    nhay_sap: { txt: 'Nhảy sạp được 70 điểm trở lên ở bản nhà sàn', goal: 1, reward: 60 * K },
     nem_con: { txt: 'Ném {n} quả còn qua vòng ở bản nhà sàn', goal: 2, reward: 60 * K },
     cong: { txt: 'Nhớ đúng {n} nhịp cồng ở nhà rông', goal: 4, reward: 60 * K },
     nieu: { txt: 'Đập trúng {n} cái niêu ở Vui hội', goal: 2, reward: 60 * K },

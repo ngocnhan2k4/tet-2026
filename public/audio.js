@@ -82,6 +82,7 @@ const Sound = (() => {
   // ---- hiệu ứng ----
   const FX = {
     click(t) { tone(sfxG, 'square', 1800, t, 0.03, 0.06, { filter: ['lowpass', 3000] }); },
+    sap(t) { noise(sfxG, t, 0.05, 0.16, 'bandpass', 2100, 3); tone(sfxG, 'square', 760, t, 0.05, 0.05, { slide: 420, filter: ['lowpass', 2400] }); }, // hai sào tre gõ vào nhau
     coin(t) { tone(sfxG, 'square', 988, t, 0.08, 0.12); tone(sfxG, 'square', 1319, t + 0.07, 0.22, 0.12); },
     win(t) { [523, 659, 784, 1047].forEach((f, i) => tone(sfxG, 'square', f, t + i * 0.08, 0.16, 0.1, { filter: ['lowpass', 3500] })); },
     lose(t) { tone(sfxG, 'sawtooth', 440, t, 0.45, 0.08, { slide: 140, filter: ['lowpass', 1400] }); },
@@ -132,5 +133,6 @@ const Sound = (() => {
     else sfxG.gain.setTargetAtTime(vol.sfx, ac.currentTime, 0.05);
   }
   function start() { if (!ensure()) return; ac.resume(); startMusic(); }
-  return { start, play, setVolume, arcade(v) { arcade = !!v; }, get volumes() { return { ...vol }; } };
+  function note(f, d = .3) { if (!ac || !(vol.sfx > 0)) return; const t = ac.currentTime + .004; tone(sfxG, 'triangle', f, t, d, .2, { vib: [5.5, 3] }); tone(sfxG, 'sine', f * 2, t, d * .6, .06); } // một nốt nhạc
+  return { start, play, note, setVolume, arcade(v) { arcade = !!v; }, get volumes() { return { ...vol }; } };
 })();

@@ -1902,6 +1902,16 @@ test('CO2', 'Cờ tướng: bày bàn, vào bàn, đi đúng lượt đúng lu�
   } finally { Date.now = real; CT.open(); }
 });
 
+test('NS1', 'Nhảy sạp: bài soạn chơi được, gửi sớm hay sai số nốt thì không tính, thưởng theo điểm, ngày 3 lượt có thưởng', async () => {
+  const C = S.SAP, H = G.HANDLERS, N = G.nhaysap, a = await acc('sap_a'), ns = () => a.msgs.filter((m) => m.t === 'ns'), real = Date.now; let t = real(); N.open(); PG.ensureDay(a).quests = []; ok(!S.solidAt(C.X * 16, C.Y * 16));
+  for (let i = 0; i < 60; i++) { const b = N.soan(); ok(b.length > 34 && b.length < 90, 'số nốt ' + b.length); ok(b.every(([n, k, q], j) => n < C.PHACH * 2 && (!j || n > b[j - 1][0]) && k >= 0 && k <= 2 && q >= 0 && q <= 9)); }
+  Date.now = () => t; try {
+    H.ns_vao(a, {}); eq(ns().length, 0, 'xa sân'); spot(a, { x: C.X, y: C.Y }); const nhay = (d, cho = true) => { t += 2000; H.ns_vao(a, {}); const o = N.san.get(a.token); if (cho) t += N.dai(o.bai) + C.DAU + 1300; H.ns_xong(a, { d: o.bai.map(() => d) }); return ns().pop(); }; const m0 = a.money;
+    ok(!nhay(0, false).kq, 'gửi sớm'); eq(a.money, m0); t += 2000; H.ns_vao(a, {}); t += 60000; for (const d of [null, 'x', [], [1], N.san.get(a.token).bai.map(() => -5), N.san.get(a.token).bai.map(() => 1.5)]) H.ns_xong(a, { d }); eq(a.money, m0); ok(N.san.has(a.token));
+    let q = nhay(10); eq(q.kq.pt, 100); eq(q.kq.v, C.THUONG); eq(a.money - m0, C.THUONG); ok(a.ach.includes('mua_sap')); eq(nhay(100).kq.pt, 60); eq(a.money - m0, C.THUONG * 1.6); eq(nhay(999).kq.pt, 0); eq(a.daily.sap, 2, 'dưới 40 điểm không mất lượt'); nhay(10); const m1 = a.money; q = nhay(10); eq(q.kq.v, 0); eq(a.money, m1, 'hết lượt có thưởng'); eq(q.con, 0); eq(a.stats.nhaySap, 3); eq(a.stats.sapTop, 100);
+  } finally { Date.now = real; N.open(); }
+});
+
 // ---------- chạy & kết quả ----------
 (async () => {
   const [part, of] = (process.argv[2] || '0/1').split('/').map(Number); // node test.js 0/4 … 3/4: chia ra chạy song song cho nhanh
