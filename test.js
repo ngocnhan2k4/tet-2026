@@ -2127,6 +2127,11 @@ test('WEB1', 'Trang chủ: tệp mã mang dấu nội dung, đúng dấu thì m�
     eq((await lay('../server.js?v=' + ds[0][3])).ma, 404); eq((await lay('khongco.js?v=1')).ma, 404); } finally { sv.close(); sv.closeAllConnections && sv.closeAllConnections(); }
 });
 
+test('BN33', 'Bắn cá: thứ tự loài không được xê dịch (sổ cá lưu theo số thứ tự), loài mới chỉ thêm vào cuối', () => {
+  const F = S.BANCA.FISH, id = F.map((f) => f.id); eq(new Set(id).size, id.length, 'trùng loài'); ok(F.length <= 104, 'sổ cá chứa tối đa 104 loài'); eq(require('crypto').createHash('sha1').update(id.slice(0, 93).join()).digest('hex').slice(0, 12), 'a3d4d35ccbb8', '93 loài đầu đã đổi chỗ');
+  for (const q of ['antiem', 'sontinh']) { const f = F.find((x) => x.id === q); ok(f.xs.length === 4 && f.xs.every((x, i) => !i || x > f.xs[i - 1]) && f.boss); }
+});
+
 // ---------- chạy & kết quả ----------
 (async () => {
   const [part, of] = (process.argv[2] || '0/1').split('/').map(Number); // node test.js 0/4 … 3/4: chia ra chạy song song cho nhanh

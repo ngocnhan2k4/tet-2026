@@ -147,7 +147,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '8.15', list: ['⚡ Mở lại game nhanh hơn: máy bạn giữ sẵn đồ đã tải, chỉ tải phần vừa đổi'] },
+    NEWS: { v: '8.16', list: ['🍉 Bắn cá: Mai An Tiêm cưỡi dưa hấu trôi về từ đảo hoang, ăn từ 60 tới 180 lần', '⛰️ Bắn cá: Sơn Tinh dời núi đã tới tìm Thuỷ Tinh, ăn từ 70 tới 200 lần'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -374,6 +374,8 @@
         { id: 'bongme', name: 'Cá bống mẹ', x: 22, r: 42, d: 23, w: 1.8, y: [150, 360], sp: 'de', con: 9, tip: 'Hạ được là cả đàn cá bống con bung ra khắp bể' }, { id: 'bongcon', name: 'Cá bống con', x: 3, r: 22, d: 16, w: 4, school: 1 },
         { id: 'sam', name: 'Đôi sam', x: 14, den: 28, r: 36, d: 27, w: 2, y: [170, 390], sp: 'doi', tip: 'Lúc nào cũng đi có đôi. Hạ một con thì con còn lại thành ×28' },
         { id: 'hotinh', name: 'Hồ Tinh chín đuôi', x: 200, r: 118, d: 95, w: 0, sp: 'raid', nho: [[100, 0.0015], [9, 0.04], [2, 0.19]], moc: ['Ba đuôi đã cụp!', 'Hồ Tinh hiện nguyên hình!'], bt: '🦊', tip: 'Trùm chung trong truyện Lạc Long Quân: có thanh máu, trúng là có thể rơi ×2, ×9, ×100' },
+        { id: 'antiem', name: 'Mai An Tiêm cưỡi dưa hấu', x: 110, xs: [60, 90, 110, 180], r: 72, d: 30, w: 0, y: [240, 320], wave: 24, boss: 'Dưa đỏ trôi về từ đảo hoang: ăn từ 60 tới 180 lần!' },
+        { id: 'sontinh', name: 'Sơn Tinh dời núi', x: 125, xs: [70, 100, 130, 200], r: 74, d: 31, w: 0, y: [240, 320], wave: 22, boss: 'Nước dâng bao nhiêu núi cao bấy nhiêu: ăn từ 70 tới 200 lần!' },
       ],
       // SĂN TRÙM CHUNG: Thuồng Luồng đứng giữa bể, mỗi viên trúng trừ 1 máu và quay `nho` [hệ số, xác suất] (tổng đúng bằng RTP trừ phần hũ). Hạ được trong MS thì chia phiếu theo công
       RAID: { MS: 90000, MAU: 280, THEM: 160, DAU: 240000, NGHI: [660000, 900000], VE: 200, CHIA: 500, AN_UI: 60 },
