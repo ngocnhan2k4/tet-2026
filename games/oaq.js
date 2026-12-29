@@ -69,8 +69,9 @@ function tick(t) {
     if (g.phase === 'end') { if (t >= g.until) drop(g); continue; }
     if (g.phase !== 'play' || t < g.ready) continue;
     if (!g.b && g.turn === 1) { // máy đánh
+      if (t < g.ready + 500) continue; // nghĩ một lần thôi, đúng lúc sắp đi
       const ms = R.moves(g.st, 1), wild = g.lv === 0 && Math.random() < 0.6, mv = wild ? core.pick(ms) : R.best(g.st, 1, S.OAQ.BOTS[g.lv].depth).move;
-      if (t >= g.ready + 500) move(g, mv[0], mv[1], t);
+      move(g, mv[0], mv[1], t);
     } else if (t >= g.until) { // hết giờ: đánh thay một nước, hai lần liền thì coi như bỏ cuộc
       const s = g.turn, p = seat(g, s); if (!p || !p.ws || ++g.miss[s] >= 2) { const o = seat(g, 1 - s); if (o && (g.b || s)) toast(o, `♟️ ${nameOf(g, s)} bỏ ván, bạn thắng!`, 'win'); end(g, t, s); continue; }
       const mv = core.pick(R.moves(g.st, s)); toast(p, '♟️ Hết giờ nghĩ, đánh thay bạn một nước'); move(g, mv[0], mv[1], t);

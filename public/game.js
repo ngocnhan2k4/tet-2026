@@ -45,7 +45,7 @@ addEventListener('resize', resize); addEventListener('orientationchange', () => 
 let ws = null, joined = false, myId = null, everWelcomed = false, kicked = false, lastIn = 0;
 let session = store.get('chotet_session'), user = null;
 try { user = JSON.parse(store.get('chotet_user') || 'null'); } catch { }
-let st = null, ME = null;
+let st = null, ME = null, crowd = new Map(), crowdWho = {};
 const me = { x: S.SPAWN.x, y: S.SPAWN.y, dir: 'down', face: 0, moving: false };
 let look = { skin: 0, hair: 0, shirt: 0, pants: 0, style: 0 };
 let myName = '';
@@ -203,7 +203,13 @@ function connect() {
       Talk.load(m.chats || []); // sau khi HUD hiện thì mới cuộn xuống câu cuối được
     } else if (m.t === 'state') {
       st = Object.assign({}, st, m.s); ME = Object.assign({}, ME, m.me); // server chỉ gửi phần thay đổi
-      if (st.who) { if (m.s.players || m.s.who) st.players = (m.s.players || st.players).map((p) => Object.assign({}, p, st.who[p.id])); }
+      const s = m.s; // người trong chợ: lần đầu nhận đủ (players, who), sau đó chỉ nhận ai đổi (pl, wh) và ai vừa về (out)
+      if (s.players) { crowd = new Map(s.players.map((p) => [p.id, p])); crowdWho = s.who || {}; }
+      for (const p of s.pl || []) crowd.set(p.id, p);
+      if (s.wh) Object.assign(crowdWho, s.wh);
+      for (const id of s.out || []) { crowd.delete(id); delete crowdWho[id]; }
+      if (s.players || s.pl || s.wh || s.out) st.players = [...crowd.values()].map((p) => Object.assign({}, p, crowdWho[p.id]));
+      delete st.pl; delete st.wh; delete st.out; delete st.who;
       onState();
     } else if (m.t === 'tp') { me.x = m.x; me.y = m.y; // server kéo về chỗ cũ
     } else if (m.t === 'vil') { Vil.onMsg(m);

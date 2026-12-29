@@ -133,7 +133,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '7.57', list: ['🐴 Cờ cá ngựa bốn người: mở 🎪 Vui hội, tab Cá ngựa. Rủ bạn vào chung bàn, thiếu người thì máy ngồi thế, không cược tiền', '🎟️ Đã sửa lỗi vé số bị mất khi chợ khởi động lại. Vé mua từ bản này được giữ tới lúc xổ', '📱 Sửa nhiều lỗi: tự bị đá ra khi vào chợ, không tự nối lại mạng, bắn cá bị treo khi rớt mạng, bảng hệ số không cuộn được trên điện thoại'] },
+    NEWS: { v: '7.58', list: ['🐴 Cờ cá ngựa bốn người: mở 🎪 Vui hội, tab Cá ngựa. Rủ bạn vào chung bàn, thiếu người thì máy ngồi thế, không cược tiền', '🎟️ Đã sửa lỗi vé số bị mất khi chợ khởi động lại. Vé mua từ bây giờ được giữ tới lúc xổ', '⚡ Chợ nhẹ mạng hơn hẳn lúc đông người, vào chợ và chạy xe mượt hơn'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },

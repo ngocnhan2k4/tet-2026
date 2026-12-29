@@ -50,7 +50,10 @@ const PORT = Number(process.env.PORT) || 3979;
 const IS_MAIN = require.main === module; // false khi test.js require file này
 // Math.random đoán được: thấy đủ số nó sinh ra (vị trí cá gửi xuống máy khách) là tính ngược ra ván sau. Chạy thật thì
 // mọi trò (bầu cua, bài, lô tô, bắn cá...) đều rút bằng bộ sinh số của hệ điều hành
-if (IS_MAIN) Math.random = () => crypto.randomInt(2 ** 47) / 2 ** 47;
+if (IS_MAIN) { // lấy số ngẫu nhiên của hệ điều hành theo từng mẻ cho nhanh, vẫn không đoán trước được
+  const pool = Buffer.alloc(16384); let at = pool.length;
+  Math.random = () => { if (at >= pool.length) { crypto.randomFillSync(pool); at = 0; } const v = (pool.readUInt32LE(at) * 2 ** 21 + (pool.readUInt32LE(at + 4) >>> 11)) / 2 ** 53; at += 8; return v; };
+}
 const PUB = path.join(__dirname, 'public');
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8',
@@ -161,7 +164,8 @@ function cleanSeason(s) {
 }
 // Tên hiển thị: chỉ quản lý thật mới mang tên nghe như ban quản lý
 function safeName(p, raw) {
-  const n = cleanText(raw, 16) || p.username;
+  const n = cleanText(raw, 16) || p.username, k = n.toLowerCase();
+  for (const q of players.values()) if (q !== p && q.username === k) return p.username; // không mượn tên đăng nhập của người khác, kẻo quản lý phạt nhầm
   return admin.reserved(n) && !admin.isAdmin(p) ? (admin.reserved(p.username) ? 'Khách ' + p.id.slice(0, 4) : p.username) : n;
 }
 function playerFromDoc(d) {
@@ -172,7 +176,7 @@ function playerFromDoc(d) {
   for (const slot of S.SLOTS) { const id = d.equip && d.equip[slot]; p.equip[slot] = id && p.owned.includes(id) && S.ITEMS[id].slot === slot ? id : null; }
   p.moi = d.moi && typeof d.moi.by === 'string' ? { by: d.moi.by, days: num(d.moi.days), done: !!d.moi.done } : null; p.moiN = num(d.moiN);
   p.lastSeen = d.lastSeen || 0; p.born = d.createdAt ? +new Date(d.createdAt) || 0 : 0;
-  p.vso = cleanVso(d.vso);
+  p.vso = cleanVso(d.vso); p.net = typeof d.net === 'string' ? d.net.slice(0, 12) : '';
   p.daily = cleanDaily(d.daily);
   if (d.stats && typeof d.stats === 'object') for (const k of Object.keys(p.stats)) p.stats[k] = Math.max(0, num(d.stats[k]));
   p.ach = Array.isArray(d.ach) ? [...new Set(d.ach.filter((id) => S.ACHIEVEMENTS[id]))] : [];
@@ -220,11 +224,13 @@ async function newSession(userId) {
   return token;
 }
 const normName = (u) => (typeof u === 'string' ? u.trim().toLowerCase() : '');
+const netOf = (ip) => sha256('net' + ip).slice(0, 12); // dấu vết địa chỉ mạng, chỉ để biết hai nick có chung chỗ không
 async function signup(username, password, ip = 'local', ref = '') {
   if (rateLimited(ip)) return { ok: false, error: 'Thử quá nhiều lần, đợi 1 phút rồi thử lại.' };
   username = normName(username);
   if (!USERNAME_RE.test(username)) return { ok: false, error: 'Tên đăng nhập 3–20 ký tự, chỉ gồm chữ thường không dấu, số và dấu _' };
   if (typeof password !== 'string' || password.length < 6 || password.length > 100) return { ok: false, error: 'Mật khẩu tối thiểu 6 ký tự' };
+  if (IS_MAIN && admin.isAdmin({ username }) && !/^(::ffff:)?127\.|^::1$|^local$/.test(ip)) return { ok: false, error: 'Tên này dành cho ban quản lý' };
   const made = (newAccs.get(ip) || []).filter((x) => now() - x < 3600e3);
   if (made.length >= SIGNUP_LIMIT) return { ok: false, error: 'Mạng này vừa tạo nhiều tài khoản quá, một tiếng nữa thử lại nhé.' };
   const slot = now(); made.push(slot); newAccs.set(ip, made); // giữ chỗ trước mọi lệnh await
@@ -237,7 +243,7 @@ async function signup(username, password, ip = 'local', ref = '') {
   };
   // người rủ: phải là tài khoản có thật và không vào cùng địa chỉ mạng (chặn tự rủ mình bằng nick phụ)
   const by = ref ? [...players.values()].find((x) => x.username === normName(ref)) : null;
-  if (by && by.ip !== ip) doc.moi = { by: by.id, days: 0, done: false };
+  const net = by && (by.ip ? netOf(by.ip) : by.net); if (net && net !== netOf(ip)) doc.moi = { by: by.id, days: 0, done: false };
   try { await store.createUser(doc); } catch (e) { giveBack(); if (e && e.code === 'dup') return { ok: false, error: 'Tên đăng nhập đã có người dùng' }; throw e; }
   const p = playerFromDoc(doc); p.synced = true; players.set(id, p); markSaved(p);
   TG.notify(`🆕 Người chơi mới: <b>${TG.esc(username)}</b> · tổng ${[...players.values()].filter((x) => x.username).length} tài khoản`);
@@ -264,6 +270,7 @@ async function changePassword(token, oldPw, newPw, ip = 'local') {
   if (!u || typeof oldPw !== 'string' || !(await verifyPassword(oldPw, u.salt, u.passHash))) return { ok: false, error: 'Mật khẩu hiện tại không đúng' };
   await store.setPassword(p.id, await hashPassword(newPw));
   await store.deleteOtherSessions(p.id, sha256(token)); // máy khác phải đăng nhập lại
+  if (p.ws && p.ws.sess && p.ws.sess !== sha256(token)) { try { p.ws.send(JSON.stringify({ t: 'auth_fail' })); p.ws.close(4001, 'reset'); } catch { } }
   return { ok: true };
 }
 async function userFromSession(token) {
@@ -280,6 +287,7 @@ async function userFromSession(token) {
 const bootAt = now();
 async function syncOnce(p) {
   if (p.synced) return;
+  if (IS_MAIN && !process.env.RENDER) { p.synced = true; return; } // máy chủ riêng chỉ chạy một tiến trình: đọc lại chỉ tổ đè mất tiền vừa đổi
   const d = await store.findUserById(p.id);
   if (d && !p.synced && !p.ws) { Object.assign(p, playerFromDoc(d)); markSaved(p); }
   p.synced = true;
@@ -375,7 +383,7 @@ async function feedback(p, m) {
 function snapshot(p) {
   return {
     displayName: p.name, look: p.look, money: p.money + pendingFor(p.token), owned: p.owned, equip: p.equip, lastSeen: p.lastSeen || 0,
-    daily: p.daily, stats: p.stats, ach: p.ach, title: p.title, wtitles: p.wtitles, season: p.season, tutorial: p.tutorial, moi: p.moi, moiN: p.moiN, village: village.snap(p), vso: p.vso, mute: p.mute, ban: p.ban,
+    daily: p.daily, stats: p.stats, ach: p.ach, title: p.title, wtitles: p.wtitles, season: p.season, tutorial: p.tutorial, moi: p.moi, moiN: p.moiN, village: village.snap(p), vso: p.vso, net: p.net, mute: p.mute, ban: p.ban,
   };
 }
 function markSaved(p) { p._saved = JSON.stringify(snapshot(p)); }
@@ -410,7 +418,7 @@ async function drainWrites(id, q) {
 async function flushWrites(timeoutMs = 5000) {
   syncDirty(); if (store) saveMisc(now(), true);
   const until = now() + timeoutMs;
-  while (misc.jobs || village.busy() || [...writeQ.values()].some((q) => q.busy || q.next)) {
+  while (misc.jobs || P.season.busy || village.busy() || [...writeQ.values()].some((q) => q.busy || q.next)) {
     if (now() > until) return false;
     await new Promise((r) => setTimeout(r, 20));
   }
@@ -495,12 +503,14 @@ const conns = new Map(); // ip -> số kết nối đang mở
 const wss = new WebSocketServer({ server, maxPayload: 16 * 1024 });
 wss.on('connection', (ws, req) => {
   let me = null, joining = false, tok = MSG_BURST, tokAt = now(), dropped = 0;
+  ws.alive = true; ws.on('pong', () => { ws.alive = true; });
   ws.on('error', () => { }); // gói quá lớn hay sai chuẩn: ws tự đóng kết nối. Thiếu dòng này thì cả server sập
   const ip = clientIp(req); conns.set(ip, (conns.get(ip) || 0) + 1);
   const late = setTimeout(() => { if (!me) ws.terminate(); }, JOIN_MS);
   ws.on('close', () => { clearTimeout(late); const n = conns.get(ip) - 1; if (n > 0) conns.set(ip, n); else conns.delete(ip); });
   if (conns.get(ip) > IP_CONNS) return ws.close(1013, 'busy');
   ws.on('message', (raw) => {
+    if (closing) return; ws.alive = true;
     const t = now(); tok = Math.min(MSG_BURST, tok + (t - tokAt) / 1000 * MSG_RATE); tokAt = t;
     if (tok < 1) { if (++dropped > MSG_KICK) ws.terminate(); return; }
     tok--;
@@ -516,7 +526,7 @@ wss.on('connection', (ws, req) => {
         if (p.ws && p.ws !== ws) { // máy mới đá máy cũ
           try { p.ws.send(JSON.stringify({ t: 'kicked' })); p.ws.close(4001, 'kicked'); } catch { }
         }
-        me = p; me.ws = ws; me.ip = ip; me.lastSeen = me.lastAct = now();
+        me = p; me.ws = ws; me.ip = ip; me.net = netOf(ip); ws.sess = sha256(m.session); me.lastSeen = me.lastAct = now();
         if (cleanText(m.name, 16)) me.name = safeName(me, m.name);
         if (m.look) me.look = cleanLook(m.look);
         P.ensureDay(me);
@@ -568,22 +578,32 @@ function gameTick(t, dt) {
   }
   if (t - lastSec >= 1000) { lastSec = t; for (const p of online()) P.checkAch(p); } // thành tựu theo tài sản / cháy túi
 }
+const crowd = { last: new Map(), seq: 0 };
 function broadcast(t) {
   if (t - cacheAt >= 1000) { cacheAt = t; const all = topList(Infinity); cacheTop = all.slice(0, 10); cacheRank = new Map(all.map((x, i) => [x.id, i + 1])); cacheWeek = P.weekTop(); }
   const pub = {
     phase: core.state.phase, top: cacheTop, week: { key: S.vnWeek(core.time()), top: cacheWeek, last: P.season.last },
-    players: online().map((p) => ({
+  };
+  const now1 = new Map(); // từng người: vị trí (đổi liên tục) và phần ít đổi (quần áo, tiền)
+  for (const p of online()) now1.set(p.id, [JSON.stringify({
       id: p.id, name: p.name, x: Math.round(p.x), y: Math.round(p.y), dir: p.dir, moving: p.moving, title: p.title,
       chat: p.chatUntil > t ? p.chat : '', emote: p.emoteUntil > t ? p.emote : -1, act: p.fish ? 1 : p.chop && p.chopAt === 'rung' ? 2 : 0, xe: p.drive ? p.equip.xe : 0, ride: p.ride ? p.ride.id : 0,
-    })),
-    who: Object.fromEntries(online().map((p) => [p.id, { look: p.look, equip: p.equip, money: p.money, nw: netWorth(p) }])), // phần ít đổi của từng người, máy khách ghép vào players
+  }), JSON.stringify({ look: p.look, equip: p.equip, money: p.money, nw: netWorth(p) })]);
+  const whoStr = (list) => '{' + list.map(([id, v]) => JSON.stringify(id) + ':' + v[1]).join() + '}', all1 = [...now1];
+  const full = '"players":[' + all1.map(([, v]) => v[0]).join() + '],"who":' + whoStr(all1), diff = [];
+  { // so với lần phát trước: ai đã có bản trước thì chỉ nhận người nào thay đổi
+    const mv = all1.filter(([id, v]) => !crowd.last.has(id) || crowd.last.get(id)[0] !== v[0]), wh = all1.filter(([id, v]) => !crowd.last.has(id) || crowd.last.get(id)[1] !== v[1]), out = [...crowd.last.keys()].filter((id) => !now1.has(id));
+    if (mv.length) diff.push('"pl":[' + mv.map(([, v]) => v[0]).join() + ']'); if (wh.length) diff.push('"wh":' + whoStr(wh)); if (out.length) diff.push('"out":' + JSON.stringify(out));
+    crowd.last = now1; crowd.seq++;
+  }
+  Object.assign(pub, {
     bc: baucua.pub(t), race: race.pub(t), cards: cards.pub(t), daga: daga.pub(t), shop: shop.pub(t), loto: loto.pub(t), banca: banca.pub(), ev: events.pub(t), noel: noel.pub(), xoso: xoso.pub(), thuyen: thuyen.pub(t), trau: choitrau.pub(t), ngua: ngua.pub(),
-  };
+  });
   const pubStr = Object.entries(pub).map(([k, v]) => [k, JSON.stringify(v === undefined ? null : v)]);
   for (const p of online()) {
     const me = Object.assign({ money: p.money, owned: p.owned, equip: p.equip, rank: cacheRank.get(p.id) || 0, prog: P.pubFor(p) }, ...GAMES.map((g) => g.me(p)));
     if (p.sentWs !== p.ws) { p.sentWs = p.ws; p.sent = { s: {}, me: {}, at: {} }; } // kết nối mới: gửi trọn bộ
-    const old = p.sent, s = [], mine = [];
+    const old = p.sent, s = old.seq === crowd.seq - 1 ? [...diff] : [full], mine = []; old.seq = crowd.seq;
     for (const [k, j] of pubStr) {
       if (old.s[k] === j) continue;
       if (k in old.s && FAR[k] && t - (old.at[k] || 0) < 1000 && !FAR[k].some((z) => nearZone(p, z))) continue; // khu ở xa: mỗi giây cập nhật một lần là đủ
@@ -596,7 +616,11 @@ function broadcast(t) {
 // Chỉ gửi phần thay đổi so với lần trước của từng người (máy khách ghép lại). FAR: phần nào thuộc khu nào.
 const FAR = { bc: ['baucua'], race: ['race'], cards: ['xidach', 'cao'], daga: ['daga'], loto: ['loto'], shop: ['shop', 'thaydo'], noel: [] };
 const nearZone = (p, z) => { const r = S.ZONES[z], m = 160; return p.x > r.x - m && p.x < r.x + r.w + m && p.y > r.y - m && p.y < r.y + r.h + m; };
+let closing = false;
+// Kết nối chết (rớt mạng không báo) hay nghẽn thì cắt, để người đó không đứng ì trong chợ và bộ nhớ không phình
+function sweepDead() { for (const ws of wss.clients) { if (!ws.alive) { ws.terminate(); continue; } ws.alive = false; try { ws.ping(); } catch { } } }
 function startLoops() {
+  timers.push(setInterval(sweepDead, 30000));
   timers.push(setInterval(() => {
     const t = now(), dt = Math.min(0.2, (t - lastTick) / 1000); lastTick = t;
     gameTick(t, dt);
@@ -644,9 +668,8 @@ async function main() {
   board.load(await st.getMeta('board')); await loadChat(); await giai.load(st); banca.loadPot(await st.getMeta('jackpot')); xoso.load(await st.getMeta('xoso'));
   openMarket();
   startLoops();
-  let closing = false;
   const shutdown = async (why) => {
-    if (closing) return; closing = true;
+    if (closing) return; closing = true; stopLoops(); // ngừng nhận lệnh thì mới ghi hết được
     for (const p of online()) p.lastSeen = Date.now();
     const done = await flushWrites(5000);
     console.log(done ? '\n  💾 Đã ghi hết dữ liệu vào MongoDB. Hẹn gặp lại!' : '\n  [!] Hết 5 giây mà chưa ghi xong MongoDB, thoát luôn.');

@@ -38,7 +38,9 @@ module.exports = (vil) => { // vil: { time, has, give, take, itemName, tell }
     const lead = list.reduce((s, x) => s + (x !== a && x.by === p.token ? Math.max(0, x.amt - worth(x)) : 0), 0);
     const over = m.amt - worth(a), wait = list.reduce((s, x) => s + (x !== a && x.by && x.seller === a.seller && guard.young(players.get(x.by) || p) ? Math.max(0, x.amt - worth(x)) : 0), 0);
     if (!guard.canGive(p, Math.max(0, over) + lead) || !guard.canGive(p, over, seller, wait)) return;
-    if (seller && !guard.canGive(seller, -over, p)) return toast(p, 'Người gửi là tài khoản mới, chưa bán rẻ hơn giá trị được');
+    const cheap = (young) => list.reduce((s, x) => s + (x !== a && x.by === p.token && (!young || guard.young(players.get(x.seller) || p)) ? Math.max(0, worth(x) - x.amt) : 0), 0); // phần mua rẻ đang chờ ở các phiên khác
+    if (over < 0 && -over + cheap(false) > guard.room(p)) return toast(p, `🧧 Để giải Tết công bằng, mỗi ngày chỉ được lời tối đa ${fmt(S.GUARD.CAP_IN)} từ người khác. Trả giá cao hơn thử nhé`);
+    if (seller && !guard.canGive(seller, -over, p, cheap(true))) return toast(p, 'Người gửi là tài khoản mới, chưa bán rẻ hơn giá trị được');
     if (!pay(p, m.amt)) return toast(p, '💸 Không đủ tiền trả giá');
     refund(a, `📦 ${p.name} trả cao hơn bạn ${itemName(a.item, a.n)}`);
     a.by = p.token; a.amt = m.amt; a.until = Math.max(a.until, time() + V.AUCTION.extra); dirty = true;
@@ -60,6 +62,10 @@ module.exports = (vil) => { // vil: { time, has, give, take, itemName, tell }
     for (const a of done) {
       const seller = players.get(a.seller), buyer = a.by && players.get(a.by);
       if (!buyer) { if (seller) { give(seller, a.item, a.n); tell(seller, `📦 Không ai trả giá, ${itemName(a.item, a.n)} đã về túi bạn`); } continue; }
+      if (seller && worth(a) - a.amt > guard.room(buyer)) { // trong lúc chờ chốt người mua đã nhận đủ từ chỗ khác
+        give(seller, a.item, a.n); tell(seller, `📦 Phiên ${itemName(a.item, a.n)} huỷ vì người mua đã nhận đủ từ người khác hôm nay, hàng đã về túi bạn`);
+        buyer.money += a.amt; tell(buyer, `📦 Hôm nay bạn đã nhận đủ từ người khác nên không mua rẻ ${itemName(a.item, a.n)} được nữa, hoàn lại ${fmt(a.amt)}`, 'secret'); continue;
+      }
       give(buyer, a.item, a.n); if (seller) { buyer.stats.wins++; checkAch(buyer); } tell(buyer, `📦 Bạn thắng đấu giá ${itemName(a.item, a.n)} với ${fmt(a.amt)}`, 'win');
       if (!seller) continue;
       const extra = Math.max(0, a.amt - worth(a) - guard.room(seller)); // trong lúc chờ chốt người gửi có thể đã nhận đủ từ chỗ khác

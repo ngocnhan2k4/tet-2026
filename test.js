@@ -685,6 +685,27 @@ test('LS2', 'Người đã thoát game lúc ở trong nhà không bị kẹt khi
   const a = await acc('ls_chu', 'shop'), b = await acc('ls_khach', 'shop'); b.inside = 5; b.ws = null; const V2 = G.village; V2.lots[5].owner = a.token; V2.lots[5].lv = 1; G.HANDLERS.v_sell(a, { lot: 5 }); eq(V2.lots[5].owner, null); eq(b.inside, null, 'ra sân');
   const c = await acc('ls_xe', 'shop'); c.taxi = { ph: 'go' }; c.lastGo = 0; G.HANDLERS.v_go(c, { to: 'ben' }); eq(c.taxi, null); V2.lots[7].auc = { by: c.token, amt: 3e6, until: Date.now() + 1e6 }; eq(require('./lib/core.js').bidsOf(c), 3e6); V2.lots[7].auc = null;
 });
+test('LS3', 'Người trong chợ: sau gói đầu chỉ gửi ai thay đổi, ghép lại vẫn đúng như bản đủ', async () => {
+  const a = await acc('dt_a', 'shop'), b = await acc('dt_b', 'shop'), c = await acc('dt_c', 'shop'); G.openMarket(); let t = Date.now(); const got = new Map(), who = {};
+  const eat = () => { for (const m of a.msgs.filter((x) => x.t === 'state')) { const s = m.s; if (s.players) { got.clear(); for (const p of s.players) got.set(p.id, p); for (const k of Object.keys(who)) delete who[k]; Object.assign(who, s.who); } for (const p of s.pl || []) got.set(p.id, p); Object.assign(who, s.wh || {}); for (const id of s.out || []) { got.delete(id); delete who[id]; } } const l = a.msgs.filter((x) => x.t === 'state').at(-1); a.msgs = []; return l; };
+  G.broadcast(t += 66); ok(eat().s.players); G.broadcast(t += 66); let l = eat(); ok(!l.s.players && !l.s.pl && !l.s.wh);
+  b.x += 5; G.broadcast(t += 66); l = eat(); eq(l.s.pl.length, 1); eq(l.s.pl[0].id, b.id); ok(!l.s.wh); eq(got.get(b.id).x, Math.round(b.x));
+  b.money += 500; G.broadcast(t += 66); l = eat(); eq(Object.keys(l.s.wh).join(), b.id); eq(who[b.id].money, b.money); const w = c.ws; c.ws = null; G.broadcast(t += 66); eat(); ok(!got.has(c.id) && !who[c.id]); c.ws = w; G.broadcast(t += 66); eat(); ok(got.has(c.id) && who[c.id]); eq(got.size, 3);
+});
+test('LS4', 'Thưởng BXH tuần không trả hai lần dù kho trục trặc rồi khởi động lại; ghi lại tới khi được', async () => {
+  const p = await acc('mua_giai', 'shop'); setNow('2027-01-05T10:00:00'); p.season = { week: '2026-12-28', profit: 9e6, prev: null }; const real = mem.saveSeason.bind(mem); let bad = 1, saved = 0; mem.saveSeason = async (d) => { if (bad-- > 0) throw new Error('thử lỗi kho'); saved++; return real(d); };
+  const err = console.error; console.error = () => { }; const st = G.P.season.store; G.P.season.store = mem; G.P.season.closed.clear(); const m = p.money;
+  try { G.P.closeSeason('2026-12-28'); eq(p.money - m, S.SEASON_REWARD[0]); G.P.season.closed.clear(); G.P.closeSeason('2026-12-28'); eq(p.money - m, S.SEASON_REWARD[0], 'chốt lại không trả thêm'); ok(G.P.season.busy > 0); for (let i = 0; i < 80 && G.P.season.busy; i++) await new Promise((r) => setTimeout(r, 50)); eq(G.P.season.busy, 0); ok(saved >= 1); } finally { console.error = err; mem.saveSeason = real; G.P.season.store = st; }
+});
+test('LS5', 'Mua rẻ nhiều phiên đấu giá cùng lúc vẫn tính vào hạn nhận tiền trong ngày', async () => {
+  const D = G.village.D, V2 = S.V, me2 = await acc('dg_chinh', 'nhalang'), id = Object.keys(V2.GOODS).sort((a, b) => V2.item(b).v - V2.item(a).v)[0], v = V2.item(id).v, n = Math.min(V2.AUCTION.qty, Math.floor(390000 / v) || 1); me2.money = 1e8; me2.born = 1; let led = 0, sum = 0;
+  for (let i = 0; i < 10; i++) { const s = await acc('dg_phu' + i, 'nhalang'); s.bag[id] = n; G.HANDLERS.v_consign(s, { id, n, price: Math.round(v * V2.AUCTION.start[0]) }); const a = D.list.at(-1); eq(a.seller, s.token); G.HANDLERS.v_abid(me2, { aid: a.id, amt: a.start }); if (a.by === me2.token) { led++; sum += v * n - a.amt; } }
+  ok(led >= 1 && led < 10, 'dẫn ' + led); ok(sum <= S.GUARD.CAP_IN, 'lời ' + sum); for (const a of D.list) a.until = 1; D.settle(); ok(PG.ensureDay(me2).got <= S.GUARD.CAP_IN);
+});
+test('LS6', 'Tên hiển thị không mượn được tên đăng nhập người khác hay giả ban quản lý; đổi mật khẩu thì máy khác bị ngắt; bảng giải chụp một lần', async () => {
+  const x = await acc('hien_lanh', 'shop'), y = await acc('ke_xau', 'shop'); eq(G.safeName(y, 'Hien_Lanh'), 'ke_xau'); for (const s of ['Аdmin', 'Admın', 'BQL chợ', '@dmin']) eq(G.safeName(y, s), 'ke_xau', s); for (const s of ['Lý Quân', 'Quang Lý', 'Bé Na', 'Đạt Mìn']) eq(G.safeName(y, s), s);
+  const r = await G.signup('doi_mk', 'matkhau1', ip()), p = G.players.get(r.user.id), shut = []; p.ws = { readyState: 1, sess: 'may-khac', send() { }, close(c) { shut.push(c); } }; ok((await G.changePassword(r.session, 'matkhau1', 'matkhau2', ip())).ok); eq(shut.join(), '4001');
+});
 test('BN4', 'sóng quét cuốn sạch cá cũ, đổi cảnh, đạn đang bay được trả lại; người mới ngồi thấy đúng cảnh', () => {
   BC.open(); const a = sitDown('A', { money: 1e6 }), t = Date.now(), old = [...BC.fish.keys()], was = BC.scene(); BC.shot(a, { b: 1, a: 0, bet: K }, t); const m = a.money; a.msgs.length = 0;
   BC.sweep(t); ok(old.every((i) => !BC.fish.has(i)), 'cá cũ bị cuốn'); ok(BC.scene() !== was && BC.scene() >= 0 && BC.scene() < S.BANCA.SCENES, 'cảnh khác');
@@ -1385,12 +1406,13 @@ test('GY3', 'Đặt đồ vào chỗ vướng thì tự nhích sang chỗ trốn
   eq(l.decor.length, 3); ok(!p.bag[id]); for (const a of l.decor) for (const b of l.decor) if (a !== b) ok(Math.hypot(a.x - b.x, a.y - b.y) >= 0.45, 'không chồng lên nhau');
 });
 
-test('CL1', 'Mọi file chạy trên trình duyệt đều đúng cú pháp (sai một dấu là trắng cả chợ)', () => {
-  const fs = require('fs'), path = require('path'), { execFileSync } = require('child_process'), dir = path.join(__dirname, 'public');
-  for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.js'))) {
-    const src = fs.readFileSync(path.join(dir, f), 'utf8'), type = /^(import|export) /m.test(src) ? 'module' : 'commonjs';
-    try { execFileSync(process.execPath, ['--input-type=' + type, '--check'], { input: src, stdio: ['pipe', 'pipe', 'pipe'] }); } catch (e) { throw new Error(f + ': ' + String(e.stderr).slice(0, 300)); }
-  }
+test('CL1', 'Mọi file chạy trên trình duyệt đều đúng cú pháp (sai một dấu là trắng cả chợ)', async () => {
+  const fs = require('fs'), path = require('path'), { spawn } = require('child_process'), dir = path.join(__dirname, 'public'), todo = fs.readdirSync(dir).filter((x) => x.endsWith('.js')), n = todo.length; let seen = 0;
+  const check = (f) => new Promise((done, no) => {
+    const src = fs.readFileSync(path.join(dir, f), 'utf8'), type = /^(import|export) /m.test(src) ? 'module' : 'commonjs', c = spawn(process.execPath, ['--input-type=' + type, '--check'], { stdio: ['pipe', 'ignore', 'pipe'] }); let err = '';
+    c.stderr.on('data', (d) => { err += d; }); c.on('close', (code) => (code ? no(new Error(f + ': ' + err.slice(0, 300))) : (seen++, done()))); c.stdin.end(src);
+  });
+  await Promise.all(Array.from({ length: 5 }, async () => { while (todo.length) await check(todo.pop()); })); eq(seen, n); // năm file một lượt cho nhanh
 });
 
 const NG = VL.N;

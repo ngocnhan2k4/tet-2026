@@ -52,7 +52,7 @@ module.exports = ({ today, has, give, take, itemName, earn, pay }) => {
   }
   return {
     handlers: { v_dao: dig, v_ghe: sell, v_quay: ride },
-    me(p) { const d = today(p), t = core.now(); if (p.quay && (t >= p.quay || !inZone(p, 'duquay'))) p.quay = 0; return { quay: p.quay ? p.quay - t : 0, kho: d.khoXong ? -1 : onNam(p) ? heat(dist(p)) : null, ghe: d.ghe || {} }; },
+    me(p) { const d = today(p), t = core.now(); if (p.quay && (t >= p.quay || !inZone(p, 'duquay'))) p.quay = 0; return { quay: p.quay ? Math.ceil((p.quay - t) / 1000) * 1000 : 0, kho: d.khoXong ? -1 : onNam(p) ? heat(dist(p)) : null, ghe: d.ghe || {} }; },
     // dọn dữ liệu trong ngày lúc nạp lại
     load(v) { const o = {}; if (v.khoXong) o.khoXong = 1; if (Array.isArray(v.kho) && v.kho.length === 2 && V.reach(v.kho[0], v.kho[1])) o.kho = [v.kho[0], v.kho[1]]; if (v.ghe && typeof v.ghe === 'object') o.ghe = Object.fromEntries(Object.entries(v.ghe).filter(([k, n]) => V.GHE.pool.includes(k) && Number.isInteger(n) && n > 0)); return o; },
     hide, spot,
