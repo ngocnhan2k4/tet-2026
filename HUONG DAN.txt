@@ -1,4 +1,4 @@
-CHỢ TẾT v8.10 - game 3D nhiều người, có tài khoản, lưu tiền ở MongoDB
+CHỢ TẾT v8.11 - game 3D nhiều người, có tài khoản, lưu tiền ở MongoDB
 Tiền trong game là tiền ảo để vui: không nạp, không rút. Cuối Tết chủ chợ trao Giải Phú Ông Chợ Tết cho 3 người giàu nhất.
 Mọi trò đều hên xui thật, không ai bịp được.
 
@@ -56,7 +56,7 @@ Mọi trò đều hên xui thật, không ai bịp được.
    Long Vương, Lạc Long Quân, Tiên cá gảy đàn, hải tặc kho báu, Công chúa Thuỷ Cung, Thần Kim Quy, Cua Hoàng Đế, cá đèn lồng, Tề Thiên Đại Thánh, Thuỷ Tinh, Chằn Tinh, Kình Ngư nhả ngọc, Hoả Kỳ Lân, Phượng Hoàng lửa. Cá vòng quay hạ được là quay thưởng.
    Cá Chép Vượt Vũ Môn: trúng thì ăn liền mà cá vẫn ở lại, lên nấc ×25, ×50, ×90 rồi hoá rồng ×180. Ai trúng cũng được, không cần là người bắn đầu tiên.
    Huy chương từng loài: bấm Hệ số rồi chạm một loài để xem đã hạ mấy con, ăn lớn nhất bao nhiêu. Đủ mốc thì được huy chương Đồng, Bạc, Vàng kèm 40, 120, 400 phiếu.
-   Thuồng Luồng ba đầu và Ngư Tinh: hai trùm chung thay phiên trồi lên giữa bể khoảng 15 phút một lần, có thanh máu. Trúng viên nào cũng có thể rơi ngay ×2, ×5, ×20; cả bàn bắn cạn máu trong 90 giây thì chia phiếu theo công.
+   Thuồng Luồng ba đầu, Ngư Tinh và Hồ Tinh chín đuôi: ba trùm chung thay phiên trồi lên giữa bể khoảng 15 phút một lần, có thanh máu. Trúng viên nào cũng có thể rơi ngay ×2, ×5, ×20; cả bàn bắn cạn máu trong 90 giây thì chia phiếu theo công.
    Nút "1 tia / 3 tia" (phím R): bắn chùm ba viên xoè ra một lúc, tốn ba lần tiền đạn. Mỗi viên vẫn ăn riêng, hoàn vốn như cũ.
    Siêu Pháo: bắn trúng cá thì vòng quanh nút Laser đầy dần. Đầy thì nút thành Siêu Pháo, bắn một phát lớn không tốn tiền. Đứng dậy bình vẫn giữ nguyên.
    Bảy viên ngọc: hạ cá thỉnh thoảng nhặt được một viên (cột bên phải bể). Đủ bảy viên thì Rồng Thần hiện ra quay thưởng 500 tới 10.000 phiếu, rồi gom lại từ đầu.

@@ -2027,8 +2027,8 @@ test('BN20', 'Bắn cá: đổi kiểu đạn trừ đúng phiếu một lần, 
   h.bn_kieu(a, { i: 2, mua: 1 }); eq(a.stats.caKieu, 1, 'thiếu phiếu'); for (const i of [-1, 99, '1', 1.5, null, undefined]) h.bn_kieu(a, { i, mua: 1 }); eq(a.stats.caKieu, 1); h.bn_kieu(a, { i: 0 }); eq(a.stats.caKieu, 0); a.stats.caVe = 1e9; a.username = 'thudan'; for (let i = 1; i <= C.DAN.length; i++) h.bn_kieu(a, { i, mua: 1 }); ok(a.ach.includes('dan_du')); BC.open();
 });
 
-test('BN21', 'Bắn cá: hai trùm chung thay phiên, con nào cũng hoàn vốn như cá thường', () => {
-  BC.open(); const B = S.BANCA, a = sitDown('A', { money: 1e9 }), ds = []; let t = Date.now(); for (let i = 0; i < 4; i++) { BC.fish.clear(); BC.raidMo(t += 1000); ds.push(B.FISH[BC.raid().f.k].id); ok(a.msgs.some((m) => m.raidMo && m.raid.k === BC.raid().f.k)); } eq(ds.join(), 'thuongluong,ngutinh,thuongluong,ngutinh');
+test('BN21', 'Bắn cá: ba trùm chung thay phiên, con nào cũng hoàn vốn như cá thường', () => {
+  BC.open(); const B = S.BANCA, a = sitDown('A', { money: 1e9 }), ds = []; let t = Date.now(); for (let i = 0; i < 6; i++) { BC.fish.clear(); BC.raidMo(t += 1000); ds.push(B.FISH[BC.raid().f.k].id); ok(a.msgs.some((m) => m.raidMo && m.raid.k === BC.raid().f.k)); } eq(ds.join(), 'thuongluong,ngutinh,hotinh,thuongluong,ngutinh,hotinh');
   for (const F of B.FISH.filter((f) => f.sp === 'raid')) { ok(Math.abs(F.nho.reduce((q, [x, p]) => q + x * p, 0) - (B.RTP - B.JACKPOT - B.SIEU)) < 1e-9, F.id); eq(F.moc.length, 2); ok(F.bt); } BC.open();
 });
 

@@ -147,7 +147,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '8.10', list: ['📖 Sổ cá ở sạp bắn cá có nút lọc theo nhóm, tìm con chưa có nhanh hơn'] },
+    NEWS: { v: '8.11', list: ['🦊 Hồ Tinh chín đuôi trồi lên sạp bắn cá: trùm chung thứ ba, trúng là có thể rơi tới ×100'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -371,6 +371,7 @@
         { id: 'teu', name: 'Chú Tễu múa rối nước', x: 95, xs: [50, 80, 100, 150], r: 72, d: 30, w: 0, y: [235, 315], wave: 24, boss: 'Trống hội vang mặt nước: ăn từ 50 tới 150 lần!' },
         { id: 'cuoi', name: 'Chú Cuội cưỡi cây đa', x: 130, xs: [80, 110, 130, 200], r: 74, d: 31, w: 0, y: [240, 320], wave: 26, boss: 'Cây đa bay về cung trăng: ăn từ 80 tới 200 lần!' },
         { id: 'bongme', name: 'Cá bống mẹ', x: 22, r: 42, d: 23, w: 1.8, y: [150, 360], sp: 'de', con: 9, tip: 'Hạ được là cả đàn cá bống con bung ra khắp bể' }, { id: 'bongcon', name: 'Cá bống con', x: 3, r: 22, d: 16, w: 4, school: 1 },
+        { id: 'hotinh', name: 'Hồ Tinh chín đuôi', x: 200, r: 118, d: 95, w: 0, sp: 'raid', nho: [[100, 0.0015], [9, 0.04], [2, 0.19]], moc: ['Ba đuôi đã cụp!', 'Hồ Tinh hiện nguyên hình!'], bt: '🦊', tip: 'Trùm chung trong truyện Lạc Long Quân: có thanh máu, trúng là có thể rơi ×2, ×9, ×100' },
       ],
       // SĂN TRÙM CHUNG: Thuồng Luồng đứng giữa bể, mỗi viên trúng trừ 1 máu và quay `nho` [hệ số, xác suất] (tổng đúng bằng RTP trừ phần hũ). Hạ được trong MS thì chia phiếu theo công
       RAID: { MS: 90000, MAU: 280, THEM: 160, DAU: 240000, NGHI: [660000, 900000], VE: 200, CHIA: 500, AN_UI: 60 },
