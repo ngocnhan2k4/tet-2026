@@ -13,13 +13,13 @@ const RATE = 8, BURST = 5, MAX_LIVE = 25; // tốc độ bắn: 8 viên/giây, t
 const FULL = 22; // số cá trong bể
 const BOSSES = C.FISH.map((f, i) => (f.boss ? i : -1)).filter((i) => i >= 0);
 let seats = Array(C.SEATS).fill(null); // { p, live: Map(id đạn → { bet, at }), tok, tokAt, ang, bet }
-let fish = new Map(), nextId = 1, spawnAt = 0, bossAt = 0, lastBoss = -1, tideAt = 0, iceEnd = 0;
+let fish = new Map(), nextId = 1, spawnAt = 0, bossAt = 0, lastBoss = -1, tideAt = 0, iceEnd = 0, pot = C.JP_SEED;
 const gone = (f, t, slack = 0) => t > f.b + f.d + (f.fd || 0) + slack;
 const gunX = (i) => (i + .5) * C.W / C.SEATS, GUN_Y = C.H - 20;
 
 const seatOf = (p) => seats.findIndex((s) => s && s.p === p);
 const seated = () => seats.filter(Boolean);
-const say = (msg, except) => { const str = JSON.stringify(Object.assign({ t: 'bn', now: now() }, msg)); for (const s of seated()) if (s.p !== except) send(s.p, str); };
+const say = (msg, except) => { const str = JSON.stringify(Object.assign({ t: 'bn', now: now(), pot: Math.round(pot) }, msg)); for (const s of seated()) if (s.p !== except) send(s.p, str); };
 const seatPub = () => seats.map((s) => (s ? { id: s.p.id, name: s.p.name } : null));
 
 function add(k, t, o = {}) {
@@ -54,7 +54,7 @@ function sit(p) {
     seats[i] = { p, live: new Map(), tok: BURST, tokAt: t };
     say({ seats: seatPub() }, p);
   }
-  send(p, { t: 'bn', now: t, open: i, seats: seatPub(), fish: [...fish.values()] });
+  send(p, { t: 'bn', now: t, pot: Math.round(pot), open: i, seats: seatPub(), fish: [...fish.values()] });
 }
 const refund = (s) => { for (const b of s.live.values()) s.p.money += b.bet; s.live.clear(); };
 function leave(p) {
@@ -82,7 +82,8 @@ function hit(p, m, t = now()) {
   // cá nổ, sứa điện: hạ được là ăn luôn cả đám bị lây, nên khó hạ tương ứng (vẫn hoàn vốn như nhau)
   const caught = K.sp === 'no' || K.sp === 'set' ? around(f, K.sp, t) : [];
   const total = K.x + caught.reduce((a, q) => a + C.FISH[q.k].x, 0);
-  if (Math.random() >= C.RTP / total) { board.add('banca', b.bet, 0); return P.seasonNet(p, -b.bet); }
+  jackpot(p, i, b.bet);
+  if (Math.random() >= (C.RTP - C.JACKPOT) / total) { board.add('banca', b.bet, 0); return P.seasonNet(p, -b.bet); }
   const x = caught.length ? total : K.xs ? core.pick(K.xs) : K.x, win = b.bet * x, net = win - b.bet;
   board.add('banca', b.bet, win); p.money += win; P.seasonNet(p, net);
   if (K.sp === 'no' || K.sp === 'set') { const at = S.fishPos(f, t); say({ fx: { k: K.sp, s: i, x: Math.round(at.x), y: Math.round(at.y), ids: caught.map((q) => q.i) } }); }
@@ -90,6 +91,16 @@ function hit(p, m, t = now()) {
   for (const q of caught) { fish.delete(q.i); say({ die: q.i, by: i, win: 0, x: C.FISH[q.k].x }); }
   celebrate(p, K, x, win, net, 1 + caught.length);
   if (K.sp === 'bang') freeze(t);
+}
+// Hũ Thần Tài: mỗi viên đạn trúng cá góp vào hũ 2% tiền đạn, và có cơ may nổ đúng bằng (2% tiền đạn / tiền trong hũ),
+// nên trung bình ai cũng được lại đúng phần mình góp, hũ to hay nhỏ cũng vậy
+function jackpot(p, i, bet) {
+  const add = C.JACKPOT * bet;
+  if (!(Math.random() > 1 - add / pot)) { pot += add; return; }
+  const win = Math.round(pot); pot = C.JP_SEED; p.money += win; P.seasonNet(p, win); board.add('banca', 0, win);
+  if (win - bet > p.stats.bestWin) p.stats.bestWin = win - bet;
+  say({ jp: { s: i, win } }); board.result('banca', `Nổ hũ ${fmt(win)}`);
+  toastAll(`🏮 NỔ HŨ! ${p.name} trúng Hũ Thần Tài ${fmt(win)} ở sạp bắn cá!`, 'big');
 }
 function celebrate(p, K, x, win, net, n) {
   if (x >= 8) board.result('banca', `${K.name} ×${x}`);
@@ -128,10 +139,11 @@ function skill(p, m, t = now()) {
   const cost = m.bet * K.cost; if (!pay(p, cost)) return toast(p, `${K.n} tốn ${fmt(cost)}, không đủ tiền`);
   s.skillAt = t + C.SKILL_CD; if (!s.counted) { s.counted = true; p.stats.games++; }
   say({ fx: { k: m.k, s: i, x, y, a, ids: list.map((q) => q.f.i) } });
+  jackpot(p, i, cost);
   const share = cost / list.length; let got = 0, n = 0, best = null;
   for (const q of list) {
     const F = C.FISH[q.f.k];
-    if (Math.random() >= C.RTP / F.x) continue;
+    if (Math.random() >= (C.RTP - C.JACKPOT) / F.x) continue;
     const mul = F.xs ? core.pick(F.xs) : F.x, win = Math.round(share * mul);
     got += win; n++; fish.delete(q.f.i); say({ die: q.f.i, by: i, win, x: mul }); if (!best || mul > best.mul) best = { F, mul, win };
   }
@@ -159,8 +171,8 @@ function tick(t) {
 }
 const pending = (tk) => seats.reduce((a, s) => a + (s && s.p.token === tk ? [...s.live.values()].reduce((x, b) => x + b.bet, 0) : 0), 0);
 module.exports = {
-  zone: 'banca', sit, leave, shot, hit, skill, freeze, around, tide, tick, pending, fish, seatOf, add, spawn, seats: () => seats, LIFE,
-  open() { seats.forEach((s) => s && refund(s)); seats = Array(C.SEATS).fill(null); fish.clear(); },
+  zone: 'banca', sit, leave, shot, hit, skill, freeze, around, tide, tick, pending, fish, seatOf, add, spawn, seats: () => seats, pot: () => pot, LIFE,
+  open() { seats.forEach((s) => s && refund(s)); seats = Array(C.SEATS).fill(null); fish.clear(); pot = C.JP_SEED; },
   handlers: { bn_sit: sit, bn_leave: leave, bn_shot: (p, m) => shot(p, m), bn_hit: (p, m) => hit(p, m), bn_skill: (p, m) => skill(p, m) },
   pub() { return { who: seated().map((s) => s.p.name) }; },
   me() { return null; },

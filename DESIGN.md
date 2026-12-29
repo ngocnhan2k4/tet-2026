@@ -610,6 +610,7 @@ Bản mới nhất là v7.28.0 (26/12/2026): khu Danh lam, địa chỉ https://
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 29/12/2026 | v7.46.0 | Bắn cá: Hũ Thần Tài (góp 2% trong phần hoàn vốn 94%, cơ may nổ tỉ lệ với tiền đạn nên không thiệt ai), vòng quay cho con ăn ngẫu nhiên, điểm từng ghế, nhạc sạp nhanh |
 | 29/12/2026 | v7.45.0 | Sạp bắn cá làm lại kiểu máy siêu thị: 25 loài vẽ mới (banca-art.js), 4 trùm thay phiên (cá chép hoá rồng, nàng tiên cá, Thần Tài, Long Vương), cá nóc bom / sứa điện / rùa đồng hồ, đàn cá tràn, khoá mục tiêu, laser, bom, súng đổi theo mức đạn. Vũ khí nào cũng hoàn vốn 94% |
 | 28/12/2026 | v7.44.0 | Tới lúc chốt giải Tết, mỗi người nhận tối đa 500k một ngày từ người khác (tặng, mua bán lệch giá, đấu giá, oẳn tù tì, tiến lên với người thật). Mua bán đúng giá không tính. Ca test KH2. |
 | 28/12/2026 | v7.43.0 | Bật nút ☕ Mời cà phê với mã QR MoMo của chủ chợ; ủng hộ không đổi lấy lợi thế trong game. |

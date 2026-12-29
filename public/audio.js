@@ -54,7 +54,9 @@ const Sound = (() => {
     s.connect(fl); fl.connect(g); g.connect(dest); s.start(t, Math.random() * 0.5); s.stop(t + dur + 0.02);
   }
   // ---- nhạc nền ----
+  let arcade = false; // đang ngồi bắn cá: nhạc nhanh, thêm trống dồn
   function schedule() {
+    const beat = arcade ? Math.min(EIGHTH, 60 / 138 / 2) : EIGHTH;
     while (nextT < ac.currentTime + 0.35) {
       const i = step % LOOP, t = nextT;
       const m = melSteps[i];
@@ -67,7 +69,8 @@ const Sound = (() => {
       if (i % 4 === 2) tone(musicG, 'square', 1250, t, 0.035, 0.05, { filter: ['bandpass', 1300, 6] }); // mõ
       if (NOEL && i % 2 === 0) noise(musicG, t, 0.07, 0.07, 'highpass', 8000); // lục lạc
       if (i % 16 === 14) noise(musicG, t, 0.25, 0.05, 'highpass', 6000); // chũm chọe
-      nextT += EIGHTH; step++;
+      if (arcade) { if (i % 2 === 1) noise(musicG, t, 0.05, 0.09, 'highpass', 7000); if (i % 4 === 2) { tone(musicG, 'sine', 130, t, 0.14, 0.3, { slide: 48 }); noise(musicG, t, 0.09, 0.1, 'bandpass', 1900, 0.8); } }
+      nextT += beat; step++;
     }
   }
   function startMusic() {
@@ -128,5 +131,5 @@ const Sound = (() => {
     else sfxG.gain.setTargetAtTime(vol.sfx, ac.currentTime, 0.05);
   }
   function start() { if (!ensure()) return; ac.resume(); startMusic(); }
-  return { start, play, setVolume, get volumes() { return { ...vol }; } };
+  return { start, play, setVolume, arcade(v) { arcade = !!v; }, get volumes() { return { ...vol }; } };
 })();

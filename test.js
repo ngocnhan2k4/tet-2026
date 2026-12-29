@@ -588,9 +588,9 @@ test('Y6', 'Bắn cá: bom và laser chia tiền cho cá trong tầm, không có
   const real = Math.random; BC.open(); const a = sitDown('A', { money: 1e10 }), B = S.BANCA; let t = Date.now();
   const put = () => { BC.fish.clear(); for (const k of [0, 3, 7]) { const f = BC.add(k, t - 1, { d: 10000, y0: 270, y1: 270, a: 0, dir: 1 }); f.b = t - 5000; } };
   put(); let m = a.money; BC.skill(a, { k: 'bom', x: 5, y: 5, bet: K }, t); eq(a.money, m, 'không có cá'); BC.skill(a, { k: 'constructor', bet: K }, t); BC.skill(a, { k: 'bom', x: 480, y: NaN, bet: K }, t); eq(a.money, m, 'lệnh sai');
-  fixRandom(0.999); BC.skill(a, { k: 'bom', x: 480, y: 270, bet: K }, t); eq(a.money, m - 20 * K, 'trượt hết'); BC.skill(a, { k: 'bom', x: 480, y: 270, bet: K }, t); eq(a.money, m - 20 * K, 'đang nạp');
+  fixRandom(0.99); BC.skill(a, { k: 'bom', x: 480, y: 270, bet: K }, t); eq(a.money, m - 20 * K, 'trượt hết'); BC.skill(a, { k: 'bom', x: 480, y: 270, bet: K }, t); eq(a.money, m - 20 * K, 'đang nạp');
   t += B.SKILL_CD; put(); m = a.money; fixRandom(0); BC.skill(a, { k: 'bom', x: 480, y: 270, bet: K }, t); eq(a.money, m - 20 * K + Math.round(20 * K / 3 * 2) + Math.round(20 * K / 3 * 8) + Math.round(20 * K / 3 * 25), 'trúng cả ba'); eq(BC.fish.size, 0);
-  t += B.SKILL_CD; put(); m = a.money; fixRandom(0.999); BC.skill(a, { k: 'laser', a: Math.atan2(480 - 80, B.H - 20 - 270), bet: K }, t); eq(a.money, m - 10 * K, 'laser trúng tầm');
+  t += B.SKILL_CD; put(); m = a.money; fixRandom(0.99); BC.skill(a, { k: 'laser', a: Math.atan2(480 - 80, B.H - 20 - 270), bet: K }, t); eq(a.money, m - 10 * K, 'laser trúng tầm');
   Math.random = real; m = a.money; let spent = 0; for (let i = 0; i < 40000; i++) { t += B.SKILL_CD; put(); BC.skill(a, { k: 'bom', x: 480, y: 270, bet: K }, t); spent += 20 * K; }
   const back = 1 + (a.money - m) / spent; ok(back > 0.88 && back < 1, 'hoàn vốn bom ' + back.toFixed(3)); BC.open();
 });
@@ -603,6 +603,14 @@ test('Y7', 'Bắn cá: nóc bom ăn cả đám quanh nó, rùa đồng hồ đó
   BC.freeze(t + 1000); eq(S.fishPos(f, t + 1000 + B.FREEZE).x, was, 'đóng băng nối tiếp'); BC.freeze(t + 20000); eq(S.fishPos(f, t + 20000).x, S.fishPos(f, t + 20000 + B.FREEZE).x);
   BC.fish.clear(); BC.freeze(t); BC.tick(t + 1000); eq(BC.fish.size, 0, 'đóng băng thì không thả cá'); BC.tick(t + B.FREEZE + 200000); ok(BC.fish.size >= 24, 'đàn cá tràn qua'); ok([...BC.fish.values()].every((q) => q.d > 0 && q.b > 0));
   BC.fish.clear(); for (let i = 0, at = t + 400000; i < 40; i++) { at += 60000; BC.tick(at); ok([...BC.fish.values()].filter((q) => B.FISH[q.k].boss).length <= 1, 'một trùm'); } BC.open();
+});
+test('Y8', 'Bắn cá: hũ Thần Tài lớn dần theo tiền đạn, nổ thì trả hết hũ cho người bắn, trung bình đúng phần đã góp', () => {
+  const real = Math.random; BC.open(); const a = sitDown('A', { money: 1e10 }), B = S.BANCA; let t = Date.now();
+  const shoot = (i, ...r) => { const f = target(0); t += 200; BC.shot(a, { b: i, a: 0, bet: 50 * K }, t); if (r.length) fixRandom(...r); BC.hit(a, { b: i, f: f.i }, f.b + 3000); };
+  eq(a.msgs.filter((m) => m.t === 'bn').at(-1).pot, B.JP_SEED, 'gửi số tiền trong hũ'); const p0 = BC.pot(); shoot(1, 0.6); eq(BC.pot(), p0 + 1 * K, 'góp 2% của 50k');
+  const m = a.money; shoot(3, 0.9999999, 0.6); eq(a.money, m - 50 * K + p0 + 1 * K, 'nổ hũ'); ok(a.msgs.some((q) => q.jp && q.jp.win === p0 + 1 * K)); eq(BC.pot(), B.JP_SEED, 'hũ về tiền mồi');
+  Math.random = real; const m1 = a.money; let spent = 0; for (let i = 10; i < 120010; i++) { shoot(i); spent += 50 * K; }
+  const back = 1 + (a.money - m1) / spent; ok(back > 0.91 && back < 0.97, 'hoàn vốn có hũ ' + back.toFixed(3)); BC.open();
 });
 test('Y5', 'Bắn cá: có nhiệm vụ, thành tựu và tính BXH tuần; sạp đi bộ tới được; cá tính ra cùng chỗ ở mọi máy', async () => {
   BC.open(); const a = await acc('sanca', 'banca'); BC.sit(a); a.stats.bancas = 199; const f = target(1); BC.shot(a, { b: 1, a: 0, bet: 50 * K }); fixRandom(0); BC.hit(a, { b: 1, f: f.i }); ok(a.ach.includes('sat_ca'), 'thành tựu'); eq(a.season.profit, 100 * K); BC.open();
