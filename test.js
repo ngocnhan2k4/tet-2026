@@ -616,7 +616,7 @@ test('Y9', 'Bắn cá: sổ cá ghi loài đã hạ (cả đám nổ lây), đ�
   const real = Math.random; BC.open(); const a = await acc('socaA', 'banca'), B = S.BANCA; BC.sit(a); let t = Date.now();
   const kill = (k, i) => { const f = target(k); t += 200; BC.shot(a, { b: i, a: 0, bet: K }, t); fixRandom(0); BC.hit(a, { b: i, f: f.i }, f.b + 3000); Math.random = real; };
   eq(S.dexCount(a.stats.caDex), 0); kill(0, 1); kill(0, 2); eq(S.dexCount(a.stats.caDex), 1); ok(S.dexHas(a.stats.caDex, 0)); ok(!S.dexHas(a.stats.caDex, 1));
-  a.stats.caDex = 2 ** B.FISH.length - 1 - 2 ** (B.FISH.length - 1); eq(S.dexCount(a.stats.caDex), B.FISH.length - 1); const m = a.money; kill(B.FISH.length - 1, 3); eq(S.dexCount(a.stats.caDex), B.FISH.length); ok(a.ach.includes('du_bo_ca'), 'Vua Biển');
+  const cuoi = B.FISH.findIndex((f) => f.id === 'vongquay'); a.stats.caDex = 2 ** B.FISH.length - 1 - 2 ** cuoi; eq(S.dexCount(a.stats.caDex), B.FISH.length - 1); const m = a.money; kill(cuoi, 3); eq(S.dexCount(a.stats.caDex), B.FISH.length); ok(a.ach.includes('du_bo_ca'), 'Vua Biển');
   BC.open();
 });
 test('Y10', 'Bắn cá: cá vua ăn cả đàn cùng loại, không đụng loài khác; đàn vòng tròn bơi trong bể', () => {
@@ -1843,6 +1843,16 @@ test('CG1', 'Cồng chiêng: phải đứng gần dàn cồng, người quanh s�
   const m0 = a.money; H.cg_hoc(a, {}); let o = Q.hoc.get(a.token); eq(o.nhip.length, C.DAU); for (const i of [...o.nhip]) go(i); eq(a.money - m0, C.THUONG); eq(o.nhip.length, C.DAU + 1); go((o.nhip[0] + 1) % 5); eq(cg(a).pop().het, 1); eq(Q.hoc.size, 0); eq(a.money - m0, C.THUONG);
   H.cg_hoc(a, {}); o = Q.hoc.get(a.token); for (let k = 0; k < C.TOP; k++) for (const i of [...o.nhip]) go(i); eq(a.money - m0, C.THUONG * (C.TOP + 1)); eq(Q.hoc.size, 0); eq(a.stats.cong, C.TOP + 1); eq(cg(a).pop().qua, C.TOP);
   H.cg_hoc(a, {}); Q.hoc.get(a.token).at -= C.CHO + 1; go(0); eq(Q.hoc.size, 0, 'quá giờ'); H.cg_hoc(a, {}); eq(Q.hoc.size, 0, 'hết lượt'); eq(G.playerFromDoc({ _id: 'x', username: 'cong_x', ...JSON.parse(JSON.stringify(G.snapshot(a))) }).daily.cong, 3); setNow('2026-12-31T10:00:00'); H.cg_hoc(a, {}); eq(Q.hoc.size, 1, 'ngày mới');
+});
+
+test('BN10', 'Săn Thuồng Luồng: thanh máu chung, tiền rơi đúng phần hoàn vốn, hạ được chia phiếu theo công, hết giờ thì lặn', async () => {
+  const B = S.BANCA, R = B.RAID, k = B.FISH.findIndex((f) => f.sp === 'raid'), F = B.FISH[k]; ok(Math.abs(F.nho.reduce((a, [x, q]) => a + x * q, 0) - (B.RTP - B.JACKPOT)) < 1e-9, 'hoàn vốn như con khác');
+  BC.open(); const a = await acc('raid_a', 'banca'), b = await acc('raid_b', 'banca'); for (const p of [a, b]) { p.money = 1e9; PG.ensureDay(p).quests = []; BC.sit(p); p.stats.caVe = 0; } let t = Date.now(), id = 1; BC.raidMo(t); const o = BC.raid(), f = o.f; eq(o.dau, R.MAU + R.THEM);
+  t += 3000; const pos = S.fishPos(f, t); ok(pos.x > 380 && pos.x < 580 && pos.y > 230 && pos.y < 300); const ban = (p, n, r) => { for (let i = 0; i < n; i++) { p.bn = null; const m = p.money; BC.shot(p, { b: id, a: 0, bet: K }, t); fixRandom(r); BC.hit(p, { b: id++, f: BC.raid() ? BC.raid().f.i : 0 }, t); Math.random = core0; if (i === 0) ban.d = p.money - m; } }, core0 = Math.random;
+  ban(a, 1, .005); eq(ban.d, 19 * K, 'rơi ×20'); ban(a, 1, .05); eq(ban.d, 4 * K); ban(a, 1, .2); eq(ban.d, K); ban(a, 1, .9); eq(ban.d, -K); eq(o.mau, o.dau - 4); ok(BC.fish.has(f.i), 'không chết vì hên');
+  ban(a, 96, .9); ban(b, 100, .9); eq(Math.round(o.mau), o.dau - 200); a.bn = null; const n0 = o.mau; fixRandom(.99); BC.skill(a, { k: 'nguloi', bet: K, f: f.i }, t); Math.random = core0; eq(Math.round(n0 - o.mau), B.SKILLS.nguloi.cost, 'ngư lôi trừ đúng số viên');
+  const va = a.stats.caVe, vb = b.stats.caVe; ban(b, Math.ceil(o.mau), .9); eq(BC.raid(), null); ok(!BC.fish.has(f.i)); eq(a.stats.caRaid, 1); eq(b.stats.caRaid, 1); ok(b.stats.caVe - vb > a.stats.caVe - va, 'công nhiều được nhiều'); eq(a.stats.caVe - va + b.stats.caVe - vb, 2 * R.VE + 2 * R.CHIA); ok(S.dexHas(a.stats.caDex, k));
+  BC.raidMo(t); const g = BC.raid(); const w = a.stats.caVe; t += 2000; ban(a, 6, .9); t = g.until + 1; for (const p of [a, b]) BC.seats()[BC.seatOf(p)].last = t; BC.tick(t); eq(BC.raid(), null); ok(!BC.fish.has(g.f.i)); eq(a.stats.caVe - w, R.AN_UI, 'hết giờ có phiếu an ủi'); eq(a.stats.caRaid, 1); BC.open();
 });
 
 // ---------- chạy & kết quả ----------

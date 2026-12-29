@@ -10,7 +10,7 @@ const Banca = (() => {
   const won = []; let dan = 0, danB = 0; /* đạn miễn phí còn lại và mức đạn của nó */ let pot = 0, potShown = 0, jp = null, shake = 0, scene = 0, surge = null, banner = null, big = null, frozen = 0, ready = 0, back = null, k = 1, dpr = 1, moneyTxt = '', barTxt = '', info = false, mouse = { x: W / 2, y: H / 2 };
   const now = () => Date.now() + (off || 0), sx = (i) => (i + .5) * W / C.SEATS, rnd = (a, b) => a + Math.random() * (b - a);
   const COL = ['#bfefff', '#8dff9a', '#ffe27a', '#ffb04a', '#ff7a5a', '#ff6ad0'];
-  const payOf = (f) => (f.xs ? f.xs[0] + '–' + f.xs[f.xs.length - 1] : f.x);
+  const payOf = (f) => (f.nho ? '2–20' : f.xs ? f.xs[0] + '–' + f.xs[f.xs.length - 1] : f.x);
   const inView = (p) => p.u >= 0 && p.u <= 1 && p.x > 8 && p.x < W - 8;
 
   const TALL = { kylan: 1.42, phuong: 1.5, ngokhong: 1.72, thuytinh: 1.62, chantinh: 1.7 }; // trùm đội mũ cao: tên treo trên đầu, sát mặt nước quá thì đưa xuống chân
@@ -69,7 +69,7 @@ const Banca = (() => {
     for (let i = 0; i < (own ? 6 : 2); i++) coins.push({ x: x + rnd(-20, 20), y, dx: rnd(-120, 120), dy: rnd(-120, 60), tx: sx(q.s), ty: BASE - 10, t: -i * .03 }); if (own) Sound.play('coin', 60);
   }
   function kill(m) {
-    const f = fish.get(m.die); if (!f) return; fish.delete(m.die); if (lock === m.die) lock = null; if (!on) return; const p = S.fishPos(f, now()), F = C.FISH[f.k], x = clamp(p.x, 40, W - 40), y = clamp(p.y, 60, H - 120), own = m.by === mine;
+    const f = fish.get(m.die); if (!f) return; fish.delete(m.die); if (lock === m.die) lock = null; if (!on) return; const p = S.fishPos(f, now()), F = C.FISH[f.k]; if (F.sp === 'raid') { fx.push({ k: 'chim', x: p.x, y: p.y, t: 0 }); return; } const x = clamp(p.x, 40, W - 40), y = clamp(p.y, 60, H - 120), own = m.by === mine;
     if (!(!m.win && fx.some((e) => e.k === 'swirl' && e.t < .1))) fx.push({ k: 'die', id: F.id, r: F.r, x: p.x, y: p.y, ang: p.ang, t: 0, boss: !!F.boss });
     spark(x, y, F.boss ? 70 : Math.min(30, 8 + m.x), ['#fff3b0', '#ffffff', '#ffc52e'], F.boss ? 420 : 220, 180);
     if (!m.win) return; // con bị nổ lây: tiền đã gộp vào con chính
@@ -115,8 +115,9 @@ const Banca = (() => {
       if (f.vua) { g.save(); g.translate(p.x, p.y); g.rotate(t * 1.6); g.beginPath(); g.arc(0, 0, F.r * 1.7, 0, TAU); g.fillStyle = 'rgba(255,205,60,.2)'; g.fill(); g.setLineDash([10, 8]); line('#ffd23f', 3); g.restore(); g.save(); g.translate(p.x, p.y); g.scale(1.4, 1.4); drawFish(g, F.id, F.r, 0, 0, p.ang, at2 + f.i); g.restore(); tag('👑 VUA', p.x, p.y - F.r * 1.7 - 4, 15, '#ffe27a'); }
       else drawFish(g, F.id, F.r, p.x + j, p.y + j, p.ang, at2 + f.i);
       if (nv && f.k === nv.k && !f.vua) { const y = p.y - F.r - 9 - Math.abs(Math.sin(t * 5)) * 5; g.fillStyle = '#7dff9a'; g.beginPath(); g.moveTo(p.x - 8, y - 9); g.lineTo(p.x + 8, y - 9); g.lineTo(p.x, y + 2); g.closePath(); g.fill(); line('rgba(4,50,26,.8)', 2); } // con đang cần hạ
-      if (f.hurt > .25 && !settings.low && !f.vua) { g.globalCompositeOperation = 'lighter'; drawFish(g, F.id, F.r, p.x + j, p.y + j, p.ang, at2 + f.i, f.hurt * .55); g.globalCompositeOperation = 'source-over'; }
+      if (f.hurt > .25 && !settings.low && !f.vua && F.sp !== 'raid') { g.globalCompositeOperation = 'lighter'; drawFish(g, F.id, F.r, p.x + j, p.y + j, p.ang, at2 + f.i, f.hurt * .55); g.globalCompositeOperation = 'source-over'; }
       if (ice) { g.fillStyle = 'rgba(190,235,255,.3)'; g.beginPath(); g.ellipse(p.x, p.y, F.r * 1.3, F.r * .95, 0, 0, TAU); g.fill(); g.strokeStyle = 'rgba(235,250,255,.8)'; g.lineWidth = 2; g.stroke(); }
+      if (F.sp === 'raid') continue;
       if (F.boss) tag(`${F.name} ×${payOf(F)}`, p.x, nameY(F, p.y), 17, '#ffe27a') /* né biển số hũ trên đỉnh bể */; else if (F.x >= 10) tag(F.sp ? `×${F.sp === 'quay' ? '?' : F.x} ${F.sp === 'no' ? '💥' : F.sp === 'set' ? '⚡' : F.sp === 'khoan' ? '🔩' : F.sp === 'xoay' ? '🌀' : F.sp === 'dan' ? '🎁' : F.sp === 'quay' ? '🎡' : '❄'}` : '×' + (F.xs ? '?' : F.x), p.x, p.y - F.r * (F.sp === 'khoan' ? 2.1 : 1) - 12, F.x >= 50 ? 16 : 13, F.x >= 50 ? '#ffe27a' : '#fff');
     }
     dim(pos, dt, t);
@@ -127,7 +128,7 @@ const Banca = (() => {
     for (let i = fx.length - 1; i >= 0; i--) if (effect(fx[i], dt, t)) fx.splice(i, 1);
     for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.t += dt; if (p.t > p.life) { parts.splice(i, 1); continue; } p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; g.globalAlpha = 1 - p.t / p.life; g.fillStyle = p.c; g.beginPath(); g.arc(p.x, p.y, p.r, 0, TAU); g.fill(); } g.globalAlpha = 1;
     for (let i = 0; i < C.SEATS; i++) seat(i, t, dt);
-    jar(dt, t); if (nv) task(t); if (thi) { if (now() > thi.end + 3000) thi = null; else thiBang(); }
+    jar(dt, t); if (raid) thanhMau(t, dt); else if (nv) task(t); if (thi) { if (now() > thi.end + 3000) thi = null; else thiBang(); }
     for (let i = coins.length - 1; i >= 0; i--) { const c = coins[i]; c.t += dt; if (c.t < 0) continue; const q = Math.min(1, c.t / .8), e = q * q * q; const x = c.x + c.dx * q * (1 - q) * 3 + (c.tx - c.x) * e, y = c.y + c.dy * q * (1 - q) * 3 + (c.ty - c.y) * e, z = Math.abs(Math.cos(c.t * 13)); coin(x, y, 9, z); if (q >= 1) { coins.splice(i, 1); spark(c.tx, c.ty, 3, ['#ffe27a'], 90); } }
     if ((down || auto) && lock === null && mine >= 0) { const a = muzzle(mine, ang, 80), b = muzzle(mine, ang, 270); g.setLineDash([4, 12]); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); line('rgba(255,255,255,.4)', 2.5); g.setLineDash([]); }
     if (armed) { if (armed === 'nguloi') { const id = pick(mouse.x, mouse.y), q = id !== null && at.get(id); if (q) reticle(q[1].x, q[1].y, q[2].r, t); } else if (armed === 'bom') { g.setLineDash([10, 8]); g.beginPath(); g.arc(mouse.x, mouse.y, C.SKILLS.bom.r, 0, TAU); line('#ffb02e', 3); g.setLineDash([]); } else { const a = muzzle(mine, aimAt(mouse.x, mouse.y), 60), b = muzzle(mine, aimAt(mouse.x, mouse.y), 1100); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); line('rgba(90,230,255,.45)', C.SKILLS.laser.wide * 2); } tag(armed === 'nguloi' ? 'Chạm con cá muốn phóng ngư lôi' : armed === 'bom' ? 'Chạm chỗ muốn thả bom' : 'Chạm hướng muốn quét laser', W / 2, 76, 20, '#fff'); }
@@ -148,6 +149,7 @@ const Banca = (() => {
   function effect(e, dt, t) {
     e.t += dt;
     if (e.k === 'net') { const q = e.t / .34; if (q >= 1) return true; const r = e.r * (.5 + q * .6); g.globalAlpha = (1 - q) * (e.own ? .95 : .5); g.beginPath(); for (let a = 0; a < 8; a++) { const v = a / 8 * TAU; g.moveTo(e.x, e.y); g.lineTo(e.x + Math.cos(v) * r, e.y + Math.sin(v) * r); } for (const z of [.4, .7, 1]) for (let a = 0; a <= 8; a++) { const v = a / 8 * TAU; g[a ? 'lineTo' : 'moveTo'](e.x + Math.cos(v) * r * z, e.y + Math.sin(v) * r * z); } line(e.c || '#fff6d0', 2.4); line('#ffffff', 1); g.globalAlpha = 1; }
+    else if (e.k === 'chim') { const q = e.t / 2.4; if (q >= 1) return true; g.save(); g.translate(e.x + Math.sin(e.t * 22) * 7 * (1 - q), e.y + q * q * 420); g.rotate(Math.sin(e.t * 3) * .08); g.globalAlpha = 1 - q * q; BancaArt.draw(g, 'thuongluong', C.FISH.find((f) => f.sp === 'raid').r, t); g.restore(); if (Math.random() < .5) spark(e.x + rnd(-150, 150), e.y + rnd(-60, 120), 3, ['#ffffff', '#bff5ff'], 120, -160, 5); } // Thuồng Luồng chìm xuống đáy
     else if (e.k === 'die') { const len = e.boss ? 1.8 : .85, q = e.t / len; if (q >= 1) return true; const s = 1 + Math.sin(Math.min(1, q * 3) * Math.PI) * .25 - Math.max(0, q - .55); g.save(); g.translate(e.x + (e.boss ? rnd(-6, 6) * (1 - q) : 0), e.y - q * 24); g.rotate(e.boss ? Math.sin(e.t * 18) * .12 : q * 7); g.scale(s, s); drawFish(g, e.id, e.r, 0, 0, e.ang, t, Math.min(1, (1 - q) * 2)); g.restore(); if (e.boss && Math.random() < dt * 9) boom(e.x + rnd(-e.r, e.r), e.y + rnd(-e.r, e.r) * .6, e.r); }
     else if (e.k === 'boom') { const q = e.t / .6; if (q >= 1) return true; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - q; g.fillStyle = q < .15 ? '#fffbe0' : '#ff9a2a'; g.beginPath(); g.arc(e.x, e.y, e.r * (.2 + q * .6), 0, TAU); g.fill(); g.beginPath(); g.arc(e.x, e.y, e.r * Math.min(1, q * 1.5), 0, TAU); line('#ffe27a', 12 * (1 - q) + 2); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
     else if (e.k === 'lob') { const q = e.t / .45; if (q >= 1) { boom(e.x, e.y, e.r); return true; } const x = e.x0 + (e.x - e.x0) * q, y = e.y0 + (e.y - e.y0) * q - Math.sin(q * Math.PI) * 110; g.fillStyle = '#23272f'; g.beginPath(); g.arc(x, y, 14, 0, TAU); g.fill(); line('#ffd23f', 2.5); spark(x, y - 16, 2, ['#ffe27a', '#ff6a2a'], 80); g.beginPath(); g.arc(e.x, e.y, 20 + Math.sin(e.t * 30) * 5, 0, TAU); line('#ff4a3a', 3); }
@@ -221,7 +223,19 @@ const Banca = (() => {
     const k = Math.min(1, 15 / F.r); g.save(); g.translate(x + 27, y + 20); g.scale(k, k); drawFish(g, F.id, F.r, 0, 0, 0, t); g.restore();
     tag(`Cả bể hạ ${F.name}: ${Math.min(nv.n, nv.need)}/${nv.need}`, x + 52 + (w - 112) / 2, y + 20, 15, '#fff'); tag(Math.ceil(left) + 's', x + w - 28, y + 27, 19, hot ? '#ff8a7a' : '#ffe27a'); g.restore();
   }
-  let nv = null, chestTm = 0;
+  let tuKhoa = false, nv = null, chestTm = 0, raid = null; // raid: trùm chung { i, mau, dau, end, hien: máu đang vẽ }
+  function thanhMau(t, dt) { // thanh máu của Thuồng Luồng, treo dưới hũ
+    const left = Math.max(0, raid.end - now()) / 1000, w = 440, x = W / 2 - w / 2, y = 46, q = raid.mau / raid.dau, hot = left < 15 && left % 1 > .5; raid.hien += (q - raid.hien) * Math.min(1, dt * 3); BancaArt.mau = q;
+    g.fillStyle = 'rgba(40,4,10,.88)'; g.beginPath(); g.roundRect(x, y, w, 42, 14); g.fill(); line(hot ? '#ffef6a' : '#ff5a4a', 2.5); g.fillStyle = 'rgba(255,255,255,.14)'; g.beginPath(); g.roundRect(x + 14, y + 25, w - 84, 11, 6); g.fill();
+    g.fillStyle = '#ffd9a0'; g.beginPath(); g.roundRect(x + 14, y + 25, Math.max(11, (w - 84) * raid.hien), 11, 6); g.fill(); const m = g.createLinearGradient(x, 0, x + w, 0); m.addColorStop(0, '#ff2a3a'); m.addColorStop(1, '#ff9a2a'); g.fillStyle = m; g.beginPath(); g.roundRect(x + 14, y + 25, Math.max(11, (w - 84) * q), 11, 6); g.fill();
+    for (const u of [1 / 3, 2 / 3]) { g.fillStyle = '#3a0508'; g.fillRect(x + 14 + (w - 84) * u - 1, y + 25, 2, 11); } tag('🐉 THUỒNG LUỒNG BA ĐẦU  ' + num(raid.mau), x + 14 + (w - 84) / 2, y + 19, 15, '#ffe27a'); tag(Math.ceil(left) + 's', x + w - 34, y + 30, 21, hot ? '#ffef6a' : '#fff');
+  }
+  function sanTrum(m) {
+    if (m.raid !== undefined) { const dau = raid ? raid.hien : m.raid ? m.raid.mau / m.raid.dau : 1; if (m.raid && raid) { const a = raid.mau / raid.dau, b = m.raid.mau / m.raid.dau; for (const u of [2 / 3, 1 / 3]) if (a >= u && b < u && on) { shake = 1; banner = { a: u > .5 ? '⚔ MỘT ĐẦU ĐÃ GỤC!' : '⚔ CHỈ CÒN MỘT ĐẦU!', b: u > .5 ? 'Còn hai đầu nữa, bắn tiếp đi!' : 'Nó nổi giận rồi, dứt điểm nào!', t: 0 }; Sound.play('no', 200); } } raid = m.raid ? { ...m.raid, end: now() + m.raid.left, hien: dau } : null; if (raid) BancaArt.mau = raid.mau / raid.dau; } if (!on) return;
+    if (m.raidMo && auto && !lockOn) { lockOn = tuKhoa = true; bar(); } if (m.raid === null && tuKhoa) { tuKhoa = lockOn = false; lock = null; bar(); } if (m.raid && tuKhoa && lockOn) lock = m.raid.i; // đang tự bắn thì nhắm thẳng vào trùm
+    if (m.raidMo) { banner = { a: '⚠ THUỒNG LUỒNG BA ĐẦU! ⚠', b: 'Cả bể cùng bắn cạn thanh máu trong 90 giây, trúng là có thể rơi thưởng ngay', boss: true, t: 0 }; Sound.play('bao', 300); shout('Thuồng Luồng ba đầu xuất hiện! Cả bể cùng bắn!'); }
+    if (m.raidXong) { const q = m.raidXong; banner = { a: q.won ? '🏆 ĐÃ HẠ THUỒNG LUỒNG!' : '🌊 THUỒNG LUỒNG LẶN MẤT RỒI', b: `${q.top.map(([n, p]) => `${n} ${p}%`).join(' · ')}${q.ve ? `. Bạn được ${num(q.ve)} phiếu` : ''}`, t: 0 }; if (q.won) { BancaArt.mau = .01; shake = 1; boom(W / 2, 268, 150); boom(W / 2 - 130, 220, 90); boom(W / 2 + 130, 220, 90); Sound.play('ach', 200); Sound.play('phao', 500); shout('Đã hạ Thuồng Luồng!'); } else Sound.play('lose', 200); }
+  }
   function mission(m) {
     const T = now(), old = nv; nv = m.nv ? { ...m.nv, end: T + m.nv.left, hit: old && old.k === m.nv.k && m.nv.n > old.n ? 1 : 0 } : null; if (!on) return;
     if (nv && !old && m.open === undefined) { banner = { a: '🎯 NHIỆM VỤ CẢ BỂ', b: `Cùng hạ ${nv.need} con ${C.FISH[nv.k].name} trong ${Math.round(nv.left / 1000)} giây, ai góp sức cũng được mở rương phiếu`, t: 0 }; Sound.play('bao', 300); shout('Nhiệm vụ cả bể!'); }
@@ -279,6 +293,7 @@ const Banca = (() => {
     if (m.fish) { fish.clear(); for (const f of m.fish) fish.set(f.i, f); }
     if (m.add) for (const f of m.add) fish.set(f.i, f);
     if (m.open !== undefined) { frozen = 0; for (const f of m.fish || []) if (f.fa !== undefined) frozen = Math.max(frozen, f.fa + f.fd); show(m.open); }
+    if (m.raid !== undefined || m.raidXong) sanTrum(m);
     if (m.thi !== undefined || m.thiXong) hoiThi(m);
     if (m.nv !== undefined) mission(m); if (m.ruong || m.mo) chests(m);
     if (m.close) hide(false);
@@ -328,15 +343,15 @@ const Banca = (() => {
   $('#bnInfo').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.doi) { sendMsg({ t: 'bn_doi', i: +b.dataset.doi }); sendMsg({ t: 'bn_qua' }); } if (b.dataset.sung) sendMsg({ t: 'bn_sung', i: +b.dataset.sung }); Sound.play('click'); });
   const panel = (k) => { info = info === k ? false : k; quaKey = ''; $('#bnInfo').innerHTML = ''; if (info === 'qua') sendMsg({ t: 'bn_qua' }); bar(); };
   function help() {
-    $('#bnInfo').innerHTML = `<b>Hạ được con nào thì ăn tiền đạn × hệ số</b><p class="bnHow">📘 Sổ cá của bạn: <b>${S.dexCount(dex())}/${C.FISH.length}</b> loài. Đủ bộ được danh hiệu Vua Biển.</p><p class="bnHow"><b>🌊 Sóng lớn</b>: vài phút một lần cuốn sạch bể, đổi cảnh rồi thả đội hình cá xếp chữ, xoay vòng, đám rước trùm.</p><p class="bnHow"><b>🎯 Nhiệm vụ cả bể</b>: cả bàn cùng hạ đủ số con được giao trong một phút. Ai hạ được dù chỉ một con cũng được chọn một trong ba rương phiếu (100 tới 2.000 phiếu).</p><div class="bnGrid">${[...C.FISH.keys()].sort((a, b) => C.FISH[a].x - C.FISH[b].x).map((n) => { const f = C.FISH[n]; return `<div class="${f.boss ? 'boss' : ''} ${S.dexHas(dex(), n) ? 'da' : ''}"><canvas width="150" height="96" data-n="${n}"></canvas><span>${f.name}</span><i>×${payOf(f)}</i>${f.tip ? `<em>${f.tip}</em>` : ''}</div>`; }).join('')}</div>
+    $('#bnInfo').innerHTML = `<b>Hạ được con nào thì ăn tiền đạn × hệ số</b><p class="bnHow">📘 Sổ cá của bạn: <b>${S.dexCount(dex())}/${C.FISH.length}</b> loài. Đủ bộ được danh hiệu Vua Biển.</p><p class="bnHow"><b>🌊 Sóng lớn</b>: vài phút một lần cuốn sạch bể, đổi cảnh rồi thả đội hình cá xếp chữ, xoay vòng, đám rước trùm.</p><p class="bnHow"><b>🐉 Thuồng Luồng ba đầu</b>: trùm chung có thanh máu, đứng giữa bể 90 giây. Viên nào trúng cũng có thể rơi ×2, ×5, ×20; hạ được thì cả bàn chia phiếu theo công.</p><p class="bnHow"><b>🎯 Nhiệm vụ cả bể</b>: cả bàn cùng hạ đủ số con được giao trong một phút. Ai hạ được dù chỉ một con cũng được chọn một trong ba rương phiếu (100 tới 2.000 phiếu).</p><div class="bnGrid">${[...C.FISH.keys()].sort((a, b) => C.FISH[a].x - C.FISH[b].x).map((n) => { const f = C.FISH[n]; return `<div class="${f.boss ? 'boss' : ''} ${S.dexHas(dex(), n) ? 'da' : ''}"><canvas width="150" height="96" data-n="${n}"></canvas><span>${f.name}</span><i>×${payOf(f)}</i>${f.tip ? `<em>${f.tip}</em>` : ''}</div>`; }).join('')}</div>
       <p class="bnHow"><b>🔒 Khoá</b>: chạm con nào, đạn đuổi theo con đó. <b>⚡ Laser</b> (${C.SKILLS.laser.cost} viên): quét một đường. <b>💣 Bom</b> (${C.SKILLS.bom.cost} viên): nổ một vùng. <b>🚀 Ngư lôi</b> (${C.SKILLS.nguloi.cost} viên): dồn hết vào một con, hợp săn trùm. Tiền vũ khí chia đều cho các con trong tầm.</p>
       <p class="bnHow"><b>👑 Cá vua</b>: có vương miện và vòng vàng, hạ được thì ăn luôn cả đàn cùng loại.</p><p class="bnHow"><b>🏮 Hũ Thần Tài</b>: mỗi viên trúng cá góp ${Math.round(C.JACKPOT * 100)}% vào hũ và có cơ may nổ hũ, đạn càng to cơ may càng cao.</p><small>Cá càng to càng khó hạ. Súng nào, vũ khí nào cũng hoàn vốn trung bình ${Math.round(C.RTP * 100)}%, hên xui thật. Đạn dội thành bể tới khi trúng cá, chưa trúng mà bạn rời bàn thì được trả lại.</small>`;
-    $('#bnInfo').querySelectorAll('canvas').forEach((c) => { const f = C.FISH[+c.dataset.n], x = c.getContext('2d'), z = Math.min(1.3, 36 / f.r); x.translate(75, 50); x.scale(z, z); BancaArt.draw(x, f.id, f.r, 1); });
+    BancaArt.mau = raid ? raid.mau / raid.dau : 1; $('#bnInfo').querySelectorAll('canvas').forEach((c) => { const f = C.FISH[+c.dataset.n], x = c.getContext('2d'), z = Math.min(1.3, 36 / f.r); x.translate(75, 50); x.scale(z, z); BancaArt.draw(x, f.id, f.r, 1); });
   }
   const step = (d) => { bi = clamp(bi + d, 0, C.BETS.length - 1); store.set('chotet_dan', C.BETS[bi]); Sound.play('click'); bar(); };
   const point = (e) => { const b = cv.getBoundingClientRect(); return { x: (e.clientX - b.left) / b.width * W, y: (e.clientY - b.top) / b.height * H }; };
   function pick(x, y) { let best = null, d = 1e9; const T = now(); for (const f of fish.values()) { const p = S.fishPos(f, T), r = C.FISH[f.k].r, q = Math.hypot(p.x - x, p.y - y); if (inView(p) && q < r + 16 && q / r < d) { d = q / r; best = f.i; } } return best; }
-  function toggleLock() { lockOn = !lockOn; lock = lockOn && auto ? biggest(now()) : null; if (lockOn && !auto) addFeed('🔒 Chạm vào con cá muốn bắn, đạn sẽ đuổi theo nó.'); Sound.play('click'); bar(); }
+  function toggleLock() { tuKhoa = false; lockOn = !lockOn; lock = lockOn && auto ? biggest(now()) : null; if (lockOn && !auto) addFeed('🔒 Chạm vào con cá muốn bắn, đạn sẽ đuổi theo nó.'); Sound.play('click'); bar(); }
   stage.addEventListener('pointerdown', (e) => {
     if (e.target.closest('#bnInfo') || e.target.closest('#bnRuong') || e.target.closest('button')) return; e.preventDefault(); if (mine < 0) return; mouse = point(e);
     const seat = Math.floor(mouse.x / (W / C.SEATS)); // chạm vào ghế trống ở đáy bể thì dời qua đó
