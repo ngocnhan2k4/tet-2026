@@ -316,8 +316,8 @@
         { id: 'phuong', name: 'Phượng Hoàng lửa', x: 115, xs: [60, 90, 120, 190], r: 70, d: 28, w: 0, y: [190, 320], wave: 44, boss: 'Chim lửa bay qua thuỷ cung: vòng quay ăn từ 60 tới 190 lần!' },
         { id: 'vongquay', name: 'Cá vòng quay', x: 40, xs: [10, 20, 30, 60, 80], r: 42, d: 23, w: 1.5, y: [150, 370], sp: 'quay', tip: 'Hạ được là quay thưởng: ×10, ×20, ×30, ×60 hay ×80' },
         { id: 'thuongluong', name: 'Thuồng Luồng ba đầu', x: 200, r: 122, d: 95, w: 0, sp: 'raid', nho: [[20, 0.011], [5, 0.06], [2, 0.185]], tip: 'Trùm chung cả bể: có thanh máu, trúng là có thể rơi ×2, ×5, ×20' },
-        { id: 'ongtao', name: 'Ông Táo cưỡi cá chép', x: 105, xs: [60, 90, 110, 160], r: 72, d: 31, w: 0, y: [190, 320], wave: 26, boss: 'Về trời báo cáo: ăn từ 60 tới 160 lần!' },
-        { id: 'natra', name: 'Na Tra', x: 135, xs: [70, 110, 140, 220], r: 68, d: 26, w: 0, y: [190, 310], wave: 46, boss: 'Đạp phong hoả luân: ăn từ 70 tới 220 lần!' },
+        { id: 'ongtao', name: 'Ông Táo cưỡi cá chép', x: 105, xs: [60, 90, 110, 160], r: 72, d: 31, w: 0, y: [215, 320], wave: 20, boss: 'Về trời báo cáo: ăn từ 60 tới 160 lần!' },
+        { id: 'natra', name: 'Na Tra', x: 135, xs: [70, 110, 140, 220], r: 68, d: 26, w: 0, y: [225, 320], wave: 32, boss: 'Đạp phong hoả luân: ăn từ 70 tới 220 lần!' },
         { id: 'trai', name: 'Trai ngậm ngọc', x: 18, r: 32, d: 27, w: 3.6, y: [340, 410], wave: 18 },
       ],
       // SĂN TRÙM CHUNG: Thuồng Luồng đứng giữa bể, mỗi viên trúng trừ 1 máu và quay `nho` [hệ số, xác suất] (tổng đúng bằng RTP trừ phần hũ). Hạ được trong MS thì chia phiếu theo công
