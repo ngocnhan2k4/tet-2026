@@ -146,7 +146,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '7.69', list: ['⏰ Giờ vàng bắn cá: 12 giờ trưa và 8 giờ tối, trong một tiếng hạ cá được gấp đôi phiếu quà', '🐉 Sóng lớn có thêm rồng cá uốn lượn, bông mai năm cánh và xoắn ốc'] },
+    NEWS: { v: '7.70', list: ['🍲 Nồi bánh chưng làng ở sân Nhà làng: cùng góp nếp, lá dong, thịt, canh lửa cho đều rồi chia bánh'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -216,6 +216,7 @@
       su_ngu: { name: 'Sành cá', desc: 'Câu đủ 5 loài ở bến sông' },
       dong_vui: { name: 'Đông vui', desc: 'Có 3 người bạn trong chợ' },
       su_ke: { name: 'Sư kê', desc: 'Gà chiến của bạn thắng 20 trận' },
+      canh_noi: { name: 'Canh nồi giỏi', desc: 'Góp vào 10 nồi bánh chưng làng' },
       kheo_chuc: { name: 'Khéo chúc', desc: 'Gửi 10 tấm thiệp Tết' },
       hay_chu: { name: 'Hay chữ', desc: 'Giải được 7 ô chữ Tết' },
       cao_co: { name: 'Cao cờ', desc: 'Thắng 5 ván cờ caro (máy mức vừa trở lên hoặc bạn bè)' },

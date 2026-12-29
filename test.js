@@ -1797,6 +1797,24 @@ test('BN8', 'Bắn cá: Giờ vàng 12 giờ và 20 giờ được gấp đôi p
   const x = go(); setNow('2026-12-30T20:00:05'); BC.tick(Date.now()); BC.tick(Date.now()); const y = go(); eq(y[0], x[0] * 2); eq(y[1], x[1]); eq(said() - n0, 1, 'báo một lần'); setNow('2026-12-30T21:00:05'); BC.tick(Date.now()); eq(go()[0], x[0]); eq(said() - n0, 1); BC.open();
 });
 
+test('NB1', 'Nồi bánh chưng làng: góp có trần, canh lửa đều thì chia nhiều hơn, chia đúng công cho cả người vắng, ngày 4 nồi', async () => {
+  const C = V.NOI, NB = G.village.NB, TH = VN('2027-03-01T10:00:00'); let t = setNow(TH); NB.reset(); const a = await acc('noi_a', 'nhalang'), b = await acc('noi_b', 'nhalang'), xa = await acc('noi_xa', 'choque');
+  const go = (ms) => { t = setNow(t + ms); NB.tick(); }, H = NB.handlers; for (const p of [a, b, xa]) { p.bag = { nep: 50, la: 50, go: 60, gung: 5 }; p.money = 0; }
+  H.v_noi(xa, { id: 'nep', n: 1 }); H.v_noi(a, { id: 'gung', n: 1 }); H.v_noi(a, { id: 'nep', n: -3 }); H.v_noi(a, { id: 'nep', n: 1.5 }); H.v_noi(a, {}); H.v_cui(a); eq(NB.pub(a).n, 0, 'góp sai thì không nhận'); eq(a.bag.nep, 50);
+  H.v_noi(a, { id: 'nep', n: 99 }); eq(a.bag.nep, 40, 'tối đa 120 điểm là 10 nếp'); H.v_noi(a, { id: 'la', n: 1 }); eq(a.bag.la, 50); H.v_noi(b, { id: 'la', n: 20 }); eq(NB.pub(b).gop, 20);
+  go(C.CHO - 1000); eq(NB.pub(a).ph, 'gop'); go(1500); eq(NB.pub(a).ph, 'nau'); H.v_noi(b, { id: 'la', n: 5 }); eq(b.bag.la, 30, 'đang sôi thì thôi góp');
+  for (let k = 0; k < C.NAU / 1000; k++) { go(1000); if (NB.pub(a).ph === 'nau' && NB.pub(a).lua < 60) H.v_cui(k % 2 ? a : b); } if (NB.pub(a).ph === 'nau') go(1500); eq(NB.pub(a).ph, 'nghi'); eq(NB.pub(a).last.hs, 2, 'lửa đều suốt thì gấp đôi');
+  const ca = 60 - (a.bag.go || 0), cb = 60 - (b.bag.go || 0), nhan = (p) => (p.bag.banh || 0) * V.item('banh').v + p.money; ok(ca + cb > 10); eq(nhan(a), (120 + ca * 2) * 2 * K); eq(nhan(b), (20 + cb * 2) * 2 * K); eq(a.stats.noi, 1); eq(nhan(xa), 0);
+  H.v_noi(a, { id: 'nep', n: 1 }); eq(a.bag.nep, 40, 'đang nghỉ'); go(C.NGHI + 1000); eq(NB.pub(a).ph, 'gop');
+  const m0 = nhan(a), ws = a.ws; H.v_noi(a, { id: 'nep', n: 5 }); a.ws = null; go(C.CHO + 1000); go(C.NAU + 1000); eq(NB.pub(a).ph, 'nghi', 'máy chủ nghỉ giữa chừng vẫn tính đủ'); ok(NB.pub(a).last.hs >= 1.2 && NB.pub(a).last.hs < 1.7, 'bỏ mặc lửa thì ít hơn ' + NB.pub(a).last.hs); ok(nhan(a) - m0 >= 60 * K * 1.2, 'người vắng vẫn có phần, không ai lỗ'); a.ws = ws;
+  for (let k = 0; k < 2; k++) { go(C.NGHI + 1000); H.v_noi(a, { id: 'nep', n: 1 }); eq(NB.pub(a).gop, 12); go(C.CHO + 1000); go(C.NAU + 1000); } go(C.NGHI + 1000); const n0 = a.bag.nep; H.v_noi(a, { id: 'nep', n: 1 }); eq(a.bag.nep, n0, 'đủ 4 nồi một ngày'); setNow(VN('2027-03-02T10:00:00')); H.v_noi(a, { id: 'nep', n: 1 }); eq(a.bag.nep, n0 - 1); NB.reset();
+});
+test('NB2', 'Nồi bánh chưng làng: đang nấu mà khởi động lại thì đọc lại đủ công góp, dữ liệu hỏng không làm treo', async () => {
+  const C = V.NOI, NB = G.village.NB; let t = setNow('2027-03-01T10:00:00'); NB.reset(); const a = await acc('noi_luu', 'nhalang'); a.bag = { nep: 9, go: 9 }; const kho = {}, st = { getMeta: async (k) => kho[k], setMeta: async (k, v) => { kho[k] = v; } };
+  NB.handlers.v_noi(a, { id: 'nep', n: 4 }); t = setNow(t + C.CHO + 1000); NB.tick(); NB.handlers.v_cui(a); await NB.save(st); const truoc = JSON.stringify(NB.pub(a)); NB.reset(); eq(NB.pub(a).gop, 0); await NB.load(st); eq(JSON.stringify(NB.pub(a)), truoc); eq(NB.pub(a).gop, 48); eq(NB.pub(a).nay, 1); ok(!NB.busy());
+  for (const x of [null, {}, { d: 5 }, { d: { ph: 'x' } }, { d: { ph: 'nau', until: 9e15, at: 0, by: 'a', cui: [1], lua: NaN } }]) { NB.reset(); kho.noibanh = x; await NB.load(st); const t0 = Date.now(); NB.tick(); NB.pub(a); ok(Date.now() - t0 < 500, 'không treo'); } NB.reset();
+});
+
 // ---------- chạy & kết quả ----------
 (async () => {
   const [part, of] = (process.argv[2] || '0/1').split('/').map(Number); // node test.js 0/4 … 3/4: chia ra chạy song song cho nhanh

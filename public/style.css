@@ -615,3 +615,7 @@ body.mobile #bnRuong { padding: 8px 12px; } body.mobile #banca #bnRuong button, 
 .gcS { display: flex; align-items: center; gap: 8px; margin: 5px 0; } .gcS > span { width: 86px; flex-shrink: 0; } .gcS i { flex: 1; height: 12px; border-radius: 6px; background: rgba(0,0,0,.35); overflow: hidden; } .gcS u { display: block; height: 100%; background: linear-gradient(90deg, #ff9a2a, #ffd23f); } .gcS b { width: 24px; text-align: right; }
 .gcR { align-items: center; gap: 10px; } .gcR canvas { width: 44px; flex-shrink: 0; } .gcR > span { flex: 1; min-width: 0; } .gcR small { display: block; opacity: .8; } .gcW { color: #6ae88a; } .gcL { color: #ff9a8a; } #gcCv { width: 100%; max-width: min(100%, 112vh); display: block; margin: 0 auto 10px; border-radius: 12px; } #gcB { align-items: center; justify-content: center; } #gcB > b { font-size: 19px; }
 @media (max-height: 460px) { .gcH > canvas { width: 104px; } #gcCv { max-width: min(100%, 120vh); } }
+.noiLua{position:relative;height:16px;margin:8px 0;border-radius:8px;background:linear-gradient(90deg,#3c4a5a,#a5552a 60%,#e02a1a);overflow:hidden}
+.noiLua u{position:absolute;top:0;bottom:0;background:rgba(88,214,110,.6)}
+.noiLua i{position:absolute;top:-1px;bottom:-1px;width:5px;margin-left:-2px;background:#fff;border-radius:3px;box-shadow:0 0 5px #000;transition:left .4s}
+.noiKe{margin-top:8px;padding:8px 10px;border-left:3px solid #ffd23f;background:rgba(0,0,0,.2);border-radius:6px;font-size:13px;line-height:1.45}

@@ -266,6 +266,10 @@ function build(env) {
   for (const p of V.SPOTS) { const g = G(p.x, p.y); g.box(p.x, 0, p.y, 2.8, .62, .8, '#a8743a'); g.box(p.x, .62, p.y, 2.95, .07, .95, '#c08a4e'); for (let k = 0; k < 6; k++) g.box(p.x - 1.2 + k * .48, .1, p.y + .41, .05, .42, .02, DARK); }
   { const g = G(26, 59); g.box(25.4, 0, 59.4, 1, .55, 2, '#7a4a24'); for (let k = 0; k < 6; k++) g.sph(25.2 + (k % 2) * .4, .68, 58.7 + Math.floor(k / 2) * .6, .2, ['#e9c48a', '#5cb84a', '#ff8a3a'][k % 3], { sy: .7 }); }
   { const g = G(3, 59); g.box(2.8, 0, 59.4, 1, .55, 2, '#7a4a24'); g.box(2.8, .55, 59.4, 1.1, .05, 2.1, '#c1272d'); for (let k = 0; k < 8; k++) g.sph(2.6 + (k % 2) * .4, .7, 58.6 + Math.floor(k / 2) * .53, .17, ['#5cb84a', '#f6e2c8', '#d9a45a', '#4c9443', '#ff8a3a'][k % 5], { sy: .7 }); } // sạp cô Năm hàng xén
+  { const g = G(31, 61), x = 31, z = 61.5; for (let k = 0; k < 3; k++) { const a = k * 2.09 + .5; g.box(x + Math.cos(a) * .5, 0, z + Math.sin(a) * .4, .26, .34, .26, '#8d8478'); } for (let k = 0; k < 4; k++) g.bar(x - .55 + k * .3, .07, z + .75, x - .2 + k * .18, .1, z - .2, .07, k % 2 ? '#7a4f2c' : '#6b4424'); g.cyl(x, .34, z, .6, .52, .85, '#3b3f45', { seg: 14 }); g.cyl(x, 1.15, z, .65, .62, .07, '#596068', { seg: 14 }); for (const s of [-1, 1]) g.box(x + s * .68, .85, z, .16, .08, .3, '#596068'); for (let k = 0; k < 5; k++) g.box(x + (k % 3 - 1) * .27, 1.17 + (k > 2 ? .13 : 0), z + (k % 2 - .5) * .3, .24, .14, .24, k % 2 ? '#4f9a3e' : '#3f8433');
+    for (let k = 0; k < 7; k++) g.cyl(32.9 + (k % 4) * .2, k > 3 ? .16 : 0, 62.3, .09, .09, .16, '#9a6a3c', { seg: 6 });
+    noi = [0, 1, 2, 3, 4].map((k) => { const m = new THREE.Mesh(new THREE.ConeGeometry(.17, .6, 6), new THREE.MeshBasicMaterial({ color: k % 2 ? '#ffd23f' : '#ff7a1f', transparent: true, opacity: .9 })); m.position.set(x + (k - 2) * .2, .2, z + .32 + (k % 2) * .12); m.visible = false; scene.add(m); return m; });
+    hoi = [0, 1, 2, 3].map((k) => { const m = new THREE.Mesh(new THREE.SphereGeometry(.22, 7, 6), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false })); m.userData.k = k / 4; m.position.set(x, 1.3, z); m.visible = false; scene.add(m); return m; }); }
   outskirts(G, gl); buildDanh({ E, G, gl, post, WOOD, DARK }); buildNam({ E, G, gl, post, WOOD, DARK });
   for (const g of chunks.values()) scene.add(g.build());
   lots = V.LOTS.map(() => ({ d: null, dirty: false, roomDirty: false, plantKey: '' }));
@@ -274,11 +278,12 @@ const lerp = (a, b, k) => a + (b - a) * k;
 
 /* ---- dữ liệu từ server ---- */
 function update(m, now) { vilNow = now; for (const k in m.l) { const q = lots[k]; if (!q) continue; q.d = m.l[k]; q.dirty = q.roomDirty = true; } if (m.full) for (const k in stalls) if (!m.s[k]) { stalls[k] = null; buildStall(k); } for (const k in m.s) { stalls[k] = m.s[k]; buildStall(k); } }
-let aheadAt = 0;
+let aheadAt = 0, noi = [], hoi = []; // lửa và hơi nước của nồi bánh chưng làng
 const show = (q, v) => { for (const m of [q.base, q.house, q.glow, q.plants, ...(q.hens || [])]) if (m) m.visible = v; };
 function tick(f, camT, low) {
   const { time, dt } = f, far = low ? 28 : 40;
   if (camT.z > V.ROOM_Y - 10) { const i = V.roomAt(camT.x * T, camT.z * T), up = V.isUp(camT.z * T); if (lots[i] && lots[i].d && (!room || room.i !== i || room.up !== up || lots[i].roomDirty)) buildRoom(i, up); return; }
+  { const o = window.NOI, on = !!o && o.ph === 'nau' && Math.hypot(31 - camT.x, 61.5 - camT.z) < far; noi.forEach((m, k) => { m.visible = on; if (on) { const s = .35 + o.lua / 75 + Math.sin(time * 11 + k * 1.9) * .13; m.scale.set(.75 + s * .3, s, .75 + s * .3); m.position.y = .05 + s * .3; } }); hoi.forEach((m) => { m.visible = on; if (on) { const u = (time * .35 + m.userData.k) % 1; m.position.set(31 + Math.sin(u * 5 + m.userData.k * 9) * .2, 1.25 + u * 1.7, 61.5); m.scale.setScalar(.6 + u * 1.3); m.material.opacity = .34 * (1 - u); } }); }
   tickNam(time, dt, camT); if (!low && camT.z > 40 && camT.z < 100) { const p = river.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * .9 + time * 1.4) * .02 + Math.cos(p.getY(i) * 2 + time) * .012); p.needsUpdate = true; }
   let budget = 1; const check = time - checkAt > .5; if (check) checkAt = time; // mỗi khung hình dựng tối đa một lô để khỏi giật
   const order = lots.map((q, i) => [Math.hypot(V.LOTS[i].x + 4.5 - camT.x, V.LOTS[i].y + 4.5 - camT.z), q, i]).sort((a, b) => a[0] - b[0]);

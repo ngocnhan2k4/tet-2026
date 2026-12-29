@@ -129,6 +129,10 @@
   V.AUCTION = { ms: 10 * MIN, extra: MIN, step: 0.1, fee: 0.1, max: 12, qty: 99, start: [0.5, 2], top: 3 }; // đấu giá đồ: trả tối đa 3 lần giá trị
   V.ORDER = { count: 6, ms: 15 * MIN, perHour: 3, markup: 1.4, pool: ['banh', 'nem', 'ca_kho', 'long_den', 'cau_doi', 'non_la', 'trung', 'trung_vit', 'thit', 'ca_tra', 'mat', 'dua'] };
   V.EXTRA_CAP = 5000 * K; V.EXTRA_OVER = 0.2; // quán + đơn hàng + thưởng khéo tay: quá 5 triệu một ngày chỉ còn 20%
+  V.NOI = { // nồi bánh chưng làng: góp nguyên liệu, canh lửa, chia bánh
+    GOP: ['nep', 'la', 'thit'], CHO: 180000, NAU: 480000, NGHI: 300000, TOI_DA: 120, CUI_MAX: 25, NGAY: 4, LUA0: 60, TAT: .35, CUI: 9, NHO: 12, XANH: [45, 85], HE: [1.2, 2],
+    KE: ['Chuyện xưa kể Lang Liêu, người con nghèo của vua Hùng, dâng bánh chưng bánh giầy mà được truyền ngôi.', 'Bánh chưng gói vuông tượng cho Đất, bánh giầy tròn trắng tượng cho Trời.', 'Lá dong rửa sạch, lau khô, mặt xanh quay vào trong thì bánh mới xanh.', 'Nồi bánh nhà phải luộc cả chục tiếng, nên đêm canh nồi là đêm cả nhà ngồi bên nhau.', 'Nước cạn thì châm thêm nước nóng, châm nước lạnh bánh dễ bị sượng.', 'Vớt bánh xong rửa qua nước lạnh rồi ép cho ráo, bánh mới chắc và để được lâu.', 'Miền Nam gói bánh tét tròn dài, cũng nếp, đậu, thịt, cắt khoanh bằng sợi lạt.', 'Con nít hay được gói riêng một cái bánh nhỏ xíu, chín trước, ăn trước.', 'Lạt buộc bánh chẻ từ ống giang, ngâm nước cho mềm rồi mới buộc.', 'Củi gộc giữ lửa lâu, ngày xưa nhà nào cũng để dành gốc tre khô cho đêm luộc bánh.'],
+  };
   V.FEAST = { pool: ['banh', 'nem', 'ca_kho', 'mut', 'trung', 'thit', 'ca_tra'], goal: 40, min: 16, perHead: 2, mine: 15, /* chỉ tiêu co theo số người vào trong 24 giờ, từ min tới goal */ markup: 1.2, need: 5, bonus: 200 * K }; // mâm cỗ làng: cả chợ góp một món mỗi ngày
   // việc nhà đang chờ: mẻ đã xong, chuồng tới giờ thu, quán hết hàng (o = phần làng của người chơi)
   V.chores = (o, now) => {
@@ -209,7 +213,7 @@
   fill(-29, 54, 102, 2, ','); fill(-29, 63, 102, 1, ','); fill(27, 56, 2, 7, ','); fill(15, 53, 3, 1, ',');
   for (const l of V.LOTS) fill(l.x, l.y, 9, 9, 'o');
   fill(2, 56, 25, 7, ',');            // sân chợ quê
-  fill(30, 59, 10, 4, ','); fill(31, 56, 8, 3, 'S'); // nhà làng
+  fill(30, 59, 10, 4, ','); fill(31, 56, 8, 3, 'S'); fill(30, 61, 2, 1, 'S'); // nhà làng, nồi bánh chưng ở góc sân
   fill(48, 59, 13, 4, ','); fill(49, 56, 11, 3, 'S'); // xưởng nghề
   for (const p of V.SPOTS) fill(p.x - 1.5, p.y - 0.5, 3, 1, 'x');
   fill(V.X0 + 1, 66, W - 2, 8, 'w');  // sông
@@ -297,10 +301,10 @@
     if (ch === 'o') { const i = V.lotAt(px, py), l = V.LOTS[i]; if (V.levels[i] && x >= l.x + 1 && x < l.x + 6 && y >= l.y + 1 && y < l.y + 4) return true; }
     return false;
   };
-  V.SPOT_GO = { cho: { x: S.SPAWN.x / T, y: S.SPAWN.y / T, n: '🏮 Chợ Tết' }, choque: { x: 14.5, y: 59.4, n: '🧺 Chợ quê' }, nhalang: { x: 35, y: 60.5, n: '🏛️ Nhà làng' }, xuong: { x: 54, y: 60.5, n: '🔨 Xưởng nghề' }, rung: { x: -8, y: 60.5, n: '🎋 Rừng tre' }, ben: { x: 21.9, y: 65, n: '🎣 Bến sông' }, dong: { x: -33, y: 33, n: '🌾 Đồng lúa' }, hosen: { x: 90, y: 31.4, n: '🪷 Hồ sen' }, chua: { x: 90, y: 45.5, n: '🛕 Chùa làng' }, pho: { x: 22, y: 100, n: '🎡 Phố đi bộ' }, doiche: { x: -11, y: 101.5, n: '🌿 Đồi chè' }, chonoi: { x: 68.8, y: 100.5, n: '🛶 Chợ nổi' }, cauvang: { x: 119, y: 103, n: '🙌 Cầu Vàng' }, dalat: { x: 124, y: 119, n: '🌲 Đà Lạt' }, baibien: { x: 21, y: 126.5, n: '🏖️ Bãi biển' }, danhlam: { x: 114, y: 33, n: '🏯 Danh lam' } };
+  V.SPOT_GO = { cho: { x: S.SPAWN.x / T, y: S.SPAWN.y / T, n: '🏮 Chợ Tết' }, choque: { x: 14.5, y: 59.4, n: '🧺 Chợ quê' }, nhalang: { x: 32.8, y: 61.6, n: '🏛️ Nhà làng' }, xuong: { x: 54, y: 60.5, n: '🔨 Xưởng nghề' }, rung: { x: -8, y: 60.5, n: '🎋 Rừng tre' }, ben: { x: 21.9, y: 65, n: '🎣 Bến sông' }, dong: { x: -33, y: 33, n: '🌾 Đồng lúa' }, hosen: { x: 90, y: 31.4, n: '🪷 Hồ sen' }, chua: { x: 90, y: 45.5, n: '🛕 Chùa làng' }, pho: { x: 22, y: 100, n: '🎡 Phố đi bộ' }, doiche: { x: -11, y: 101.5, n: '🌿 Đồi chè' }, chonoi: { x: 68.8, y: 100.5, n: '🛶 Chợ nổi' }, cauvang: { x: 119, y: 103, n: '🙌 Cầu Vàng' }, dalat: { x: 124, y: 119, n: '🌲 Đà Lạt' }, baibien: { x: 21, y: 126.5, n: '🏖️ Bãi biển' }, danhlam: { x: 114, y: 33, n: '🏯 Danh lam' } };
 
   Object.assign(S.QUESTS, {
-    thiep: { txt: 'Gửi {n} tấm thiệp Tết', goal: 2, reward: 60 * K }, gc_win: { txt: 'Gà chiến thắng {n} trận', goal: 3, reward: 100 * K },
+    thiep: { txt: 'Gửi {n} tấm thiệp Tết', goal: 2, reward: 60 * K }, noi: { txt: 'Góp vào {n} nồi bánh chưng ở Nhà làng', goal: 1, reward: 80 * K }, gc_win: { txt: 'Gà chiến thắng {n} trận', goal: 3, reward: 100 * K },
     fish: { txt: 'Câu {n} con cá ở bến sông', goal: 5, reward: 70 * K },
     craft: { txt: 'Làm {n} món ở xưởng nghề', goal: 3, reward: 100 * K },
     sen: { txt: 'Hái sen {n} lần ở đình giữa hồ', goal: 5, reward: 70 * K },

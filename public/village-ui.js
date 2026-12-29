@@ -188,7 +188,8 @@ const Vil = (() => {
   }
   /* ---- nhà làng ---- */
   function sideNhaLang() {
-    const [c, t] = tabs('lang', [['dau', '🔨 Đấu giá'], ['ban', '🏷️ Rao bán'], ['dep', '🏅 Nhà đẹp'], ['do', '📦 Đấu giá đồ']]); let h = '<h3>🏛️ NHÀ LÀNG</h3>' + t; const fr = V.LOTS.map((l, i) => i).filter((i) => V.LOTS[i].front);
+    const [c, t] = tabs('lang', [['noi', '🍲 Nồi bánh'], ['dau', '🔨 Đấu giá'], ['ban', '🏷️ Rao bán'], ['dep', '🏅 Nhà đẹp'], ['do', '📦 Đấu giá đồ']]); let h = '<h3>🏛️ NHÀ LÀNG</h3>' + t; const fr = V.LOTS.map((l, i) => i).filter((i) => V.LOTS[i].front);
+    if (c === 'noi') return h + noiTab();
     if (c === 'do') return h + auctionTab();
     if (c === 'dep') return h + beautyTab();
     if (c === 'dau') h += fr.map((i) => { const l = L[i]; return row(`<b>${V.LOTS[i].name}</b> ${l.o ? `<small>chủ: ${esc(l.on)}</small>` : `<span class="price">${sh(l.auc ? l.auc.amt : V.FRONT_MIN)}</span>`}`, l.o ? '' : U('Xem', { bidbox: i }), l.auc ? `${esc(l.auc.n)} dẫn đầu, còn ${left(l.auc.until)}` : l.o ? '' : 'Chưa ai trả giá') + (tab.bid === i && !l.o ? `<div class="vbox">${aucBox(i)}</div>` : ''); }).join('');
@@ -266,6 +267,24 @@ const Vil = (() => {
     const top = V.LOTS.map((_, i) => i).filter((i) => L[i] && L[i].o && L[i].sc).sort((a, b) => L[b].sc - L[a].sc).slice(0, 10);
     return `<p class="note12">Thứ Hai hằng tuần, 3 nhà điểm cao nhất (từ ${V.SCORE.min} điểm) được ${V.SCORE.prize.map(sh).join(', ')}. Điểm tính theo cấp nhà, số loại đồ, kiểu trang trí; tim cộng ít.</p>` +
       (top.length ? top.map((i, k) => row(`<b>${k + 1}. ${esc(L[i].nm || L[i].on)}</b> <span class="price">${L[i].sc} điểm</span>`, B('Ghé', { t: 'v_go', lot: i }), `❤️ ${(L[i].hb || []).length}`)).join('') : '<p>Chưa có nhà nào.</p>');
+  }
+  function noiTab() { // nồi bánh chưng làng
+    const o = my().noi, C = V.NOI; if (!o) return ''; const pt = (id) => Math.round(it(id).v / 1000), full = !o.gop && !o.cui && o.nay >= C.NGAY;
+    let h = `<p class="note12">Góp nếp, lá dong rồi cùng canh lửa. Bánh chín chia theo công góp, lửa đều thì phần chia tới gấp ${C.HE[1]} lần đồ đã góp.</p>`;
+    const st = o.n ? `<small>${o.n} người đang góp, cả nồi ${sh(o.tong * 1000)}. Phần bạn: ${sh((o.gop + o.cui * pt('go')) * 1000)}</small>` : '';
+    if (o.ph === 'gop') {
+      h += `<div class="vbox"><b>${o.until ? `🍲 Còn ${left(o.until)} nữa bắc lên bếp` : '🍲 Nồi đang trống, ai góp trước thì nhóm nồi'}</b><br>${st}</div>`;
+      if (full) return h + `<p>Hôm nay bạn góp đủ ${C.NGAY} nồi rồi, mai ghé nữa nghen.</p>`;
+      const can = C.TOI_DA - o.gop; h += C.GOP.map((id) => { const n = Math.min(bagN(id), Math.floor(can / pt(id))); return row(`<b>${nm(id)}</b> <small>có ${bagN(id)}</small>`, (n >= 1 ? B('Góp 1', { t: 'v_noi', id, n: 1 }, 'green') : '') + (n > 1 ? B(`Góp ${n}`, { t: 'v_noi', id, n }, 'green') : '') || '<small>' + (bagN(id) ? 'đủ phần' : 'chưa có') + '</small>'); }).join('');
+      return h + '<p class="note12">Nếp tự trồng hoặc mua ở Chợ quê, lá dong và củi kiếm trong Rừng tre.</p>';
+    }
+    if (o.ph === 'nau') {
+      const [a, b] = C.XANH, ok = o.lua >= a && o.lua <= b;
+      h += `<div class="vbox"><b>🔥 Đang sôi, còn ${left(o.until)}</b><div class="noiLua"><u style="left:${a}%;width:${b - a}%"></u><i style="left:${o.lua}%"></i></div><b class="${ok ? 'okmsg' : ''}">${ok ? 'Lửa đều, cứ vậy mà giữ' : o.lua < a ? 'Lửa yếu, thêm củi đi!' : 'Lửa lớn quá, chờ bớt đã'}</b><br>${st}<br><small>Phần chia lúc này: ×${String(o.he).replace('.', ',')}</small></div>`;
+      if (!full) h += `<div class="vbtns">${B(`🪵 Thêm củi (còn ${bagN('go')})`, { t: 'v_cui' }, 'green', !bagN('go') || o.cui >= C.CUI_MAX)}</div>`;
+      return h + `<div class="noiKe">📖 ${C.KE[Math.floor(now() / 15000) % C.KE.length]}</div>`;
+    }
+    return h + `<div class="vbox"><b>🟩 Vớt bánh rồi!</b><br>${o.last ? `<small>${o.last.n} người cùng canh, phần chia ×${String(o.last.hs).replace('.', ',')}.</small><br>` : ''}Còn ${left(o.until)} nữa rửa nồi xong, nấu mẻ mới.</div>`;
   }
   function auctionTab() {
     const a = my().auctions || [], A = V.AUCTION, bag = Object.keys(my().bag);
@@ -348,7 +367,7 @@ const Vil = (() => {
     el.classList.toggle('hidden', !q); if (!q) return; Sound.play('notify');
     el.innerHTML = `<b>🍵 Bà Tám hỏi thăm</b><p>Làm hăng quá! Chỉ giúp bà <b>${esc(q.q)}</b> nào:</p><div class="vbtns">${q.o.map((x, i) => `<button class="btn" data-msg='${js({ t: 'v_quiz', i })}'>${x}</button>`).join('')}</div>`;
   }
-  function onState() { // gọi mỗi lần có trạng thái mới
+  function onState() { window.NOI = my() && my().noi; // gọi mỗi lần có trạng thái mới
     quiz(); boat();
     me.quay = !!my().quay; flush(); if (W3 && W3.mark) W3.mark(picked()); const el = $('#vact'), a = !(IS_MOBILE && mobOpen) && !modalKind && !(ME.rps) && action(), k = a ? a[0] + (a[2] || '') : '';
     if (k !== actKey) { actKey = k; el.className = a ? a[2] || '' : 'hidden'; el.innerHTML = a ? a[0] + (IS_MOBILE || !a[1] ? '' : ' <kbd>Space</kbd>') : ''; }
