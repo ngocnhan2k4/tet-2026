@@ -27,7 +27,7 @@ const gunX = (i) => (i + .5) * C.W / C.SEATS, GUN_Y = C.H - 20;
 const seatOf = (p) => seats.findIndex((s) => s && s.p === p);
 const seated = () => seats.filter(Boolean);
 const say = (msg, except) => { const str = JSON.stringify(Object.assign({ t: 'bn', now: now(), pot: Math.round(pot) }, msg)); for (const s of seated()) if (s.p !== except) send(s.p, str); };
-const seatPub = () => seats.map((s, i) => (s ? { id: s.p.id, name: s.p.name, g: s.p.stats.sung || 0, c: s.p.stats.caCap || 0 } : may[i] ? { id: -1 - i, name: '🤖 ' + may[i].ten, g: 0, may: 1 } : null));
+const seatPub = () => seats.map((s, i) => (s ? { id: s.p.id, name: s.p.name, g: s.p.stats.sung || 0, d: s.p.stats.caKieu || 0, c: s.p.stats.caCap || 0 } : may[i] ? { id: -1 - i, name: '🤖 ' + may[i].ten, g: 0, may: 1 } : null));
 
 function add(k, t, o = {}) {
   const K = C.FISH[k], y0 = core.rnd(K.y ? K.y[0] : 70, K.y ? K.y[1] : C.H - 150);
@@ -288,6 +288,11 @@ function wield(p, m) { // chọn súng: 0 là súng của sạp
   const k = Number.isInteger(m.i) ? m.i : -1; if (k !== 0 && !(k > 0 && k <= C.QUA.length && hasGun(p, k - 1))) return;
   p.stats.sung = k; say({ seats: seatPub() });
 }
+function kieuDan(p, m) { // kiểu đạn và lưới: chưa có thì đổi bằng phiếu, có rồi thì chọn; 0 là đạn thường
+  const k = Number.isInteger(m.i) ? m.i : -1, q = C.DAN[k - 1], s = p.stats; if (k !== 0 && !q || !inZone(p, 'banca')) return;
+  if (k && !(s.caDanCo & (1 << (k - 1)))) { if (m.mua !== 1) return; if (s.caVe < q.ve) return toast(p, `Còn thiếu ${(q.ve - s.caVe).toLocaleString('vi-VN')} phiếu nữa mới đổi được`); s.caVe -= q.ve; s.caDanCo |= 1 << (k - 1); toastAll(`✨ ${p.name} vừa đổi được đạn ${q.n} ở sạp bắn cá!`, q.ve >= 15000 ? 'big' : undefined); P.checkAch(p); }
+  s.caKieu = k; say({ seats: seatPub() });
+}
 /* NHIỆM VỤ CẢ BỂ: cả bàn cùng hạ đủ số con của một loài trong một phút. Ai có góp thì được chọn một trong ba rương phiếu;
    ba rương rút sẵn trước khi chọn, chọn xong mở cả ba cho xem. Chỉ thưởng phiếu quà, không thưởng tiền. */
 const nvPub = (t) => (nv ? { k: nv.k, n: nv.n, need: nv.need, left: Math.max(0, nv.until - t) } : null);
@@ -440,7 +445,7 @@ module.exports = {
   potDirty: () => potDirty, touchPot() { potDirty = true; }, savePot() { potDirty = false; return { pot: Math.round(pot), hu: hu.map((q) => [Math.round(q.v * 100) / 100, Math.round(q.no)]) }; }, hu: () => hu, huPhieu,
   loadPot(d) { if (!potDirty && d && core.isNum(d.pot)) pot = core.clamp(Math.round(d.pot), C.JP_SEED, 1e9); if (!potDirty && d && Array.isArray(d.hu)) d.hu.forEach((q, k) => { if (hu[k] && Array.isArray(q) && core.isNum(q[0]) && core.isNum(q[1])) hu[k] = { v: core.clamp(q[0], C.HU[k].bat, C.HU[k].den), no: core.clamp(q[1], C.HU[k].tu, C.HU[k].den) }; }); },
   open() { seats.forEach((s) => s && refund(s)); seats = Array(C.SEATS).fill(null); may.fill(null); fish.clear(); nv = null; raid = null; mua = null; thi = null; nvAt = raidAt = muaAt = 0; ruong.clear(); },
-  handlers: { bn_sit: (p, m) => sit(p, m), bn_leave: leave, bn_shot: (p, m) => shot(p, m), bn_hit: (p, m) => hit(p, m), bn_skill: (p, m) => skill(p, m), bn_doi: swap, bn_lixi: (p, m) => luom(p, m), bn_sung: wield, bn_qua: shelf, bn_ruong: openChest },
+  handlers: { bn_sit: (p, m) => sit(p, m), bn_leave: leave, bn_shot: (p, m) => shot(p, m), bn_hit: (p, m) => hit(p, m), bn_skill: (p, m) => skill(p, m), bn_doi: swap, bn_lixi: (p, m) => luom(p, m), bn_sung: wield, bn_kieu: kieuDan, bn_qua: shelf, bn_ruong: openChest },
   pub() { return { pot: Math.round(pot / 1000) * 1000, who: seated().map((s) => s.p.name) }; },
   me() { return null; },
   gio: () => [nvAt, raidAt, muaAt], openChest, lienHoan, themVe,

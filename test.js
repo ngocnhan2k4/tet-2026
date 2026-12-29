@@ -2019,6 +2019,11 @@ test('GT1', 'Máy gắp thú: một lượt miễn phí, sau đó trừ đúng p
   C.CHAC.forEach((p, i) => ok(p * C.BAN[i] < C.GIA * .6, 'không cày được')); eq(M.clean(JSON.parse(JSON.stringify(a.thu))).join(), a.thu.join()); eq(M.clean([1, -2, 'x', 3]).slice(0, 4).join(), '1,0,0,3'); a.stats.caVe = 1e9; for (let i = 0; i < 400; i++) { q = tha(Math.random()); ok(q.ds.length >= C.IT && q.ds.every((z, j) => !j || z[1] > q.ds[j - 1][1])); }
 });
 
+test('BN20', 'Bắn cá: đổi kiểu đạn trừ đúng phiếu một lần, chưa mua thì không dùng được, người cùng bể thấy', () => {
+  BC.open(); const a = sitDown('A', { money: 1e6 }), C = S.BANCA, h = BC.handlers; a.stats.caVe = C.DAN[0].ve + C.DAN[1].ve - 1; h.bn_kieu(a, { i: 1 }); eq(a.stats.caKieu, 0, 'chưa mua'); h.bn_kieu(a, { i: 1, mua: 1 }); eq(a.stats.caKieu, 1); eq(a.stats.caVe, C.DAN[1].ve - 1); h.bn_kieu(a, { i: 1, mua: 1 }); eq(a.stats.caVe, C.DAN[1].ve - 1, 'không trừ lần hai');
+  h.bn_kieu(a, { i: 2, mua: 1 }); eq(a.stats.caKieu, 1, 'thiếu phiếu'); for (const i of [-1, 99, '1', 1.5, null, undefined]) h.bn_kieu(a, { i, mua: 1 }); eq(a.stats.caKieu, 1); h.bn_kieu(a, { i: 0 }); eq(a.stats.caKieu, 0); a.stats.caVe = 1e9; a.username = 'thudan'; for (let i = 1; i <= C.DAN.length; i++) h.bn_kieu(a, { i, mua: 1 }); ok(a.ach.includes('dan_du')); BC.open();
+});
+
 // ---------- chạy & kết quả ----------
 (async () => {
   const [part, of] = (process.argv[2] || '0/1').split('/').map(Number); // node test.js 0/4 … 3/4: chia ra chạy song song cho nhanh

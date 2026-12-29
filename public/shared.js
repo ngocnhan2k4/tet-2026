@@ -219,6 +219,7 @@
       su_ke: { name: 'Sư kê', desc: 'Gà chiến của bạn thắng 20 trận' },
       vo_dich_ca: { name: 'Vô địch bể cá', desc: 'Đứng đầu 3 hội thi bắn cá có từ hai người' },
       keo_khoe: { name: 'Lực điền bãi biển', desc: 'Thắng 10 trận kéo co' },
+      dan_du: { name: 'Bộ sưu tập đạn', desc: 'Có đủ 8 kiểu đạn ở sạp bắn cá' },
       thu_bong: { name: 'Tay gắp thú', desc: 'Có 6 loại thú bông trên kệ' },
       thu_du: { name: 'Vua máy gắp', desc: 'Đủ bộ 18 loại thú bông' },
       ho_dep: { name: 'Hồ cá muôn màu', desc: 'Nuôi 8 loài khác nhau trong hồ cá cảnh cùng lúc' },
@@ -370,6 +371,7 @@
       // PHIẾU QUÀ như máy ngoài siêu thị: hạ cá được phiếu = hệ số × hệ số mức đạn, đem đổi quà ở quầy. Phiếu không đổi ra tiền, quà chỉ để khoe.
       VE: [1, 1.2, 1.5, 2, 2.5, 3], THI: { PHUT: 30, MS: 300000, TRAN: 120, MOC: [[200, 300], [600, 600], [1200, 1000]], HANG: [1000, 600, 300] }, /* hội thi: mỗi giờ lúc rưỡi, 5 phút; điểm là hệ số cá hạ được (một lần tối đa TRAN) nên đạn to nhỏ ngang nhau; MOC [điểm, phiếu], HANG cộng thêm cho ba người đầu khi có từ hai người */
       VANG: { H: [12, 20], X: 2 }, // Giờ vàng: trong các giờ này (giờ Việt Nam) hạ cá được gấp đôi phiếu
+      DAN: [['mai', 'Hoa Mai', 800], ['lixi', 'Lì Xì', 1800], ['den', 'Đèn Lồng', 3000], ['sao', 'Sao Băng', 5000], ['xu', 'Tiền Vàng', 9000], ['sen', 'Hoa Sen', 15000], ['phao', 'Pháo Hoa', 28000], ['rong', 'Rồng Lửa', 60000]].map(([id, n, ve]) => ({ id, n, ve })), // kiểu đạn và lưới, đổi bằng phiếu, chỉ khác bề ngoài
       QUA: [
         { g: 'dao', n: 'Súng Hoa Đào', ve: 1500 }, { id: 'gau_bong', ve: 3000 }, { id: 'kinh_lan', ve: 4000 }, { g: 'map', n: 'Súng Cá Mập', ve: 6000 }, { id: 'mu_map', ve: 9000 },
         { g: 'lan', n: 'Súng Đầu Lân', ve: 14000 }, { g: 'phao', n: 'Súng Thần Công', ve: 22000 }, { id: 'pet_vit', ve: 30000 }, { g: 'rong', n: 'Súng Rồng Vàng', ve: 50000 },
