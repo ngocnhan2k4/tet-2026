@@ -1,5 +1,5 @@
-CHỢ TẾT v7.28 - game 3D nhiều người, có tài khoản, lưu tiền ở MongoDB
-Tiền trong game là tiền ảo để vui: không nạp, không rút, không đổi thưởng.
+CHỢ TẾT v7.45 - game 3D nhiều người, có tài khoản, lưu tiền ở MongoDB
+Tiền trong game là tiền ảo để vui: không nạp, không rút, không đổi thưởng (trừ Giải Phú Ông Chợ Tết do chủ chợ trao).
 Mọi trò đều hên xui thật, không ai bịp được.
 
 === CHUẨN BỊ (một lần) ===
@@ -35,6 +35,9 @@ Mọi trò đều hên xui thật, không ai bịp được.
    Chợ quê, tab Đơn còn có 🎋 Mâm cỗ làng: cả chợ cùng góp một món mỗi ngày, đủ mâm thì có lì xì.
    Nhà làng, mục 📦 Đấu giá đồ: gửi đồ trong túi, ai trả cao nhất khi hết giờ thì được.
    Nút 📜, mục 💰 Kiếm tiền: mọi cách làm ra tiền và các mức giới hạn.
+   Sạp Bắn cá ông Cường: kiểu máy bắn cá siêu thị. Giữ để bắn, đổi mức đạn là đổi súng. F khoá mục tiêu (đạn đuổi theo cá),
+   Z quét laser (giá 10 viên), X thả bom (giá 20 viên). Trùm thay phiên nhau: cá chép hoá rồng, nàng tiên cá, Thần Tài lặn biển,
+   Long Vương. Cá nóc bom nổ cả đám, sứa điện giật lan, rùa đồng hồ đóng băng cả bể; lâu lâu có đàn cá tràn qua.
    Ra Đồng lúa mở hội chọi trâu: chọn trâu rồi bấm HÒ hoặc Space, không mất tiền.
    Ra Bến sông mở đua thuyền: chèo bằng nút CHÈO hoặc Space, không mất tiền, về nhất được thưởng.
    Chưa biết làm gì thì bấm ❓ Cách chơi (xem lại được cả hướng dẫn từng bước).

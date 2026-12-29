@@ -101,6 +101,11 @@ const Sound = (() => {
     snow(t) { noise(sfxG, t, 0.12, 0.45, 'lowpass', 1500); noise(sfxG, t + 0.03, 0.2, 0.15, 'highpass', 5000); },
     hit(t) { tone(sfxG, 'sine', 160, t, 0.12, 0.4, { slide: 50 }); noise(sfxG, t, 0.08, 0.3, 'lowpass', 900); },
     miss(t) { noise(sfxG, t, 0.15, 0.18, 'bandpass', 2200, 0.7); },
+    no(t) { noise(sfxG, t, 0.5, 0.55, 'lowpass', 700, 1); tone(sfxG, 'sine', 130, t, 0.45, 0.45, { slide: 35 }); noise(sfxG, t + 0.05, 0.3, 0.2, 'highpass', 2500); }, // bom nổ
+    laser(t) { tone(sfxG, 'sawtooth', 1400, t, 0.6, 0.13, { slide: 220, filter: ['lowpass', 3200] }); tone(sfxG, 'square', 2200, t, 0.5, 0.05, { slide: 500 }); },
+    bang(t) { [1568, 2093, 2637, 3136].forEach((f, i) => tone(sfxG, 'sine', f, t + i * 0.09, 0.4, 0.09)); noise(sfxG, t, 0.6, 0.1, 'highpass', 6000); }, // đóng băng
+    dien(t) { for (let i = 0; i < 8; i++) { noise(sfxG, t + i * 0.05, 0.035, 0.3, 'bandpass', 3000 + Math.random() * 3000, 3); tone(sfxG, 'sawtooth', 90 + i * 30, t + i * 0.05, 0.04, 0.12); } },
+    bao(t) { for (let i = 0; i < 3; i++) { tone(sfxG, 'square', 660, t + i * 0.36, 0.17, 0.1, { filter: ['lowpass', 2400] }); tone(sfxG, 'square', 440, t + i * 0.36 + 0.18, 0.17, 0.1, { filter: ['lowpass', 2400] }); } }, // còi báo trùm
     crow(t) { // gà gáy: Ò ó o o
       const o = ac.createOscillator(), g = ac.createGain(), f = ac.createBiquadFilter(), lfo = ac.createOscillator(), lg = ac.createGain();
       o.type = 'sawtooth'; f.type = 'bandpass'; f.frequency.value = 1400; f.Q.value = 1.2;

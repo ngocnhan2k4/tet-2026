@@ -608,7 +608,7 @@ function frame(f) { // f: { time, dt, me, players, myId, st, sky:{dark,a,c}, cel
   for (let i = rockets.length - 1; i >= 0; i--) { const r = rockets[i]; r.y += dt * 13; spark(r.x, r.y, r.z, 0, -1, 0, r.c, .4, 0); if (r.y > r.ty) { burst(r.x, r.y, r.z, 110, 9, [r.c, r.c, '#ffffff'], 1.5, 3); if (f.onPop) f.onPop(); rockets.splice(i, 1); } }
   const wp = water.geometry.attributes.position; if (!low) { for (let i = 0; i < wp.count; i++) wp.setZ(i, Math.sin(wp.getX(i) * 2 + time * 1.6) * .02 + Math.cos(wp.getY(i) * 3 + time) * .015); wp.needsUpdate = true; }
   // ---- máy quay ----
-  const rc = st && st.race, watch = f.joined && rc && rc.phase !== 'bet' && mx > 21 && mz > 10 && mz < 15.5; // đứng ở khán đài: máy quay chạy theo đoàn đua
+  const rc = st && st.race, watch = f.joined && rc && rc.phase !== 'bet' && mx > 21 && mz > 10 && mz < 15.5 && f.me && !f.me.moving && time - stillAt > 1.2; // đứng yên ở khán đài thì máy quay mới chạy theo đoàn đua, đang đi ngang thì vẫn theo người
   watchK = lerp(watchK, watch ? 1 : 0, Math.min(1, dt * 2)); if (watch) { const lead = Math.max(...D.racers.map((o) => o.position.x)); watchX = lerp(watchX, clamp(lead - 2 - mx, -9, 9), Math.min(1, dt * 3)); }
   if (f.joined) { orbit = 0; V.set(mx + watchX * watchK, 0, mz - 2.2 * watchK); if (camT.distanceTo(V) > 12) camT.copy(V); camT.lerp(V, ease(7, dt)); } else { orbit += dt * .05; camT.set(22 + Math.sin(orbit) * 9, 0, 20 + Math.cos(orbit * .8) * 8); }
   if (f.celebrate && !D.celeb) { D.celeb = true; pitchTo = .22; } // giao thừa: máy quay tự ngước lên xem pháo hoa

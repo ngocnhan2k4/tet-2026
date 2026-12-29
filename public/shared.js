@@ -132,7 +132,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '7.37', list: ['🐃 Hội chọi trâu ở Đồng lúa: chọn trâu rồi hò cổ vũ','🚣 Đua thuyền ở Bến sông: rủ nhau chèo, về nhất được thưởng','💇 Đổi kiểu tóc (dài, búi, đuôi ngựa) ở màn hình vào chợ', '❓ Nút Cách chơi cho người mới', '📣 Xe có còi: bấm nút còi hoặc phím H'] },
+    NEWS: { v: '7.45', list: ['🐟 Sạp bắn cá làm mới kiểu máy siêu thị: nàng tiên cá, Long Vương, Thần Tài, cá mập, cá voi...', '🔒 Khoá mục tiêu, ⚡ laser, 💣 bom sấm; súng đổi theo mức đạn', '🐃 Đồng lúa có chọi trâu, Bến sông có đua thuyền', '🏆 Giải Phú Ông Chợ Tết: 3 người giàu nhất hết mùng 5 được chủ chợ thưởng'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -223,6 +223,8 @@
     // ---- sạp bắn cá ông Cường ---- x: hệ số ăn (xs: rút ngẫu nhiên, trung bình bằng x) · r: bán kính trúng · d: số giây bơi qua bể · w: độ hay gặp · y: tầng nước
     BANCA: {
       W: 960, H: 540, SEATS: 6, RTP: 0.94, SPEED: 820, BETS: [1 * K, 2 * K, 5 * K, 10 * K, 20 * K, 50 * K],
+      // vũ khí đặc biệt: giá = số lần tiền đạn đang chọn, chia đều cho mọi con trong tầm; bom nổ trong bán kính r, laser quét dọc nòng súng
+      SKILLS: { laser: { cost: 10, n: 'Tia laser', wide: 14 }, bom: { cost: 20, n: 'Bom sấm', r: 150 } }, SKILL_CD: 4000, SKILL_MAX: 12, FREEZE: 6000,
       FISH: [
         { id: 'long', name: 'Cá lòng tong', x: 2, r: 15, d: 13, w: 22, school: true },
         { id: 'ro', name: 'Cá rô đồng', x: 3, r: 20, d: 15, w: 16, school: true },
@@ -233,7 +235,21 @@
         { id: 'lixi', name: 'Cá lì xì', x: 20, xs: [5, 10, 20, 45], r: 32, d: 16, w: 6 },
         { id: 'rua', name: 'Rùa vàng', x: 25, r: 40, d: 25, w: 5 },
         { id: 'sau', name: 'Cá sấu', x: 50, r: 58, d: 26, w: 2.2, y: [150, 380], wave: 12 },
-        { id: 'rong', name: 'Cá chép hoá rồng', x: 100, r: 66, d: 30, w: 0, y: [120, 330], wave: 40 }, // trùm: ra riêng mỗi phút
+        { id: 'rong', name: 'Cá chép hoá rồng', x: 100, r: 66, d: 30, w: 0, y: [120, 330], wave: 40, boss: 'Hạ được ăn gấp 100 lần tiền đạn' },
+        { id: 'he', name: 'Cá hề', x: 2, r: 16, d: 14, w: 14, school: true },
+        { id: 'ngua', name: 'Cá ngựa', x: 4, r: 20, d: 19, w: 9, wave: 34 },
+        { id: 'buom', name: 'Cá bướm', x: 6, r: 22, d: 16, w: 9 },
+        { id: 'kiem', name: 'Cá kiếm', x: 18, r: 40, d: 12, w: 4.5 },
+        { id: 'duoi', name: 'Cá đuối', x: 22, r: 42, d: 22, w: 4, wave: 30 },
+        { id: 'map', name: 'Cá mập', x: 40, r: 55, d: 22, w: 2.6, y: [130, 360] },
+        { id: 'bachtuoc', name: 'Bạch tuộc khổng lồ', x: 60, r: 62, d: 28, w: 1.4, y: [160, 350] },
+        { id: 'voi', name: 'Cá voi xanh', x: 80, r: 70, d: 34, w: 0.9, y: [150, 320], wave: 10 },
+        { id: 'noc', name: 'Cá nóc bom', x: 10, r: 30, d: 19, w: 1.8, sp: 'no', tip: 'Nổ luôn cá xung quanh' },
+        { id: 'sua', name: 'Sứa điện', x: 10, r: 30, d: 23, w: 1.8, wave: 40, sp: 'set', tip: 'Giật lan sang 6 con gần nhất' },
+        { id: 'dongho', name: 'Rùa đồng hồ', x: 20, r: 38, d: 24, w: 1.4, sp: 'bang', tip: 'Đóng băng cả bể 6 giây' },
+        { id: 'tienca', name: 'Nàng tiên cá', x: 90, xs: [40, 60, 90, 170], r: 62, d: 30, w: 0, y: [130, 320], wave: 46, boss: 'Nàng ban phước: ăn từ 40 tới 170 lần' },
+        { id: 'thantai', name: 'Thần Tài lặn biển', x: 75, xs: [40, 60, 80, 120], r: 60, d: 28, w: 0, y: [150, 340], wave: 30, boss: 'Lộc tới! Ăn từ 40 tới 120 lần' },
+        { id: 'longvuong', name: 'Long Vương', x: 150, r: 72, d: 34, w: 0, y: [130, 300], wave: 26, boss: 'Vua biển: ăn gấp 150 lần tiền đạn' },
       ],
     },
     RPS: ['✌️', '✊', '🖐️'], RPS_NAME: ['Kéo', 'Búa', 'Bao'], RPS_RANGE: 72,
@@ -278,7 +294,7 @@
   S.noelParty = (t) => t >= S.NOEL_PARTY.from && t < S.NOEL_PARTY.to;
   // vị trí một con cá trong bể lúc t (server và mọi máy tính ra như nhau)
   S.fishPos = (f, t) => {
-    const B = S.BANCA, K = B.FISH[f.k], m = K.r * 2.2, u = (t - f.b) / f.d, at = (v) => ({ x: f.dir > 0 ? -m + (B.W + 2 * m) * v : B.W + m - (B.W + 2 * m) * v, y: f.y0 + (f.y1 - f.y0) * v + Math.sin(f.ph + v * f.w) * f.a });
+    const B = S.BANCA, K = B.FISH[f.k], m = K.r * 2.2, tt = f.fa !== undefined && t > f.fa ? Math.max(f.fa, t - f.fd) : t, u = (tt - f.b) / f.d, /* fa, fd: đóng băng từ lúc nào, bao lâu */ at = (v) => ({ x: f.dir > 0 ? -m + (B.W + 2 * m) * v : B.W + m - (B.W + 2 * m) * v, y: f.y0 + (f.y1 - f.y0) * v + Math.sin(f.ph + v * f.w) * f.a });
     const a = at(u), b = at(u + 0.004); return { x: a.x, y: a.y, ang: Math.atan2(b.y - a.y, b.x - a.x), u };
   };
   // ---- bản đồ ô vuông: dùng chung cho va chạm (client), chỗ rơi lì xì (server) và dựng cảnh 3D ----

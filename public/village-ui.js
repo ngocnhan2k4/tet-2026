@@ -12,6 +12,9 @@ const Vil = (() => {
   function dur(ms) { const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return h ? `${h}g${String(m).padStart(2, '0')}p` : `${m}:${String(s % 60).padStart(2, '0')}`; }
   const span = (ms) => (ms >= 3600000 ? ms / 3600000 + ' giờ' : Math.round(ms / 6000) / 10 + ' phút'); // thời lượng cố định
   const it = (id) => V.item(id), nm = (id) => it(id).i + ' ' + it(id).n, bagN = (id) => my().bag[id] || 0;
+  // túi đồ chia ba ngăn cho khỏi bán nhầm (góp ý của người chơi)
+  const byKind = (ids, draw, box) => [['🌾 Nông sản, nguyên liệu', (id) => !V.FURN[id] && !V.CRAFT[id]], ['🍱 Món làm ra', (id) => !V.FURN[id] && V.CRAFT[id]], ['🛋️ Đồ bày nhà', (id) => V.FURN[id]]]
+    .map(([title, is]) => { const list = ids.filter(is); return list.length ? `<h4>${title}</h4>` + (box ? `<div class="vgrid big">${list.map(draw).join('')}</div>` : list.map(draw).join('')) : ''; }).join('');
   const mine = (i) => L[i] && L[i].o === myId, rented = (l) => !!(l.rent && l.rent.tenant && l.rent.until > now()), farmer = (l) => (rented(l) ? l.rent.tenant : l.o);
   const myLots = () => V.LOTS.map((_, i) => i).filter(mine);
   const myFields = () => V.LOTS.map((_, i) => i).filter((i) => V.LOTS[i].field && L[i] && rented(L[i]) && farmer(L[i]) === myId);
@@ -160,7 +163,7 @@ const Vil = (() => {
   /* ---- chợ quê ---- */
   function sideChoQue() {
     const [c, t] = tabs('cho', [['ban', '💰 Bán'], ['hx', '🛒 Cô Năm'], ['mua', '🧺 Dạo sạp'], ['sap', '⛱️ Sạp tôi'], ['don', '📋 Đơn']]); let h = '<h3>🧺 CHỢ QUÊ</h3>' + t; const bag = Object.keys(my().bag), sp = ST[myId];
-    if (c === 'ban') h += `<p class="note12">Giá đổi mỗi ngày (📈 cao, 📉 thấp). Một món bán quá ${V.SELL_FULL} cái trong ngày thì rẻ dần, thấp nhất còn ${V.SELL_FLOOR * 100}%.</p>` + (bag.length ? bag.map((id) => { const d = my().day, sold = (my().sold || {})[id] || 0, k = V.dayK(id, d); return row(`<b>${nm(id)}</b> ×${bagN(id)} <span class="price">${sh(V.sellPrice(id, d, sold))}</span> ${k > 1.02 ? '📈' : k < 0.98 ? '📉' : ''}`, ((([n, s]) => s + B(`Bán ${n}`, { t: 'v_trade', id, n }))(stepper('s_' + id, bagN(id)))) + B('Bán hết ' + sh(V.sellTotal(id, d, sold, bagN(id))), { t: 'v_trade', id, n: bagN(id) }, 'green'), sold ? `Hôm nay đã bán ${sold}` : ''); }).join('') : '<p>Túi trống. Trồng cây, câu cá hoặc đốn củi để có hàng bán.</p>');
+    if (c === 'ban') h += `<p class="note12">Giá đổi mỗi ngày (📈 cao, 📉 thấp). Một món bán quá ${V.SELL_FULL} cái trong ngày thì rẻ dần, thấp nhất còn ${V.SELL_FLOOR * 100}%.</p>` + (bag.length ? byKind(bag, (id) => { const d = my().day, sold = (my().sold || {})[id] || 0, k = V.dayK(id, d); return row(`<b>${nm(id)}</b> ×${bagN(id)} <span class="price">${sh(V.sellPrice(id, d, sold))}</span> ${k > 1.02 ? '📈' : k < 0.98 ? '📉' : ''}`, ((([n, s]) => s + B(`Bán ${n}`, { t: 'v_trade', id, n }))(stepper('s_' + id, bagN(id)))) + B('Bán hết ' + sh(V.sellTotal(id, d, sold, bagN(id))), { t: 'v_trade', id, n: bagN(id) }, 'green'), sold ? `Hôm nay đã bán ${sold}` : ''); }) : '<p>Túi trống. Trồng cây, câu cá hoặc đốn củi để có hàng bán.</p>');
     else if (c === 'don') h += orderTab();
     else if (c === 'hx') {
       const d = V.hxDeal(now()), f = V.FURN[d], pr = f.v * V.HX_DEAL, got = my().deal, buy = (id, n) => B('Mua ' + n, { t: 'v_hx', id, n }, n > 1 ? 'green' : '', ME.money < V.hxPrice(id) * n);
@@ -352,7 +355,7 @@ const Vil = (() => {
   function bagModal() {
     const bag = Object.keys(my().bag), g = giftTo && st.players.find((p) => p.id === giftTo), jobs = Object.entries(my().jobs);
     const h = `<h2>${g ? `🎁 TẶNG ${esc(g.name).toUpperCase()}` : '🎒 TÚI ĐỒ'}</h2><div class="mscroll">${g ? `<p class="center">Bấm vào món muốn tặng. Lần đầu trong ngày với mỗi người, cả hai được ${sh(V.GIFT)}.</p>` : ''}` +
-      (bag.length ? `<div class="vgrid big">${bag.map((id) => `<${g ? 'button' : 'div'} class="vi" ${g ? `data-msg='${js({ t: 'v_gift', to: g.id, id })}'` : ''}><b>${it(id).i}</b><small>${it(id).n}</small><small class="price">×${bagN(id)} · ${sh(it(id).v)}</small></${g ? 'button' : 'div'}>`).join('')}</div>` : '<p class="center">Túi trống trơn. Ra làng trồng cây, câu cá, đốn củi nhé!</p>') +
+      (bag.length ? byKind(bag, (id) => `<${g ? 'button' : 'div'} class="vi" ${g ? `data-msg='${js({ t: 'v_gift', to: g.id, id })}'` : ''}><b>${it(id).i}</b><small>${it(id).n}</small><small class="price">×${bagN(id)} · ${sh(it(id).v)}</small></${g ? 'button' : 'div'}>`, true) : '<p class="center">Túi trống trơn. Ra làng trồng cây, câu cá, đốn củi nhé!</p>') +
       (!g && bag.length ? `<p class="center note12">Muốn đổi ra tiền thì đem ra 🧺 Chợ quê: bán cho thương lái, góp mâm cỗ, giao đơn hoặc bày sạp.</p><div class="vbtns"><button class="btn sm green" data-msg='${js({ t: 'v_go', to: 'choque' })}'>🧺 Đi bán</button></div>` : '') +
       (!g && jobs.length ? '<h4>Đang làm ở Xưởng nghề</h4>' + jobs.map(([, j]) => `<div class="row"><span>${nm(j.id)} ×${j.n}</span><span>${j.at <= now() ? '✅ xong rồi' : left(j.at)}</span></div>`).join('') : '') + '</div>';
     if (h !== modalKey) { const y = modalKey ? scrollAt() : 0; modalKey = h; $('#modalBody').innerHTML = h; scrollTo(y); }
