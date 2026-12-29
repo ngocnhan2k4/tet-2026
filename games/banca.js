@@ -13,7 +13,7 @@ const RATE = 8, BURST = 5, MAX_LIVE = 25; // tốc độ bắn: 8 viên/giây, t
 const FULL = 22; // số cá trong bể
 const BOSSES = C.FISH.map((f, i) => (f.boss ? i : -1)).filter((i) => i >= 0);
 let seats = Array(C.SEATS).fill(null); // { p, live: Map(id đạn → { bet, at }), tok, tokAt, ang, bet }
-let fish = new Map(), nextId = 1, spawnAt = 0, bossAt = 0, lastBoss = -1, tideAt = 0, iceEnd = 0, pot = C.JP_SEED;
+let fish = new Map(), nextId = 1, spawnAt = 0, bossAt = 0, lastBoss = -1, tideAt = 0, iceEnd = 0, pot = C.JP_SEED, callAt = 0;
 const gone = (f, t, slack = 0) => t > f.b + f.d + (f.fd || 0) + slack;
 const gunX = (i) => (i + .5) * C.W / C.SEATS, GUN_Y = C.H - 20;
 
@@ -34,6 +34,8 @@ function tide(t) { // thủy triều cá: ba hàng cá nhỏ cùng chiều bơi 
   rows.forEach((k, r) => { const y = 130 + r * 120; for (let c = 0; c < 8; c++) born.push(add(k, t + 1500 + c * 650 + r * 200, { dir, y0: y, y1: y, a: 14, w: 6, ph: c * .7, d: 15000 })); });
   return born;
 }
+// trùm hiếm ra thì réo cả chợ vô bắn chung, mười phút réo một lần thôi cho khỏi phiền
+function call(K, t) { if (t < callAt || K.x < 90 || !seated().length || seated().length >= C.SEATS) return; callAt = t + 600000; toastAll(`🐟 ${K.name} đang lượn ở sạp bắn cá ông Cường, ai rảnh vô bắn chung!`); }
 function spawn(t) {
   const k = randomKind(), one = add(k, t), out = [one];
   if (C.FISH[k].school) for (let n = 2 + Math.floor(Math.random() * 3), j = 1; j <= n; j++) out.push(add(k, t + j * 420, { dir: one.dir, y0: one.y0 + (j % 2 ? 22 : -22), y1: one.y1 + (j % 2 ? 22 : -22), a: one.a, w: one.w, ph: one.ph, d: one.d })); // đi cả đàn
@@ -172,7 +174,7 @@ function tick(t) {
   if (t >= tideAt) { tideAt = t + 150000 + Math.random() * 60000; born.push(...tide(t)); say({ tide: 1 }); }
   if (t >= bossAt) { // trùm thay phiên nhau, mỗi lúc một con
     bossAt = t + 35000 + Math.random() * 20000;
-    if (![...fish.values()].some((f) => C.FISH[f.k].boss)) { const k = core.pick(BOSSES.filter((i) => i !== lastBoss)); lastBoss = k; born.push(add(k, t)); say({ boss: k }); }
+    if (![...fish.values()].some((f) => C.FISH[f.k].boss)) { const k = core.pick(BOSSES.filter((i) => i !== lastBoss)); lastBoss = k; born.push(add(k, t)); say({ boss: k }); call(C.FISH[k], t); }
   }
   if (t >= spawnAt && fish.size < FULL) { spawnAt = t + 450; born.push(...spawn(t)); }
   if (born.length) say({ add: born });

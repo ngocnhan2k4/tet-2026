@@ -610,6 +610,7 @@ Bản mới nhất là v7.28.0 (26/12/2026): khu Danh lam, địa chỉ https://
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 29/12/2026 | v7.48.1 | Trùm hiếm (từ ×90) ra thì báo cả chợ vô bắn chung, mười phút một lần |
 | 29/12/2026 | v7.48.0 | Bắn cá: Sổ cá (ghi loài đã hạ, đủ bộ được danh hiệu Vua Biển, không thưởng tiền), tiếng hô tiếng Việt khi trùm ra, trúng lớn, nổ hũ |
 | 29/12/2026 | v7.47.0 | Bắn cá thêm Cóc vàng (×30), Tướng tôm hùm (×45), trùm Hải tặc (×30–160); vẽ lại nàng tiên cá, Long Vương, súng cấp 5–6; bảng sạp và link mời khoe số tiền hũ, bắn cá |
 | 29/12/2026 | v7.46.0 | Bắn cá: Hũ Thần Tài (góp 2% trong phần hoàn vốn 94%, cơ may nổ tỉ lệ với tiền đạn nên không thiệt ai), vòng quay cho con ăn ngẫu nhiên, điểm từng ghế, nhạc sạp nhanh |
