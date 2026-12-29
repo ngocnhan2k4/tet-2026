@@ -1001,6 +1001,7 @@ document.addEventListener('click', (e) => {
     case 'que': sendMsg({ t: 'que' }); Analytics.log('xin_que'); break;
     // cửa sổ nhiệm vụ / cài đặt / góp ý
     case 'mclose': closeModal(); break;
+    case 'toitro': { const [k, v] = b.dataset.to.split(':'); if (k === 'h') Hoi.show(v); else { closeModal(); sendMsg({ t: 'v_go', to: v }); } break; }
     case 'qtab': questTab = b.dataset.tab; modalKey = ''; if (questTab === 'fair') sendMsg({ t: 'board' }); renderQuestModal(); break;
     case 'claimlixi': sendMsg({ t: 'lixi' }); Analytics.log('lixi_claim', { streak: (ME.prog && ME.prog.streak) + 1 }); break;
     case 'settitle': sendMsg({ t: 'title', title: b.dataset.title }); break;
@@ -1077,13 +1078,24 @@ function moneyGuide() {
     li('📋 Đơn đặt hàng', `Ở Chợ quê, trả cao hơn thương lái ${Math.round((V.ORDER.markup - 1) * 100)}%, mỗi giờ ${V.ORDER.perHour} đơn.`) + li('🍲 Nồi bánh chưng làng', `Ở Nhà làng: góp nếp, lá dong, thịt rồi canh lửa cùng cả chợ. Lửa đều thì được chia tới gấp ${V.NOI.HE[1]} lần đồ đã góp, mỗi ngày ${V.NOI.NGAY} nồi.`) + li('🎋 Mâm cỗ làng', `Mỗi ngày cả chợ góp một món ở Chợ quê, tab Đơn. Đủ mâm thì người góp được thêm ${sh(V.FEAST.bonus)}.`) + li('⛱️ Sạp và 📦 đấu giá', 'Tự đặt giá bán cho bà con; đứng trông sạp thì có khách mặc cả.') + li('🏅 Nhà đẹp', `Top 3 mỗi tuần được ${V.SCORE.prize.map(sh).join(', ')}.`) +
     `<h4>Để không ai làm giàu quá nhanh</h4><p class="sub3">Một món bán cho thương lái quá ${V.SELL_FULL} cái trong ngày thì rẻ dần, thấp nhất còn ${V.SELL_FLOOR * 100}%. Quán, đơn hàng, chạy xe và thưởng khéo tay quá ${sh(V.EXTRA_CAP)} một ngày chỉ còn ${V.EXTRA_OVER * 100}%. Cô Năm bán mỗi thứ tối đa ${V.HX_DAY} cái một ngày.</p>`;
 }
+// mọi trò có thưởng mỗi ngày ở một chỗ: còn mấy lượt, thưởng bao nhiêu, bấm là tới
+function troHTML() {
+  const pr = ME.prog, don = S.bnDon(pr.day).filter((q, i) => S.bnDonLa(pr.caDon, i) < q.n).length, m = (k) => ((pr.mot || []).includes(k) ? 0 : 1), C = S;
+  const L = [ // [tên, còn, tối đa, thưởng, nơi]
+    ['🧩 Ô chữ Tết', ME.oc ? 0 : 1, 1, `tới ${sh(C.OCHU.PRIZE[0])}`, 'h:chu'], ['📋 Đơn hàng bắn cá', don, 3, `${C.BANCA.DON.NHOM.reduce((a, q) => a + q.VE, C.BANCA.DON.THEM)} phiếu`, 'g:banca'],
+    ['🎋 Nhảy sạp', ME.ns, C.SAP.LUOT, `tới ${sh(C.SAP.THUONG)} một lượt`, 'g:banlac'], ['🎯 Ném còn', ME.nc, C.CON.LUOT, `${sh(C.CON.THUONG)} một quả, trúng liền được thêm`, 'g:banlac'], ['🔔 Cồng chiêng', ME.cg, C.CONG.LUOT, `${sh(C.CONG.THUONG)} một nhịp`, 'g:nharong'],
+    ['🪢 Kéo co', ME.kc, C.DAY.LUOT, st.kc && !st.kc.dang ? `<b class="pos">${st.kc.n} người đang chờ!</b>` : `thắng ${sh(C.DAY.THANG)}`, 'g:baibien'], ['🏺 Đập niêu', ME.dn, C.NIEU.LUOT, 'kẹo lạc, lì xì, hên thì to', 'h:nieu'],
+    ['♟️ Cờ tướng, thắng máy', m('cot'), 1, sh(C.COT.reward), 'h:cot'], ['❌⭕ Caro, thắng máy', m('caro'), 1, sh(C.CARO.reward), 'h:caro'], ['🌰 Ô ăn quan, thắng máy', m('oaq'), 1, sh(C.OAQ.reward), 'h:oaq'], ['🐴 Cá ngựa', m('ngua'), 1, sh(C.NGUA.reward), 'h:ngua'],
+  ].map((q) => (q[1] === undefined ? [q[0], q[2], ...q.slice(2)] : q)); const con = L.filter((q) => q[1] > 0), het = L.filter((q) => q[1] <= 0);
+  return `<p class="center">Trò miễn phí, có thưởng mỗi ngày. ${con.length ? `Hôm nay còn <b>${con.length}</b> trò chưa chơi hết lượt.` : '<b>Bạn chơi hết sạch rồi, giỏi quá! Nửa đêm có lượt mới.</b>'}</p>` + [...con, ...het].map(([n, c, max, t, to]) => `<div class="quest ${c > 0 ? '' : 'done'}"><div><b>${c > 0 ? '' : '✅ '}${n}</b><small style="display:block">${t}</small></div><div class="qr"><small>${c > 0 ? `còn ${c}/${max}` : 'hết lượt'}</small><button class="btn sm ${c > 0 ? 'green' : ''}" data-act="toitro" data-to="${to}">${to[0] === 'g' ? 'Tới đó' : 'Chơi'}</button></div></div>`).join('');
+}
 function renderQuestModal() {
   const pr = ME && ME.prog; if (!pr) return;
-  const key = questTab + JSON.stringify(pr) + JSON.stringify(st.week);
+  const key = questTab + (questTab === 'tro' ? JSON.stringify([ME.oc, ME.nc, ME.ns, ME.cg, ME.kc, ME.dn, st.kc]) : '') + JSON.stringify(pr) + JSON.stringify(st.week);
   if (key === modalKey) return;
   const old = modalKey.startsWith(questTab + '{') && $('#modalBody .mscroll'), y = old ? old.scrollTop : 0; modalKey = key; // cùng tab thì giữ chỗ đang cuộn
   const achs = Object.entries(S.ACHIEVEMENTS).filter(([id, a]) => !a.old || pr.ach.includes(id)); // thành tựu thời trò bịp: chỉ ai có mới thấy
-  const tabs = [['today', '📜 Hôm nay'], ['ach', `🏅 Thành tựu ${pr.ach.length}/${achs.length}`], ['title', '🎖️ Danh hiệu'], ['week', '🔥 BXH tuần'], ['money', '💰 Kiếm tiền'], ['fair', '📊 Tỉ lệ']];
+  const tabs = [['today', '📜 Hôm nay'], ['tro', '🎡 Trò có thưởng'], ['ach', `🏅 Thành tựu ${pr.ach.length}/${achs.length}`], ['title', '🎖️ Danh hiệu'], ['week', '🔥 BXH tuần'], ['money', '💰 Kiếm tiền'], ['fair', '📊 Tỉ lệ']];
   let h = `<h2>📜 NHIỆM VỤ & THÀNH TỰU</h2><div class="tabs mtabs">${tabs.map(([k, l]) => `<button class="tab ${questTab === k ? 'on' : ''}" data-act="qtab" data-tab="${k}">${l}</button>`).join('')}</div><div class="mscroll">`;
   if (questTab === 'today') {
     const cur = pr.claimed ? pr.streak : pr.streak + 1; // ngày sẽ nhận / đã nhận
@@ -1096,6 +1108,7 @@ function renderQuestModal() {
       return `<div class="quest ${q.done ? 'done' : ''}"><div><b>${q.done ? '✅' : '▫️'} ${esc(S.questText(q.id))}</b><span class="qbar"><i style="width:${Math.round(q.n / def.goal * 100)}%"></i></span></div><div class="qr"><small>${q.n}/${def.goal}</small><b>+${sh(def.reward)}</b></div></div>`;
     }).join('') + `<p class="sub3 center">Xong là tự cộng tiền, không cần bấm nhận.</p>`;
     if (pr.wk) h = h.replace('<h4>Nhiệm vụ hôm nay', `<h4>🗓️ Nhiệm vụ tuần <small>· cả chợ chung 3 việc, đổi vào thứ Hai</small></h4>` + pr.wk.map((q) => { const d = S.WEEKLY[q.id]; return `<div class="quest ${q.done ? 'done' : ''}"><div><b>${q.done ? '✅' : '▫️'} ${esc(d.txt.replace('{n}', d.goal))}</b><span class="qbar"><i style="width:${Math.round(q.n / d.goal * 100)}%"></i></span></div><div class="qr"><small>${q.n}/${d.goal}</small><b>+${sh(d.reward)}</b></div></div>`; }).join('') + '<h4>Nhiệm vụ hôm nay');
+  } else if (questTab === 'tro') { h += troHTML();
   } else if (questTab === 'ach') {
     h += `<div class="achGrid">` + achs.map(([id, a]) => `<div class="ach ${pr.ach.includes(id) ? 'on' : ''}"><b>${pr.ach.includes(id) ? '🏅' : '🔒'} ${a.name}</b><small>${a.desc}</small></div>`).join('') + `</div>`;
   } else if (questTab === 'title') {

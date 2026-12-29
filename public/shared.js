@@ -147,7 +147,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '7.85', list: ['🪢 Kéo co ở bãi biển: rủ nhau vào đội, giật dây theo nhịp dô ta, thiếu người có bạn máy'] },
+    NEWS: { v: '7.86', list: ['🎡 Nhiệm vụ có tab Trò có thưởng: mọi trò miễn phí hôm nay còn mấy lượt, bấm là tới nơi', '🐟 Đi nhanh tới thẳng sạp bắn cá'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
