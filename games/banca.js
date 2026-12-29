@@ -260,8 +260,9 @@ function nhatNgoc(p, n) {
   let r = Math.random(); const v = (N.QUAY.find(([, w]) => (r -= w) < 0) || N.QUAY[0])[0], d = P.ensureDay(p); s.caNgoc = 0; s.caRong++; s.caVe += v; s.caVeAll += v; d.ca += v; send(p, { t: 'bn', now: now(), ngoc: 127, vien: i, rong: v }); P.checkAch(p);
   toastAll(`🐲 ${p.name} gom đủ bảy viên ngọc, Rồng Thần hiện ra tặng ${v.toLocaleString('vi-VN')} phiếu!`, v >= 5000 ? 'big' : undefined);
 }
+const topAll = () => [...players.values()].filter((p) => p.username && p.stats.caVeAll > 0).sort((a, b) => b.stats.caVeAll - a.stats.caVeAll).slice(0, 5).map((p) => ({ i: p.id, n: p.name, v: p.stats.caVeAll, c: p.stats.caCap || 0 })); // bảng vàng từ trước tới nay
 const topDay = () => { const day = S.vnDay(core.time()); return [...players.values()].filter((p) => p.username && p.daily && p.daily.day === day && p.daily.ca > 0).sort((a, b) => b.daily.ca - a.daily.ca).slice(0, 5).map((p) => ({ i: p.id, n: p.name, v: p.daily.ca })); };
-function shelf(p) { if (inZone(p, 'banca')) send(p, { t: 'bn', now: now(), qua: topDay() }); } // quầy quà: bảng tay súng hôm nay
+function shelf(p) { if (inZone(p, 'banca')) send(p, { t: 'bn', now: now(), qua: topDay(), vang: topAll() }); } // quầy quà: bảng tay súng hôm nay
 const hasGun = (p, k) => !!(p.stats.caSung & (1 << k));
 function swap(p, m) { // đổi phiếu lấy quà
   const k = Number.isInteger(m.i) ? m.i : -1, q = C.QUA[k]; if (!q || !inZone(p, 'banca')) return;
