@@ -4,7 +4,7 @@
 const Banca = (() => {
   const C = S.BANCA, W = C.W, H = C.H, BASE = H - 20, TAU = Math.PI * 2;
   const root = $('#banca'), cv = $('#bnCv'), g = cv.getContext('2d'), stage = cv.parentElement;
-  const UPRIGHT = { cua: 1, ngua: 1, sua: 1, bachtuoc: 1, tienca: 1, thantai: 1, longvuong: 1 }; // quay đầu thì lật ngang, không chổng ngược
+  const UPRIGHT = { cocvang: 1, tuongtom: 1, haitac: 1, cua: 1, ngua: 1, sua: 1, bachtuoc: 1, tienca: 1, thantai: 1, longvuong: 1 }; // quay đầu thì lật ngang, không chổng ngược
   const fish = new Map(); let bullets = [], fx = [], coins = [], parts = [], seats = [], kick = [], angs = [], betOf = [], stacks = [];
   let on = false, mine = -1, off = null, bi = Math.max(0, C.BETS.indexOf(+store.get('chotet_dan'))), auto = false, lockOn = false, lock = null, armed = null, down = false, ang = 0, lastShot = 0, bid = 1, raf = 0, last = 0;
   const won = []; let pot = 0, potShown = 0, jp = null, shake = 0, banner = null, big = null, frozen = 0, ready = 0, back = null, k = 1, dpr = 1, moneyTxt = '', barTxt = '', info = false, mouse = { x: W / 2, y: H / 2 };
@@ -101,7 +101,7 @@ const Banca = (() => {
       drawFish(g, F.id, F.r, p.x + j, p.y + j, p.ang, at2 + f.i);
       if (f.hurt > .25 && !settings.low) { g.globalCompositeOperation = 'lighter'; drawFish(g, F.id, F.r, p.x + j, p.y + j, p.ang, at2 + f.i, f.hurt * .55); g.globalCompositeOperation = 'source-over'; }
       if (ice) { g.fillStyle = 'rgba(190,235,255,.3)'; g.beginPath(); g.ellipse(p.x, p.y, F.r * 1.3, F.r * .95, 0, 0, TAU); g.fill(); g.strokeStyle = 'rgba(235,250,255,.8)'; g.lineWidth = 2; g.stroke(); }
-      if (F.boss) tag(`${F.name} ×${payOf(F)}`, p.x, p.y - F.r - 22, 17, '#ffe27a'); else if (F.x >= 10) tag(F.sp ? `×${F.x} ${F.sp === 'no' ? '💥' : F.sp === 'set' ? '⚡' : '❄'}` : '×' + (F.xs ? '?' : F.x), p.x, p.y - F.r - 12, F.x >= 50 ? 16 : 13, F.x >= 50 ? '#ffe27a' : '#fff');
+      if (F.boss) tag(`${F.name} ×${payOf(F)}`, p.x, Math.max(58, p.y - F.r - 22), 17, '#ffe27a') /* né biển số hũ trên đỉnh bể */; else if (F.x >= 10) tag(F.sp ? `×${F.x} ${F.sp === 'no' ? '💥' : F.sp === 'set' ? '⚡' : '❄'}` : '×' + (F.xs ? '?' : F.x), p.x, p.y - F.r - 12, F.x >= 50 ? 16 : 13, F.x >= 50 ? '#ffe27a' : '#fff');
     }
     if (lock !== null && at.get(lock)) reticle(at.get(lock)[1].x, at.get(lock)[1].y, at.get(lock)[2].r, t);
     // đạn: quả cầu năng lượng kéo đuôi, mức càng cao càng to
@@ -246,9 +246,10 @@ const Banca = (() => {
   addEventListener('keyup', (e) => { if (on && e.code === 'Space') { down = false; e.preventDefault(); } }, true);
   addEventListener('blur', () => { down = false; }); addEventListener('resize', () => { if (on) resize(); });
   function side(el) { // bảng bên phải khi đứng ở sạp
-    const who = (st.banca && st.banca.who) || [], key = 'bn' + who.join('|'); if (key === sideKey) return; sideKey = key;
+    const who = (st.banca && st.banca.who) || [], jar = (st.banca && st.banca.pot) || 0, key = 'bn' + who.join('|') + '|' + jar; if (key === sideKey) return; sideKey = key;
     el.innerHTML = `<h3>🐟 SẠP BẮN CÁ ÔNG CƯỜNG</h3><p class="note12" style="margin-top:0">"Vô đây con, súng chú mới lau dầu, nghe đâu có nàng tiên cá ghé bể đó!"</p>
       <div class="bnSeats">${Array.from({ length: C.SEATS }, (_, i) => `<span class="${who[i] ? 'on' : ''}">${who[i] ? esc(who[i]) : 'Trống'}</span>`).join('')}</div>
+      ${jar ? `<p class="center" style="margin:8px 0;font:900 18px 'Segoe UI',sans-serif;color:#ffe27a">🏮 Hũ Thần Tài: ${S.fmt(jar)}</p>` : ''}
       <button class="btn big" data-act="bnsit" ${who.length >= C.SEATS ? 'disabled' : ''}>🔫 NGỒI VÀO BẮN</button>
       <div class="bnPay">${[...C.FISH].sort((a, b) => b.x - a.x).map((f) => `<span>${f.name} <b>×${payOf(f)}</b></span>`).join('')}</div><p class="note12">Đạn từ ${S.short(C.BETS[0])} tới ${S.short(C.BETS[C.BETS.length - 1])} một viên. Có khoá mục tiêu, laser, bom. Hoàn vốn trung bình ${Math.round(C.RTP * 100)}%. Chung một bể, ai hạ trước người đó ăn.</p>`;
   }

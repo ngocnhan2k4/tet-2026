@@ -132,7 +132,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '7.46', list: ['🏮 Sạp bắn cá có Hũ Thần Tài: bắn càng nhiều hũ càng to, viên nào cũng có cơ may nổ hũ','🐟 Sạp bắn cá làm mới kiểu máy siêu thị: nàng tiên cá, Long Vương, Thần Tài, cá mập, cá voi...', '🔒 Khoá mục tiêu, ⚡ laser, 💣 bom sấm; súng đổi theo mức đạn', '🐃 Đồng lúa có chọi trâu, Bến sông có đua thuyền', '🏆 Giải Phú Ông Chợ Tết: 3 người giàu nhất hết mùng 5 được chủ chợ thưởng'] },
+    NEWS: { v: '7.47', list: ['🏴‍☠️ Bể cá có thêm Cóc vàng, Tướng tôm hùm và trùm Hải tặc kho báu','🏮 Sạp bắn cá có Hũ Thần Tài: bắn càng nhiều hũ càng to, viên nào cũng có cơ may nổ hũ','🐟 Sạp bắn cá làm mới kiểu máy siêu thị: nàng tiên cá, Long Vương, Thần Tài, cá mập, cá voi...', '🔒 Khoá mục tiêu, ⚡ laser, 💣 bom sấm; súng đổi theo mức đạn', '🐃 Đồng lúa có chọi trâu, Bến sông có đua thuyền', '🏆 Giải Phú Ông Chợ Tết: 3 người giàu nhất hết mùng 5 được chủ chợ thưởng'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -251,6 +251,9 @@
         { id: 'tienca', name: 'Nàng tiên cá', x: 90, xs: [40, 60, 90, 170], r: 62, d: 30, w: 0, y: [130, 320], wave: 46, boss: 'Nàng ban phước: ăn từ 40 tới 170 lần' },
         { id: 'thantai', name: 'Thần Tài lặn biển', x: 75, xs: [40, 60, 80, 120], r: 60, d: 28, w: 0, y: [150, 340], wave: 30, boss: 'Lộc tới! Ăn từ 40 tới 120 lần' },
         { id: 'longvuong', name: 'Long Vương', x: 150, r: 72, d: 34, w: 0, y: [130, 300], wave: 26, boss: 'Vua biển: ăn gấp 150 lần tiền đạn' },
+        { id: 'cocvang', name: 'Cóc vàng ngậm tiền', x: 30, r: 36, d: 20, w: 2.4, y: [260, 390], wave: 30 },
+        { id: 'tuongtom', name: 'Tướng tôm hùm', x: 45, r: 50, d: 24, w: 1.8, y: [150, 360] },
+        { id: 'haitac', name: 'Hải tặc kho báu', x: 85, xs: [30, 60, 90, 160], r: 62, d: 30, w: 0, y: [140, 330], wave: 28, boss: 'Kho báu trôi tới: ăn từ 30 tới 160 lần' },
       ],
     },
     RPS: ['✌️', '✊', '🖐️'], RPS_NAME: ['Kéo', 'Búa', 'Bao'], RPS_RANGE: 72,

@@ -174,6 +174,6 @@ module.exports = {
   zone: 'banca', sit, leave, shot, hit, skill, freeze, around, tide, tick, pending, fish, seatOf, add, spawn, seats: () => seats, pot: () => pot, LIFE,
   open() { seats.forEach((s) => s && refund(s)); seats = Array(C.SEATS).fill(null); fish.clear(); pot = C.JP_SEED; },
   handlers: { bn_sit: sit, bn_leave: leave, bn_shot: (p, m) => shot(p, m), bn_hit: (p, m) => hit(p, m), bn_skill: (p, m) => skill(p, m) },
-  pub() { return { who: seated().map((s) => s.p.name) }; },
+  pub() { return { pot: Math.round(pot / 1000) * 1000, who: seated().map((s) => s.p.name) }; },
   me() { return null; },
 };
