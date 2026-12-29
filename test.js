@@ -602,7 +602,7 @@ test('Y7', 'Bắn cá: nóc bom ăn cả đám quanh nó, rùa đồng hồ đó
   const f = put('chep', .5), was = S.fishPos(f, t).x; BC.freeze(t); eq(S.fishPos(f, t + 3000).x, was, 'đứng yên'); eq(S.fishPos(f, t + B.FREEZE).x, was); ok(S.fishPos(f, t + B.FREEZE + 1000).x > was, 'bơi tiếp');
   BC.freeze(t + 1000); eq(S.fishPos(f, t + 1000 + B.FREEZE).x, was, 'đóng băng nối tiếp'); BC.freeze(t + 20000); eq(S.fishPos(f, t + 20000).x, S.fishPos(f, t + 20000 + B.FREEZE).x);
   BC.fish.clear(); BC.freeze(t); BC.tick(t + 1000); eq(BC.fish.size, 0, 'đóng băng thì không thả cá'); BC.tick(t + B.FREEZE + 200000); ok(BC.fish.size >= 15, 'đàn cá tràn qua'); ok([...BC.fish.values()].every((q) => q.d > 0 && q.b > 0));
-  BC.fish.clear(); for (let i = 0, at = t + 400000; i < 40; i++) { at += 60000; BC.tick(at); ok([...BC.fish.values()].filter((q) => B.FISH[q.k].boss).length <= 1, 'một trùm'); } BC.open();
+  BC.fish.clear(); for (let i = 0, at = t + 400000; i < 40; i++) { at += 60000; BC.tick(at); const tr = [...BC.fish.values()].filter((q) => B.FISH[q.k].boss); ok(tr.length <= (BC.tran() ? 2 : 1), 'một trùm, trừ lúc hai bên giao đấu'); } BC.open();
 });
 test('Y8', 'Bắn cá: hũ Thần Tài lớn dần theo tiền đạn, nổ thì trả hết hũ cho người bắn, trung bình đúng phần đã góp', () => {
   const real = Math.random; BC.open(); BC.savePot(); BC.loadPot({ pot: S.BANCA.JP_SEED }); const a = sitDown('A', { money: 1e10 }), B = S.BANCA; let t = Date.now();
@@ -2130,6 +2130,15 @@ test('WEB1', 'Trang chủ: tệp mã mang dấu nội dung, đúng dấu thì m�
 test('BN33', 'Bắn cá: thứ tự loài không được xê dịch (sổ cá lưu theo số thứ tự), loài mới chỉ thêm vào cuối', () => {
   const F = S.BANCA.FISH, id = F.map((f) => f.id); eq(new Set(id).size, id.length, 'trùng loài'); ok(F.length <= 104, 'sổ cá chứa tối đa 104 loài'); eq(require('crypto').createHash('sha1').update(id.slice(0, 93).join()).digest('hex').slice(0, 12), 'a3d4d35ccbb8', '93 loài đầu đã đổi chỗ');
   for (const q of ['antiem', 'sontinh']) { const f = F.find((x) => x.id === q); ok(f.xs.length === 4 && f.xs.every((x, i) => !i || x > f.xs[i - 1]) && f.boss); }
+});
+
+test('BN34', 'Bắn cá: Sơn Tinh đấu Thuỷ Tinh vào từ hai phía, ai góp sức hạ bên thua đủ số phát mới có phiếu, một trận trao một lần', () => {
+  BC.open(); const D = S.BANCA.DAU, a = sitDown('A', { money: 1e10 }), b = sitDown('B', { money: 1e10 }), c = sitDown('C', { money: 1e10 }), R0 = Math.random; for (const p of [a, b, c]) p.stats.caCap = 9; let t = Date.now() + 7e6, id = 1; const ve = (p) => p.msgs.filter((m) => m.tranVe).map((m) => m.tranVe).join();
+  const ban = (p, f, r) => { p.bn = null; BC.shot(p, { b: id, a: 0, bet: K }, t); Math.random = () => r; BC.hit(p, { b: id++, f: f.i }, t); Math.random = R0; };
+  let [x, y] = BC.tranMo(t); eq(x.dir, -y.dir); ok(BC.tran()); t += 12000; for (const f of [x, y]) { const p = S.fishPos(f, t); ok(p.x > 0 && p.x < S.BANCA.W, 'đã vào bể'); }
+  for (let i = 0; i < D.TOI; i++) { ban(a, y, .99); ban(c, x, .99); } for (let i = 0; i < D.TOI - 2; i++) ban(b, y, .99); ban(b, y, 1e-6); ok(!BC.fish.has(y.i)); ok(BC.fish.has(x.i)); eq(BC.tran(), null);
+  eq(ve(a), String(D.VE)); eq(ve(b), String(D.MAY), 'thiếu một phát thì chỉ có phần người hạ'); eq(ve(c), '', 'bắn bên thắng thì không có'); ok(a.msgs.some((m) => m.tranXong && m.tranXong.k === x.k)); ban(a, x, 1e-6); eq(ve(a), String(D.VE), 'trận đã xong');
+  BC.fish.clear(); t += 60000; [x, y] = BC.tranMo(t); t += 12000; a.bn = null; Math.random = () => 1e-6; BC.skill(a, { k: 'nguloi', bet: K, f: x.i }, t); Math.random = R0; ok(!BC.fish.has(x.i)); eq(ve(a), [D.VE, D.VE + D.MAY].join(), 'ngư lôi cũng tính'); BC.open(); eq(BC.tran(), null);
 });
 
 // ---------- chạy & kết quả ----------

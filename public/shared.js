@@ -147,7 +147,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '8.16', list: ['🍉 Bắn cá: Mai An Tiêm cưỡi dưa hấu trôi về từ đảo hoang, ăn từ 60 tới 180 lần', '⛰️ Bắn cá: Sơn Tinh dời núi đã tới tìm Thuỷ Tinh, ăn từ 70 tới 200 lần'] },
+    NEWS: { v: '8.17', list: ['⚔️ Bắn cá: Sơn Tinh đấu Thuỷ Tinh! Chọn một bên mà bắn, bên đó thua thì ai góp sức đều có phiếu'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -402,6 +402,7 @@
       BINGO: { HANG: 60, DU: 500, DE: ['ro', 'he', 'tom', 'buom', 'chep', 'mucong', 'ngua', 'cavang', 'long', 'tre', 'saobien', 'thantien', 'tomtit'], VUA: ['cutcanh', 'cua', 'lixi', 'rua', 'mattrang', 'duoi', 'kiem', 'trai', 'haicau', 'cocvang', 'caheo', 'kimlong'], LA: ['noc', 'sua', 'dongho', 'cuakhoan', 'ocxoay', 'tiepdan', 'vongquay'] }, // thẻ bingo mỗi ngày: phiếu một hàng, phiếu đủ thẻ, ba nhóm loài
       DON: { THEM: 200, NHOM: [{ K: ['ro', 'he', 'tom', 'buom', 'chep', 'mucong', 'ngua', 'cavang', 'saobien', 'thantien'], N: 12, VE: 50 }, { K: ['tre', 'cua', 'mattrang', 'kiem', 'trai', 'lixi', 'duoi', 'rua', 'haicau', 'tomtit', 'cutcanh'], N: 4, VE: 120 }, { K: ['cocvang', 'kimlong', 'map', 'tuongtom', 'sau', 'bachtuoc', 'bua', 'sathu', 'nhatang'], N: 1, VE: 250 }] },
       // mưa lì xì: N bao rơi trong bể, mỗi người lượm tối đa TRAN bao; GIA là [phiếu, xác suất]
+      DAU: { P: .2, TOI: 8, VE: 60, MAY: 40 }, // Sơn Tinh đấu Thuỷ Tinh: P lượt trùm là một trận; trúng một bên đủ TOI phát mà bên đó thua thì được VE phiếu, người hạ thêm MAY
       MUA: { N: 30, MS: 10000, TRAN: 12, DAU: 150000, NGHI: [300000, 480000], GIA: [[5, 0.5], [10, 0.3], [20, 0.15], [50, 0.05]] },
       NGOC: { P: 0.0015, QUAY: [[500, 0.42], [1000, 0.35], [2000, 0.17], [5000, 0.05], [10000, 0.01]] }, // bảy viên ngọc: mỗi phiếu kiếm được có P cơ may kèm một viên còn thiếu; đủ bảy viên thì Rồng Thần quay [phiếu, xác suất]
       // PHIẾU QUÀ như máy ngoài siêu thị: hạ cá được phiếu = hệ số × hệ số mức đạn, đem đổi quà ở quầy. Phiếu không đổi ra tiền, quà chỉ để khoe.

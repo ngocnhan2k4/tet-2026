@@ -162,7 +162,7 @@ function hit(p, m, t = now()) {
   // cá nổ, sứa điện: hạ được là ăn luôn cả đám bị lây, nên khó hạ tương ứng (vẫn hoàn vốn như nhau)
   const sp = f.vua ? 'vua' : K.sp, chain = sp === 'no' || sp === 'set' || sp === 'vua' || sp === 'khoan' || sp === 'xoay' || sp === 'lien3', caught = chain ? around(f, sp, t, i) : [];
   const HX = S.bnHe(f), total = HX + caught.reduce((a, q) => a + C.FISH[q.k].x, 0);
-  jackpot(p, i, b.bet);
+  jackpot(p, i, b.bet); tranDanh(p, f, 1);
   if (sp === 'raid') { const x = rutNho(K), win = x * b.bet; board.add('banca', b.bet, win); if (win) { p.money += win; say({ roi: { f: f.i, s: i, win } }); tickets(p, x, b.bet); } P.seasonNet(p, win - b.bet); return danhRaid(p, 1, t); }
   // trùm nhả ngọc (drip): mỗi phát trúng có thể rơi ngay một món nhỏ, phần đó trừ bớt vào cơ hội hạ nên hoàn vốn vẫn y như con khác
   const r = Math.random(), kill = (NEN - (K.drip ? K.drip[0] * K.drip[1] : 0)) / total;
@@ -179,7 +179,7 @@ function hit(p, m, t = now()) {
   for (const q of caught) { fish.delete(q.i); say({ die: q.i, by: i, win: 0, x: C.FISH[q.k].x }); }
   collect(p, [f.k, ...caught.map((q) => q.k)], [win - fr * b.bet]); tickets(p, x - nap, b.bet);
   celebrate(p, K, x, win, net, 1 + caught.length);
-  if (sp === 'de') deCon(f, t); else if (sp === 'doi') samLe(f);
+  if (sp === 'de') deCon(f, t); else if (sp === 'doi') samLe(f); tranXet(p, f, t);
   if (K.sp === 'bang') freeze(t);
 }
 // BA HŨ PHIẾU: viên nào trúng cá cũng góp một chút phiếu. Mỗi hũ có một mức nổ rút sẵn, ai góp viên làm đầy thì ăn cả hũ
@@ -441,6 +441,17 @@ function deCon(f, t) { // cá bống mẹ vừa bị hạ: đàn con bung ra t�
   }
   say({ add: born, de: [Math.round(at.x), Math.round(at.y)] });
 }
+// SƠN TINH ĐẤU THUỶ TINH: hai trùm vào bể từ hai phía. Ai hạ được một bên thì bên kia thắng trận, người từng giúp hạ cũng có phiếu
+let tran = null; const DOI = ['sontinh', 'thuytinh'].map((id) => C.FISH.findIndex((f) => f.id === id)); // { i: [số con cá hai bên], by: mã người chơi → { p, n: [số phát trúng mỗi bên] } }
+function tranMo(t) {
+  const d = Math.random() < .5 ? 1 : -1, ds = DOI.map((k, i) => add(k, t, { dir: i ? -d : d, d: 32000 })); tran = { i: ds.map((f) => f.i), by: new Map() }; return ds;
+}
+function tranDanh(p, f, n) { if (!tran) return; const b = tran.i.indexOf(f.i); if (b < 0) return; const q = tran.by.get(p.token) || { p, n: [0, 0] }; q.p = p; q.n[b] += n; tran.by.set(p.token, q); }
+function tranXet(p, f, t) { // p vừa hạ f
+  const b = tran ? tran.i.indexOf(f.i) : -1; if (b < 0) return; const { by } = tran, T = C.DAU; tran = null; const thang = 1 - b;
+  say({ tranXong: { k: DOI[thang], thua: DOI[b], ten: p.name } }); toastAll(`⚔️ ${p.name} hạ ${C.FISH[DOI[b]].name}, ${C.FISH[DOI[thang]].name.split(' ').slice(0, 2).join(' ')} thắng trận ở sạp bắn cá!`);
+  for (const q of by.values()) { const v = (q.n[b] >= T.TOI ? T.VE : 0) + (q.p === p ? T.MAY : 0); if (v && seatOf(q.p) >= 0) { themVe(q.p, v); send(q.p, { t: 'bn', now: t, tranVe: v }); } }
+}
 function samLe(f) { // đôi sam: hạ một con thì con còn lại tăng gấp đôi hệ số (và khó hạ gấp đôi, nên hoàn vốn không đổi)
   const q = fish.get(f.ban); if (!q || q.k !== f.k || q.an) return; q.an = C.FISH[q.k].x; say({ doi: [q.i, q.an] });
 }
@@ -482,14 +493,14 @@ function skill(p, m, t = now()) {
   for (const q of list) {
     const F = C.FISH[q.f.k];
     if (F.sp === 'raid') { const w = Math.round(share * them * rutNho(F)); got += w; if (w) say({ roi: { f: q.f.i, s: i, win: w } }); danhRaid(p, K.cost / list.length, t); continue; }
-    if (Math.random() >= NEN * them / S.bnHe(q.f)) continue;
+    tranDanh(p, q.f, K.cost / list.length); if (Math.random() >= NEN * them / S.bnHe(q.f)) continue;
     const mul = F.xs ? core.pick(F.xs) : S.bnHe(q.f), win = Math.round(share * mul);
     got += win; n++; an.push(win); da.push(q.f.k); if (lenNac(p, q.f)) say({ nac: { f: q.f.i, n: q.f.n, s: i, win, x: mul } }); else { fish.delete(q.f.i); say({ die: q.f.i, by: i, win, x: mul }); } if (!best || mul > best.mul) best = { F, mul, win };
   }
   p.money += got; board.add('banca', von, got); P.seasonNet(p, got - von);
   collect(p, da, an); if (got) tickets(p, got / m.bet, m.bet);
   if (best) celebrate(p, best.F, best.mul, got, got - von, n);
-  for (const q of list) if (!fish.has(q.f.i)) { const h = C.FISH[q.f.k].sp; if (h === 'de') deCon(q.f, t); else if (h === 'doi') samLe(q.f); }
+  for (const q of list) if (!fish.has(q.f.i)) { const h = C.FISH[q.f.k].sp; if (h === 'de') deCon(q.f, t); else if (h === 'doi') samLe(q.f); tranXet(p, q.f, t); }
   if (list.some((q) => C.FISH[q.f.k].sp === 'bang' && !fish.has(q.f.i))) freeze(t); // hạ rùa đồng hồ bằng bom, laser cũng đóng băng
 }
 let vang = null; // vừa vào Giờ vàng thì báo cả chợ một câu
@@ -508,13 +519,14 @@ function tick(t) {
   mayTick(t);
   missionTick(t); raidTick(t); muaTick(t);
   for (const f of fish.values()) if (gone(f, t)) fish.delete(f.i);
+  if (tran && tran.i.some((i) => !fish.has(i))) tran = null; // một bên đã bơi đi mất: hoà
   const born = [];
   if (t < iceEnd) return; // đang đóng băng thì không thả thêm cá
   nuot(t);
   if (t >= tideAt) { sweep(t); return; }
   if (t >= bossAt) { // trùm thay phiên nhau, mỗi lúc một con
     bossAt = t + 35000 + Math.random() * 20000;
-    if (![...fish.values()].some((f) => C.FISH[f.k].boss)) { const k = core.pick(BOSSES.filter((i) => i !== lastBoss)); lastBoss = k; born.push(add(k, t)); say({ boss: k }); call(C.FISH[k], t); }
+    if (![...fish.values()].some((f) => C.FISH[f.k].boss)) { if (Math.random() < C.DAU.P) { born.push(...tranMo(t)); say({ tran: 1 }); call(C.FISH[DOI[1]], t); } else { const k = core.pick(BOSSES.filter((i) => i !== lastBoss)); lastBoss = k; born.push(add(k, t)); say({ boss: k }); call(C.FISH[k], t); } }
   }
   if (t >= spawnAt && fish.size < (raid ? 13 : FULL)) {
     spawnAt = t + 450; const fresh = nv && Math.random() < .5 ? spawn(t, nv.k) : spawn(t);
@@ -529,12 +541,12 @@ function napBang(b) { // bản ghi cũ: ô nào hỏng thì bỏ ô đó
 }
 const pending = (tk) => seats.reduce((a, s) => a + (s && s.p.token === tk ? [...s.live.values()].reduce((x, b) => x + b.bet, freeVal(s)) : 0), 0);
 module.exports = {
-  zone: 'banca', sit, leave, shot, hit, skill, freeze, nuot, haiTrinh, themVe, around, tide, sweep, scene: () => scene, FORMS, tick, pending, fish, seatOf, add, spawn, seats: () => seats, may: () => may, mission, muaMo, luom, mua: () => mua, raidMo, raid: () => raid, nv: () => nv, ruong, pot: () => pot, LIFE,
+  zone: 'banca', tranMo, tran: () => tran, sit, leave, shot, hit, skill, freeze, nuot, haiTrinh, themVe, around, tide, sweep, scene: () => scene, FORMS, tick, pending, fish, seatOf, add, spawn, seats: () => seats, may: () => may, mission, muaMo, luom, mua: () => mua, raidMo, raid: () => raid, nv: () => nv, ruong, pot: () => pot, LIFE,
   // tiền trong hũ lưu lại để khởi động lại không mất phần người chơi đã góp
   potDirty: () => potDirty, touchPot() { potDirty = true; }, savePot() { potDirty = false; return { pot: Math.round(pot), tuan, bang: JSON.parse(JSON.stringify(bang)), hu: hu.map((q) => [Math.round(q.v * 100) / 100, Math.round(q.no)]) }; }, hu: () => hu, huPhieu,
   tuanTick, ngayTick, ghiBang, bang: () => bang, chao, tuan: () => tuan,
   loadPot(d) { napBang(d && d.bang); if (d && typeof d.tuan === 'string' && /^\d{4}-\d\d-\d\d$/.test(d.tuan)) tuan = d.tuan; if (!potDirty && d && core.isNum(d.pot)) pot = core.clamp(Math.round(d.pot), C.JP_SEED, 1e9); if (!potDirty && d && Array.isArray(d.hu)) d.hu.forEach((q, k) => { if (hu[k] && Array.isArray(q) && core.isNum(q[0]) && core.isNum(q[1])) hu[k] = { v: core.clamp(q[0], C.HU[k].bat, C.HU[k].den), no: core.clamp(q[1], C.HU[k].tu, C.HU[k].den) }; }); },
-  open() { seats.forEach((s) => s && refund(s)); seats = Array(C.SEATS).fill(null); may.fill(null); fish.clear(); nv = null; raid = null; trumKe = 0; mua = null; thi = null; nvAt = raidAt = muaAt = 0; ruong.clear(); },
+  open() { seats.forEach((s) => s && refund(s)); seats = Array(C.SEATS).fill(null); may.fill(null); fish.clear(); nv = null; raid = null; tran = null; trumKe = 0; mua = null; thi = null; nvAt = raidAt = muaAt = 0; ruong.clear(); },
   handlers: { bn_sit: (p, m) => sit(p, m), bn_leave: leave, bn_shot: (p, m) => shot(p, m), bn_hit: (p, m) => hit(p, m), bn_skill: (p, m) => skill(p, m), bn_doi: swap, bn_lixi: (p, m) => luom(p, m), bn_sung: wield, bn_kieu: kieuDan, bn_linh: linhVat, bn_qua: shelf, bn_ruong: openChest, bn_so: xemSo },
   pub() { return { pot: Math.round(pot / 1000) * 1000, who: seated().map((s) => s.p.name), kl: bang.ds[0] ? [bang.ds[0].n, bang.ds[0].k, bang.ds[0].x] : null }; },
   me() { return null; },

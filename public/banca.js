@@ -165,6 +165,7 @@ const Banca = (() => {
     }
     BancaArt.nac = BancaArt.ham = 0; dim(pos, dt, t);
     if (surge) wash(dt, t);
+    giaoDau(pos, t);
     if (lock !== null && at.get(lock)) reticle(at.get(lock)[1].x, at.get(lock)[1].y, at.get(lock)[2].r, t);
     // đạn: quả cầu năng lượng kéo đuôi, mức càng cao càng to
     for (const b of bullets) { const a = Math.atan2(b.vy, b.vx), z = 5 + b.b * 1.1, c = COL[b.b]; g.globalAlpha = b.own ? 1 : .55; g.save(); g.translate(b.x, b.y); g.rotate(a); const kd = kieu(b.i); if (kd) { BancaDan.bullet(g, kd, z * .92, t + (b.id || 0) % 7); g.restore(); continue; } g.fillStyle = c + '44'; g.beginPath(); g.ellipse(-z * 2, 0, z * 3, z * .8, 0, 0, TAU); g.fill(); g.fillStyle = c + '88'; g.beginPath(); g.arc(0, 0, z * 1.5, 0, TAU); g.fill(); g.fillStyle = c; g.beginPath(); g.arc(0, 0, z, 0, TAU); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(z * .15, 0, z * .5, 0, TAU); g.fill(); if (b.b >= 3) { g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.rotate(t * 14); g.beginPath(); g.arc(0, 0, z * 1.25, 0, 2); g.stroke(); g.beginPath(); g.arc(0, 0, z * 1.25, 3.1, 5.1); g.stroke(); } g.restore(); } g.globalAlpha = 1;
@@ -233,6 +234,13 @@ const Banca = (() => {
   }
   // sóng quét: bức tường nước chạy ngang bể, trước sóng còn cảnh cũ với đàn cá cũ, sau sóng là cảnh mới
   const front = () => W + 160 - surge.t / 1.9 * (W + 420);
+  const NUI = C.FISH.findIndex((f) => f.id === 'sontinh'), NUOC = C.FISH.findIndex((f) => f.id === 'thuytinh');
+  function giaoDau(pos, t) { // Sơn Tinh ném đá, Thuỷ Tinh dâng sóng, gặp nhau giữa đường thì toé ra
+    const a = pos.find((q) => q[0].k === NUI), b = pos.find((q) => q[0].k === NUOC); if (!a || !b) return; const [p, q] = [a[1], b[1]], xa = Math.hypot(q.x - p.x, q.y - p.y); if (xa < 90) return; g.save();
+    for (let i = 0; i < 3; i++) for (const s of [0, 1]) { const u = (t * .55 + i / 3 + s * .16) % 1, [m, n] = s ? [q, p] : [p, q], v = u * .5, x = m.x + (n.x - m.x) * v, y = m.y - 30 + (n.y - m.y) * v - Math.sin(v * Math.PI) * 70; g.globalAlpha = Math.min(1, u * 6, (1 - u) * 6); g.lineWidth = 2; g.save(); g.translate(x, y); g.rotate(t * 5 + i);
+      if (s) { g.fillStyle = 'rgba(120,220,255,.85)'; g.strokeStyle = '#0a3a6a'; g.beginPath(); g.arc(0, 0, 11, 0, TAU); g.fill(); g.stroke(); g.fillStyle = '#fff'; g.beginPath(); g.arc(-3, -4, 3.4, 0, TAU); g.fill(); } else { g.fillStyle = '#a08a68'; g.strokeStyle = '#2a2014'; g.beginPath(); for (let j = 0; j < 7; j++) { const c = j / 7 * TAU, r = j % 2 ? 10 : 14; g.lineTo(Math.cos(c) * r, Math.sin(c) * r); } g.closePath(); g.fill(); g.stroke(); } g.restore(); }
+    const x = (p.x + q.x) / 2, y = (p.y + q.y) / 2 - 100, z = (t * 1.65) % 1; g.globalAlpha = (1 - z) * .8; g.strokeStyle = '#fff6c0'; g.lineWidth = 4 * (1 - z) + 1; g.beginPath(); g.arc(x, y, 8 + z * 34, 0, TAU); g.stroke(); g.restore();
+  }
   function drawOld() { const x = front(); if (x <= 0) return; g.save(); g.beginPath(); g.rect(0, 0, x, H); g.clip(); g.drawImage(surge.old, 0, 0, W, H); for (const [id, r, px, py, a] of surge.fish) drawFish(g, id, r, px - Math.max(0, px + 90 - x), py, a, surge.t * 3); g.restore(); }
   function wash(dt, t) {
     surge.t += dt; const x = front(), edge = (y, o) => x + o + Math.sin(y * .021 + t * 7) * 20 + Math.sin(y * .05 - t * 5) * 8;
@@ -404,6 +412,9 @@ const Banca = (() => {
     if (m.shot && on) launch(m.shot[0], m.shot[1], m.shot[2]);
     if (m.fx && on) weapon(m.fx);
     if (m.bang) { frozen = now() + m.bang; if (on) Sound.play('bang', 200); }
+    if (m.tran && on) { banner = { a: '⚔ SƠN TINH ĐẤU THUỶ TINH! ⚔', b: `Chọn một bên mà bắn: bên đó thua thì ai trúng từ ${C.DAU.TOI} phát được ${C.DAU.VE} phiếu`, boss: true, t: 0 }; Sound.play('bao', 500); shout('Sơn Tinh đấu Thuỷ Tinh!'); }
+    if (m.tranXong && on) { const q = m.tranXong; banner = { a: C.FISH[q.k].id === 'sontinh' ? '⛰ SƠN TINH THẮNG TRẬN!' : '🌊 THUỶ TINH THẮNG TRẬN!', b: `${q.ten} vừa hạ ${C.FISH[q.thua].name}`, t: 0 }; }
+    if (m.tranVe && on) { addFeed(`⚔️ Trận Sơn Tinh, Thuỷ Tinh: bạn được ${num(m.tranVe)} phiếu`); Sound.play('ach', 200); }
     if (m.boss !== undefined && on) { const F = C.FISH[m.boss]; banner = { a: `⚠ ${F.name.toUpperCase()} XUẤT HIỆN! ⚠`, b: F.boss, boss: true, t: 0 }; Sound.play('bao', 500); shout(F.name + ' xuất hiện!'); }
     if (m.nap !== undefined && on) { banner = { a: '🔫 ĐẦY BÌNH SIÊU PHÁO!', b: `Bấm nút Siêu Pháo bắn miễn phí một phát ${S.short(C.BETS[m.nap])}`, t: 0 }; Sound.play('ach', 200); shout('Siêu Pháo sẵn sàng!'); }
     if (m.die !== undefined) { const d = tre.get(m.die); tre.delete(m.die); if (d) setTimeout(() => kill(m), d); else kill(m); }
