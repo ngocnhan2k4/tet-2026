@@ -140,7 +140,7 @@ function newPlayer(token) {
     owned: [], equip: { hat: null, shirt: null, acc: null, chu: null },
     money: S.START_MONEY, mute: 0, ban: 0, lastAct: 0, chat: '', chatUntil: 0, emote: -1, emoteUntil: 0, tutorial: false,
     lastBeg: 0, lastItem: 0, lastChatQ: 0, ws: null,
-    daily: P.blankDaily(), stats: P.blankStats(), ach: [], title: '', wtitles: [], bb: { f: [], x: [] }, ochu: null, thiep: { in: [], day: '', to: [] }, gc: null, hc: null, thu: null, cs: null, season: { week: '', profit: 0, prev: null },
+    daily: P.blankDaily(), stats: P.blankStats(), ach: [], title: '', wtitles: [], bb: { f: [], x: [] }, ochu: null, thiep: { in: [], day: '', to: [] }, gc: null, hc: null, thu: null, cs: null, tt: null, season: { week: '', profit: 0, prev: null },
     ...village.blankPlayer(),
   };
 }
@@ -188,7 +188,7 @@ function playerFromDoc(d) {
   for (const slot of S.SLOTS) { const id = d.equip && d.equip[slot]; p.equip[slot] = id && p.owned.includes(id) && S.ITEMS[id].slot === slot ? id : null; }
   p.moi = d.moi && typeof d.moi.by === 'string' ? { by: d.moi.by, days: num(d.moi.days), done: !!d.moi.done } : null; p.moiN = num(d.moiN);
   p.lastSeen = d.lastSeen || 0; p.born = d.createdAt ? +new Date(d.createdAt) || 0 : 0;
-  p.bb = banbe.clean(d.bb); p.ochu = ochu.clean(d.ochu); p.thiep = thiep.clean(d.thiep); p.gc = gachien.clean(d.gc); p.hc = hoca.clean(d.hc); p.thu = gapthu.clean(d.thu); p.cs = banca.cleanSo(d.cs); p.vso = cleanVso(d.vso); p.net = typeof d.net === 'string' ? d.net.slice(0, 12) : '';
+  p.bb = banbe.clean(d.bb); p.ochu = ochu.clean(d.ochu); p.thiep = thiep.clean(d.thiep); p.gc = gachien.clean(d.gc); p.hc = hoca.clean(d.hc); p.thu = gapthu.clean(d.thu); p.cs = banca.cleanSo(d.cs); p.tt = P.cleanTT(d.tt); p.vso = cleanVso(d.vso); p.net = typeof d.net === 'string' ? d.net.slice(0, 12) : '';
   p.daily = cleanDaily(d.daily);
   if (d.stats && typeof d.stats === 'object') for (const k of Object.keys(p.stats)) p.stats[k] = Math.max(0, num(d.stats[k]));
   p.ach = Array.isArray(d.ach) ? [...new Set(d.ach.filter((id) => S.ACHIEVEMENTS[id]))] : [];
@@ -395,7 +395,7 @@ async function feedback(p, m) {
 function snapshot(p) {
   return {
     displayName: p.name, look: p.look, money: p.money + pendingFor(p.token), owned: p.owned, equip: p.equip, lastSeen: p.lastSeen || 0,
-    daily: p.daily, stats: p.stats, ach: p.ach, title: p.title, wtitles: p.wtitles, season: p.season, tutorial: p.tutorial, moi: p.moi, moiN: p.moiN, village: village.snap(p), vso: p.vso, net: p.net, bb: p.bb, ochu: p.ochu, thiep: p.thiep, gc: p.gc, hc: p.hc, thu: p.thu, cs: p.cs, mute: p.mute, ban: p.ban,
+    daily: p.daily, stats: p.stats, ach: p.ach, title: p.title, wtitles: p.wtitles, season: p.season, tutorial: p.tutorial, moi: p.moi, moiN: p.moiN, village: village.snap(p), vso: p.vso, net: p.net, bb: p.bb, ochu: p.ochu, thiep: p.thiep, gc: p.gc, hc: p.hc, thu: p.thu, cs: p.cs, tt: p.tt, mute: p.mute, ban: p.ban,
   };
 }
 function markSaved(p) { p._saved = JSON.stringify(snapshot(p)); }

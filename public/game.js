@@ -1107,6 +1107,8 @@ function renderQuestModal() {
     h += `<div class="lixiRow">${S.STREAK.map((v, i) => `<div class="lx ${i + 1 < cur || (pr.claimed && i + 1 === cur) ? 'got' : ''} ${i + 1 === cur ? 'cur' : ''}"><span>Ngày ${i + 1}</span><b>${sh(v)}</b></div>`).join('')}</div>`;
     h += pr.claimed ? `<p class="center">✅ Hôm nay đã điểm danh. Mai vào tiếp để nhận <b>${sh(S.STREAK[pr.streak % 7])}</b> (bỏ 1 ngày là về ngày 1).</p>`
       : `<button class="btn big" data-act="claimlixi">🧧 ĐIỂM DANH NHẬN ${sh(S.STREAK[cur - 1])}</button>`;
+    if (pr.tt) { const T = S.TANTHU, x = T.VIEC.map((q, i) => [q, pr.tt[i], i]), con = x.filter(([q, n]) => n < q[1]); // sổ tân thủ, làm đủ mười việc là đóng
+      h += `<h4>🌱 Sổ tân thủ ${10 - con.length}/10 <small>· đủ mười việc thưởng thêm ${sh(T.QUA)}</small></h4>` + con.slice(0, 4).map(([q, n]) => `<div class="quest"><div><b>${esc(q[2])}</b>${q[1] > 1 ? `<small style="display:block">${n}/${q[1]}</small>` : ''}</div><div class="qr"><small>+${q[3] ? sh(q[3]) : q[4] + ' phiếu'}</small>${q[5] ? `<button class="btn sm green" data-act="toitro" data-to="${q[5]}">${q[5][0] === 'g' ? 'Tới đó' : 'Mở'}</button>` : ''}</div></div>`).join('') + (con.length > 4 ? `<p class="sub3 center">Còn ${con.length - 4} việc nữa, xong việc nào hiện tiếp việc sau.</p>` : ''); }
     const fe = ME.vil && ME.vil.feast; if (fe) h += `<p class="center">🎋 Mâm cỗ làng hôm nay: <b>${S.V.item(fe.item).n}</b> ${fe.done ? 'đã đủ' : `${fe.got}/${fe.goal}, góp ở Chợ quê, tab Đơn`}.</p>`;
     h += `<h4>Nhiệm vụ hôm nay <small>· làm mới lúc 00:00</small></h4>` + pr.quests.map((q) => {
       const def = S.QUESTS[q.id];

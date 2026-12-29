@@ -147,7 +147,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '8.4', list: ['🏆 Hồ sơ mỗi người có tủ khoe: cấp tay súng, huy chương cá, con ăn lớn nhất và thú bông đã gắp'] },
+    NEWS: { v: '8.5', list: ['🌱 Sổ tân thủ ở bảng Nhiệm vụ: mười việc làm quen chợ, việc nào xong thưởng việc đó, đủ mười có quà lớn'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -219,6 +219,7 @@
       su_ke: { name: 'Sư kê', desc: 'Gà chiến của bạn thắng 20 trận' },
       vo_dich_ca: { name: 'Vô địch bể cá', desc: 'Đứng đầu 3 hội thi bắn cá có từ hai người' },
       keo_khoe: { name: 'Lực điền bãi biển', desc: 'Thắng 10 trận kéo co' },
+      tan_thu: { name: 'Dân chợ chính hiệu', desc: 'Làm xong mười việc trong Sổ tân thủ' },
       hoa_rong: { name: 'Cá chép hoá rồng', desc: 'Đưa Cá Chép Vượt Vũ Môn lên tới nấc rồng' },
       huy_ca: { name: 'Bảo tàng cá', desc: 'Đạt 30 huy chương loài ở sạp bắn cá' },
       dan_du: { name: 'Bộ sưu tập đạn', desc: 'Có đủ 8 kiểu đạn ở sạp bắn cá' },
@@ -430,6 +431,10 @@
   S.huyMoc = (k) => S.HUY.MOC.find(([x]) => S.BANCA.FISH[k].x <= x)[1];
   S.huyBac = (k, n) => S.huyMoc(k).filter((q) => n >= q).length; // 0 chưa có, 1 đồng, 2 bạc, 3 vàng
   S.bnHe = (f) => { const F = S.BANCA.FISH[f.k]; return F.nac ? F.nac[f.n || 0] : F.x; }; // hệ số lúc này của một con đang bơi
+  // Sổ tân thủ: mười việc làm quen chợ, làm lúc nào cũng được, xong việc nào nhận quà việc đó. [sự kiện, số lần, lời, tiền, phiếu, chỗ đi]
+  S.TANTHU = { QUA: 300000, VIEC: [
+    ['chat', 1, 'Chào cả chợ một câu trong khung chat', 30000, 0, ''], ['que', 1, 'Xin quẻ đầu năm ở Thầy đồ', 30000, 0, 'g:cho'], ['ban_ca', 3, 'Hạ 3 con cá ở sạp bắn cá', 0, 200, 'g:banca'], ['gap', 1, 'Gắp thú bông một lượt, ngày nào cũng có một lượt miễn phí', 0, 100, 'm:gapthu'], ['cho_ca', 1, 'Rước một con cá về hồ của bạn rồi cho ăn', 60000, 0, 'm:hoca'],
+    ['fish', 1, 'Câu con cá đầu tiên ở bến sông', 50000, 0, 'g:ben'], ['chop', 1, 'Kiếm củi trong rừng tre', 50000, 0, 'g:rung'], ['craft', 1, 'Làm một món ở xưởng nghề', 80000, 0, 'g:xuong'], ['tour', 1, 'Đóng dấu một danh thắng', 50000, 0, 'g:danhlam'], ['bc_play', 1, 'Chơi thử một ván bầu cua', 30000, 0, 'g:cho']] };
   S.hcGia = (k) => S.BANCA.FISH[k].x * 10; // phiếu rước một con về hồ
   S.GAP = { // máy gắp thú bông: phiếu mỗi lượt, lượt miễn phí một ngày, số con trong thùng (còn ít hơn IT thì xếp thùng mới), chỗ xếp, bán kính kẹp dính, độ chắc theo cỡ, phiếu đổi lại con trùng
     X: 42.5, Y: 45.6, GIA: 60, FREE: 1, N: 9, IT: 5, X0: .235, X1: .95, R: .045, NGHI: 2500, CHAC: [.6, .4, .22], BAN: [15, 30, 80],
