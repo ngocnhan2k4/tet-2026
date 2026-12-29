@@ -147,7 +147,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '8.1', list: ['🐲 Trùm mới Cá Chép Vượt Vũ Môn: trúng thì ăn liền mà cá chưa đi, hoá thêm một nấc ×25, ×50, ×90 rồi thành rồng ×180'] },
+    NEWS: { v: '8.2', list: ['☄️ Bắn cá có chế độ ba tia: bấm nút 3 tia (hoặc phím R) để mỗi lần bắn ra ba viên xoè'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },

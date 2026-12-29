@@ -7,7 +7,7 @@ const Banca = (() => {
   const DAU = { no: '💥', set: '⚡', khoan: '🔩', xoay: '🌀', dan: '🎁', quay: '🎡', lien3: '🧨', nap: '🔫' }, tre = new Map(); // tre: con dính vụ nổ sau thì chờ tới lượt mới chìm
   const UPRIGHT = { cuabom: 1, cuaphao: 1, kraken: 1, auco: 1, saobien: 1, cutcanh: 1, thachsanh: 1, thienloi: 1, tauma: 1, tam: 1, haicau: 1, giong: 1, changhang: 1, ongtao: 1, natra: 1, trai: 1, ngokhong: 1, thuytinh: 1, chantinh: 1, denlong: 1, cuavua: 1, kimquy: 1, congchua: 1, cocvang: 1, tuongtom: 1, haitac: 1, cua: 1, cuakhoan: 1, ngua: 1, sua: 1, bachtuoc: 1, tienca: 1, thantai: 1, longvuong: 1 }; // quay đầu thì lật ngang, không chổng ngược
   const fish = new Map(); let bullets = [], fx = [], coins = [], parts = [], seats = [], kick = [], angs = [], betOf = [], stacks = [];
-  let on = false, mine = -1, off = null, bi = Math.max(0, C.BETS.indexOf(+store.get('chotet_dan'))), auto = false, lockOn = false, lock = null, armed = null, down = false, ang = 0, lastShot = 0, bid = 1, raf = 0, last = 0;
+  let on = false, mine = -1, off = null, bi = Math.max(0, C.BETS.indexOf(+store.get('chotet_dan'))), tia = +store.get('chotet_tia') === 3 ? 3 : 1, auto = false, lockOn = false, lock = null, armed = null, down = false, ang = 0, lastShot = 0, bid = 1, raf = 0, last = 0;
   const won = []; let dan = 0, danB = 0; /* đạn miễn phí còn lại và mức đạn của nó */ let pot = 0, potShown = 0, jp = null, shake = 0, scene = 0, surge = null, banner = null, big = null, frozen = 0, ready = 0, back = null, k = 1, dpr = 1, moneyTxt = '', barTxt = '', info = false, mouse = { x: W / 2, y: H / 2 };
   const now = () => Date.now() + (off || 0), sx = (i) => (i + .5) * W / C.SEATS, rnd = (a, b) => a + Math.random() * (b - a);
   const kieu = (i) => { const k = i === mine && ME ? ME.prog.stats.caKieu : seats[i] && seats[i].d; return k && BancaDan.co(k) ? k : 0; };
@@ -32,11 +32,14 @@ const Banca = (() => {
 
   /* ---------- bắn ---------- */
   const broke = (need, t) => { if (ME && ME.money >= need) return false; if (t - lastShot > 1200) { lastShot = t; addFeed('Không đủ tiền mua đạn. Giảm mức đạn xuống nhé!'); Sound.play('miss'); } return true; };
+  function doiTia() { tia = tia === 3 ? 1 : 3; store.set('chotet_tia', tia); Sound.play('click'); if (tia === 3) addFeed('☄️ Bắn chùm ba tia: mỗi lần bắn ra ba viên, tốn ba lần tiền đạn'); bar(); }
   function fire(t) {
-    if (t - lastShot < 165 || !ws || ws.readyState !== 1 || mine < 0) return; const fr = dan > 0, lv = fr ? danB : bi, bet = C.BETS[lv];
-    if (!fr && broke(bet, t)) return;
-    if (bullets.filter((b) => b.own).length >= 22) return;
-    lastShot = t; const id = bid++; sendMsg({ t: 'bn_shot', b: id, a: +ang.toFixed(3), bet }); launch(mine, ang, lv, id, lock); if (fr) { bullets[bullets.length - 1].fr = 1; dan--; bar(); } Sound.play('ban', 60);
+    const chum = tia === 3; if (t - lastShot < (chum ? 400 : 165) || !ws || ws.readyState !== 1 || mine < 0) return; const fr = dan > 0, lv = fr ? danB : bi, bet = C.BETS[lv];
+    if (!fr && broke(chum ? bet * 3 : bet, t)) return;
+    if (bullets.filter((b) => b.own).length >= (chum ? 20 : 22)) return;
+    lastShot = t; for (const d of chum ? [0, -.13, .13] : [0]) { // chùm ba tia: ba viên xoè ra, mỗi viên một mức đạn, tính tiền và ăn riêng như bắn thường
+      const f2 = dan > 0; if (fr && !f2) break; const id = bid++, a = clamp(ang + d, -1.5, 1.5); sendMsg({ t: 'bn_shot', b: id, a: +a.toFixed(3), bet }); launch(mine, a, lv, id, lock); if (f2) { bullets[bullets.length - 1].fr = 1; dan--; if (!dan) bar(); }
+    } if (fr) bar(); Sound.play('ban', 60);
   }
   function launch(i, a, b, id, tgt) { const m = muzzle(i, a); bullets.push({ x: m.x, y: m.y, vx: Math.sin(a) * C.SPEED, vy: -Math.cos(a) * C.SPEED, own: id !== undefined, id, i, b, t: 0, tgt: tgt == null ? null : tgt }); kick[i] = 1; angs[i] = a; betOf[i] = b; if (bullets.length > 160) bullets.shift(); }
   const day = () => Math.min(1, nang / (C.SKILLS.sieu.cost * C.BETS[bi])), phao = () => (day() >= 1 ? 'sieu' : 'laser'); // bình đầy thì nút Laser thành Siêu Pháo miễn phí
@@ -413,7 +416,7 @@ const Banca = (() => {
   function bar() {
     $('#bnBet').textContent = dan ? `🎁 ${dan} viên` : S.short(C.BETS[bi]); $('#bnBet').style.color = COL[dan ? danB : bi]; $('#bnBet').previousElementSibling.textContent = dan ? `Miễn phí, ${S.short(C.BETS[danB])}` : 'Mỗi viên'; $('#bnDn').disabled = bi === 0; $('#bnUp').disabled = bi === C.BETS.length - 1;
     for (const [id, v] of [['#bnAuto', auto], ['#bnLock', lockOn]]) { $(id).classList.toggle('on', v); $(id).setAttribute('aria-pressed', v); }
-    skills(Math.max(0, Math.ceil((ready - Date.now()) / 1000))); $('#bnNham').classList.toggle('hidden', !auto || lockOn); $('#bnNham').textContent = NHAM[nham]; $('#banca').classList.toggle('dangTu', auto); if (ME) $('#bnDonN').textContent = `${don().filter((q) => q.co >= q.n).length}/3`;
+    skills(Math.max(0, Math.ceil((ready - Date.now()) / 1000))); $('#bnTia').textContent = tia === 3 ? '☄️ 3 tia' : '• 1 tia'; $('#bnTia').classList.toggle('on', tia === 3); $('#bnNham').classList.toggle('hidden', !auto || lockOn); $('#bnNham').textContent = NHAM[nham]; $('#banca').classList.toggle('dangTu', auto); if (ME) $('#bnDonN').textContent = `${don().filter((q) => q.co >= q.n).length}/3`;
     $('#bnInfo').classList.toggle('hidden', !info); document.body.classList.toggle('bnopen', !!info); if (info === 'help' && !$('#bnInfo').firstChild) help(); if (info === 'qua') gifts(); if (info === 'don' && !$('#bnInfo').firstChild) donHTML();
   }
   /* ---------- quầy quà: phiếu đổi súng, mũ, gấu bông ---------- */
@@ -465,12 +468,12 @@ const Banca = (() => {
     down = true; fire(performance.now()); /* bắn ngay, đợi khung hình sau thì máy yếu chạm nhanh sẽ mất phát */ try { stage.setPointerCapture(e.pointerId); } catch { }
   });
   stage.addEventListener('pointermove', (e) => { mouse = point(e); if (lock === null) ang = aimAt(mouse.x, mouse.y); }); for (const q of ['pointerup', 'pointercancel']) stage.addEventListener(q, () => { down = false; });
-  $('#bnUp').addEventListener('click', () => step(1)); $('#bnDn').addEventListener('click', () => step(-1)); $('#bnAuto').addEventListener('click', () => { auto = !auto; bar(); }); $('#bnNham').addEventListener('click', () => { nham = (nham + 1) % 4; store.set('chotet_nham', nham); lock = null; Sound.play('click'); if (nham === 3 && don().every((q) => q.co >= q.n)) addFeed('📋 Đơn hôm nay xong hết rồi, súng bắn tự do nghen'); bar(); }); $('#bnDon').addEventListener('click', () => panel('don')); $('#bnLock').addEventListener('click', toggleLock); $('#bnLaser').addEventListener('click', () => arm(phao())); $('#bnBom').addEventListener('click', () => arm('bom')); $('#bnLoi').addEventListener('click', () => (lock !== null ? skill('nguloi') : arm('nguloi'))); $('#bnHelp').addEventListener('click', () => panel('help')); $('#bnQua').addEventListener('click', () => panel('qua')); $('#bnX').addEventListener('click', () => hide());
+  $('#bnUp').addEventListener('click', () => step(1)); $('#bnDn').addEventListener('click', () => step(-1)); $('#bnAuto').addEventListener('click', () => { auto = !auto; bar(); }); $('#bnTia').addEventListener('click', doiTia); $('#bnNham').addEventListener('click', () => { nham = (nham + 1) % 4; store.set('chotet_nham', nham); lock = null; Sound.play('click'); if (nham === 3 && don().every((q) => q.co >= q.n)) addFeed('📋 Đơn hôm nay xong hết rồi, súng bắn tự do nghen'); bar(); }); $('#bnDon').addEventListener('click', () => panel('don')); $('#bnLock').addEventListener('click', toggleLock); $('#bnLaser').addEventListener('click', () => arm(phao())); $('#bnBom').addEventListener('click', () => arm('bom')); $('#bnLoi').addEventListener('click', () => (lock !== null ? skill('nguloi') : arm('nguloi'))); $('#bnHelp').addEventListener('click', () => panel('help')); $('#bnQua').addEventListener('click', () => panel('qua')); $('#bnX').addEventListener('click', () => hide());
   addEventListener('keydown', (e) => {
     if (!on || modalKind) return; e.stopImmediatePropagation(); if (document.activeElement === chatEl) { if (e.code === 'Escape') chatEl.blur(); return; } if (e.key === 'Enter') { down = false; e.preventDefault(); openChat(); return; }
     if (e.code === 'Escape') { if (info) { info = false; bar(); } else if (armed) { armed = null; bar(); } else hide(); } else if (e.code === 'Space') { down = true; if (!e.repeat) fire(performance.now()); e.preventDefault(); }
     else if (!e.repeat && (e.code === 'ArrowUp' || e.code === 'KeyE')) step(1); else if (!e.repeat && (e.code === 'ArrowDown' || e.code === 'KeyQ')) step(-1);
-    else if (!e.repeat && e.code === 'KeyF') toggleLock(); else if (!e.repeat && e.code === 'KeyT') { auto = !auto; bar(); }
+    else if (!e.repeat && e.code === 'KeyF') toggleLock(); else if (!e.repeat && e.code === 'KeyR') doiTia(); else if (!e.repeat && e.code === 'KeyT') { auto = !auto; bar(); }
     else if (!e.repeat && (e.code === 'KeyZ' || e.code === 'KeyX')) skill(e.code === 'KeyZ' ? phao() : 'bom', mouse.x, mouse.y);
     else if (!e.repeat && e.code === 'KeyC') skill('nguloi');
     else if (e.code === 'ArrowLeft' || e.code === 'KeyA') { lock = null; ang = Math.max(-1.45, ang - .06); } else if (e.code === 'ArrowRight' || e.code === 'KeyD') { lock = null; ang = Math.min(1.45, ang + .06); }
