@@ -147,7 +147,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '7.81', list: ['🎋 Nhảy sạp ở bản nhà sàn: gõ đúng chân theo nhịp tre, tối đa 60k một lượt'] },
+    NEWS: { v: '7.82', list: ['🎖️ Bắn cá có cấp tay súng, từ Tập sự tới Huyền thoại biển cả, lên cấp là có thưởng phiếu', '🤖 Bể vắng thì có bạn máy ngồi bắn cùng cho vui'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -221,6 +221,7 @@
       mua_sap: { name: 'Chân sáo nhảy sạp', desc: 'Nhảy sạp được 95 điểm trở lên' },
       tay_con: { name: 'Tay ném còn', desc: 'Ném 25 quả còn qua vòng' },
       nghe_cong: { name: 'Nghe nhân cồng', desc: 'Nhớ đúng 60 nhịp cồng của già làng' },
+      do_doc: { name: 'Đô đốc biển Tết', desc: 'Lên cấp Đô đốc ở bắn cá' },
       rong_than: { name: 'Gọi Rồng Thần', desc: 'Gom đủ bảy viên ngọc ở bắn cá' },
       diet_luong: { name: 'Diệt Thuồng Luồng', desc: 'Góp sức hạ Thuồng Luồng ba đầu 5 lần' },
       mat_than: { name: 'Bịt mắt vẫn trúng', desc: 'Đập trúng 20 cái niêu' },
@@ -325,6 +326,9 @@
       ],
       // SĂN TRÙM CHUNG: Thuồng Luồng đứng giữa bể, mỗi viên trúng trừ 1 máu và quay `nho` [hệ số, xác suất] (tổng đúng bằng RTP trừ phần hũ). Hạ được trong MS thì chia phiếu theo công
       RAID: { MS: 90000, MAU: 280, THEM: 160, DAU: 240000, NGHI: [660000, 900000], VE: 200, CHIA: 500, AN_UI: 60 },
+      // cấp tay súng theo tổng phiếu từng kiếm: [phiếu, tên, hình, phiếu thưởng khi lên cấp]
+      CAP: [[0, 'Tập sự', '🔰', 0], [300, 'Dân chài', '🎣', 100], [1500, 'Thợ lặn', '🤿', 300], [5000, 'Thuyền viên', '⚓', 600], [15000, 'Thuyền trưởng', '🧭', 1200], [40000, 'Đô đốc', '🎖️', 2500], [100000, 'Huyền thoại biển cả', '🔱', 5000]],
+      MAY: { TEN: ['Cu Tèo', 'Bé Na', 'Chú Tư', 'Cô Ba', 'Anh Hai'], SO: [0, 2, 1] }, // bạn máy ngồi bắn cho vui khi bể vắng: SO[số người thật] là số bạn máy
       NGOC: { P: 0.0015, QUAY: [[500, 0.42], [1000, 0.35], [2000, 0.17], [5000, 0.05], [10000, 0.01]] }, // bảy viên ngọc: mỗi phiếu kiếm được có P cơ may kèm một viên còn thiếu; đủ bảy viên thì Rồng Thần quay [phiếu, xác suất]
       // PHIẾU QUÀ như máy ngoài siêu thị: hạ cá được phiếu = hệ số × hệ số mức đạn, đem đổi quà ở quầy. Phiếu không đổi ra tiền, quà chỉ để khoe.
       VE: [1, 1.2, 1.5, 2, 2.5, 3], THI: { PHUT: 30, MS: 300000, TRAN: 120, MOC: [[200, 300], [600, 600], [1200, 1000]], HANG: [1000, 600, 300] }, /* hội thi: mỗi giờ lúc rưỡi, 5 phút; điểm là hệ số cá hạ được (một lần tối đa TRAN) nên đạn to nhỏ ngang nhau; MOC [điểm, phiếu], HANG cộng thêm cho ba người đầu khi có từ hai người */
@@ -372,6 +376,7 @@
   S.CONG = { X: -112, Y: 47, R: 3.4, NGHE: 20, LUOT: 3, DAU: 3, TOP: 8, THUONG: 10 * K, NHANH: 90, CHO: 60000 }; // cồng chiêng ở sân nhà rông: R tầm đánh, NGHE tầm nghe (ô), DAU số tiếng của nhịp đầu, TOP số nhịp một bài
   S.NIEU = { W: 620, H: 400, X0: 310, Y0: 360, SO: 5, DI: 62, R: 30, NHIN: 3500, GIAY: 16, LUOT: 5, DO: [['kẹo lạc', 20 * K, .34], ['bao lì xì', 50 * K, .28], ['nước', 0, .1], ['bột phấn', 0, .08], ['bao lì xì dày', 100 * K, .15], ['nén bạc', 200 * K, .05]] }; // đập niêu đất: DI điểm mỗi giây, R tầm gậy, DO [đồ trong niêu, tiền, phần]
   S.bnThi = (t) => { const T = S.BANCA.THI, u = t % 3600e3 - T.PHUT * 60e3; return u >= 0 && u < T.MS ? T.MS - u : 0; }; // đang hội thi bắn cá thì trả về còn bao nhiêu ms
+  S.bnCap = (v) => S.BANCA.CAP.reduce((a, [n], i) => (v >= n ? i : a), 0); // cấp tay súng từ tổng phiếu
   S.bnVang = (t) => { const d = new Date(t + VN); return S.BANCA.VANG.H.includes(d.getUTCHours()) ? 3600e3 - t % 3600e3 : 0; }; // đang Giờ vàng bắn cá thì trả về còn bao nhiêu ms
   S.xsoDay = (t) => S.vnDay(t + 86400e3 - S.XOSO.AT);
   S.xsoDrawn = (t) => S.vnDay(t - S.XOSO.AT);

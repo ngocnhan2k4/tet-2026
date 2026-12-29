@@ -1856,7 +1856,7 @@ test('BN10', 'Săn Thuồng Luồng: thanh máu chung, tiền rơi đúng phần
 });
 
 test('BN11', 'Bảy viên ngọc: nhặt viên còn thiếu, đủ bảy viên thì quay phiếu một lần rồi gom lại, lưu qua khởi động', async () => {
-  const B = S.BANCA, N = B.NGOC; ok(Math.abs(N.QUAY.reduce((a, [, w]) => a + w, 0) - 1) < 1e-9); BC.open(); const a = await acc('ngoc_a', 'banca'); a.money = 1e9; PG.ensureDay(a).quests = []; BC.sit(a); const t = Date.now(); let id = 1;
+  const B = S.BANCA, N = B.NGOC; ok(Math.abs(N.QUAY.reduce((a, [, w]) => a + w, 0) - 1) < 1e-9); BC.open(); const a = await acc('ngoc_a', 'banca'); a.money = 1e9; a.stats.caCap = 9; PG.ensureDay(a).quests = []; BC.sit(a); const t = Date.now(); let id = 1;
   const ha = (r) => { const f = BC.add(0, t, { d: 10000, a: 0, dir: 1 }); f.b = t - 5000; a.bn = null; BC.shot(a, { b: id, a: 0, bet: K }, t); const q = Math.random; fixRandom(r); BC.hit(a, { b: id++, f: f.i }, t); Math.random = q; };
   ha(.2); eq(a.stats.caNgoc, 0, 'không hên thì chưa có'); const m = () => a.msgs.filter((x) => x.t === 'bn' && x.ngoc !== undefined);
   for (let i = 0; i < 6; i++) { ha(0); eq(m().length, i + 1); ok(!m().pop().rong); } eq(new Set(m().map((x) => x.vien)).size, 6, 'không trùng viên'); eq(G.playerFromDoc({ _id: 'x', username: 'ngoc_x', ...JSON.parse(JSON.stringify(G.snapshot(a))) }).stats.caNgoc, a.stats.caNgoc);
@@ -1910,6 +1910,14 @@ test('NS1', 'Nhảy sạp: bài soạn chơi được, gửi sớm hay sai số 
     ok(!nhay(0, false).kq, 'gửi sớm'); eq(a.money, m0); t += 2000; H.ns_vao(a, {}); t += 60000; for (const d of [null, 'x', [], [1], N.san.get(a.token).bai.map(() => -5), N.san.get(a.token).bai.map(() => 1.5)]) H.ns_xong(a, { d }); eq(a.money, m0); ok(N.san.has(a.token));
     let q = nhay(10); eq(q.kq.pt, 100); eq(q.kq.v, C.THUONG); eq(a.money - m0, C.THUONG); ok(a.ach.includes('mua_sap')); eq(nhay(100).kq.pt, 60); eq(a.money - m0, C.THUONG * 1.6); eq(nhay(999).kq.pt, 0); eq(a.daily.sap, 2, 'dưới 40 điểm không mất lượt'); nhay(10); const m1 = a.money; q = nhay(10); eq(q.kq.v, 0); eq(a.money, m1, 'hết lượt có thưởng'); eq(q.con, 0); eq(a.stats.nhaySap, 3); eq(a.stats.sapTop, 100);
   } finally { Date.now = real; N.open(); }
+});
+
+test('BN13', 'Bạn máy: chỉ ngồi khi bể vắng, nhường ghế cho người thật, không đụng tiền ai; cấp tay súng thưởng phiếu đúng một lần', async () => {
+  const B = S.BANCA, a = await acc('may_a', 'banca'), b = await acc('may_b', 'banca'), c = await acc('may_c', 'banca'); BC.open(); BC.sit(a); let t = Date.now(); const m0 = a.money, pot = BC.pot(), so = () => BC.may().filter(Boolean).length; eq(so(), 0);
+  a.msgs.length = 0; for (let i = 0; i < 300; i++) { t += 200; BC.tick(t); } eq(so(), 2, 'một người thì hai bạn máy'); eq(a.money, m0); eq(BC.pot(), pot); ok(a.msgs.some((m) => m.t === 'bn' && m.shot), 'có bắn'); ok(a.msgs.some((m) => m.t === 'bn' && m.die !== undefined && m.win > 0 && BC.may()[m.by]), 'có hạ cá nhỏ'); ok(a.msgs.filter((m) => m.t === 'bn' && m.seats).pop().seats.filter((q) => q && q.may).every((q) => q.name.startsWith('🤖')));
+  const g = BC.may().findIndex(Boolean); BC.sit(b, { i: g }); eq(BC.seatOf(b), g, 'ngồi vào chỗ bạn máy'); eq(BC.may()[g], null); BC.sit(c); for (let i = 0; i < 200; i++) { t += 200; BC.tick(t); } eq(so(), 0, 'ba người thì bạn máy về'); eq(G.banca.pub().who.length, 3); BC.leave(b); BC.leave(c); BC.leave(a); BC.tick(t + 200); eq(so(), 0);
+  eq(S.bnCap(0), 0); eq(S.bnCap(299), 0); eq(S.bnCap(1500), 2); eq(S.bnCap(9e9), B.CAP.length - 1); ok(B.CAP.every((q, i) => !i || q[0] > B.CAP[i - 1][0]));
+  BC.sit(a); a.money = 1e9; a.stats.caVeAll = 1499; a.stats.caVe = 0; a.stats.caCap = 0; let id = 1; const ha = () => { const f = BC.add(0, t, { d: 10000, a: 0, dir: 1 }); f.b = t - 5000; a.bn = null; BC.shot(a, { b: id, a: 0, bet: K }, t); const q = Math.random; Math.random = () => .004; BC.hit(a, { b: id++, f: f.i }, t); Math.random = q; }; ha(); eq(a.stats.caCap, 2); const v = B.CAP[1][3] + B.CAP[2][3], x = a.stats.caVe; ok(x >= v && x < v + 60, 'thưởng gộp ' + x); ha(); ok(a.stats.caVe < v + 90, 'một lần thôi'); BC.open();
 });
 
 // ---------- chạy & kết quả ----------
