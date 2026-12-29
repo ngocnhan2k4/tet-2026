@@ -565,7 +565,7 @@ function onState() {
   }
   $('#questBtn').classList.toggle('alert', !!(ME.prog && !ME.prog.claimed));
   renderTopbar(); renderNoel();
-  Vil.onState(); Xoso.onState(); renderSide(); renderSocial(); Hoi.onState(); Ngua.onState(); renderTut();
+  Vil.onState(); Xoso.onState(); renderSide(); renderSocial(); Hoi.onState(); Ngua.onState(); Caro.onState(); renderTut();
   sideW = $('#side').classList.contains('hidden') ? 0 : $('#side').offsetWidth;
   if (modalKind === 'quest') renderQuestModal();
   if (sure) paintSure();
@@ -1015,7 +1015,7 @@ let modalKind = null, modalKey = '', questTab = 'today', fbKind = 'idea', BOARD 
 function openModal(kind) {
   modalKind = kind; modalKey = '';
   $('#modal').classList.remove('hidden');
-  if (kind === 'xoso') Xoso.open(); else if (kind === 'ngua') Ngua.open(); else if (kind === 'quest') renderQuestModal(); else if (kind === 'help') helpModal(); else if (kind === 'coffee') coffeeModal(); else if (kind === 'settings') renderSettings(); else if (kind === 'feedback') renderFeedback(); else if (!Hoi.modal(kind)) Vil.modal(kind);
+  if (kind === 'xoso') Xoso.open(); else if (kind === 'ngua') Ngua.open(); else if (kind === 'caro') Caro.open(); else if (kind === 'quest') renderQuestModal(); else if (kind === 'help') helpModal(); else if (kind === 'coffee') coffeeModal(); else if (kind === 'settings') renderSettings(); else if (kind === 'feedback') renderFeedback(); else if (!Hoi.modal(kind)) Vil.modal(kind);
   Analytics.log('open_panel', { panel: kind });
 }
 function closeModal() { modalKind = null; $('#modal').classList.add('hidden'); $('#modalBody').innerHTML = ''; }

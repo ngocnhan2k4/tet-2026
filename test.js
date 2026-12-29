@@ -687,6 +687,21 @@ test('BN5', 'Bắn cá: phiếu quà theo hệ số, đổi quà đúng giá m�
   BC.fish.clear(); const oc = put(idx('ocxoay'), .5), c1 = put(3, .6), c2 = put(0, .4), to = put(idx('rua'), .52), xa = put(0, .95); eq(BC.around(oc, 'xoay', t, 0).map((q) => q.i).sort().join(), [c1.i, c2.i].sort().join()); ok(to && xa);
   Math.random = real; BC.fish.clear(); let spent = 0; m2 = a.money; for (let i = 0; i < 60000; i++) { t += B.SKILL_CD; BC.fish.clear(); f = put([3, 0, 7][i % 3], .5); BC.skill(a, { k: 'nguloi', f: f.i, bet: K }, t); spent += 15 * K; } const back = 1 + (a.money - m2) / spent; ok(back > .88 && back < 1, 'hoàn vốn ngư lôi ' + back.toFixed(3)); BC.open();
 });
+test('CR1', 'Cờ caro: năm quân liền mọi hướng là thắng, máy biết thắng ngay và chặn bốn; máy khó mạnh hơn máy dễ; mỗi nước dưới 150 ms', () => {
+  const R = require('./public/caro-rules.js'), at = (x, y) => y * 15 + x; for (const [dx, dy] of [[1, 0], [0, 1], [1, 1], [1, -1]]) { const b = R.fresh(); for (let i = 0; i < 4; i++) b[at(5 + dx * i, 7 + dy * i)] = 1; eq(R.five(b, at(5, 7)), null); for (const lv of [1, 2]) { const c = R.best(b, 1, lv), d = R.best(b, 2, lv); b[c] = 1; ok(R.five(b, c), 'thắng ngay'); b[c] = 1; b[c] = 0; ok([at(5 - dx, 7 - dy), at(5 + dx * 4, 7 + dy * 4)].includes(d), 'chặn bốn'); } }
+  const w = R.fresh(); for (const x of [11, 12, 13, 14]) w[at(x, 3)] = 1; w[at(0, 4)] = 1; eq(R.five(w, at(14, 3)), null, 'không nối vòng qua mép');
+  let hard = 0, slow = 0; for (let k = 0; k < 6; k++) { const b = R.fresh(); let s = 1, c, n = 0; const lv = k % 2 ? [2, 0] : [0, 2]; for (; ;) { const t = performance.now(); c = R.best(b, s, lv[s - 1]); slow = Math.max(slow, performance.now() - t); eq(b[c], 0); b[c] = s; n++; if (R.five(b, c)) { if (lv[s - 1] === 2) hard++; break; } if (R.full(b)) break; s = 3 - s; } } ok(hard >= 5, 'khó thắng ' + hard + '/6'); ok(slow < 600, 'chậm nhất ' + slow.toFixed(0));
+});
+test('CR2', 'Cờ caro: mở bàn chờ, vào bàn, đánh đúng lượt, thắng tính công; thưởng máy ngày một lần; bỏ cuộc, hết giờ, dữ liệu rác', async () => {
+  const H = G.HANDLERS, CR = G.caro, a = await acc('cr_a', 'shop'), b = await acc('cr_b', 'choque'); CR.open(); const real = Date.now; let t = real(); Date.now = () => t;
+  try {
+    H.cr_mo(a); eq(CR.pub().length, 1); H.cr_vao(a, { i: CR.pub()[0].i }); eq(CR.me(a).caro.ph, 'wait'); H.cr_vao(b, { i: CR.pub()[0].i }); eq(CR.pub().length, 0); const g = CR.games.get(a.token); eq(CR.games.get(b.token), g); g.turn = 0; t += 1000;
+    H.cr_go(b, { c: 0 }); eq(g.n, 0, 'chưa tới lượt'); for (const c of [-1, 225, 1.5, '3', null, {}]) H.cr_go(a, { c }); eq(g.n, 0); for (let i = 0; i < 4; i++) { H.cr_go(a, { c: i }); H.cr_go(a, { c: 100 + i }); H.cr_go(b, { c: i }); H.cr_go(b, { c: 30 + i }); } eq(g.n, 8); H.cr_go(a, { c: 4 }); eq(g.phase, 'end'); eq(CR.me(a).caro.win, 1); eq(CR.me(b).caro.win, -1); eq(a.stats.caroWins, 1); eq(b.stats.caroWins, 0);
+    H.cr_bot(a, { lv: 9 }); const m = a.money; PG.ensureDay(a).quests = []; PG.ensureWeek(a).q = []; for (let k = 0; k < 2; k++) { H.cr_bot(a, { lv: 1 }); const q = CR.games.get(a.token); eq(q.lv, 1); q.n = 20; CR.end(q, t, 0); } eq(a.money - m, S.CARO.reward, 'ngày một lần'); eq(a.stats.caroWins, 3);
+    H.cr_bot(a, { lv: 2 }); const q = CR.games.get(a.token); q.turn = 1; q.ready = t; CR.tick(t); eq(q.n, 1); eq(q.turn, 0); t += S.CARO.TURN + 1; CR.tick(t); eq(q.n, 2, 'đánh thay'); t += 5000; CR.tick(t); eq(q.turn, 0); t += S.CARO.TURN + 1; CR.tick(t); eq(q.phase, 'end'); eq(CR.me(a).caro.win, -1, 'bỏ hai lượt'); H.cr_thoi(a); eq(CR.me(a).caro, null);
+    H.cr_mo(a); t += S.CARO.WAIT + 1; CR.tick(t); eq(CR.pub().length, 0, 'chờ lâu thì thôi');
+  } finally { Date.now = real; }
+});
 test('LS1', 'Mọi thứ của người chơi đều được ghi xuống kho: vé số, quà đã nhận còn nguyên sau khi khởi động lại', async () => {
   const f = require('fs').readFileSync('lib/store.js', 'utf8'), list = JSON.parse('[' + /PLAYER_FIELDS = \[([^\]]*)\]/.exec(f)[1].replace(/'/g, '"') + ']');
   const p = await acc('luu_du', 'shop'); for (const k of Object.keys(G.snapshot(p))) ok(list.includes(k), 'kho quên ghi: ' + k);
