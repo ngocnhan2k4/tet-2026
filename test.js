@@ -1994,8 +1994,8 @@ test('HC1', 'Hồ cá cảnh: chỉ nuôi loài đã hạ, trừ đúng phiếu,
 
 test('BN18', 'Bắn cá: tự bắn ở mọi chế độ nhắm đều chọn được cá, không làm bể đứng hình; trùm chung cũng tính ô giữa thẻ bingo', () => {
   const src = require('fs').readFileSync(__dirname + '/public/banca.js', 'utf8'), a = src.indexOf('function chon(T)'), than = src.slice(a, src.indexOf('function biggest(T)', a)), vm = require('vm'); ok(a > 0 && than.length > 200);
-  for (const nham of [0, 1, 2, 3]) for (const xong of [0, 1]) { const D = S.bnDon('2026-12-30').map((q) => ({ ...q, co: xong ? q.n : 0 })), c = { S, C: S.BANCA, nham, ME: { prog: { day: '2026-12-30', caBi: 0 } }, don: () => D, biCo: () => 0, muzzle: () => ({ x: 480, y: 500 }), mine: 0, inView: () => true, Math, fish: new Map() }, chay = () => vm.runInNewContext(`'use strict';${than};chon(5000)`, c);
-    eq(chay(), null, 'bể trống'); c.fish = new Map(S.BANCA.FISH.map((f, k) => [k, { i: k, k, dir: 1, y0: 200, y1: 200, a: 0, w: 0, ph: 0, b: 0, d: 20000 }])); const k = chay(); ok(Number.isInteger(k), `nhắm ${nham}`); const f = S.BANCA.FISH[k]; if (nham === 1) ok(f.x <= 12); if (nham === 2) ok(f.x >= 20); if (nham === 3) ok(xong ? S.bnBingo('2026-12-30').includes(k) : D.some((q) => q.k === k)); }
+  for (const nham of [0, 1, 2, 3]) for (const xong of [0, 1]) { const D = S.bnDon('2026-12-30').map((q) => ({ ...q, co: xong ? q.n : 0 })), c = { S, C: S.BANCA, nham, ME: { prog: { day: '2026-12-30', caBi: 0 } }, don: () => D, ai: () => S.bnAi(xong * 5 + nham), biCo: () => 0, muzzle: () => ({ x: 480, y: 500 }), mine: 0, inView: () => true, Math, fish: new Map() }, chay = () => vm.runInNewContext(`'use strict';${than};chon(5000)`, c);
+    eq(chay(), null, 'bể trống'); c.fish = new Map(S.BANCA.FISH.map((f, k) => [k, { i: k, k, dir: 1, y0: 200, y1: 200, a: 0, w: 0, ph: 0, b: 0, d: 20000 }])); const k = chay(); ok(Number.isInteger(k), `nhắm ${nham}`); const f = S.BANCA.FISH[k]; if (nham === 1) ok(f.x <= 12); if (nham === 2) ok(f.x >= 20); if (nham === 3) ok(k === c.ai().k || (xong ? S.bnBingo('2026-12-30').includes(k) : D.some((q) => q.k === k))); }
 });
 
 test('MA1', 'Mã trình duyệt và máy chủ không dùng tên biến nào chưa khai báo', () => {
@@ -2051,6 +2051,12 @@ test('BN24', 'Bắn cá: cá mập háu đói nuốt cá nhỏ gần miệng, h�
   const m = con(k, 0, 250), c = con(ro, 0, 260), xa = con(ro, 0, 260); xa.b = t - 14000; const to = con(F.findIndex((f) => f.id === 'rua'), 0, 250), T = t + 9000; eq(S.bnHe(m), 30); BC.shot(a, { b: 1, a: 0, bet: K }, T); const tien = a.money; BC.nuot(T); eq(S.bnHe(m), 45); ok(!BC.fish.has(c.i)); ok(BC.fish.has(xa.i)); ok(BC.fish.has(to.i), 'con to không nuốt');
   BC.hit(a, { b: 1, f: c.i }, T); eq(a.money, tien + K, 'trả đạn'); m.an = 500; eq(S.bnHe(m), F[k].den); const d = con(ro, 0, 255); BC.nuot(T + 2000); ok(BC.fish.has(d.i), 'no rồi thôi'); m.an = 45; const R0 = Math.random, NEN = S.BANCA.RTP - S.BANCA.JACKPOT - S.BANCA.SIEU; const ban = (id, r) => { a.bn = null; BC.shot(a, { b: id, a: 0, bet: K }, T); const q = a.money; fixRandom(r); BC.hit(a, { b: id, f: m.i }, T); Math.random = R0; return (a.money - q) / K; };
   eq(ban(2, NEN / 75 + 1e-4), 0); eq(ban(3, NEN / 75 - 1e-4), 75); ok(!BC.fish.has(m.i)); BC.open();
+});
+
+test('BN25', 'Bắn cá: hành trình 40 ải, đúng việc mới tính, xong ải có phiếu, hết vùng báo cả chợ, đi hết có thành tựu', () => {
+  BC.open(); const F = S.BANCA.FISH, a = sitDown('A', { money: 1e9 }); a.username = 'hai_trinh'; eq(S.BANCA.AI.VUNG.length, 8); for (let i = 0; i < 40; i++) { const A = S.bnAi(i); ok(A.n > 0 && A.ve > 0 && A.txt && (A.l !== 'ca' || (A.k >= 0 && !F[A.k].boss && F[A.k].w > 0)), 'ải ' + i); if (A.l === 'lien') ok(S.BANCA.LIEN.MOC.some(([m]) => m >= A.n)); } eq(S.bnAi(40), null);
+  const T = BC.haiTrinh, trum = F.findIndex((f) => f.boss), no = F.findIndex((f) => f.sp === 'no'), ro = 1; const v0 = a.stats.caVe; T(a, 'ca', Array(9).fill(ro)); eq(a.stats.caAi, 0); eq(a.stats.caAiN, 9); T(a, 'lien', [], 5); eq(a.stats.caAiN, 9); T(a, 'ca', [ro]); eq(a.stats.caAi, 1); eq(a.stats.caAiN, 0); ok(a.stats.caVe - v0 >= S.bnAi(0).ve); T(a, 'ca', [ro, ro]); eq(a.stats.caAiN, 0, 'sai loài');
+  for (let i = 1; i < 40; i++) { const A = S.bnAi(i); eq(a.stats.caAi, i); if (A.l === 'lien') { T(a, 'ca', [ro]); eq(a.stats.caAiN, 0); T(a, 'lien', [], A.n - 1); T(a, 'lien', [], A.n); } else T(a, 'ca', Array(A.n).fill(A.l === 'ca' ? A.k : A.l === 'trum' ? trum : A.l === 'sp' ? no : A.l === 'to' ? trum : ro)); } eq(a.stats.caAi, 40); ok(a.ach.includes('hai_trinh')); const v = a.stats.caVe; T(a, 'ca', [ro]); eq(a.stats.caVe, v); BC.open();
 });
 
 test('TT1', 'Sổ tân thủ: việc nào thưởng việc đó một lần, đủ mười việc có quà lớn rồi đóng sổ; lưu lại được', async () => {

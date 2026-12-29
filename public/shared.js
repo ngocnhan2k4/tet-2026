@@ -147,7 +147,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '8.6', list: ['🦈 Bắn cá có Cá mập háu đói đeo yếm cầm nĩa: để nó nuốt cá nhỏ càng nhiều thì hệ số càng cao, no nhất tới ×150'] },
+    NEWS: { v: '8.7', list: ['⛵ Bắn cá có Hành trình biển Đông: 40 ải qua 8 vùng biển, xong ải nào có phiếu ải đó (xem ở nút 📋)', '🔧 Vá màn hình bắn cá bị khựng khi Cá Chép Vượt Vũ Môn lên nấc'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -220,6 +220,7 @@
       vo_dich_ca: { name: 'Vô địch bể cá', desc: 'Đứng đầu 3 hội thi bắn cá có từ hai người' },
       keo_khoe: { name: 'Lực điền bãi biển', desc: 'Thắng 10 trận kéo co' },
       tan_thu: { name: 'Dân chợ chính hiệu', desc: 'Làm xong mười việc trong Sổ tân thủ' },
+      hai_trinh: { name: 'Thuyền trưởng biển Đông', desc: 'Đi hết 40 ải Hành trình biển Đông ở sạp bắn cá' },
       hoa_rong: { name: 'Cá chép hoá rồng', desc: 'Đưa Cá Chép Vượt Vũ Môn lên tới nấc rồng' },
       huy_ca: { name: 'Bảo tàng cá', desc: 'Đạt 30 huy chương loài ở sạp bắn cá' },
       dan_du: { name: 'Bộ sưu tập đạn', desc: 'Có đủ 8 kiểu đạn ở sạp bắn cá' },
@@ -372,6 +373,16 @@
       CAP: [[0, 'Tập sự', '🔰', 0], [300, 'Dân chài', '🎣', 100], [1500, 'Thợ lặn', '🤿', 300], [5000, 'Thuyền viên', '⚓', 600], [15000, 'Thuyền trưởng', '🧭', 1200], [40000, 'Đô đốc', '🎖️', 2500], [100000, 'Huyền thoại biển cả', '🔱', 5000]],
       MAY: { TEN: ['Cu Tèo', 'Bé Na', 'Chú Tư', 'Cô Ba', 'Anh Hai'], SO: [0, 2, 1] }, // bạn máy ngồi bắn cho vui khi bể vắng: SO[số người thật] là số bạn máy
       // đơn hàng mỗi ngày của ông Cường: mỗi nhóm bốc một loài, đủ số thì có phiếu, xong cả ba thì thêm THEM phiếu
+      // HÀNH TRÌNH BIỂN ĐÔNG: tám vùng biển, mỗi vùng năm ải. [loại, số cần, loài]: ca = hạ đúng loài, tong = con nào cũng tính, to = từ ×20, trum = trùm, sp = cá đặc biệt, lien = liên hoàn tới mấy, ve = kiếm phiếu từ cá
+      AI: { VUNG: [
+        ['🏝️', 'Bến Ông Cường', [['tong', 10], ['ca', 6, 'he'], ['ca', 6, 'ro'], ['lien', 5], ['ca', 3, 'cua']]],
+        ['🪸', 'Rạn San Hô', [['ca', 5, 'ngua'], ['ca', 5, 'buom'], ['sp', 1], ['ca', 6, 'thantien'], ['ca', 3, 'haicau']]],
+        ['🎐', 'Bãi Sứa Đêm', [['ca', 2, 'sua'], ['ca', 3, 'mattrang'], ['to', 3], ['ca', 2, 'luondien'], ['trum', 1]]],
+        ['⚓', 'Xác Tàu Cổ', [['ca', 3, 'trai'], ['ca', 3, 'tomhum'], ['lien', 10], ['ca', 3, 'kiem'], ['ca', 2, 'cocvang']]],
+        ['🐢', 'Vịnh Rùa', [['ca', 4, 'rua'], ['tong', 80], ['ca', 1, 'dongho'], ['ca', 2, 'kimlong'], ['trum', 2]]],
+        ['🦈', 'Vực Cá Mập', [['ca', 1, 'bua'], ['to', 12], ['ca', 1, 'haudoi'], ['ca', 2, 'map'], ['ca', 2, 'sathu']]],
+        ['🌀', 'Vùng Xoáy Nước', [['ca', 2, 'ocxoay'], ['sp', 8], ['ca', 1, 'vongquay'], ['lien', 20], ['trum', 3]]],
+        ['🏯', 'Long Cung', [['ca', 2, 'bachtuoc'], ['ca', 2, 'nhatang'], ['to', 25], ['ca', 1, 'voi'], ['trum', 5]]]], VE: [50, 10], VUNGVE: 400 },
       LIEN: { CACH: 3500, MOC: [[5, 2], [10, 5], [20, 12], [40, 30]] }, // liên hoàn: hạ con sau cách con trước dưới CACH ms; [số con, phiếu thưởng], tới mốc cuối thì đếm lại
       HU: [{ n: 'Đồng', bat: 50, tu: 100, den: 300, gop: .04 }, { n: 'Bạc', bat: 300, tu: 600, den: 1500, gop: .03 }, { n: 'Vàng', bat: 2000, tu: 4000, den: 10000, gop: .03 }], // ba hũ phiếu của cả bể: số phiếu lúc mới, nổ trong khoảng tu tới den, mỗi viên trúng góp bao nhiêu phiếu
       BOM3: { R: 125, NHIP: 480 }, // cua bom liên hoàn: bán kính mỗi lần nổ, cách nhau bao lâu
@@ -448,6 +459,8 @@
   S.NIEU = { W: 620, H: 400, X0: 310, Y0: 360, SO: 5, DI: 62, R: 30, NHIN: 3500, GIAY: 16, LUOT: 5, DO: [['kẹo lạc', 20 * K, .34], ['bao lì xì', 50 * K, .28], ['nước', 0, .1], ['bột phấn', 0, .08], ['bao lì xì dày', 100 * K, .15], ['nén bạc', 200 * K, .05]] }; // đập niêu đất: DI điểm mỗi giây, R tầm gậy, DO [đồ trong niêu, tiền, phần]
   S.bnThi = (t) => { const T = S.BANCA.THI, u = t % 3600e3 - T.PHUT * 60e3; return u >= 0 && u < T.MS ? T.MS - u : 0; }; // đang hội thi bắn cá thì trả về còn bao nhiêu ms
   S.bnCap = (v) => S.BANCA.CAP.reduce((a, [n], i) => (v >= n ? i : a), 0); // cấp tay súng từ tổng phiếu
+  S.bnAi = (i) => { const A = S.BANCA.AI, v = A.VUNG[Math.floor(i / 5)]; if (!v) return null; const [l, n, id] = v[2][i % 5], k = id ? S.BANCA.FISH.findIndex((f) => f.id === id) : -1; return { i, l, n, k, bt: v[0], vung: v[1], ve: A.VE[0] + A.VE[1] * i + (i % 5 === 4 ? A.VUNGVE : 0), // ải thứ i của hành trình
+    txt: l === 'ca' ? `Hạ ${n} ${S.BANCA.FISH[k].name}` : l === 'tong' ? `Hạ ${n} con cá, con nào cũng tính` : l === 'to' ? `Hạ ${n} con cá lớn, từ ×20 trở lên` : l === 'trum' ? (n > 1 ? `Hạ ${n} con trùm` : 'Hạ một con trùm') : l === 'sp' ? (n > 1 ? `Hạ ${n} con cá có phép` : 'Hạ một con cá có phép, như cá nóc bom, sứa điện') : `Liên hoàn ${n} con` }; };
   S.bnDon = (day) => { let h = 2166136261; for (const c of 'don|' + day) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0; return S.BANCA.DON.NHOM.map((q) => { h = Math.imul(h ^ (h >>> 13), 1540483477) >>> 0; return { k: S.BANCA.FISH.findIndex((f) => f.id === q.K[(h >>> 8) % q.K.length]), n: q.N, ve: q.VE }; }); }; // ba đơn của ngày, cả chợ chung
   S.bnDonLa = (v, i) => Math.floor((v || 0) / 100 ** i) % 100; // daily.caDon gói ba số đếm, mỗi số hai chữ số
   S.bnBingo = (day) => { // chín ô của ngày, cả chợ chung: 4 ô dễ, 3 ô vừa, 1 ô cá đặc biệt, ô giữa là trùm bất kỳ (-1)
