@@ -729,12 +729,15 @@ function sideDaga(side) {
   const d = st.daga; if (!d) return;
   const SIDE = ['Đỏ', 'Xanh'], myB = ME.dgBets || [0, 0];
   const bar = (v, max, col) => `<span class="sbar"><i style="width:${Math.round(Math.max(0, v) / max * 100)}%;background:${col}"></i></span>`;
+  // nói trước thắng thì lãi bao nhiêu, kẻo đặt nhiều vào cửa trên rồi ngỡ ngàng
+  const vest = ME.equip.shirt === 'vest', lai = (c, amt) => sh(Math.round(amt * (c.odds - 1) * (vest ? 1 + S.PERK : 1)));
   let h = `<h3>🐓 SỚI ĐÁ GÀ — Trận ${d.round}</h3><div class="phaseline"><span>${{ bet: '💰 Đặt cược!', fight: `⚔️ Hiệp ${d.hiep}/12`, result: `🏆 ${SIDE[d.winner] || ''} thắng!` }[d.phase]}</span><b id="dgLeft"></b></div>`;
   h += `<div class="cocks">` + d.cocks.map((c, i) => `<div class="cock ${i ? 'blue' : 'red'} ${d.phase === 'result' && d.winner === i ? 'win' : ''}">
-    <div class="ctop"><img src="${iconURL('cock', i)}" alt=""><div><b>${esc(c.name)}</b><div class="sub3">Gà ${SIDE[i]} · <span class="odds">x${c.odds}</span></div></div></div>
+    <div class="ctop"><img src="${iconURL('cock', i)}" alt=""><div><b>${esc(c.name)}</b><div class="sub3">Gà ${SIDE[i]} · <span class="odds">x${c.odds}</span> · ${c.odds < d.cocks[1 - i].odds ? 'cửa trên' : c.odds > d.cocks[1 - i].odds ? 'cửa dưới' : 'cân kèo'}</div></div></div>
     <div class="stat">Máu ${bar(c.hp, c.maxHp, i ? '#4f9fd8' : '#e63946')} <small>${c.hp}/${c.maxHp}</small></div>
     <div class="stat">Sức ${bar(c.pow, 10, '#ffd75e')} <small>${c.pow}</small></div><div class="stat">Tốc ${bar(c.spd, 10, '#9fe6a0')} <small>${c.spd}</small></div>
     <div class="sub3">${d.totals[i].sum ? 'Tổng cược ' + sh(d.totals[i].sum) : 'Chưa ai cược'}${myB[i] ? ` · <b>bạn ${sh(myB[i])}</b>` : ''}</div>
+    <div class="sub3 dglai">${myB[i] ? `Thắng thì lãi <b>${lai(c, myB[i])}</b>` : `Cược ${sh(selChip)}, thắng lãi <b>${lai(c, selChip)}</b>`}${vest ? ' (có vest +5%)' : ''}</div>
     ${d.phase === 'bet' ? `<button class="btn sm ${i ? '' : 'red'}" data-act="dgbet" data-i="${i}">Cược ${SIDE[i]} ${sh(selChip)}</button>` : ''}</div>`).join('') + `</div>`;
   if (d.phase === 'bet') {
     h += chipsHTML() + (ME.dgBets ? `<button class="btn sm" data-act="dgundo">↩ Huỷ cược trận này</button>` : '');

@@ -610,6 +610,7 @@ Bản mới nhất là v7.28.0 (26/12/2026): khu Danh lam, địa chỉ https://
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 29/12/2026 | v7.54.1 | Đá gà ghi rõ cửa trên/dưới, thắng thì lãi bao nhiêu và phần vest cộng thêm (góp ý ledinhhuy) |
 | 29/12/2026 | v7.54.0 | Ba người bán vé số dạo (Bé Na, Cô Út, Anh Tèo): lại gần mua từ xấp vé của họ, tối đa 5 tờ mỗi người bán một ngày |
 | 29/12/2026 | v7.53.1 | Bảng xếp hạng ghi rõ tài sản gồm những gì (theo góp ý) |
 | 29/12/2026 | v7.53.0 | Xổ số kiến thiết kiểu miền Nam: vé 6 số 10k, 20 tờ/kỳ, xổ 16:15, đủ 9 giải + phụ, khuyến khích (trả lại 50%), bảng dò 7 kỳ |

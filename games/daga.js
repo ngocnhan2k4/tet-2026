@@ -108,10 +108,11 @@ function dgPayout() {
   toastZone('daga', `🏆 ${d.cocks[w].name} (${SIDES[w]}) thắng trận! (x${odds})`, 'big');
   for (const [tk, b] of d.bets) {
     const p = players.get(tk); if (!p) continue;
-    const total = b[0] + b[1], ret = Math.round(b[w] + b[w] * (odds - 1) * (perk(p, 'vest') ? 1 + S.PERK : 1));
+    const total = b[0] + b[1], vest = b[w] > 0 && perk(p, 'vest'), ret = Math.round(b[w] + b[w] * (odds - 1) * (vest ? 1 + S.PERK : 1));
     p.money += ret;
     const net = ret - total;
-    toast(p, `🐓 Đá gà: ${net >= 0 ? '+' : ''}${fmt(net)}`, net > 0 ? 'win' : 'lose');
+    const them = vest ? Math.round(b[w] * (odds - 1) * S.PERK) : 0;
+    toast(p, `🐓 Đá gà: ${net >= 0 ? '+' : ''}${fmt(net)}${them ? ` (vest kim tuyến cộng ${fmt(them)})` : ''}`, net > 0 ? 'win' : 'lose');
     if (net >= S.BIG_WIN) toastAll(`🔥 ${p.name} ăn đậm ${fmt(net)} ở sới gà!`);
     board.add('daga', total, ret); P.round(p, 'daga', net);
   }
