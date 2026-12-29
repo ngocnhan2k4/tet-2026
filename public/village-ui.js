@@ -290,7 +290,7 @@ const Vil = (() => {
     const ic = MINI_ICON[g.k], seq = g.seq.map((x) => ic[x]).join(' '), memo = g.k === 'nho';
     $('#modalBody').innerHTML = `<h2>${memo ? '🧠 NHỚ CÔNG THỨC' : '🎨 TÔ ĐÚNG MẪU'}</h2><p class="center">${memo ? 'Nhớ thứ tự, lát nữa công thức sẽ ẩn đi.' : 'Bấm màu theo đúng mẫu khách đặt.'}</p><p class="center vseq" id="vseq">${seq}</p><p class="center vseq" id="vdone">&nbsp;</p><div class="vbtns center">${ic.map((x, k) => `<button class="btn vpick" data-k="${k}" ${memo ? 'disabled' : ''}>${x}</button>`).join('')}</div>`;
     const picks = [...$('#modalBody').querySelectorAll('.vpick')];
-    if (memo) setTimeout(() => { if ($('#vseq')) { $('#vseq').textContent = '❔ '.repeat(g.seq.length); picks.forEach((b) => (b.disabled = false)); } }, 3000);
+    if (memo) mini.tm = setTimeout(() => { if ($('#vseq')) { $('#vseq').textContent = '❔ '.repeat(g.seq.length); picks.forEach((b) => (b.disabled = false)); } }, 3000);
     picks.forEach((b) => b.addEventListener('click', () => { mini.ans.push(+b.dataset.k); $('#vdone').textContent = mini.ans.map((k) => ic[k]).join(' '); if (mini.ans.length === g.seq.length) done(mini.ans); }));
   }
 
@@ -412,7 +412,7 @@ const Vil = (() => {
     if ('qk' in o) { qn[o.qk] = Math.max(1, o.qv); sideKey = ''; return renderSide(); }
     if (o.pv) return preview(...o.pv); if (o.pvend) return endPreview();
     if (o.tab) { if (pv) endPreview(); tab[o.tab] = o.to; sideKey = ''; renderSide(); } else if ('bidbox' in o) { tab.bid = tab.bid === o.bidbox ? -1 : o.bidbox; sideKey = ''; renderSide(); }
-    else if (o.open) openModal(o.open); else if (o.mini) { mini = { st: o.mini }; openModal('mini'); } else if (o.gift) { openModal('bag'); giftTo = o.gift; modalKey = ''; bagModal(); }
+    else if (o.open) openModal(o.open); else if (o.mini) { if (mini) clearInterval(mini.tm); mini = { st: o.mini }; openModal('mini'); } else if (o.gift) { openModal('bag'); giftTo = o.gift; modalKey = ''; bagModal(); }
     else if (o.ask) { ask = ASK[o.ask](o); openModal('ask'); } else if (o.askok) { const p = $('#vPrice'), n = $('#vQty'), x = $('#vText'); sendMsg(x ? ask.msg(x.value) : ask.msg(p ? +p.value.replace(/\D/g, '') : 0, n ? Math.floor(+n.value) : 1)); closeModal(); }
   });
   $('#bagBtn').addEventListener('click', () => { giftTo = null; openModal('bag'); }); $('#mapBtn').addEventListener('click', () => { mapSel = -1; openModal('map'); });

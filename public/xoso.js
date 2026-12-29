@@ -16,7 +16,7 @@ const Xoso = (() => {
   function onMsg(m) { draws = m.draws || []; at = Math.min(at, Math.max(0, draws.length - 1)); if (modalKind === 'xoso') render(); }
   function wait() {
     const x = st && st.xoso; if (!x) return '';
-    const m = Math.max(0, Math.ceil((x.at - Date.now()) / 60000));
+    const m = Math.max(0, Math.ceil((x.at - Date.now() - (window.gioLech || 0)) / 60000));
     return `Kỳ kế xổ <b>16:15 ngày ${dm(x.day)}</b> · còn ${m >= 60 ? Math.floor(m / 60) + ' giờ ' : ''}${m % 60} phút`;
   }
   // vé đang chờ xổ, gộp các tờ trùng số

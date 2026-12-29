@@ -30,7 +30,7 @@ function call(p, t) { // có khách gọi: không quá xa xe, quãng đường c
 function arrive(p, t) {
   const x = p.taxi, fast = t <= x.until, amt = x.fare + (fast ? Math.round(x.fare * X.tip / 500) * 500 : 0), paid = require('./village').N.earn(p, amt);
   toast(p, `🚕 ${x.who} tới nơi: +${fmt(paid)}${fast ? ', có boa vì chạy nhanh' : ''}`, 'win'); if (paid < amt) toast(p, 'Hôm nay bạn kiếm nhiều rồi, từ giờ cước chỉ còn một phần');
-  P.track(p, 'taxi'); guard.busyWork(p); rest(p, t);
+  P.track(p, 'taxi'); if (p.fresh) delete p.fresh[p.equip.xe]; /* xe đã chạy kiếm tiền thì không trả lại đủ giá được nữa */ guard.busyWork(p); rest(p, t);
 }
 function tick(t) {
   for (const p of players.values()) {

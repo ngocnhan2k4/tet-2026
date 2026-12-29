@@ -273,7 +273,7 @@ function build(env) {
 const lerp = (a, b, k) => a + (b - a) * k;
 
 /* ---- dữ liệu từ server ---- */
-function update(m, now) { vilNow = now; for (const k in m.l) { const q = lots[k]; q.d = m.l[k]; q.dirty = q.roomDirty = true; } if (m.full) for (const k in stalls) if (!m.s[k]) { stalls[k] = null; buildStall(k); } for (const k in m.s) { stalls[k] = m.s[k]; buildStall(k); } }
+function update(m, now) { vilNow = now; for (const k in m.l) { const q = lots[k]; if (!q) continue; q.d = m.l[k]; q.dirty = q.roomDirty = true; } if (m.full) for (const k in stalls) if (!m.s[k]) { stalls[k] = null; buildStall(k); } for (const k in m.s) { stalls[k] = m.s[k]; buildStall(k); } }
 let aheadAt = 0;
 const show = (q, v) => { for (const m of [q.base, q.house, q.glow, q.plants, ...(q.hens || [])]) if (m) m.visible = v; };
 function tick(f, camT, low) {

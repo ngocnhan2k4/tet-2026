@@ -644,7 +644,7 @@ test('Y12', 'Lách tiền: lộc tặng quà có hạn cả phía nhận, Niên 
   const made = [a, ...alts].reduce((s, p) => s + p.money, 0) - m0; ok(made <= 620 * K, 'quỹ theo 1 người lúc bắt đầu: ' + made);
   const b = mkP('B', 'tienlen'); require('./lib/progress').ensureDay(b).tl = S.TIENLEN.DAY_WIN; const m1 = b.money; G.HANDLERS.tl_join(b, { b: 0 }); eq(b.money, m1, 'chạm trần thì không vào ván mới');
   // xin lộc: tiền đang ngồi chiếu vẫn là tiền của mình
-  const c = mkP('C', 'ongdia', { money: 0 }); at(c, 'tienlen'); c.money = 200 * K; G.HANDLERS.tl_join(c, { b: 2 }); at(c, 'ongdia'); const m2 = c.money; eq(m2, 0, 'đã ngồi vào chiếu'); c.lastBeg = 0; G.HANDLERS.beg(c, {}); eq(c.money, m2, 'còn 200k đang đặt thì không được xin');
+  G.tienlen.open(); const c = mkP('C', 'ongdia', { money: 0 }); at(c, 'tienlen'); c.money = 200 * K; G.HANDLERS.tl_join(c, { b: 2 }); at(c, 'ongdia'); const m2 = c.money; eq(m2, 0, 'đã ngồi vào chiếu'); c.lastBeg = 0; G.HANDLERS.beg(c, {}); eq(c.money, m2, 'còn 200k đang đặt thì không được xin');
   // lộc tặng quà: nhiều nick cùng tặng một người thì người nhận chỉ được lộc vài lần
   const main = await acc('nhan_qua', 'shop'), mm = main.money; for (let i = 0; i < 8; i++) { const g = await acc('nick_qua' + i, 'shop'); g.x = main.x; g.y = main.y; g.bag = g.bag || {}; const id = 'rau'; g.bag[id] = 1; G.HANDLERS.v_gift(g, { to: main.id, id }); }
   eq(main.money - mm, 100 * K, 'chỉ 5 lần lộc');
@@ -659,6 +659,31 @@ test('Y13', 'Bắn cá: hạ Cua mũi khoan thì ăn cả cá nằm trên đư�
   const crab = put(k, ray(300), 300), on = put(3, ray(150), 150), off = put(3, ray(150) + 250, 150);
   BC.shot(a, { b: 1, a: 0, bet: K }, t); const m = a.money; fixRandom(0); BC.hit(a, { b: 1, f: crab.i }, t);
   eq(a.money - m, (B.FISH[k].x + B.FISH[3].x) * K, 'ăn cua và con trên đường'); ok(!BC.fish.has(on.i)); ok(BC.fish.has(off.i), 'con ngoài đường còn nguyên'); BC.open();
+});
+test('NG1', 'Cờ cá ngựa: luật ra chuồng, chặn đường, đá, lên bậc; máy đánh hết ván nào cũng xong', () => {
+  const N = require('./public/ngua-rules.js'), h = N.fresh(2);
+  eq(N.moves(h, 0, 3).length, 0, 'phải 1 hoặc 6 mới ra'); eq(N.moves(h, 0, 6).length, 2); N.go(h, 0, 0, 6); eq(h[0][0], 0); eq(N.can(h, 0, 1, 1), null, 'ô ra đang có ngựa mình');
+  h[1][0] = 0; h[0][0] = 10; ok(N.can(h, 0, 0, 4).kick, 'tới đúng ô địch thì đá'); eq(N.can(h, 0, 0, 5), null, 'không nhảy qua đầu ngựa'); const m = N.go(h, 0, 0, 4); eq(JSON.stringify(m.kick), '[1,0]'); eq(h[1][0], -1, 'về chuồng');
+  h[0] = [58, 61]; eq(N.can(h, 0, 0, 3), null, 'bậc 6 có ngựa mình'); ok(!N.won(h, 0)); N.go(h, 0, 0, 2); eq(h[0][0], 60); ok(N.won(h, 0)); h[0] = [60, 59]; ok(!N.won(h, 0));
+  for (let g = 0; g < 30; g++) { const b = N.fresh(2); let s = g % 4, n = 0; while (!b.some((_, q) => N.won(b, q)) && ++n < 3000) { const d = 1 + Math.floor(Math.random() * 6), k = N.best(b, s, d); if (k !== null) N.go(b, s, k, d); const on = b.flatMap((a, q) => a.filter((p) => p >= 0 && p < 56).map((p) => N.cell(q, p))); eq(new Set(on).size, on.length, 'hai ngựa một ô'); if (d !== 6 && d !== 1) s = (s + 1) % 4; } ok(n < 3000, 'ván kẹt'); }
+});
+test('NG2', 'Cờ cá ngựa: lập bàn, người khác vào chung, đủ giờ thì máy ngồi thế, chỉ đi đúng lượt, thắng thưởng một lần mỗi ngày, rời bàn có máy đánh thay', async () => {
+  const real = Math.random, NG = G.ngua, R = require('./public/ngua-rules.js'); NG.open(); const a = await acc('ngua_a', 'shop'), b = await acc('ngua_b', 'shop'); let t = Date.now();
+  NG.join(a); NG.join(b); NG.join(a); eq(NG.tables.size, 1); const g = NG.of.get(a.token); eq(g, NG.of.get(b.token)); eq(g.seats.length, 2); eq(G.ngua.pub().n, 2); NG.startNow(b); eq(g.phase, 'wait', 'chỉ người lập bàn'); NG.tick(g.until + 1); eq(g.phase, 'play'); eq(g.seats.length, 4); eq(G.ngua.pub(), null);
+  const sa = g.seats.findIndex((x) => x.tk === a.token); g.turn = (sa + 1) % 4; g.ready = 0; NG.doRoll(a); eq(g.n, 0, 'chưa tới lượt'); g.turn = sa; fixRandom(0.99); NG.doRoll(a); eq(g.d, 6); eq(g.step, 'pick'); for (const k of [9, -1, 'x', null, 1.5]) NG.doGo(a, { k }); eq(g.h[sa][0], -1); g.ready = 0; NG.doGo(a, { k: 0 }); eq(g.h[sa][0], 0); eq(g.turn, sa, 'đổ 6 được đi tiếp');
+  const thang = () => { g.phase = 'play'; g.h[sa] = [61, 59]; g.turn = sa; g.step = 'pick'; g.d = 1; g.ready = 0; NG.doGo(a, { k: 1 }); }; const m = a.money; thang(); eq(g.phase, 'end'); eq(g.win, sa); eq(a.money - m, S.NGUA.reward); eq(a.stats.nguaWins, 1); thang(); eq(a.money - m, S.NGUA.reward, 'mỗi ngày một lần'); eq(a.stats.nguaWins, 2);
+  g.phase = 'play'; g.win = -1; NG.quit(a); ok(!NG.of.get(a.token)); ok(g.seats[sa].auto && !g.seats[sa].tk); ok(NG.tables.has(g)); NG.quit(b); eq(NG.tables.size, 0, 'hết người thì dẹp bàn');
+  NG.join(a); NG.startNow(a); const v = NG.of.get(a.token); t = Date.now(); Math.random = real; for (let i = 0; i < 40000 && v.phase === 'play'; i++) { t += 700; NG.tick(t); } eq(v.phase, 'end', 'bỏ máy đó thì máy đánh hết ván'); ok(R.won(v.h, v.win)); NG.open();
+});
+test('LS1', 'Mọi thứ của người chơi đều được ghi xuống kho: vé số, quà đã nhận còn nguyên sau khi khởi động lại', async () => {
+  const f = require('fs').readFileSync('lib/store.js', 'utf8'), list = JSON.parse('[' + /PLAYER_FIELDS = \[([^\]]*)\]/.exec(f)[1].replace(/'/g, '"') + ']');
+  const p = await acc('luu_du', 'shop'); for (const k of Object.keys(G.snapshot(p))) ok(list.includes(k), 'kho quên ghi: ' + k);
+  p.money = 1e6; G.HANDLERS.vs_mua(p, { n: 5 }); eq(p.vso.t.length, 5); p.vday.giftIn = 4; const snap = JSON.parse(JSON.stringify(G.snapshot(p))), doc = { _id: p.id, username: p.username }; for (const k of list) if (k in snap) doc[k] = snap[k];
+  const q = G.playerFromDoc(doc); eq(JSON.stringify(q.vso.t), JSON.stringify(p.vso.t), 'vé còn nguyên'); eq(q.vday.giftIn, 4);
+});
+test('LS2', 'Người đã thoát game lúc ở trong nhà không bị kẹt khi nhà đó bị trả; đi nhanh thì mất khách taxi; tiền treo đấu giá đất tính vào tài sản khi xin Ông Địa', async () => {
+  const a = await acc('ls_chu', 'shop'), b = await acc('ls_khach', 'shop'); b.inside = 5; b.ws = null; const V2 = G.village; V2.lots[5].owner = a.token; V2.lots[5].lv = 1; G.HANDLERS.v_sell(a, { lot: 5 }); eq(V2.lots[5].owner, null); eq(b.inside, null, 'ra sân');
+  const c = await acc('ls_xe', 'shop'); c.taxi = { ph: 'go' }; c.lastGo = 0; G.HANDLERS.v_go(c, { to: 'ben' }); eq(c.taxi, null); V2.lots[7].auc = { by: c.token, amt: 3e6, until: Date.now() + 1e6 }; eq(require('./lib/core.js').bidsOf(c), 3e6); V2.lots[7].auc = null;
 });
 test('BN4', 'sóng quét cuốn sạch cá cũ, đổi cảnh, đạn đang bay được trả lại; người mới ngồi thấy đúng cảnh', () => {
   BC.open(); const a = sitDown('A', { money: 1e6 }), t = Date.now(), old = [...BC.fish.keys()], was = BC.scene(); BC.shot(a, { b: 1, a: 0, bet: K }, t); const m = a.money; a.msgs.length = 0;
@@ -1640,10 +1665,10 @@ test('VH11', 'Thú cưng: mua, mặc, cởi như đồ khác; không cho lợi t
   for (const [n, t] of queue.entries()) {
     if (n % of !== part) continue;
     reset();
-    const realRandom = Math.random;
+    const realRandom = Math.random, from = Date.now();
     try { await t.fn(); pass++; results.push(`  \x1b[32m✔\x1b[0m ${t.id} ${t.name}`); }
     catch (e) { fail++; results.push(`  \x1b[31m✘ ${t.id} ${t.name}\n      → ${e.message}\x1b[0m`); }
-    finally { Math.random = realRandom; }
+    finally { Math.random = realRandom; if (Date.now() - from > 3000) results.push(`    ⏱ ${t.id} ${Date.now() - from}ms`); }
   }
   console.log('\n🧧 Test Chợ Tết\n');
   console.log(results.join('\n'));

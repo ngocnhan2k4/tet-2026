@@ -143,6 +143,8 @@ async function doLogout() {
   })();
   const go = () => {
     if (!session) return showAuth();
+    if ($('#joinBtn').disabled) return; // bấm Enter hai lần không được mở hai kết nối
+    kicked = false;
     myName = $('#name').value.trim() || (user && user.username) || 'Khách';
     store.set('chotet_look', JSON.stringify(look));
     $('#joinBtn').disabled = true; $('#joinBtn').textContent = 'Đang vào...';
@@ -162,14 +164,16 @@ async function doLogout() {
 })();
 
 /* =================== MẠNG =================== */
+const kickTxt = ['#kickedH', '#kickedP', '#rejoinBtn'].map((q) => $(q).textContent);
 function sendMsg(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
-let banDau = null; // bản của máy chủ lúc mở trang
+const banTrang = document.querySelector('meta[name=ban]'); let banDau = (banTrang && banTrang.content) || null; // bản của máy chủ lúc mở trang
 function connect() {
-  ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host);
+  if (ws) { ws.onopen = ws.onmessage = ws.onclose = null; try { ws.close(); } catch { } } // chỉ giữ một kết nối
+  const w = ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host);
   ws.onopen = () => {
     lastIn = Date.now();
     $('#conn').classList.add('hidden');
-    sendMsg({ t: 'join', session, name: myName, look });
+    w.send(JSON.stringify({ t: 'join', session, name: myName, look }));
   };
   lastIn = Date.now();
   ws.onmessage = (ev) => {
@@ -180,10 +184,10 @@ function connect() {
       if (joined) location.reload(); else showAuth('Phiên đăng nhập đã hết hạn, đăng nhập lại nhé.');
       return;
     }
-    if (m.t === 'kicked') { kicked = true; $('#conn').classList.add('hidden'); $('#kicked').classList.remove('hidden'); return; }
+    if (m.t === 'kicked') { kicked = true; $('#kickedH').textContent = kickTxt[0]; $('#kickedP').textContent = kickTxt[1]; $('#rejoinBtn').textContent = kickTxt[2]; $('#conn').classList.add('hidden'); $('#kicked').classList.remove('hidden'); return; }
     if (m.t === 'banned') { // ban quản lý mời ra ngoài
       kicked = true; $('#kickedH').textContent = '🚫 Bạn đang bị mời ra khỏi chợ'; $('#kickedP').textContent = m.text; $('#rejoinBtn').textContent = 'THỬ VÀO LẠI';
-      $('#conn').classList.add('hidden'); $('#join').classList.add('hidden'); $('#kicked').classList.remove('hidden'); joined = true; return;
+      $('#conn').classList.add('hidden'); $('#join').classList.add('hidden'); $('#kicked').classList.remove('hidden'); return;
     }
     if (m.t === 'error') { addFeed(m.text); if (!joined) { $('#joinBtn').disabled = false; $('#joinBtn').textContent = 'VÀO CHỢ ▶'; } return; }
     if (m.t === 'welcome') {
@@ -235,8 +239,7 @@ function connect() {
 // Đường mạng đứng mà ổ cắm vẫn báo "mở": máy chủ gửi hơn chục tin mỗi giây, nên 8 giây im re là đã đứt, bỏ ổ cũ nối lại ngay
 setInterval(() => {
   if (!joined || kicked || !ws || ws.readyState !== 1 || document.hidden || Date.now() - lastIn < 8000) return;
-  const old = ws; old.onopen = old.onmessage = old.onclose = null; try { old.close(); } catch { }
-  $('#conn').classList.remove('hidden'); connect();
+  Banca.hide(false); $('#conn').classList.remove('hidden'); connect();
 }, 2000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) lastIn = Date.now(); }); // vừa quay lại tab thì cho vài giây nhận tin dồn
 
@@ -344,7 +347,7 @@ const joy = { active: false, id: null, cx: 0, cy: 0, x: 0, y: 0 };
   $('#boardBtn').addEventListener('click', () => $('#board').classList.toggle('open'));
   $('#board').addEventListener('click', () => $('#board').classList.remove('open'));
   // chặn kéo trang / zoom ngoài các vùng cuộn được
-  document.addEventListener('touchmove', (e) => { if (IS_MOBILE && !e.target.closest('#side, #board, #talk, .overlay, input')) e.preventDefault(); }, { passive: false });
+  document.addEventListener('touchmove', (e) => { if (IS_MOBILE && !e.target.closest('#side, #board, #talk, #bnInfo, .overlay, input')) e.preventDefault(); }, { passive: false });
   document.addEventListener('gesturestart', (e) => e.preventDefault());
 })();
 
@@ -538,7 +541,7 @@ function onState() {
   lastMoney = ME.money;
   if (ME.boc && ME.boc.at !== bocAt) { if (bocAt !== null) bocTill = performance.now() + 2600; bocAt = ME.boc.at; } else if (!ME.boc) bocAt = 0;
   // ô của tôi
-  const eqNames = ['hat', 'shirt', 'acc'].map((s) => ME.equip[s]).filter(Boolean).map((id) => S.ITEMS[id].name);
+  const eqNames = ['hat', 'shirt', 'acc'].map((s) => ME.equip[s]).filter((id) => S.ITEMS[id]).map((id) => S.ITEMS[id].name);
   $('#me').innerHTML = `<div>🧑 <b>${esc(myName)}</b> <a href="#" data-act="logout" style="font-size:11px">Đăng xuất</a></div>
     <div class="money">🧧 ${fmt(ME.money)}</div>
     <div style="font-size:12px;opacity:.85">Tài sản: ${fmt(mine ? mine.nw : ME.money)}${eqNames.length ? ' · Đang mặc: ' + esc(eqNames.join(', ')) : ''}</div>`;
@@ -556,7 +559,7 @@ function onState() {
   }
   $('#questBtn').classList.toggle('alert', !!(ME.prog && !ME.prog.claimed));
   renderTopbar(); renderNoel();
-  Vil.onState(); Xoso.onState(); renderSide(); renderSocial(); Hoi.onState(); renderTut();
+  Vil.onState(); Xoso.onState(); renderSide(); renderSocial(); Hoi.onState(); Ngua.onState(); renderTut();
   sideW = $('#side').classList.contains('hidden') ? 0 : $('#side').offsetWidth;
   if (modalKind === 'quest') renderQuestModal();
   if (sure) paintSure();
@@ -1005,7 +1008,7 @@ let modalKind = null, modalKey = '', questTab = 'today', fbKind = 'idea', BOARD 
 function openModal(kind) {
   modalKind = kind; modalKey = '';
   $('#modal').classList.remove('hidden');
-  if (kind === 'xoso') Xoso.open(); else if (kind === 'quest') renderQuestModal(); else if (kind === 'help') helpModal(); else if (kind === 'coffee') coffeeModal(); else if (kind === 'settings') renderSettings(); else if (kind === 'feedback') renderFeedback(); else if (!Hoi.modal(kind)) Vil.modal(kind);
+  if (kind === 'xoso') Xoso.open(); else if (kind === 'ngua') Ngua.open(); else if (kind === 'quest') renderQuestModal(); else if (kind === 'help') helpModal(); else if (kind === 'coffee') coffeeModal(); else if (kind === 'settings') renderSettings(); else if (kind === 'feedback') renderFeedback(); else if (!Hoi.modal(kind)) Vil.modal(kind);
   Analytics.log('open_panel', { panel: kind });
 }
 function closeModal() { modalKind = null; $('#modal').classList.add('hidden'); $('#modalBody').innerHTML = ''; }
@@ -1177,7 +1180,7 @@ const CLOCK_OFFSET = (() => {
   const hm = v.match(/^(\d{1,2}):(\d{2})$/); if (!hm) return 0;
   const d = new Date(); d.setHours(+hm[1], +hm[2], 0, 0); return d - Date.now();
 })();
-const clockNow = () => new Date(Date.now() + CLOCK_OFFSET);
+const clockNow = () => new Date(Date.now() + CLOCK_OFFSET + (window.gioLech || 0));
 // màu trời theo giờ: [giờ, màu, độ phủ]
 const SKY = [[0, [10, 15, 46], .6], [4.5, [10, 15, 46], .58], [6, [255, 150, 120], .2], [7.5, [255, 255, 255], 0], [16, [255, 255, 255], 0],
   [17.3, [255, 170, 70], .14], [18.4, [200, 80, 77], .3], [19.4, [30, 25, 85], .5], [21, [10, 15, 46], .6], [24, [10, 15, 46], .6]];

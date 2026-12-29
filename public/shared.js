@@ -112,6 +112,7 @@
     },
     SLOTS: ['hat', 'shirt', 'acc', 'chu', 'xe', 'pet'],
     HOI: { DEN: 20 * K, DEN_CD: 12000, WISH: 40, PHAO: 50 * K, PHAO_CD: 15000 }, // đèn trời, pháo hoa
+    NGUA: { reward: 50 * K, HORSES: 2, WAIT: 25, THINK: 14, BOTS: ['Bé Na', 'Bà Tám', 'Chú Bảy', 'Thằng Tí', 'Cô Ba', 'Ông Đồ'] }, // cờ cá ngựa: WAIT giây chờ đủ người, THINK giây nghĩ mỗi bước
     OAQ: { reward: 50 * K, BOTS: [{ name: 'Bé Na', depth: 1 }, { name: 'Bà Tám', depth: 2 }, { name: 'Ông Đồ', depth: 4 }] },
     KEO: { LEN: 40000, NPC: 5, FORCE: 2.4, GAP: 105, MIN: 15, WIN: 100 * K, LOSE: 30 * K }, // kéo co: NPC là số nhịp mỗi giây của dân làng khi một bên không có ai
     DOVUI: { N: 3, ASK: 13000, SHOW: 4500, INTRO: 4000, WIN: 30 * K, FIRST: 20 * K },
@@ -132,7 +133,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '7.56', list: ['🌊 Bắn cá có sóng lớn: vài phút một lần cuốn sạch bể, đổi sang xác tàu đắm, biển băng, núi lửa, san hô phát sáng, rồi cá bơi xếp chữ TẾT, trái tim, vòng xoay', '👑 Sáu nhân vật mới trong bể: Công chúa Thuỷ Cung, Thần Kim Quy ngậm gươm, Cua Hoàng Đế, cá đèn lồng vực thẳm, cá rồng kim long, cá heo'] },
+    NEWS: { v: '7.57', list: ['🐴 Cờ cá ngựa bốn người: mở 🎪 Vui hội, tab Cá ngựa. Rủ bạn vào chung bàn, thiếu người thì máy ngồi thế, không cược tiền', '🎟️ Đã sửa lỗi vé số bị mất khi chợ khởi động lại. Vé mua từ bản này được giữ tới lúc xổ', '📱 Sửa nhiều lỗi: tự bị đá ra khi vào chợ, không tự nối lại mạng, bắn cá bị treo khi rớt mạng, bảng hệ số không cuộn được trên điện thoại'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -197,6 +198,7 @@
       dan_choi_tet: { name: 'Dân chơi Tết', desc: 'Mua một món đồ giới hạn Tết' },
       ban_nho: { name: 'Có bạn đồng hành', desc: 'Nuôi một con thú cưng' },
       su_ngu: { name: 'Sành cá', desc: 'Câu đủ 5 loài ở bến sông' },
+      ky_ma: { name: 'Mã đáo thành công', desc: 'Thắng 5 ván cờ cá ngựa' },
       ky_thu: { name: 'Kỳ thủ ô ăn quan', desc: 'Thắng 5 ván ô ăn quan (máy mức vừa trở lên hoặc người)' },
       keo_co: { name: 'Khoẻ như trâu', desc: 'Thắng 3 trận kéo co' },
       trang_nguyen: { name: 'Trạng nguyên chợ Tết', desc: 'Trả lời đúng 20 câu Đố vui Tết' },

@@ -78,7 +78,7 @@ function handOver(i, to) {
   if (old) { takeEggs(l, old); for (const d of l.decor) give(old, d.id); }
   l.decor = []; l.hearts = []; l.book = []; l.name = ''; l.sale = 0; l.rent = null; l.owner = to ? to.token : null; l.eggAt = time();
   if (!to) { l.lv = 0; l.up = 0; l.hens = 0; }
-  for (const p of online()) if (p.inside === i) leave(p); // ai đang ở trong nhà thì ra sân
+  for (const p of players.values()) if (p.inside === i) leave(p); // ai đang ở trong nhà thì ra sân, kể cả người đã thoát game
   mark(i);
 }
 const loai = (i) => (V.LOTS[i].front ? 'mặt tiền' : V.LOTS[i].bien ? 'nhà biển' : 'thường'); // mỗi người một lô mỗi loại
@@ -169,7 +169,7 @@ function build(p, m) {
   if (l.owner !== p.token || !h) return;
   if (!atLot(p, i)) return toast(p, 'Về tận đất của mình mới xây được');
   if (!pay(p, h.price)) return toast(p, `💸 Xây ${h.name.toLowerCase()} cần ${fmt(h.price)}`);
-  for (const q of online()) if (q.inside === i) leave(q);
+  for (const q of players.values()) if (q.inside === i) leave(q);
   l.lv++; l.sale = 0; clearStairs(i, p); mark(i); toastAll(`🏠 ${p.name} vừa xây xong ${h.name}!`, l.lv > 1 ? 'big' : undefined);
   for (const q of online()) if (atLot(q, i)) put(q, V.gate(i)); // không để ai kẹt trong tường
   P.checkAch(p);
@@ -183,7 +183,7 @@ function moveHouse(p, m) {
   if (rented(a) || rented(b)) return toast(p, 'Đang có người thuê, chờ hết hạn đã');
   if (!atLot(p, i) && !atLot(p, j)) return toast(p, 'Về tận đất của mình mới dời nhà được');
   if (!pay(p, V.MOVE_HOUSE)) return toast(p, `💸 Dời nhà cần ${fmt(V.MOVE_HOUSE)}`);
-  for (const q of online()) if (q.inside === i) leave(q);
+  for (const q of players.values()) if (q.inside === i) leave(q);
   for (const k of HOUSE) [a[k], b[k]] = [b[k], a[k]]; // đổi chỗ cho nhau: cổng, rào đã làm ở lô trống không mất
   const o = V.LOTS[i], n = V.LOTS[j], room = V.roomX(j) - V.roomX(i);
   for (const d of b.decor) if (floorOf(d)) d.x += room; else { d.x += n.x - o.x; d.y += n.y - o.y; }
@@ -201,7 +201,7 @@ function addFloor(p, m) { // xây thêm lầu
   if (l.lv < u.min) return toast(p, `Nâng lên ${V.HOUSES[u.min].name.toLowerCase()} rồi mới xây lầu được`);
   if (!atLot(p, i)) return toast(p, 'Về tận đất của mình mới xây được');
   if (!pay(p, u.price)) return toast(p, `💸 Xây lầu cần ${fmt(u.price)}`);
-  for (const q of online()) if (q.inside === i) leave(q);
+  for (const q of players.values()) if (q.inside === i) leave(q);
   l.up = 1; l.sale = 0; clearStairs(i, p); mark(i); toastAll(`🏠 ${p.name} vừa xây thêm lầu cho nhà mình!`, 'big');
 }
 function climb(p) { // lên xuống lầu
@@ -507,7 +507,7 @@ function travel(p, m) {
   if (m.to === 'home') { const i = lotsOf(p).sort((a, b) => L[b].lv - L[a].lv)[0]; if (i === undefined) return toast(p, 'Bạn chưa có nhà. Tới Nhà làng mua đất nhé!'); to = V.gate(i); }
   else if (lotNo(m) >= 0) to = V.gate(m.lot);
   if (!to) return;
-  p.lastGo = core.now(); p.inside = null; p.fish = null; p.chop = 0; put(p, to);
+  p.lastGo = core.now(); p.inside = null; p.fish = null; p.chop = 0; if (p.taxi) { p.taxi = null; toast(p, '🚕 Bạn đi nhanh nên thôi chở khách'); } put(p, to);
 }
 
 /* ---------- vòng lặp ---------- */
@@ -642,12 +642,12 @@ function cleanPlayer(d) { // đọc phần của làng trong bản ghi người 
   if (v.quan && typeof v.quan === 'object') { o.quan = { goods: {}, staff: int(v.quan.staff), away: v.quan.away && int(v.quan.away.n) ? { n: int(v.quan.away.n), got: int(v.quan.away.got) } : null }; for (const k of V.QUAN.sells) if (v.quan.goods && int(v.quan.goods[k])) o.quan.goods[k] = Math.min(V.QUAN.cap, int(v.quan.goods[k])); }
   if (v.stall && Array.isArray(v.stall.goods)) { const g = v.stall.goods.filter((x) => x && V.item(x.id) && int(x.n) && int(x.price)).map((x) => ({ id: x.id, n: int(x.n), price: int(x.price) })); if (g.length && V.SPOTS[v.stall.spot]) o.stall = { spot: v.stall.spot, goods: g }; }
   if (Array.isArray(v.mail)) o.mail = v.mail.filter((x) => typeof x === 'string').slice(-20);
-  if (v.vday && typeof v.vday.day === 'string') o.vday = { day: v.vday.day, ...NAM.load(v.vday), help: int(v.vday.help), gift: int(v.vday.gift), xong: int(v.vday.xong), deal: int(v.vday.deal), chua: int(v.vday.chua), out: int(v.vday.out), inn: int(v.vday.inn), pals: Array.isArray(v.vday.pals) ? v.vday.pals.filter((x) => typeof x === 'string') : [], extra: int(v.vday.extra), hearts: int(v.vday.hearts), dl: (Array.isArray(v.vday.dl) ? v.vday.dl : []).filter(isN).slice(-9), hx: Object.fromEntries(Object.entries(v.vday.hx || {}).filter(([k]) => V.HX[k]).map(([k, n]) => [k, int(n)])), sold: Object.fromEntries(Object.entries(v.vday.sold || {}).filter(([k]) => V.item(k)).map(([k, n]) => [k, int(n)])) };
+  if (v.vday && typeof v.vday.day === 'string') o.vday = { day: v.vday.day, ...NAM.load(v.vday), help: int(v.vday.help), gift: int(v.vday.gift), giftIn: int(v.vday.giftIn), xong: int(v.vday.xong), deal: int(v.vday.deal), chua: int(v.vday.chua), out: int(v.vday.out), inn: int(v.vday.inn), pals: Array.isArray(v.vday.pals) ? v.vday.pals.filter((x) => typeof x === 'string') : [], extra: int(v.vday.extra), hearts: int(v.vday.hearts), dl: (Array.isArray(v.vday.dl) ? v.vday.dl : []).filter(isN).slice(-9), hx: Object.fromEntries(Object.entries(v.vday.hx || {}).filter(([k]) => V.HX[k]).map(([k, n]) => [k, int(n)])), sold: Object.fromEntries(Object.entries(v.vday.sold || {}).filter(([k]) => V.item(k)).map(([k, n]) => [k, int(n)])) };
   return o;
 }
 const snap = (p) => ({ bag: p.bag, jobs: p.jobs, home: p.home, pens: p.pens, nha: p.nha, cho: p.cho, quan: p.quan, tho: p.tho, stall: p.stall, mail: p.mail, vday: p.vday, news: p.news, trip: p.trip });
 // Tài sản: đất + nhà tính nửa giá, hàng hoá tính nửa giá thu mua, cây đang trồng tính nửa tiền giống (chín rồi thì nửa giá nông sản), tiền đang đấu giá tính đủ
-core.bidsOf = (p) => D.list.reduce((s, a) => s + (a.by === p.token ? a.amt : 0), 0); // tiền đang treo ở đấu giá
+core.bidsOf = (p) => D.list.reduce((s, a) => s + (a.by === p.token ? a.amt : 0), 0) + L.reduce((s, l) => s + (l.auc && l.auc.by === p.token ? l.auc.amt : 0), 0); // tiền đang treo ở đấu giá
 core.extraWorth = (p) => {
   if (!p.bag) return 0; let s = 0;
   for (const k in p.bag) s += V.item(k).v * p.bag[k]; if (p.stall) for (const g of p.stall.goods) s += V.item(g.id).v * g.n; for (const k in p.jobs) s += V.item(p.jobs[k].id).v * p.jobs[k].n;
