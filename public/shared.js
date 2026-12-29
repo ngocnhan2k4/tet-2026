@@ -132,7 +132,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '7.50', list: ['⚖️ Để giải Tết công bằng: tiến lên thắng ròng tối đa 1 triệu mỗi ngày; lộc tặng quà mỗi người nhận tối đa 5 lần một ngày','👑 Bắn cá có Cá vua (hạ là ăn cả đàn cùng loại) và đàn cá bơi thành vòng tròn','📘 Bắn cá có Sổ cá: hạ đủ mọi loài được danh hiệu Vua Biển','🏴‍☠️ Bể cá có thêm Cóc vàng, Tướng tôm hùm và trùm Hải tặc kho báu','🏮 Sạp bắn cá có Hũ Thần Tài: bắn càng nhiều hũ càng to, viên nào cũng có cơ may nổ hũ','🐟 Sạp bắn cá làm mới kiểu máy siêu thị: nàng tiên cá, Long Vương, Thần Tài, cá mập, cá voi...', '🔒 Khoá mục tiêu, ⚡ laser, 💣 bom sấm; súng đổi theo mức đạn', '🐃 Đồng lúa có chọi trâu, Bến sông có đua thuyền', '🏆 Giải Phú Ông Chợ Tết: 3 người giàu nhất hết mùng 5 được chủ chợ thưởng'] },
+    NEWS: { v: '7.51', list: ['🌀 Bắn cá có Cua mũi khoan: hạ được thì mũi khoan xuyên bể, trúng con nào ăn con đó','⚖️ Để giải Tết công bằng: tiến lên thắng ròng tối đa 1 triệu mỗi ngày; lộc tặng quà mỗi người nhận tối đa 5 lần một ngày','👑 Bắn cá có Cá vua (hạ là ăn cả đàn cùng loại) và đàn cá bơi thành vòng tròn','📘 Bắn cá có Sổ cá: hạ đủ mọi loài được danh hiệu Vua Biển','🏴‍☠️ Bể cá có thêm Cóc vàng, Tướng tôm hùm và trùm Hải tặc kho báu','🏮 Sạp bắn cá có Hũ Thần Tài: bắn càng nhiều hũ càng to, viên nào cũng có cơ may nổ hũ','🐟 Sạp bắn cá làm mới kiểu máy siêu thị: nàng tiên cá, Long Vương, Thần Tài, cá mập, cá voi...', '🔒 Khoá mục tiêu, ⚡ laser, 💣 bom sấm; súng đổi theo mức đạn', '🐃 Đồng lúa có chọi trâu, Bến sông có đua thuyền', '🏆 Giải Phú Ông Chợ Tết: 3 người giàu nhất hết mùng 5 được chủ chợ thưởng'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -255,6 +255,7 @@
         { id: 'cocvang', name: 'Cóc vàng ngậm tiền', x: 30, r: 36, d: 20, w: 2.4, y: [260, 390], wave: 30 },
         { id: 'tuongtom', name: 'Tướng tôm hùm', x: 45, r: 50, d: 24, w: 1.8, y: [150, 360] },
         { id: 'haitac', name: 'Hải tặc kho báu', x: 85, xs: [30, 60, 90, 160], r: 62, d: 30, w: 0, y: [140, 330], wave: 28, boss: 'Kho báu trôi tới: ăn từ 30 tới 160 lần' },
+        { id: 'cuakhoan', name: 'Cua mũi khoan', x: 12, r: 30, d: 20, w: 1.5, sp: 'khoan', tip: 'Mũi khoan từ súng bạn xuyên qua bể' },
       ],
     },
     RPS: ['✌️', '✊', '🖐️'], RPS_NAME: ['Kéo', 'Búa', 'Bao'], RPS_RANGE: 72,

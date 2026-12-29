@@ -646,6 +646,15 @@ test('Y12', 'Lách tiền: lộc tặng quà có hạn cả phía nhận, Niên 
   // đăng ký dồn dập cùng một mạng không lọt quá hạn
   const same = ip(); const rs = await Promise.all([...Array(30)].map((_, i) => G.signup('don_dap' + i, 'matkhau1', same))); ok(rs.filter((r) => r.ok).length <= 20, 'lọt ' + rs.filter((r) => r.ok).length);
 });
+test('Y13', 'Bắn cá: hạ Cua mũi khoan thì ăn cả cá nằm trên đường khoan từ súng, con ngoài đường không dính', () => {
+  BC.open(); const a = sitDown('A', { money: 1e9 }), B = S.BANCA, t = Date.now(), seat = BC.seats().findIndex((s) => s && s.p === a);
+  const gx = (seat + .5) * B.W / B.SEATS, gy = B.H - 20, ray = (y) => gx + (gy - y) * 0.8; // đường khoan xiên sang phải
+  const put = (k, x, y) => { const f = BC.add(k, t, { d: 100000, y0: y, y1: y, a: 0, dir: 1 }); f.b = t; const x0 = S.fishPos(f, t).x; f.b = t - 100000; const x1 = S.fishPos(f, t).x; f.b = t - 100000 * (x - x0) / (x1 - x0); return f; };
+  const k = B.FISH.findIndex((f) => f.id === 'cuakhoan'); BC.fish.clear();
+  const crab = put(k, ray(300), 300), on = put(3, ray(150), 150), off = put(3, ray(150) + 250, 150);
+  BC.shot(a, { b: 1, a: 0, bet: K }, t); const m = a.money; fixRandom(0); BC.hit(a, { b: 1, f: crab.i }, t);
+  eq(a.money - m, (B.FISH[k].x + B.FISH[3].x) * K, 'ăn cua và con trên đường'); ok(!BC.fish.has(on.i)); ok(BC.fish.has(off.i), 'con ngoài đường còn nguyên'); BC.open();
+});
 test('Y5', 'Bắn cá: có nhiệm vụ, thành tựu và tính BXH tuần; sạp đi bộ tới được; cá tính ra cùng chỗ ở mọi máy', async () => {
   BC.open(); const a = await acc('sanca', 'banca'); BC.sit(a); a.stats.bancas = 199; const f = target(1); BC.shot(a, { b: 1, a: 0, bet: 50 * K }); fixRandom(0); BC.hit(a, { b: 1, f: f.i }); ok(a.ach.includes('sat_ca'), 'thành tựu'); eq(a.season.profit, 100 * K); BC.open();
   const z = S.ZONES.banca, seen = new Set(), q = [[Math.floor(S.SPAWN.x / 16), Math.floor(S.SPAWN.y / 16)]]; while (q.length) { const [x, y] = q.pop(), k = x + ',' + y; if (seen.has(k) || x < 0 || y < 0 || x >= S.MAP_W || y >= S.MAP_H || S.solidAt(x * 16 + 8, y * 16 + 8)) continue; seen.add(k); q.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]); } ok(seen.has((z.x / 16 + 2) + ',' + (z.y / 16 + 2)), 'tới được sạp');

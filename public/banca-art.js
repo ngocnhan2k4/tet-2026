@@ -1399,6 +1399,19 @@ const BancaArt = (() => {
     };
   }
 
+  MAKE.cuakhoan = (k) => { // cua đồng đội mũi khoan vàng
+    const crab = MAKE.cua(k), e = 1.3 / k;
+    return (x, t) => {
+      crab(x, t);
+      shape(x, P('M-48 -56 L48 -56 L40 -38 L-40 -38 Z'), lin(x, -48, 0, 48, 0, '#56657a', '#e8f0ff', '#56657a'), '#1a2030', e);
+      const cone = P('M-40 -56 L0 -182 L40 -56 Z');
+      shape(x, cone, lin(x, -40, 0, 40, 0, [0, '#8a5200'], [.38, '#fff4a0'], [.65, '#ffc21a'], [1, '#9a5a00']), '#4a2400', e * 1.4);
+      x.save(); x.clip(cone); x.strokeStyle = 'rgba(120,66,0,.85)'; x.lineWidth = 9;
+      for (let y = -190 + (t * 70) % 26; y < -46; y += 26) { x.beginPath(); x.moveTo(-46, y + 16); x.lineTo(46, y - 16); x.stroke(); }
+      x.restore();
+    };
+  };
+
   const rigs = new Map();
   function draw(ctx, id, r, t) {
     const key = id + '|' + r; let f = rigs.get(key);

@@ -90,13 +90,13 @@ function hit(p, m, t = now()) {
   if (!f || t < f.b || gone(f, t, 500)) { p.money += b.bet; return; } // cá vừa bị người khác hạ: trả lại đạn
   const K = C.FISH[f.k];
   // cá nổ, sứa điện: hạ được là ăn luôn cả đám bị lây, nên khó hạ tương ứng (vẫn hoàn vốn như nhau)
-  const sp = f.vua ? 'vua' : K.sp, caught = sp === 'no' || sp === 'set' || sp === 'vua' ? around(f, sp, t) : [];
+  const sp = f.vua ? 'vua' : K.sp, chain = sp === 'no' || sp === 'set' || sp === 'vua' || sp === 'khoan', caught = chain ? around(f, sp, t, i) : [];
   const total = K.x + caught.reduce((a, q) => a + C.FISH[q.k].x, 0);
   jackpot(p, i, b.bet);
   if (Math.random() >= (C.RTP - C.JACKPOT) / total) { board.add('banca', b.bet, 0); return P.seasonNet(p, -b.bet); }
   const x = caught.length ? total : K.xs ? core.pick(K.xs) : K.x, win = b.bet * x, net = win - b.bet;
   board.add('banca', b.bet, win); p.money += win; P.seasonNet(p, net);
-  if (sp === 'no' || sp === 'set' || sp === 'vua') { const at = S.fishPos(f, t); say({ fx: { k: sp, s: i, x: Math.round(at.x), y: Math.round(at.y), ids: caught.map((q) => q.i) } }); }
+  if (chain) { const at = S.fishPos(f, t); say({ fx: { k: sp, s: i, x: Math.round(at.x), y: Math.round(at.y), ids: caught.map((q) => q.i) } }); }
   fish.delete(f.i); say({ die: f.i, by: i, win, x });
   for (const q of caught) { fish.delete(q.i); say({ die: q.i, by: i, win: 0, x: C.FISH[q.k].x }); }
   collect(p, [f.k, ...caught.map((q) => q.k)]);
@@ -130,8 +130,13 @@ function celebrate(p, K, x, win, net, n) {
 }
 // cá đang bơi trong khung hình, kèm chỗ đứng
 const visible = (t) => [...fish.values()].map((f) => ({ f, at: S.fishPos(f, t) })).filter((q) => q.at.u >= 0 && q.at.u <= 1 && q.at.x >= 0 && q.at.x <= C.W);
-function around(f, sp, t) { // đám bị lây: nóc bom nổ theo vòng, sứa điện giật 6 con gần nhất; không lây sang trùm và cá đặc biệt
+function around(f, sp, t, i) { // đám bị lây: nóc bom nổ theo vòng, sứa điện giật 6 con gần nhất; không lây sang trùm và cá đặc biệt
   const c = S.fishPos(f, t);
+  if (sp === 'khoan') { // mũi khoan đi thẳng từ súng người bắn qua con cua, con nào nằm trên đường thì dính
+    const gx = gunX(i), ux = c.x - gx, uy = c.y - GUN_Y, L = Math.hypot(ux, uy) || 1;
+    return visible(t).filter((q) => { const F = C.FISH[q.f.k], dx = q.at.x - gx, dy = q.at.y - GUN_Y;
+      return q.f !== f && !q.f.vua && !F.boss && !F.sp && dx * ux + dy * uy > 0 && Math.abs(dx * uy - dy * ux) / L < F.r + 26; }).slice(0, C.SKILL_MAX).map((q) => q.f);
+  }
   if (sp === 'vua') return visible(t).filter((q) => q.f !== f && q.f.k === f.k && !q.f.vua).slice(0, C.SKILL_MAX).map((q) => q.f);
   const near = visible(t).filter((q) => q.f !== f && !q.f.vua && !C.FISH[q.f.k].boss && !C.FISH[q.f.k].sp).map((q) => ({ f: q.f, d: Math.hypot(q.at.x - c.x, q.at.y - c.y) })).sort((a, b) => a.d - b.d);
   return (sp === 'no' ? near.filter((q) => q.d <= 170).slice(0, C.SKILL_MAX) : near.slice(0, 6)).map((q) => q.f);
