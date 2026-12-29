@@ -140,7 +140,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '7.65', list: ['🧩 Ô chữ Tết: mỗi ngày một từ mới, sáu lần đoán, thưởng tới 150k. Bấm Vui hội rồi chọn Ô chữ'] },
+    NEWS: { v: '7.66', list: ['💎 Sạp bắn cá có Kình Ngư nhả ngọc: trúng phát nào cũng có thể rơi tiền, hạ được ăn ×140', '🎁 Cá tiếp đạn: ăn ×10 và được 20 viên đạn miễn phí'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -290,6 +290,10 @@
         { id: 'ngokhong', name: 'Tề Thiên Đại Thánh', x: 125, xs: [36, 72, 108, 284], r: 68, d: 26, w: 0, y: [170, 310], wave: 44, boss: 'Bảy mươi hai phép: ăn từ 36 tới 284 lần' },
         { id: 'thuytinh', name: 'Thuỷ Tinh', x: 130, xs: [70, 100, 130, 220], r: 70, d: 34, w: 0, y: [170, 310], wave: 30, boss: 'Dâng nước đòi Mỵ Nương: ăn từ 70 tới 220 lần' },
         { id: 'chantinh', name: 'Chằn Tinh', x: 95, xs: [50, 70, 100, 160], r: 70, d: 32, w: 0, y: [180, 320], wave: 16, boss: 'Thạch Sanh đâu, mau tới! Ăn từ 50 tới 160 lần' },
+        { id: 'kinhngu', name: 'Kình Ngư nhả ngọc', x: 140, r: 72, d: 34, w: 0, y: [170, 320], wave: 22, drip: [2, 0.15], boss: 'Trúng phát nào cũng có thể rơi ngọc ×2, hạ được ăn gấp 140 lần' },
+        { id: 'tiepdan', name: 'Cá tiếp đạn', x: 30, r: 38, d: 21, w: 1.5, y: [130, 380], sp: 'dan', free: 20, tip: 'Ăn ×10 và 20 viên đạn miễn phí' },
+        { id: 'mucong', name: 'Mực ống', x: 7, r: 26, d: 14, w: 8, wave: 30 },
+        { id: 'mattrang', name: 'Cá mặt trăng', x: 16, r: 38, d: 27, w: 4, y: [140, 360] },
       ],
       // PHIẾU QUÀ như máy ngoài siêu thị: hạ cá được phiếu = hệ số × hệ số mức đạn, đem đổi quà ở quầy. Phiếu không đổi ra tiền, quà chỉ để khoe.
       VE: [1, 1.2, 1.5, 2, 2.5, 3],

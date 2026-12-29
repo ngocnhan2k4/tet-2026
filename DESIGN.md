@@ -610,6 +610,7 @@ Bản mới nhất là v7.28.0 (26/12/2026): khu Danh lam, địa chỉ https://
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 30/12/2026 | v7.66.0 | Bắn cá thêm bốn con: trùm Kình Ngư nhả ngọc (×140, mỗi phát trúng có 15% rơi ngay ×2, phần đó trừ vào cơ hội hạ nên hoàn vốn không đổi), cá tiếp đạn (ăn ×10 và 20 viên miễn phí cùng mức đạn, còn dư mà đứng dậy thì quy ra tiền), mực ống ×7, cá mặt trăng ×16. Tên trùm không đè lên mặt nữa. Bể có 42 loài |
 | 30/12/2026 | v7.65.0 | Ô chữ Tết trong Vui hội (games/ochu.js, public/ochu.js): mỗi ngày một từ chung cho cả chợ, sáu lần đoán, ô xanh đúng chỗ, ô vàng sai chỗ, thưởng 150k xuống 50k theo số lần đoán, giữ chuỗi ngày giải liền, khoe kết quả bằng ô màu không lộ đáp án. Đáp án chỉ ở máy chủ. Lưu `ochu` trong hồ sơ, thành tựu "Hay chữ" |
 | 30/12/2026 | v7.64.0 | Bắn cá thêm ba trùm từ chuyện xưa, vẽ mới hoàn toàn ở public/banca-trum.js: Tề Thiên Đại Thánh cưỡi cân đẩu vân (×36 / 72 / 108 / 284, trung bình 125), Thuỷ Tinh dâng nước (×70 / 100 / 130 / 220, trung bình 130), Chằn Tinh (×50 / 70 / 100 / 160, trung bình 95). Bể có 38 loài, 12 trùm thay phiên. Nhân vật dân gian, không dùng hình của ai |
 | 30/12/2026 | v7.63.0 | Bạn bè (games/banbe.js, public/ban-be.js, trường `bb` = { f: bạn, x: lời xin }): xin kết bạn từ hồ sơ, người vắng cũng nhận được, hai bên đồng ý mới thành bạn (tối đa 60); 👥 Bạn bè thay nút Rủ bạn, cho biết ai đang ở đâu, tới thẳng chỗ bạn (cùng luật với đi nhanh, bạn trong nhà thì tới cổng), rủ bạn tới chỗ mình (20 giây một lần), gửi link mời. Không có tiền bạc. Thành tựu Đông vui. Test BB1 |

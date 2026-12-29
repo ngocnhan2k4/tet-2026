@@ -102,7 +102,8 @@ function sit(p, m) {
   }
   send(p, { t: 'bn', now: t, pot: Math.round(pot), scene, open: i, seats: seatPub(), fish: [...fish.values()], nv: nvPub(t) });
 }
-const refund = (s) => { for (const b of s.live.values()) s.p.money += b.bet; s.live.clear(); };
+const freeVal = (s) => (s.free || 0) * (s.fbet || 0); // đạn miễn phí còn lại quy ra tiền: đã tính đủ vào hệ số con cá nên không ai lời hơn khi đứng dậy sớm
+const refund = (s) => { for (const b of s.live.values()) s.p.money += b.bet; s.p.money += freeVal(s); s.free = 0; s.live.clear(); };
 function leave(p) {
   const i = seatOf(p); if (i < 0) return;
   refund(seats[i]); seats[i] = null;
@@ -114,12 +115,13 @@ function shot(p, m, t = now()) {
   const i = seatOf(p), s = seats[i]; if (!s || !playing()) return;
   const no = (txt) => { send(p, { t: 'bn', now: t, no: m.b }); if (txt) toast(p, txt); };
   if (!Number.isInteger(m.b) || s.live.has(m.b) || !core.isNum(m.a) || !C.BETS.includes(m.bet)) return no();
+  const free = s.free > 0, bet = free ? s.fbet : m.bet; // còn đạn miễn phí thì bắn đạn đó trước, đúng mức đạn lúc hạ cá
   const r = rate(p, t); r.tok = Math.min(BURST, r.tok + Math.max(0, t - r.tokAt) / 1000 * RATE); r.tokAt = t;
   if (r.tok < 1 || s.live.size >= MAX_LIVE) return no();
-  if (!pay(p, m.bet)) return no('Hết tiền mua đạn rồi! Giảm mức đạn hoặc ghé Ông Địa nhé.');
-  s.last = t; r.tok--; s.live.set(m.b, { bet: m.bet, at: t });
+  if (free) { s.free--; if (!s.free) send(p, { t: 'bn', now: t, dan: 0 }); } else if (!pay(p, bet)) return no('Hết tiền mua đạn rồi! Giảm mức đạn hoặc ghé Ông Địa nhé.');
+  s.last = t; r.tok--; s.live.set(m.b, { bet, at: t });
   if (!s.counted) { s.counted = true; p.stats.games++; }
-  say({ shot: [i, Math.round(core.clamp(m.a, -1.5, 1.5) * 1000) / 1000, C.BETS.indexOf(m.bet)] }, p);
+  say({ shot: [i, Math.round(core.clamp(m.a, -1.5, 1.5) * 1000) / 1000, C.BETS.indexOf(bet)] }, p);
 }
 function hit(p, m, t = now()) {
   const i = seatOf(p), s = seats[i], b = s && s.live.get(m.b); if (!b) return;
@@ -131,11 +133,17 @@ function hit(p, m, t = now()) {
   const sp = f.vua ? 'vua' : K.sp, chain = sp === 'no' || sp === 'set' || sp === 'vua' || sp === 'khoan' || sp === 'xoay', caught = chain ? around(f, sp, t, i) : [];
   const total = K.x + caught.reduce((a, q) => a + C.FISH[q.k].x, 0);
   jackpot(p, i, b.bet);
-  if (Math.random() >= (C.RTP - C.JACKPOT) / total) { board.add('banca', b.bet, 0); return P.seasonNet(p, -b.bet); }
+  // trùm nhả ngọc (drip): mỗi phát trúng có thể rơi ngay một món nhỏ, phần đó trừ bớt vào cơ hội hạ nên hoàn vốn vẫn y như con khác
+  const r = Math.random(), kill = (C.RTP - C.JACKPOT - (K.drip ? K.drip[0] * K.drip[1] : 0)) / total;
+  if (r >= kill) {
+    const win = K.drip && r < kill + K.drip[1] ? K.drip[0] * b.bet : 0; board.add('banca', b.bet, win);
+    if (win) { p.money += win; say({ roi: { f: f.i, s: i, win } }); } return P.seasonNet(p, win - b.bet);
+  }
   const x = caught.length ? total : K.xs ? core.pick(K.xs) : K.x, win = b.bet * x, net = win - b.bet;
   board.add('banca', b.bet, win); p.money += win; P.seasonNet(p, net);
+  if (sp === 'dan') { p.money += freeVal(s) - K.free * b.bet; s.free = K.free; s.fbet = b.bet; send(p, { t: 'bn', now: t, dan: K.free, db: C.BETS.indexOf(b.bet) }); } // một phần thưởng là đạn; đạn miễn phí cũ quy ra tiền
   if (chain) { const at = S.fishPos(f, t); say({ fx: { k: sp, s: i, x: Math.round(at.x), y: Math.round(at.y), ids: caught.map((q) => q.i) } }); }
-  fish.delete(f.i); say({ die: f.i, by: i, win, x });
+  const fr = sp === 'dan' ? K.free : 0; fish.delete(f.i); say({ die: f.i, by: i, win: win - fr * b.bet, x: x - fr });
   for (const q of caught) { fish.delete(q.i); say({ die: q.i, by: i, win: 0, x: C.FISH[q.k].x }); }
   collect(p, [f.k, ...caught.map((q) => q.k)]); tickets(p, x, b.bet);
   celebrate(p, K, x, win, net, 1 + caught.length);
@@ -288,7 +296,7 @@ function tick(t) {
   }
   if (born.length) say({ add: born });
 }
-const pending = (tk) => seats.reduce((a, s) => a + (s && s.p.token === tk ? [...s.live.values()].reduce((x, b) => x + b.bet, 0) : 0), 0);
+const pending = (tk) => seats.reduce((a, s) => a + (s && s.p.token === tk ? [...s.live.values()].reduce((x, b) => x + b.bet, freeVal(s)) : 0), 0);
 module.exports = {
   zone: 'banca', sit, leave, shot, hit, skill, freeze, around, tide, sweep, scene: () => scene, FORMS, tick, pending, fish, seatOf, add, spawn, seats: () => seats, mission, nv: () => nv, ruong, pot: () => pot, LIFE,
   // tiền trong hũ lưu lại để khởi động lại không mất phần người chơi đã góp

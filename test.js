@@ -1761,6 +1761,16 @@ test('OC1', 'Ô chữ Tết: chấm màu đúng cả chữ lặp, đáp án khô
   p.ochu.day = new Date(Date.parse(p.ochu.day) - 86400000).toISOString().slice(0, 10); H.oc_xem(p); eq(p.ochu.g.length, 0, 'ngày mới, từ mới'); eq(p.ochu.s, 1, 'giữ chuỗi ngày');
 });
 
+test('BN7', 'Bắn cá: Kình Ngư nhả ngọc và cá tiếp đạn hoàn vốn như con khác; đạn miễn phí không trừ tiền, đứng dậy hay tắt máy chủ thì quy ra tiền', async () => {
+  const real = Math.random, B = S.BANCA, H = G.HANDLERS, idx = (id) => B.FISH.findIndex((f) => f.id === id); BC.open(); const a = await acc('nha_ngoc', 'banca'); a.money = 1e10; BC.sit(a); let t = Date.now(), n = 1; const s = () => BC.seats()[BC.seatOf(a)];
+  const put = (id) => { const f = BC.add(idx(id), t, { d: 10000, y0: 270, y1: 270, a: 0, dir: 1 }); f.b = t - 5000; return f; }, fire = (f, bet = K) => { a.bn = null; BC.shot(a, { b: n, a: 0, bet }, t); BC.hit(a, { b: n++, f: f.i }, t); };
+  const W = B.FISH[idx('tiepdan')]; BC.fish.clear(); let m = a.money; fixRandom(0); fire(put('tiepdan'), 5 * K); eq(s().free, W.free); eq(a.money - m, 5 * K * (W.x - W.free) - 5 * K); eq(BC.pending(a.token), W.free * 5 * K);
+  Math.random = () => .999; m = a.money; BC.fish.clear(); const f = put('sau'); fire(f, 50 * K); eq(a.money, m, 'đạn miễn phí không trừ tiền'); eq(s().free, W.free - 1); a.bn = null; BC.shot(a, { b: n, a: 0, bet: K }, t); eq(s().free, W.free - 2); BC.hit(a, { b: n++, f: 999999 }, t); eq(a.money, m + 5 * K, 'bắn hụt vì cá đã bị hạ thì trả đúng giá viên đó');
+  m = a.money; BC.leave(a); eq(a.money, m + (W.free - 2) * 5 * K, 'đứng dậy quy ra tiền'); eq(BC.pending(a.token), 0); BC.sit(a); ok(!s().free);
+  { const F = B.FISH[idx('kinhngu')]; ok(F.drip[0] * F.drip[1] < B.RTP - B.JACKPOT); }
+  BC.fish.clear(); const k = put('kinhngu'); const kill = (B.RTP - B.JACKPOT - .3) / 140; Math.random = () => kill + .1; m = a.money; fire(k); eq(a.money, m + K, 'rơi ngọc ×2'); ok(BC.fish.has(k.i), 'trùm vẫn còn'); Math.random = () => kill + .16; m = a.money; fire(k); eq(a.money, m - K); Math.random = () => kill - .0001; m = a.money; fire(k); eq(a.money, m + 139 * K); ok(!BC.fish.has(k.i)); Math.random = real; BC.open(); ok(H.bn_shot);
+});
+
 // ---------- chạy & kết quả ----------
 (async () => {
   const [part, of] = (process.argv[2] || '0/1').split('/').map(Number); // node test.js 0/4 … 3/4: chia ra chạy song song cho nhanh
