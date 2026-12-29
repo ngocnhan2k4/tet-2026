@@ -162,7 +162,7 @@ function hit(p, m, t = now()) {
   if (chain) { const at = S.fishPos(f, t); say({ fx: { k: sp, s: i, x: Math.round(at.x), y: Math.round(at.y), ids: caught.map((q) => q.i), ...(sp === 'lien3' ? { pts: caught.pts, lan: caught.lan } : {}) } }); }
   const fr = sp === 'dan' ? K.free : 0, xt = x - nap; fish.delete(f.i); say({ die: f.i, by: i, win: win - fr * b.bet, x: xt - fr });
   for (const q of caught) { fish.delete(q.i); say({ die: q.i, by: i, win: 0, x: C.FISH[q.k].x }); }
-  collect(p, [f.k, ...caught.map((q) => q.k)], [win - fr * b.bet]); tickets(p, x, b.bet);
+  collect(p, [f.k, ...caught.map((q) => q.k)], [win - fr * b.bet]); tickets(p, x - nap, b.bet);
   celebrate(p, K, x, win, net, 1 + caught.length);
   if (K.sp === 'bang') freeze(t);
 }

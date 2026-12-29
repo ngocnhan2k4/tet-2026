@@ -14,7 +14,7 @@ const ho = (p) => { const h = p.hc || (p.hc = moi()), d = homnay(); if (h.day !=
 const find = (id) => { if (typeof id !== 'string') return null; for (const p of players.values()) if (p.id === id && p.username) return p; return null; };
 const pubHo = (p, q) => { const h = q.hc || moi(), minh = p === q; return { id: q.id, n: q.name, ca: h.ca, canh: h.canh, mo: h.mo, tim: h.tim, minh: minh ? 1 : 0, an: minh && h.an === homnay() ? 1 : 0, da: minh || ho(p).cho.includes(q.id) ? 1 : 0 }; };
 const top = () => [...players.values()].filter((p) => p.username && p.hc && p.hc.ca.length).sort((a, b) => b.hc.tim - a.hc.tim || b.hc.ca.length - a.hc.ca.length).slice(0, 20).map((p) => ({ id: p.id, n: p.name, c: p.hc.ca.length, tim: p.hc.tim }));
-const gui = (p, q = p, o = {}) => send(p, { t: 'hc', ho: pubHo(p, q), ...o });
+const gui = (p, q = p, o = {}) => send(p, { t: 'hc', ho: pubHo(p, q), ve: p.stats.caVe, ...o });
 const ok = (p) => playing() && p.username;
 function xem(p, m) { if (!ok(p)) return; const q = m.id === undefined ? p : find(m.id); if (!q) return toast(p, 'Không tìm thấy hồ này'); gui(p, q, { top: top() }); }
 function tha(p, m) {
@@ -28,9 +28,9 @@ function canh(p, m) { if (!ok(p) || !Number.isInteger(m.c) || m.c < 0 || m.c >= 
 function an(p) { const h = ho(p); if (!ok(p) || !h.ca.length) return; if (h.an === homnay()) return toast(p, 'Hôm nay cá no rồi, mai cho ăn tiếp nhé'); h.an = homnay(); const v = h.ca.length * C.AN; banca.themVe(p, v); P.track(p, 'cho_ca'); gui(p, p, { an: v }); }
 function tim(p, m) {
   const q = find(m.id), h = ho(p); if (!ok(p) || !q || q === p || !q.hc || !q.hc.ca.length) return; if (h.cho.includes(q.id)) return toast(p, 'Hôm nay bạn thả tim hồ này rồi'); if (h.cho.length >= C.CHO) return toast(p, `Mỗi ngày thả tim được ${C.CHO} hồ thôi`);
-  h.cho.push(q.id); const k = ho(q); k.tim++; k.nhan++; P.checkAch(q); if (k.nhan <= C.NHAN) banca.themVe(q, C.TIM); if (q.ws) toast(q, `❤️ ${p.name} thả tim hồ cá của bạn${k.nhan <= C.NHAN ? `, +${C.TIM} phiếu` : ''}`); gui(p, q, { tim: 1, top: top() });
+  h.cho.push(q.id); const k = ho(q); k.tim++; k.nhan++; /* nick chưa bắn cá bao giờ thì tim vẫn tính, phiếu thì không, để khỏi lập nick phụ cày phiếu */ P.checkAch(q); const co = k.nhan <= C.NHAN && p.stats.caVeAll > 0; if (co) banca.themVe(q, C.TIM); if (q.ws) toast(q, `❤️ ${p.name} thả tim hồ cá của bạn${co ? `, +${C.TIM} phiếu` : ''}`); gui(p, q, { tim: 1, top: top() });
 }
 module.exports = {
-  clean, ho, top, open() { }, tick() { }, pending() { return 0; }, pub() { return null; }, me(p) { return { hc: p.hc && p.hc.ca.length ? (p.hc.an === homnay() ? 0 : 1) : undefined }; },
+  clean, ho, top, open() { }, tick() { }, pending() { return 0; }, pub() { return null; }, me(p) { return { hc: p.hc && p.hc.ca.length ? (p.hc.an === homnay() ? 0 : 1) : null }; },
   handlers: { hc_xem: xem, hc_tha: tha, hc_vot: vot, hc_mo: mo, hc_canh: canh, hc_an: an, hc_tim: tim },
 };

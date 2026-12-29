@@ -147,7 +147,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '8.0', list: ['🥇 Huy chương cho từng loài cá: bấm Hệ số, chạm một loài để xem đã hạ mấy con, kỷ lục ăn lớn nhất và mốc huy chương kế tiếp', '📱 Máy gắp thú trên điện thoại: các nút nằm ngay hai bên tủ, khỏi phải cuộn'] },
+    NEWS: { v: '8.0', list: ['🔧 Máy gắp thú: rớt mạng giữa lượt thì tự nối lại và vẫn cho xem đúng kết quả lượt đó', '🔧 Hồ cá và máy gắp hiện số phiếu mới ngay sau mỗi lần bấm'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },

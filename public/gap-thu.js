@@ -2,7 +2,7 @@
 /* MÁY GẮP THÚ BÔNG: đưa càng qua lại (← / →, hoặc giữ nút, hoặc rê tay), canh lúc càng bớt đung đưa rồi bấm GẮP. Máy chủ quyết định kẹp chắc hay tuột (games/gapthu.js). */
 const GapThu = (() => {
   const C = S.GAP, W = 640, H = 440, TAU = Math.PI * 2, L = 66, RAY = 62, SAN = 372, PX = (x) => 30 + x * (W - 60), num = (n) => n.toLocaleString('vi-VN'), CO = [31, 38, 46];
-  let o = null, raf = 0, tab = 'may', cho = null; const giu = new Set(), bong = new Map();
+  let o = null, luot = 0, raf = 0, tab = 'may', cho = null; const giu = new Set(), bong = new Map();
   function thu(k) { // thú bông: lấy tranh nhân vật trong bể, phủ vải nhung và đường may
     if (bong.has(k)) return bong.get(k); const c = document.createElement('canvas'), q = C.THU[k], F = S.BANCA.FISH.find((f) => f.id === q.id), R = q.c === 2 ? 76 : 88; c.width = c.height = 300; const x = c.getContext('2d'); x.translate(150, 158); BancaArt.draw(x, F.id, R, .4); x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-atop';
     x.fillStyle = 'rgba(255,246,235,.08)'; x.fillRect(0, 0, 300, 300); x.strokeStyle = 'rgba(255,255,255,.17)'; x.lineWidth = 1.1; for (let i = 0; i < 1500; i++) { const a = (i * 73.13) % 300, b = (i * 41.77) % 300, z = i * 2.4; x.beginPath(); x.moveTo(a, b); x.lineTo(a + Math.cos(z) * 5, b + Math.sin(z) * 5); x.stroke(); }
@@ -22,7 +22,7 @@ const GapThu = (() => {
   function di(dt) {
     let v = 0; if (o.pha === 'san') { for (const k of giu) v += k; if (o.den !== null) { const d = o.den - o.x; v = Math.abs(d) < 4 ? 0 : Math.sign(d) * Math.min(1, Math.abs(d) / 40); } } v = clamp(v, -1, 1) * 210; const cu = o.v; o.v += clamp(v - o.v, -900 * dt, 900 * dt); const a = (o.v - cu) / Math.max(dt, .001); o.x = clamp(o.x + o.v * dt, PX(.04), PX(.985)); if (o.x <= PX(.04) || o.x >= PX(.985)) o.v = 0;
     const tat = o.pha === 'san' ? 1.9 : 5; o.w += (-22 * Math.sin(o.g) - a * .0095 - o.w * tat) * dt; o.g += o.w * dt; o.t += dt; if (o.pha !== 'san') o.doi += dt;
-    if (o.pha === 'ha') { o.sau = Math.min(1, o.sau + dt * 1.15); if (o.sau >= 1 && o.kq) { o.pha = 'kep'; o.t = 0; Sound.play('pop'); } else if (o.doi > 8) xong('Máy bị rớt mạng, lượt này chưa tính. Bấm gắp lại nhé'); }
+    if (o.pha === 'ha') { o.sau = Math.min(1, o.sau + dt * 1.15); if (o.sau >= 1 && o.kq) { o.pha = 'kep'; o.t = 0; Sound.play('pop'); } else if (o.doi > 3 * (o.hoi + 1)) { if (++o.hoi > 4) xong('Mất kết nối với máy gắp, đợi mạng ổn rồi mở lại nhé'); else sendMsg({ t: 'gt_vao', l: luot }); } }
     else if (o.pha === 'kep') { o.mo = Math.max(0, 1 - o.t / .35); if (o.t > .5) { o.pha = 'keo'; if (o.kq.dinh) o.om = { k: o.kq.k, r: 0 }; if (o.kq.dinh) o.an = o.kq.i; } }
     else if (o.pha === 'keo') { o.sau = Math.max(0, o.sau - dt * .8); if (o.om && !o.kq.ok && 1 - o.sau > o.kq.roi * .92) tuot(); if (o.sau <= 0) { o.pha = 've'; } }
     else if (o.pha === 've') { const d = PX(.075) - o.x; o.x += clamp(d, -260 * dt, 260 * dt); o.g += (d < -5 ? .16 - o.g : -o.g) * Math.min(1, dt * 6); o.w = 0; if (Math.abs(d) < 3) { o.pha = 'nha'; o.t = 0; if (o.om) { o.roi = { k: o.om.k, x: o.x, y: RAY + L + 34, v: 0, thang: 1 }; o.om = null; } } }
@@ -33,7 +33,7 @@ const GapThu = (() => {
   function tuot() { o.roi = { k: o.om.k, x: mui(), y: day() + 20, v: 0 }; o.om = null; }
   const day = () => RAY + L + o.sau * (SAN - RAY - L - 62); // độ cao đầu càng
   function xong(s) { o.pha = 'san'; o.loi = s; o.kq = null; if (o.dsMoi) { o.ds = o.dsMoi; o.dsMoi = null; } o.an = -1; o.om = null; o.mo = 1; o.sau = 0; chu(); }
-  function gap() { if (!o || o.pha !== 'san' || tab !== 'may' || $('#gtGap').disabled) return; const x = (mui() - 30) / (W - 60); o.pha = 'ha'; o.t = o.doi = 0; o.kq = null; o.den = null; o.loi = ''; sendMsg({ t: 'gt_tha', x: +x.toFixed(4) }); o.x = mui(); o.g = 0; o.w = 0; o.v = 0; Sound.play('click'); chu(); }
+  function gap() { if (!o || o.pha !== 'san' || tab !== 'may' || $('#gtGap').disabled) return; const x = (mui() - 30) / (W - 60); o.pha = 'ha'; o.t = o.doi = o.hoi = 0; o.kq = null; o.den = null; o.loi = ''; luot = Date.now(); sendMsg({ t: 'gt_tha', x: +x.toFixed(4), l: luot }); o.x = mui(); o.g = 0; o.w = 0; o.v = 0; Sound.play('click'); chu(); }
   function vaiThu(g, k, x, y, a = 0, z = 1) { const r = CO[C.THU[k].c] * z; g.save(); g.translate(x, y); g.rotate(a); g.drawImage(thu(k), -r * 1.72, -r * 1.78, r * 3.44, r * 3.44); g.restore(); }
   function cang(g, x, y, a) { // ba ngón thép
     g.save(); g.translate(x, RAY); g.rotate(-a); const l = y - RAY; g.strokeStyle = '#2a2030'; g.lineWidth = 7; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, l - 12); g.stroke(); g.strokeStyle = '#d8dce8'; g.lineWidth = 4; g.setLineDash([5, 3]); g.stroke(); g.setLineDash([]); g.translate(0, l);
@@ -55,8 +55,10 @@ const GapThu = (() => {
   }
   function open() { o = null; giu.clear(); tab = 'may'; paint(); sendMsg({ t: 'gt_vao' }); }
   function onMsg(m) {
-    if (ME) ME.gt = m.con; if (m.kq) { if (!o) return; o.con = m.con; o.thu = m.thu; o.dsMoi = m.ds; o.kq = m.kq; o.an = -1; return; }
-    if (m.het && o) { o.pha = 'san'; o.sau = 0; o.con = m.con; return chu(); } o = { ds: m.ds, thu: m.thu, con: m.con, pha: 'san', x: o ? o.x : PX(.5), v: 0, g: o ? 0 : .12, w: 0, sau: 0, mo: 1, kq: null, om: null, roi: null, an: -1, den: null, bui: [], loi: '', t: 0, doi: 0, ts: 0 }; paint();
+    if (!ME || !ME.prog) return; ME.gt = m.con; ME.prog.stats.caVe = m.ve; if (m.kq) { if (!o || o.pha !== 'ha' || o.kq || m.l !== luot) { if (o && o.pha === 'san') dat(m, ''); return; } o.con = m.con; o.thu = m.thu; o.dsMoi = m.ds; o.kq = m.kq; o.an = -1; return; }
+    dat(m, o && o.pha === 'ha' && !m.het ? 'Lượt vừa rồi chưa tới được máy nên không tính, bấm gắp lại nhé' : o && m.het ? 'Càng vừa về chỗ, bấm gắp lại nhé' : '');
+  }
+  function dat(m, loi) { o = { ds: m.ds, thu: m.thu, con: m.con, pha: 'san', x: o ? o.x : PX(.5), v: 0, g: o ? 0 : .12, w: 0, sau: 0, mo: 1, kq: null, om: null, roi: null, an: -1, den: null, bui: [], loi, t: 0, doi: 0, hoi: 0, ts: 0 }; paint();
   }
   const on = () => o && modalKind === 'gapthu' && tab === 'may';
   addEventListener('keydown', (e) => { if (!on()) return; const k = { ArrowLeft: -1, KeyA: -1, ArrowRight: 1, KeyD: 1 }[e.code]; if (k) { o.den = null; giu.add(k); } else if (e.code === 'Space' || e.code === 'Enter' || e.code === 'ArrowDown') { if (!e.repeat) gap(); } else return; e.preventDefault(); e.stopImmediatePropagation(); }, true);
@@ -64,5 +66,5 @@ const GapThu = (() => {
   document.addEventListener('pointerdown', (e) => { if (!on() || !e.target.closest) return; const b = e.target.closest('[data-giu]'); if (b) { o.den = null; giu.add(+b.dataset.giu); e.preventDefault(); } else if (e.target.id === 'gtCv') { re(e); e.preventDefault(); } });
   const re = (e) => { const r = $('#gtCv').getBoundingClientRect(); o.den = clamp((e.clientX - r.left) / r.width * W, PX(.04), PX(.985)); }; document.addEventListener('pointermove', (e) => { if (on() && e.target.id === 'gtCv' && (e.buttons || e.pointerType === 'touch')) re(e); }); for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { giu.clear(); });
   document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-gt]'); if (!b || b.disabled) return; const a = b.dataset.gt; if (a === 'mo') { if (window.BANCA_ON) Banca.hide(); openModal('gapthu'); } else if (!o || modalKind !== 'gapthu') return; else if (a === 'gap') gap(); else if (a === 'tab') { if (o.pha !== 'san') return; tab = b.dataset.k; paint(); } else if (a === 'ban') sendMsg({ t: 'gt_ban', k: +b.dataset.k }); });
-  return { open, onMsg, nut: () => nut('🧸 Máy gắp thú', 'mo'), dbg: () => o };
+  return { open, onMsg, laiMang() { if (modalKind === 'gapthu' && !o) sendMsg({ t: 'gt_vao' }); }, nut: () => nut('🧸 Máy gắp thú', 'mo'), dbg: () => o };
 })();

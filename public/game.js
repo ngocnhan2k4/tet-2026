@@ -200,6 +200,7 @@ function connect() {
       if (m.admin) { chatEl.maxLength = 200; chatEl.placeholder = 'Chat, hoặc gõ /lenh để quản lý'; }
       if (user) { user.displayName = myName; user.look = { ...look }; store.set('chotet_user', JSON.stringify(user)); }
       if (!everWelcomed) { me.x = m.x; me.y = m.y; everWelcomed = true; if (m.tutorial && W3) tut = { step: 0, x: m.x, y: m.y, yaw: W3.turned }; }
+      setTimeout(() => { GapThu.laiMang(); HoCa.laiMang(); }, 1200); // cửa sổ mở dở lúc rớt mạng thì hỏi lại máy chủ
       if (!joined) { joined = true; document.body.classList.add('joined'); $('#join').classList.add('hidden'); $('#hud').classList.remove('hidden'); Analytics.setUser(myId); Analytics.log('join_market', { device: IS_MOBILE ? 'mobile' : 'desktop' }); }
       Talk.load(m.chats || []); // sau khi HUD hiện thì mới cuộn xuống câu cuối được
     } else if (m.t === 'state') {
@@ -1087,7 +1088,7 @@ function troHTML() {
   const pr = ME.prog, don = S.bnDon(pr.day).filter((q, i) => S.bnDonLa(pr.caDon, i) < q.n).length, m = (k) => ((pr.mot || []).includes(k) ? 0 : 1), C = S;
   const L = [ // [tên, còn, tối đa, thưởng, nơi]
     ['🧩 Ô chữ Tết', ME.oc ? 0 : 1, 1, `tới ${sh(C.OCHU.PRIZE[0])}`, 'h:chu'], ['📋 Đơn hàng bắn cá', don, 3, `${C.BANCA.DON.NHOM.reduce((a, q) => a + q.VE, C.BANCA.DON.THEM)} phiếu`, 'g:banca'],
-    ['🧸 Máy gắp thú bông', ME.gt, C.GAP.FREE, 'một lượt miễn phí, thú bông mang về kệ', 'm:gapthu'], ['🐠 Cho cá cảnh ăn', ME.hc === undefined ? 1 : ME.hc, 1, ME.hc === undefined ? 'rước cá ở sạp bắn cá về nuôi' : `${C.HOCA.AN} phiếu mỗi con`, 'm:hoca'], ['🛶 Chèo đò Tràng An', ME.da, C.DOTA.LUOT, `tới ${sh(C.DOTA.THUONG)} một chuyến`, 'g:trangan'], ['🎋 Nhảy sạp', ME.ns, C.SAP.LUOT, `tới ${sh(C.SAP.THUONG)} một lượt`, 'g:banlac'], ['🎯 Ném còn', ME.nc, C.CON.LUOT, `${sh(C.CON.THUONG)} một quả, trúng liền được thêm`, 'g:banlac'], ['🔔 Cồng chiêng', ME.cg, C.CONG.LUOT, `${sh(C.CONG.THUONG)} một nhịp`, 'g:nharong'],
+    ['🧸 Máy gắp thú bông', ME.gt, C.GAP.FREE, 'một lượt miễn phí, thú bông mang về kệ', 'm:gapthu'], ['🐠 Cho cá cảnh ăn', ME.hc == null ? 1 : ME.hc, 1, ME.hc == null ? 'rước cá ở sạp bắn cá về nuôi' : `${C.HOCA.AN} phiếu mỗi con`, 'm:hoca'], ['🛶 Chèo đò Tràng An', ME.da, C.DOTA.LUOT, `tới ${sh(C.DOTA.THUONG)} một chuyến`, 'g:trangan'], ['🎋 Nhảy sạp', ME.ns, C.SAP.LUOT, `tới ${sh(C.SAP.THUONG)} một lượt`, 'g:banlac'], ['🎯 Ném còn', ME.nc, C.CON.LUOT, `${sh(C.CON.THUONG)} một quả, trúng liền được thêm`, 'g:banlac'], ['🔔 Cồng chiêng', ME.cg, C.CONG.LUOT, `${sh(C.CONG.THUONG)} một nhịp`, 'g:nharong'],
     ['🪢 Kéo co', ME.kc, C.DAY.LUOT, st.kc && !st.kc.dang ? `<b class="pos">${st.kc.n} người đang chờ!</b>` : `thắng ${sh(C.DAY.THANG)}`, 'g:baibien'], ['🏺 Đập niêu', ME.dn, C.NIEU.LUOT, 'kẹo lạc, lì xì, hên thì to', 'h:nieu'],
     ['♟️ Cờ tướng, thắng máy', m('cot'), 1, sh(C.COT.reward), 'h:cot'], ['❌⭕ Caro, thắng máy', m('caro'), 1, sh(C.CARO.reward), 'h:caro'], ['🌰 Ô ăn quan, thắng máy', m('oaq'), 1, sh(C.OAQ.reward), 'h:oaq'], ['🐴 Cá ngựa', m('ngua'), 1, sh(C.NGUA.reward), 'h:ngua'],
   ].map((q) => (q[1] === undefined ? [q[0], q[2], ...q.slice(2)] : q)); const con = L.filter((q) => q[1] > 0), het = L.filter((q) => q[1] <= 0);

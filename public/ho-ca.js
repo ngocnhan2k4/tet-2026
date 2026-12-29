@@ -38,14 +38,14 @@ const HoCa = (() => {
   }
   function open() { ho = null; boi = []; moi = []; tims = []; paint(); sendMsg(muon ? { t: 'hc_xem', id: muon } : { t: 'hc_xem' }); muon = null; }
   function onMsg(m) {
-    if (m.top) ds = m.top; if (!ho || ho.id !== m.ho.id) { boi = []; moi = []; } ho = m.ho; xep(); if (m.an) { for (let i = 0; i < 26; i++) moi.push({ x: 90 + Math.random() * 780, y: -10 - Math.random() * 90, t: 0 }); Sound.play('ach', 200); } if (m.them !== undefined) { Sound.play('coin'); tab = 'ho'; ten = { i: ho.ca.length - 1, t: 0 }; } if (m.tim) { for (let i = 0; i < 9; i++) tims.push({ x: 200 + Math.random() * 560, y: 220 + Math.random() * 240, t: -Math.random() * .5 }); Sound.play('pop'); } paint();
+    if (!ME || !ME.prog) return; ME.prog.stats.caVe = m.ve; if (m.top) ds = m.top; if (!ho || ho.id !== m.ho.id) { boi = []; moi = []; } ho = m.ho; xep(); if (m.an) { for (let i = 0; i < 26; i++) moi.push({ x: 90 + Math.random() * 780, y: -10 - Math.random() * 90, t: 0 }); Sound.play('ach', 200); } if (m.them !== undefined) { Sound.play('coin'); tab = 'ho'; ten = { i: ho.ca.length - 1, t: 0 }; } if (m.tim) { for (let i = 0; i < 9; i++) tims.push({ x: 200 + Math.random() * 560, y: 220 + Math.random() * 240, t: -Math.random() * .5 }); Sound.play('pop'); } paint();
   }
   document.addEventListener('click', (e) => {
     const cv = e.target.closest && e.target.closest('#hcCv'); if (cv && ho) { const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H; let i = -1, d = 1e9; boi.forEach((b, j) => { const z = Math.hypot(b.x - x, b.y - y) - b.r; if (z < 14 && z < d) { d = z; i = j; } }); if (i >= 0) { ten = { i, t: 0 }; Sound.play('pop'); } return; }
     const b = e.target.closest && e.target.closest('[data-hc]'); if (!b || b.disabled) return; const a = b.dataset.hc; Sound.play('click');
     if (a === 'mo_hc') { muon = b.dataset.id || null; if (window.BANCA_ON) Banca.hide(); openModal('hoca'); } else if (modalKind !== 'hoca' || !ho) return; else if (a === 'tab') { tab = b.dataset.k; paint(); } else if (a === 'xem') sendMsg({ t: 'hc_xem', id: b.dataset.id }); else if (a === 've') { tab = 'ho'; sendMsg({ t: 'hc_xem' }); }
-    else if (a === 'canh') sendMsg({ t: 'hc_canh', c: (ho.canh + 1) % S.BANCA.SCENES }); else if (a === 'tha') sendMsg({ t: 'hc_tha', k: +b.dataset.k }); else if (a === 'vot') { if (!b.classList.contains('armed')) { b.classList.add('armed'); b.textContent = 'Thả thật nhé?'; return; } sendMsg({ t: 'hc_vot', i: +b.dataset.i, k: +b.dataset.k }); }
+    else if (a === 'canh') sendMsg({ t: 'hc_canh', c: (ho.canh + 1) % S.BANCA.SCENES }); else if (a === 'tha') sendMsg({ t: 'hc_tha', k: +b.dataset.k }); else if (a === 'vot') { if (!b.classList.contains('armed')) { b.classList.add('armed'); b.textContent = 'Thả thật nhé?'; return; } b.disabled = true; sendMsg({ t: 'hc_vot', i: +b.dataset.i, k: +b.dataset.k }); }
     else if (a === 'tim') sendMsg({ t: 'hc_tim', id: ho.id }); else if (a === 'an' || a === 'mo') sendMsg({ t: 'hc_' + a });
   });
-  return { open, onMsg, nut: (id, label = '🐠 Hồ cá') => `<button class="btn" data-hc="mo_hc" ${id ? `data-id="${id}"` : ''}>${label}</button>` };
+  return { open, onMsg, laiMang() { if (modalKind === 'hoca' && !ho) sendMsg({ t: 'hc_xem' }); }, nut: (id, label = '🐠 Hồ cá') => `<button class="btn" data-hc="mo_hc" ${id ? `data-id="${id}"` : ''}>${label}</button>` };
 })();
