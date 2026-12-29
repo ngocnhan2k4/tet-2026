@@ -49,4 +49,22 @@
       for (let i = 0; i < 6; i++) { const u = (t * .5 + i / 6) % 1, a = 64 + (i - 2.5) * 16; g.globalAlpha = 1 - u; g.fillStyle = i % 2 ? '#a08a68' : '#d8c8a0'; g.strokeStyle = ink; g.lineWidth = 1.4; g.beginPath(); g.arc(a, -58 - n + u * 90, 4 + (i % 3), 0, TAU); g.fill(); g.stroke(); g.globalAlpha = 1; } sparkle(g, t, 8, 108, 104, 12, '#f0ffc8', 0, -16); g.restore();
     };
   });
+
+  /* ---------- cá tắc kè: ba bộ áo xanh, cam, cầu vồng (BancaArt.nac: màu 0..3), đuôi xoắn ốc, mắt ống xoay ---------- */
+  BancaArt.add('tacke', (k) => {
+    const e = 1.25 / k, B = [['#d8ff9a', '#4ac03a', '#126a2a', '#0c3a14', '#ffe27a'], ['#ffe6a0', '#ff9a2a', '#b83a0c', '#4a1606', '#fff2c0'], ['#ffd0f4', '#d84ae0', '#5a1ea8', '#2a0a54', '#7dffe8']];
+    const bo = B.map(([a, b, c, ink, dom], n) => ({ ink, b, c,
+      duoi: sprite(-64, -44, 12, 44, k, (x) => { const pts = []; for (let i = 0; i <= 60; i++) { const u = i / 60, g2 = Math.PI * .5 + u * Math.PI * 3.6, r = 30 * (1 - u * .82); pts.push([-30 + Math.cos(-g2) * r * 1, -2 + Math.sin(g2) * r]); } const d = 'M8 26 L' + pts.map((p) => p.map((v) => v.toFixed(1)).join(' ')).join(' L'); stroke(x, P(d), ink, 15); stroke(x, P(d), n === 2 ? lin(x, -60, 0, 0, 0, '#6af0ff', '#d84ae0', '#ffb02e') : b, 10); stroke(x, P(d), a, 3); }),
+      than: sprite(-46, -62, 92, 56, k, (x) => {
+        const mao = P('M-34 -14 C-26 -30 -18 -26 -14 -40 C-6 -32 0 -34 6 -52 C14 -38 22 -40 30 -56 C36 -40 44 -34 56 -30 L40 -10 L-20 -4 Z'); shape(x, mao, n === 2 ? lin(x, -30, 0, 56, 0, '#ff6a8a', '#ffe27a', '#6affc0', '#6ac0ff') : lin(x, 0, -56, 0, -10, dom, c), ink, e * 2.4);
+        const p = P('M-42 10 C-40 -14 -14 -32 20 -32 C52 -32 78 -14 86 4 C84 18 70 26 54 28 C30 44 -10 44 -30 32 C-40 26 -42 18 -42 10 Z'); vol(x, p, lin(x, 0, -34, 0, 42, c, [.35, b], [.8, a], '#ffffff'), { d: 11, edge: ink, ew: e * 2.8, rim: 'rgba(255,255,240,.9)', deco: () => { const m = n === 2 ? ['#6af0ff', '#ffe27a', '#ff6a8a', '#6affa0'] : [dom]; for (const [q, w, r] of [[-26, 2, 7], [-10, -14, 6], [-6, 12, 8], [12, -4, 7], [10, -22, 5], [28, 14, 7], [30, -18, 5], [-20, 22, 5], [10, 28, 5]]) { x.globalAlpha = .75; fill(x, E(q, w, r, r * .86), m[(q + 40) % m.length]); x.globalAlpha = 1; } stroke(x, P('M42 -26 C34 -8 36 14 46 28'), 'rgba(0,0,0,.28)', e * 2.4); } });
+        stroke(x, P('M86 6 C76 14 66 16 56 14'), ink, e * 3); fill(x, E(50, 12, 6, 3.6), 'rgba(255,90,90,.45)'); }),
+      chan: sprite(-16, -4, 16, 26, k, (x) => { shape(x, P('M-7 -2 C-10 8 -8 12 -12 18 L-4 15 L-1 22 L4 15 L12 17 C7 11 8 6 7 -2 Z'), b, ink, e * 2); }),
+      mat: sprite(-22, -22, 26, 22, k, (x) => { vol(x, E(0, 0, 18, 17), rad(x, -5, -6, 2, 22, a, b, c), { d: 5, edge: ink, ew: e * 2.4 }); fill(x, E(7, -1, 10.5, 10.5), '#fff'); stroke(x, E(7, -1, 10.5, 10.5), ink, e * 1.6); fill(x, E(10, -1, 6, 7), '#1a1020'); fill(x, E(12, -4, 2.2, 2.6), '#fff'); }) }));
+    return (g, t) => {
+      const m = BancaArt.nac || 0, q = bo[m === 2 ? 2 : m % 2], w = Math.sin(t * 4), z = (t * .45) % 1; g.save(); g.translate(-6, 4); glow(g, ['150,255,110', '255,180,70', '255,120,240'][m === 2 ? 2 : m % 2], 10, 0, 120, m === 2 ? .7 : .4);
+      if (z > .8) { const u = Math.sin((z - .8) / .2 * Math.PI), X = 82 + u * 46; g.lineCap = 'round'; g.strokeStyle = q.ink; g.lineWidth = 9; g.beginPath(); g.moveTo(78, 8); g.quadraticCurveTo(84 + u * 20, 2, X, 8); g.stroke(); g.strokeStyle = '#ff5a7a'; g.lineWidth = 5.6; g.stroke(); tay(g, X, 8, 6, '#ff5a7a', q.ink); }
+      at(g, q.duoi, -34, 0, w * .08); at(g, q.chan, -14, 34, w * .2); at(g, q.chan, 34, 32, -w * .2); put(g, q.than); at(g, q.mat, 56, -16, Math.sin(t * 1.3) * .5); if (m === 2) sparkle(g, t, 7, 104, 70, 11, '#fff2ff', 10, 0); g.restore();
+    };
+  });
 })();

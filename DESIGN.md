@@ -610,6 +610,7 @@ Bản mới nhất là v7.28.0 (26/12/2026): khu Danh lam, địa chỉ https://
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 30/12/2026 | v8.18.0 | Bắn cá: cá tắc kè đổi màu (`tacke`, sp `mau`, `S.bnMau`), 2,6 giây một màu ×10, ×24, ×60, cơ hội hạ đổi theo nên hoàn vốn không đổi; 94 loài. Cửa sổ máy tính thấp dưới 520px: nút không còn đè khung chat. Ca test BN35 |
 | 30/12/2026 | v8.17.0 | Bắn cá: Sơn Tinh đấu Thuỷ Tinh (`C.DAU`, `tranMo`, `tranDanh`, `tranXet`): 1/5 lượt trùm hai bên vào bể từ hai phía, hoàn vốn không đổi, ai trúng bên thua đủ 8 phát được 60 phiếu, người hạ thêm 40. Ca test BN34 |
 | 30/12/2026 | v8.16.0 | Bắn cá: hai trùm mới Mai An Tiêm cưỡi dưa hấu (×60 tới ×180) và Sơn Tinh dời núi (×70 tới ×200), 93 loài (`public/banca-son.js`). Ca test BN33 khoá thứ tự loài vì sổ cá lưu theo số thứ tự |
 | 30/12/2026 | v8.15.1 | Năm tệp mã 3D cũng mang dấu nội dung (importmap trong trang chủ), mở lại game gần như không phải tải gì |

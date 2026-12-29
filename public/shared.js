@@ -147,7 +147,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '8.17', list: ['⚔️ Bắn cá: Sơn Tinh đấu Thuỷ Tinh! Chọn một bên mà bắn, bên đó thua thì ai góp sức đều có phiếu'] },
+    NEWS: { v: '8.18', list: ['🎨 Bắn cá: cá tắc kè đổi màu, xanh ×10, cam ×24, cầu vồng ×60, canh đúng màu mà bắn'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -376,6 +376,7 @@
         { id: 'hotinh', name: 'Hồ Tinh chín đuôi', x: 200, r: 118, d: 95, w: 0, sp: 'raid', nho: [[100, 0.0015], [9, 0.04], [2, 0.19]], moc: ['Ba đuôi đã cụp!', 'Hồ Tinh hiện nguyên hình!'], bt: '🦊', tip: 'Trùm chung trong truyện Lạc Long Quân: có thanh máu, trúng là có thể rơi ×2, ×9, ×100' },
         { id: 'antiem', name: 'Mai An Tiêm cưỡi dưa hấu', x: 110, xs: [60, 90, 110, 180], r: 72, d: 30, w: 0, y: [240, 320], wave: 24, boss: 'Dưa đỏ trôi về từ đảo hoang: ăn từ 60 tới 180 lần!' },
         { id: 'sontinh', name: 'Sơn Tinh dời núi', x: 125, xs: [70, 100, 130, 200], r: 74, d: 31, w: 0, y: [240, 320], wave: 22, boss: 'Nước dâng bao nhiêu núi cao bấy nhiêu: ăn từ 70 tới 200 lần!' },
+        { id: 'tacke', name: 'Cá tắc kè đổi màu', x: 10, mau: [10, 24, 60, 24], r: 42, d: 27, w: 1, y: [150, 380], wave: 20, sp: 'mau', tip: 'Cứ 2,6 giây đổi màu một lần: xanh ×10, cam ×24, cầu vồng ×60. Canh đúng màu mà bắn' },
       ],
       // SĂN TRÙM CHUNG: Thuồng Luồng đứng giữa bể, mỗi viên trúng trừ 1 máu và quay `nho` [hệ số, xác suất] (tổng đúng bằng RTP trừ phần hũ). Hạ được trong MS thì chia phiếu theo công
       RAID: { MS: 90000, MAU: 280, THEM: 160, DAU: 240000, NGHI: [660000, 900000], VE: 200, CHIA: 500, AN_UI: 60 },
@@ -456,7 +457,8 @@
   S.HUY = { MOC: [[12, [30, 150, 600]], [50, [10, 50, 200]], [1e9, [3, 12, 40]]], VE: [40, 120, 400], TEN: ['Đồng', 'Bạc', 'Vàng'], BT: ['🥉', '🥈', '🥇'] };
   S.huyMoc = (k) => S.HUY.MOC.find(([x]) => S.BANCA.FISH[k].x <= x)[1];
   S.huyBac = (k, n) => S.huyMoc(k).filter((q) => n >= q).length; // 0 chưa có, 1 đồng, 2 bạc, 3 vàng
-  S.bnHe = (f) => { const F = S.BANCA.FISH[f.k]; return F.nac ? F.nac[f.n || 0] : F.den ? Math.min(F.den, F.x + (f.an || 0)) : F.x; }; // hệ số lúc này của một con đang bơi
+  S.bnMau = (f, t) => Math.floor(Math.max(0, t - f.b) / 2600) % 4; // tắc kè đang ở màu thứ mấy
+  S.bnHe = (f, t) => { const F = S.BANCA.FISH[f.k]; return F.mau ? F.mau[S.bnMau(f, t)] : F.nac ? F.nac[f.n || 0] : F.den ? Math.min(F.den, F.x + (f.an || 0)) : F.x; }; // hệ số lúc này của một con đang bơi
   // Sổ tân thủ: mười việc làm quen chợ, làm lúc nào cũng được, xong việc nào nhận quà việc đó. [sự kiện, số lần, lời, tiền, phiếu, chỗ đi]
   S.TANTHU = { QUA: 300000, VIEC: [
     ['chat', 1, 'Chào cả chợ một câu trong khung chat', 30000, 0, ''], ['que', 1, 'Xin quẻ đầu năm ở Thầy đồ', 30000, 0, 'g:cho'], ['ban_ca', 3, 'Hạ 3 con cá ở sạp bắn cá', 0, 200, 'g:banca'], ['gap', 1, 'Gắp thú bông một lượt, ngày nào cũng có một lượt miễn phí', 0, 100, 'm:gapthu'], ['cho_ca', 1, 'Rước một con cá về hồ của bạn rồi cho ăn', 60000, 0, 'm:hoca'],

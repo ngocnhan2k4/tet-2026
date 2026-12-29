@@ -2141,6 +2141,12 @@ test('BN34', 'Bắn cá: Sơn Tinh đấu Thuỷ Tinh vào từ hai phía, ai g�
   BC.fish.clear(); t += 60000; [x, y] = BC.tranMo(t); t += 12000; a.bn = null; Math.random = () => 1e-6; BC.skill(a, { k: 'nguloi', bet: K, f: x.i }, t); Math.random = R0; ok(!BC.fish.has(x.i)); eq(ve(a), [D.VE, D.VE + D.MAY].join(), 'ngư lôi cũng tính'); BC.open(); eq(BC.tran(), null);
 });
 
+test('BN35', 'Bắn cá: tắc kè đổi màu thì hệ số và cơ hội hạ cùng đổi, màu nào hoàn vốn cũng như nhau, súng hay ngư lôi cũng vậy', () => {
+  BC.open(); const F = S.BANCA.FISH, k = F.findIndex((f) => f.sp === 'mau'), M = F[k].mau, a = sitDown('A', { money: 1e10 }), R0 = Math.random, NEN = S.BANCA.RTP - S.BANCA.JACKPOT - S.BANCA.SIEU, t0 = Date.now() + 9e6; let id = 1; a.stats.caCap = 9; eq(M[0], F[k].x);
+  for (let i = 0; i < 6; i++) for (const r of [1e-4, -1e-4]) { BC.fish.clear(); const f = BC.add(k, t0), t = t0 + 10400 + i * 2600 + 5; if (t > t0 + f.d) continue; eq(S.bnHe(f, t), M[i % 4]); a.bn = null; const m = a.money; BC.shot(a, { b: id, a: 0, bet: K }, t); Math.random = () => NEN / M[i % 4] + r; BC.hit(a, { b: id++, f: f.i }, t); Math.random = R0; eq(Math.round((a.money - m) / K + 1), r > 0 ? 0 : M[i % 4]); eq(BC.fish.has(f.i), r > 0); }
+  BC.fish.clear(); const f = BC.add(k, t0, { d: 30000 }), t = t0 + 5300; eq(S.bnHe(f, t), Math.max(...M)); a.bn = null; const m = a.money; Math.random = () => NEN / Math.max(...M) - 1e-5; BC.skill(a, { k: 'nguloi', bet: K, f: f.i }, t); Math.random = R0; eq(Math.round((a.money - m) / K), S.BANCA.SKILLS.nguloi.cost * (Math.max(...M) - 1)); BC.open();
+});
+
 // ---------- chạy & kết quả ----------
 (async () => {
   const [part, of] = (process.argv[2] || '0/1').split('/').map(Number); // node test.js 0/4 … 3/4: chia ra chạy song song cho nhanh

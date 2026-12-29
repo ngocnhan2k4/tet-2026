@@ -161,7 +161,7 @@ function hit(p, m, t = now()) {
   const K = C.FISH[f.k];
   // cá nổ, sứa điện: hạ được là ăn luôn cả đám bị lây, nên khó hạ tương ứng (vẫn hoàn vốn như nhau)
   const sp = f.vua ? 'vua' : K.sp, chain = sp === 'no' || sp === 'set' || sp === 'vua' || sp === 'khoan' || sp === 'xoay' || sp === 'lien3', caught = chain ? around(f, sp, t, i) : [];
-  const HX = S.bnHe(f), total = HX + caught.reduce((a, q) => a + C.FISH[q.k].x, 0);
+  const HX = S.bnHe(f, t), total = HX + caught.reduce((a, q) => a + C.FISH[q.k].x, 0);
   jackpot(p, i, b.bet); tranDanh(p, f, 1);
   if (sp === 'raid') { const x = rutNho(K), win = x * b.bet; board.add('banca', b.bet, win); if (win) { p.money += win; say({ roi: { f: f.i, s: i, win } }); tickets(p, x, b.bet); } P.seasonNet(p, win - b.bet); return danhRaid(p, 1, t); }
   // trùm nhả ngọc (drip): mỗi phát trúng có thể rơi ngay một món nhỏ, phần đó trừ bớt vào cơ hội hạ nên hoàn vốn vẫn y như con khác
@@ -493,8 +493,8 @@ function skill(p, m, t = now()) {
   for (const q of list) {
     const F = C.FISH[q.f.k];
     if (F.sp === 'raid') { const w = Math.round(share * them * rutNho(F)); got += w; if (w) say({ roi: { f: q.f.i, s: i, win: w } }); danhRaid(p, K.cost / list.length, t); continue; }
-    tranDanh(p, q.f, K.cost / list.length); if (Math.random() >= NEN * them / S.bnHe(q.f)) continue;
-    const mul = F.xs ? core.pick(F.xs) : S.bnHe(q.f), win = Math.round(share * mul);
+    tranDanh(p, q.f, K.cost / list.length); if (Math.random() >= NEN * them / S.bnHe(q.f, t)) continue;
+    const mul = F.xs ? core.pick(F.xs) : S.bnHe(q.f, t), win = Math.round(share * mul);
     got += win; n++; an.push(win); da.push(q.f.k); if (lenNac(p, q.f)) say({ nac: { f: q.f.i, n: q.f.n, s: i, win, x: mul } }); else { fish.delete(q.f.i); say({ die: q.f.i, by: i, win, x: mul }); } if (!best || mul > best.mul) best = { F, mul, win };
   }
   p.money += got; board.add('banca', von, got); P.seasonNet(p, got - von);
