@@ -1,5 +1,5 @@
 CHỢ TẾT v7.51 - game 3D nhiều người, có tài khoản, lưu tiền ở MongoDB
-Tiền trong game là tiền ảo để vui: không nạp, không rút, không đổi thưởng (trừ Giải Phú Ông Chợ Tết do chủ chợ trao).
+Tiền trong game là tiền ảo để vui: không nạp, không rút. Cuối Tết chủ chợ trao Giải Phú Ông Chợ Tết cho 3 người giàu nhất.
 Mọi trò đều hên xui thật, không ai bịp được.
 
 === CHUẨN BỊ (một lần) ===

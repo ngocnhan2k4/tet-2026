@@ -10,7 +10,7 @@ Chợ Tết là party game Tết 3D nhiều người, mở bằng trình duyệt
 
 Vòng chơi chính: đăng ký tài khoản, nhận 1.000.000đ → dạo chợ và cược ở các khu (bầu cua, đua, sòng bài, đá gà, lô tô, cây lì xì), oẳn tù tì với nhau, cùng chạy sự kiện cả chợ → sắm đồ để khoe và nhận tác dụng → cháy túi thì xin Ông Địa → leo BXH tài sản và BXH lãi tuần. Mỗi ngày quay lại điểm danh nhận lì xì, làm 3 nhiệm vụ, xin quẻ, săn đồ hiếm bán theo đợt; mở thành tựu để có danh hiệu gắn dưới tên.
 
-Tiền trong game là **tiền ảo để vui**: không nạp, không rút, không đổi thưởng. Dòng này hiện trên màn đăng nhập và phải giữ nguyên khi quảng bá.
+Tiền trong game là **tiền ảo để vui**: không nạp, không rút. Cuối Tết chủ chợ tặng quà cho 3 người giàu nhất (Giải Phú Ông Chợ Tết). Màn đăng nhập ghi đúng như vậy (chủ chợ duyệt câu này ngày 29/12/2026); quảng bá cũng phải nói đúng như vậy.
 
 ### Nguyên tắc giữ hướng
 
@@ -610,6 +610,7 @@ Bản mới nhất là v7.28.0 (26/12/2026): khu Danh lam, địa chỉ https://
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 29/12/2026 | v7.51.2 | Màn đăng nhập bỏ câu "không đổi thưởng", ghi rõ cuối Tết chủ chợ tặng quà cho 3 người giàu nhất |
 | 29/12/2026 | v7.51.1 | Người mới mở sẵn tab Đăng ký; điện thoại cầm ngang thấy được nút Tạo tài khoản, khỏi cuộn |
 | 29/12/2026 | v7.51.0 | Bắn cá: Cua mũi khoan, hạ được thì mũi khoan xuyên bể theo hướng từ súng; tính như cả đám nên vẫn hoàn vốn như mọi con |
 | 29/12/2026 | v7.50.1 | Bắn cá: vẽ lại nàng tiên cá, Long Vương cho rõ trên điện thoại, liền đầu rồng ở súng cấp 5, mặt Thần Tài và hải tặc to hơn |
