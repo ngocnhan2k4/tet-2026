@@ -1815,6 +1815,16 @@ test('NB2', 'Nồi bánh chưng làng: đang nấu mà khởi động lại thì
   for (const x of [null, {}, { d: 5 }, { d: { ph: 'x' } }, { d: { ph: 'nau', until: 9e15, at: 0, by: 'a', cui: [1], lua: NaN } }]) { NB.reset(); kho.noibanh = x; await NB.load(st); const t0 = Date.now(); NB.tick(); NB.pub(a); ok(Date.now() - t0 < 500, 'không treo'); } NB.reset();
 });
 
+test('BN9', 'Bắn cá: hội thi lúc rưỡi mỗi giờ, đạn to nhỏ cùng điểm, thưởng theo mốc và hạng, đứng dậy không mất điểm', async () => {
+  const T = S.BANCA.THI; for (const [h, on] of [['09:29:59', 0], ['09:30:00', 1], ['09:34:59', 1], ['09:35:00', 0], ['20:31:00', 1]]) eq(S.bnThi(VN('2026-12-30T' + h)) > 0 ? 1 : 0, on, h);
+  setNow('2026-12-30T09:20:00'); BC.open(); const a = await acc('thi_a', 'banca'), b = await acc('thi_b', 'banca'), c = await acc('thi_c', 'banca'); for (const p of [a, b, c]) { p.money = 1e9; BC.sit(p); } let t = Date.now(), n = 1; BC.tick(t);
+  const go = (p, bet, k = 3) => { BC.fish.clear(); const f = BC.add(k, t, { d: 10000, y0: 270, y1: 270, a: 0, dir: 1 }); f.b = t - 5000; const s = BC.seats()[BC.seatOf(p)]; s.last = 0; p.bn = null; t += 300; BC.shot(p, { b: n, a: 0, bet }, t); fixRandom(0); BC.hit(p, { b: n++, f: f.i }, t); };
+  const last = (p) => p.msgs.filter((m) => m.t === 'bn' && m.thi).pop(); go(a, K); eq(a.msgs.filter((m) => m.thi).length, 0, 'chưa tới giờ'); setNow('2026-12-30T09:30:01'); BC.tick(t); ok(a.msgs.some((m) => m.thiMo));
+  go(a, K); go(b, S.BANCA.BETS[3]); t += 1000; BC.tick(t); const la = last(a).thi, lb = last(b).thi; eq(la.me, lb.me, 'đạn to nhỏ cùng điểm'); ok(la.me > 0); eq(la.n, 2);
+  let i = 0; while (last(a).thi.me < T.MOC[0][0] && i++ < 200) { go(a, K); t += 1000; BC.tick(t); } i = 0; while (last(b).thi.me < T.MOC[1][0] && i++ < 200) { go(b, K); t += 1000; BC.tick(t); } BC.leave(b); BC.sit(b); eq(last(b).thi.hang, 1, 'ngồi lại vẫn còn điểm');
+  const va = a.stats.caVe, vb = b.stats.caVe, vc = c.stats.caVe, m = a.money; setNow('2026-12-30T09:35:01'); BC.tick(t); BC.tick(t + 100); eq(a.stats.caVe - va, T.MOC[0][1] + T.HANG[1]); eq(b.stats.caVe - vb, T.MOC[1][1] + T.HANG[0]); eq(c.stats.caVe, vc); eq(a.money, m, 'chỉ thưởng phiếu'); eq(b.stats.caThi, 1); ok(c.msgs.some((x) => x.thiXong)); BC.open();
+});
+
 // ---------- chạy & kết quả ----------
 (async () => {
   const [part, of] = (process.argv[2] || '0/1').split('/').map(Number); // node test.js 0/4 … 3/4: chia ra chạy song song cho nhanh

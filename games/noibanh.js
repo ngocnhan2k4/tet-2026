@@ -69,12 +69,12 @@ module.exports = (vil) => { // vil: { time, give, take, itemName, tell, earn }
     const int = (v) => (core.isNum(v) ? Math.max(0, Math.round(v)) : 0), map = (m, max) => Object.fromEntries(Object.entries(m || {}).filter(([k]) => players.has(k)).map(([k, n]) => [k, Math.min(max, int(n))]).filter(([, n]) => n));
     const q = o.d; if (!['gop', 'nau', 'nghi'].includes(q.ph)) return;
     d = { ph: q.ph, until: int(q.until), by: map(q.by, C.TOI_DA), cui: map(q.cui, C.CUI_MAX), lua: Math.min(100, core.isNum(q.lua) ? Math.max(0, q.lua) : C.LUA0), at: int(q.at), dep: int(q.dep), tong: int(q.tong) };
-    if (d.ph === 'nau' && d.until - d.at > C.NAU) d.at = d.until - C.NAU; // số liệu lạ thì không để vòng lặp chạy quá một nồi
+    d.until = Math.min(d.until, time() + C.NAU); if (d.ph === 'nau' && d.until - d.at > C.NAU) d.at = d.until - C.NAU; // số liệu lạ thì không để vòng lặp chạy quá một nồi
     if (o.cnt && typeof o.cnt.day === 'string') cnt = { day: o.cnt.day, by: map(o.cnt.by, 99) };
   }
   async function save(st) {
     if (!dirty) return; dirty = false; writing++;
     try { await st.setMeta('noibanh', JSON.parse(JSON.stringify({ d, cnt }))); } catch (e) { dirty = true; console.error('[!] Lỗi lưu nồi bánh:', e.message); } finally { writing--; }
   }
-  return { tick, pub, worthOf, load, save, busy: () => writing > 0 || dirty, reset() { d = blank(); cnt = { day: '', by: {} }; last = null; dirty = false; }, handlers: { v_noi: gop, v_cui: cui } };
+  return { tick, pub, worthOf, load, save, busy: () => writing > 0, reset() { d = blank(); cnt = { day: '', by: {} }; last = null; dirty = false; }, handlers: { v_noi: gop, v_cui: cui } };
 };

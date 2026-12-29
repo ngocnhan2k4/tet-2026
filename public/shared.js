@@ -146,7 +146,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '7.70', list: ['🍲 Nồi bánh chưng làng ở sân Nhà làng: cùng góp nếp, lá dong, thịt, canh lửa cho đều rồi chia bánh'] },
+    NEWS: { v: '7.71', list: ['🏆 Hội thi bắn cá mỗi giờ lúc rưỡi: 5 phút đua hạ cá lấy phiếu quà, đạn to hay nhỏ điểm như nhau'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -216,6 +216,7 @@
       su_ngu: { name: 'Sành cá', desc: 'Câu đủ 5 loài ở bến sông' },
       dong_vui: { name: 'Đông vui', desc: 'Có 3 người bạn trong chợ' },
       su_ke: { name: 'Sư kê', desc: 'Gà chiến của bạn thắng 20 trận' },
+      vo_dich_ca: { name: 'Vô địch bể cá', desc: 'Đứng đầu 3 hội thi bắn cá có từ hai người' },
       canh_noi: { name: 'Canh nồi giỏi', desc: 'Góp vào 10 nồi bánh chưng làng' },
       kheo_chuc: { name: 'Khéo chúc', desc: 'Gửi 10 tấm thiệp Tết' },
       hay_chu: { name: 'Hay chữ', desc: 'Giải được 7 ô chữ Tết' },
@@ -307,7 +308,8 @@
         { id: 'mattrang', name: 'Cá mặt trăng', x: 16, r: 38, d: 27, w: 4, y: [140, 360] },
       ],
       // PHIẾU QUÀ như máy ngoài siêu thị: hạ cá được phiếu = hệ số × hệ số mức đạn, đem đổi quà ở quầy. Phiếu không đổi ra tiền, quà chỉ để khoe.
-      VE: [1, 1.2, 1.5, 2, 2.5, 3], VANG: { H: [12, 20], X: 2 }, // Giờ vàng: trong các giờ này (giờ Việt Nam) hạ cá được gấp đôi phiếu
+      VE: [1, 1.2, 1.5, 2, 2.5, 3], THI: { PHUT: 30, MS: 300000, TRAN: 120, MOC: [[200, 300], [600, 600], [1200, 1000]], HANG: [1000, 600, 300] }, /* hội thi: mỗi giờ lúc rưỡi, 5 phút; điểm là hệ số cá hạ được (một lần tối đa TRAN) nên đạn to nhỏ ngang nhau; MOC [điểm, phiếu], HANG cộng thêm cho ba người đầu khi có từ hai người */
+      VANG: { H: [12, 20], X: 2 }, // Giờ vàng: trong các giờ này (giờ Việt Nam) hạ cá được gấp đôi phiếu
       QUA: [
         { g: 'dao', n: 'Súng Hoa Đào', ve: 1500 }, { id: 'gau_bong', ve: 3000 }, { id: 'kinh_lan', ve: 4000 }, { g: 'map', n: 'Súng Cá Mập', ve: 6000 }, { id: 'mu_map', ve: 9000 },
         { g: 'lan', n: 'Súng Đầu Lân', ve: 14000 }, { g: 'phao', n: 'Súng Thần Công', ve: 22000 }, { id: 'pet_vit', ve: 30000 }, { g: 'rong', n: 'Súng Rồng Vàng', ve: 50000 },
@@ -344,6 +346,7 @@
   const VN = 7 * 3600e3;
   S.vnDay = (t) => new Date(t + VN).toISOString().slice(0, 10); // '2026-12-19'
   // vé mua lúc t thuộc kỳ nào, kỳ mới nhất đã tới giờ xổ, và giờ xổ của một kỳ
+  S.bnThi = (t) => { const T = S.BANCA.THI, u = t % 3600e3 - T.PHUT * 60e3; return u >= 0 && u < T.MS ? T.MS - u : 0; }; // đang hội thi bắn cá thì trả về còn bao nhiêu ms
   S.bnVang = (t) => { const d = new Date(t + VN); return S.BANCA.VANG.H.includes(d.getUTCHours()) ? 3600e3 - t % 3600e3 : 0; }; // đang Giờ vàng bắn cá thì trả về còn bao nhiêu ms
   S.xsoDay = (t) => S.vnDay(t + 86400e3 - S.XOSO.AT);
   S.xsoDrawn = (t) => S.vnDay(t - S.XOSO.AT);

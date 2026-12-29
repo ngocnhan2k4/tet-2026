@@ -127,7 +127,7 @@ const Banca = (() => {
     for (let i = fx.length - 1; i >= 0; i--) if (effect(fx[i], dt, t)) fx.splice(i, 1);
     for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.t += dt; if (p.t > p.life) { parts.splice(i, 1); continue; } p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; g.globalAlpha = 1 - p.t / p.life; g.fillStyle = p.c; g.beginPath(); g.arc(p.x, p.y, p.r, 0, TAU); g.fill(); } g.globalAlpha = 1;
     for (let i = 0; i < C.SEATS; i++) seat(i, t, dt);
-    jar(dt, t); if (nv) task(t);
+    jar(dt, t); if (nv) task(t); if (thi) { if (now() > thi.end + 3000) thi = null; else thiBang(); }
     for (let i = coins.length - 1; i >= 0; i--) { const c = coins[i]; c.t += dt; if (c.t < 0) continue; const q = Math.min(1, c.t / .8), e = q * q * q; const x = c.x + c.dx * q * (1 - q) * 3 + (c.tx - c.x) * e, y = c.y + c.dy * q * (1 - q) * 3 + (c.ty - c.y) * e, z = Math.abs(Math.cos(c.t * 13)); coin(x, y, 9, z); if (q >= 1) { coins.splice(i, 1); spark(c.tx, c.ty, 3, ['#ffe27a'], 90); } }
     if ((down || auto) && lock === null && mine >= 0) { const a = muzzle(mine, ang, 80), b = muzzle(mine, ang, 270); g.setLineDash([4, 12]); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); line('rgba(255,255,255,.4)', 2.5); g.setLineDash([]); }
     if (armed) { if (armed === 'nguloi') { const id = pick(mouse.x, mouse.y), q = id !== null && at.get(id); if (q) reticle(q[1].x, q[1].y, q[2].r, t); } else if (armed === 'bom') { g.setLineDash([10, 8]); g.beginPath(); g.arc(mouse.x, mouse.y, C.SKILLS.bom.r, 0, TAU); line('#ffb02e', 3); g.setLineDash([]); } else { const a = muzzle(mine, aimAt(mouse.x, mouse.y), 60), b = muzzle(mine, aimAt(mouse.x, mouse.y), 1100); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); line('rgba(90,230,255,.45)', C.SKILLS.laser.wide * 2); } tag(armed === 'nguloi' ? 'Chạm con cá muốn phóng ngư lôi' : armed === 'bom' ? 'Chạm chỗ muốn thả bom' : 'Chạm hướng muốn quét laser', W / 2, 76, 20, '#fff'); }
@@ -239,6 +239,20 @@ const Banca = (() => {
     g.font = '900 18px "Segoe UI",sans-serif'; const w = g.measureText(s).width + 44; g.fillStyle = 'rgba(122,10,18,.85)'; g.beginPath(); g.roundRect(W / 2 - w / 2, 8, w, 32, 16); g.fill(); line('#ffd23f', 2.5); tag(s, W / 2, 30, 18, '#ffe27a'); coin(W / 2 - w / 2 + 6, 24, 11, 1); coin(W / 2 + w / 2 - 6, 24, 11, 1);
     const gv = S.bnVang(now()); if (gv) { const x = W / 2 + w / 2 + 104, s2 = `⏰ Phiếu ×${C.VANG.X} · ${Math.floor(gv / 60000)}:${String(Math.floor(gv / 1000) % 60).padStart(2, '0')}`; g.fillStyle = 'rgba(16,92,52,.9)'; g.beginPath(); g.roundRect(x - 80, 11, 160, 26, 13); g.fill(); line('#7dff9a', 2); tag(s2, x, 29, 15, '#eaffdc'); }
   }
+  let thi = null; // hội thi 5 phút: bảng ba người đầu ở góc phải trên
+  function thiBang() {
+    const left = Math.max(0, thi.end - now()) / 1000, ds = thi.top, mineOut = thi.hang > 3, w = 206, h = 34 + (ds.length || 1) * 20 + (mineOut ? 20 : 0), x = W - w - 14, y = 46;
+    g.save(); g.fillStyle = 'rgba(58,12,70,.82)'; g.beginPath(); g.roundRect(x, y, w, h, 12); g.fill(); line(left < 15 && left % 1 > .5 ? '#ff6b5e' : '#ffd23f', 2.5);
+    tag(`🏆 HỘI THI  ${Math.floor(left / 60)}:${String(Math.floor(left) % 60).padStart(2, '0')}`, x + w / 2, y + 21, 16, '#ffe27a');
+    const row = (i, n, d, me, yy) => { g.font = `${me ? 900 : 700} 13px "Segoe UI",sans-serif`; g.fillStyle = me ? '#7dff9a' : '#fff'; g.textAlign = 'left'; let s = n; while (g.measureText(s).width > 116) s = s.slice(0, -1); g.fillText(`${i}. ${s}`, x + 12, yy); g.textAlign = 'right'; g.fillText(num(d), x + w - 12, yy); };
+    ds.forEach((q, i) => row(i + 1, q[0], q[1], thi.hang === i + 1, y + 41 + i * 20)); if (mineOut) row(thi.hang, 'Bạn', thi.me, true, y + 41 + ds.length * 20);
+    if (!ds.length) { g.font = '700 13px "Segoe UI",sans-serif'; g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText('Hạ con đầu tiên đi!', x + w / 2, y + 41); } g.restore();
+  }
+  function hoiThi(m) {
+    if (m.thi !== undefined) thi = m.thi && m.thi.left > 0 ? { ...m.thi, end: now() + m.thi.left } : null; if (!on) return;
+    if (m.thiMo) { banner = { a: '🏆 HỘI THI BẮN CÁ', b: '5 phút, hạ được nhiều cá là lên hạng. Đạn to hay nhỏ điểm như nhau', t: 0 }; Sound.play('bao', 300); shout('Hội thi bắt đầu!'); }
+    if (m.thiXong) { const q = m.thiXong, v = q.top[0]; banner = { a: v ? `🏆 ${v[0]} ĐỨNG ĐẦU!` : '🏆 HẾT GIỜ HỘI THI', b: q.hang ? `Bạn hạng ${q.hang} với ${num(q.me)} điểm${q.ve ? `, thưởng ${num(q.ve)} phiếu` : `, đủ ${C.THI.MOC[0][0]} điểm mới có phiếu`}` : 'Lần sau vào thi nha', t: 0 }; Sound.play('ach', 200); }
+  }
   function burst(dt, t) { // nổ hũ: mưa xu
     jp.t += dt; const q = jp.t / 4.5; if (q >= 1) { jp = null; return; }
     g.globalAlpha = Math.min(1, (1 - q) * 4); g.fillStyle = 'rgba(120,8,16,.55)'; g.fillRect(0, 0, W, H);
@@ -265,6 +279,7 @@ const Banca = (() => {
     if (m.fish) { fish.clear(); for (const f of m.fish) fish.set(f.i, f); }
     if (m.add) for (const f of m.add) fish.set(f.i, f);
     if (m.open !== undefined) { frozen = 0; for (const f of m.fish || []) if (f.fa !== undefined) frozen = Math.max(frozen, f.fa + f.fd); show(m.open); }
+    if (m.thi !== undefined || m.thiXong) hoiThi(m);
     if (m.nv !== undefined) mission(m); if (m.ruong || m.mo) chests(m);
     if (m.close) hide(false);
     if (m.qua) { top5 = m.qua; quaKey = ''; }

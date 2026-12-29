@@ -109,7 +109,7 @@ function sit(p, m) {
     seats[i] = { p, live: new Map(), last: t };
     say({ seats: seatPub() }, p);
   }
-  send(p, { t: 'bn', now: t, pot: Math.round(pot), scene, open: i, seats: seatPub(), fish: [...fish.values()], nv: nvPub(t) });
+  send(p, { t: 'bn', now: t, pot: Math.round(pot), scene, open: i, seats: seatPub(), fish: [...fish.values()], nv: nvPub(t), thi: thiPub(p) });
 }
 const freeVal = (s) => (s.free || 0) * (s.fbet || 0); // đạn miễn phí còn lại quy ra tiền: đã tính đủ vào hệ số con cá nên không ai lời hơn khi đứng dậy sớm
 const refund = (s) => { for (const b of s.live.values()) s.p.money += b.bet; s.p.money += freeVal(s); s.free = 0; s.live.clear(); };
@@ -170,9 +170,29 @@ function jackpot(p, i, bet) {
   say({ jp: { s: i, win } }); board.result('banca', `Nổ hũ ${fmt(win)}`);
   toastAll(`🏮 NỔ HŨ! ${p.name} trúng Hũ Thần Tài ${fmt(win)} ở sạp bắn cá!`, 'big');
 }
+// HỘI THI: mỗi giờ lúc rưỡi, trong 5 phút ai hạ được nhiều cá nhất. Điểm giữ theo người nên đứng dậy ngồi lại không mất
+let thi = null, thiAt = 0; // { by: mã người chơi → { p, d }, moi: có điểm mới chưa báo }
+const thiXep = () => [...thi.by.values()].sort((a, b) => b.d - a.d);
+const thiPub = (p) => { if (!thi) return null; const x = thiXep(), i = x.findIndex((q) => q.p === p); return { left: S.bnThi(core.time()), top: x.slice(0, 3).map((q) => [q.p.name, q.d]), me: i < 0 ? 0 : x[i].d, hang: i + 1, n: x.length }; };
+function thiDiem(p, x) { if (!thi || !S.bnThi(core.time())) return; const q = thi.by.get(p.token) || { p, d: 0 }; q.p = p; q.d += Math.min(C.THI.TRAN, Math.max(1, Math.round(x))); thi.by.set(p.token, q); thi.moi = 1; }
+function thiTick(t) {
+  const on = S.bnThi(core.time()) > 0;
+  if (on && !thi) { thi = { by: new Map(), moi: 0 }; for (const s of seated()) send(s.p, { t: 'bn', now: t, thi: thiPub(s.p), thiMo: 1 }); toastAll(`🏆 Hội thi bắn cá bắt đầu! ${C.THI.MS / 60000} phút, ai hạ nhiều cá nhất ở sạp ông Cường?`); return; }
+  if (thi && !on) return thiXong(t);
+  if (thi && thi.moi && t - thiAt > 900) { thiAt = t; thi.moi = 0; for (const s of seated()) send(s.p, { t: 'bn', now: t, thi: thiPub(s.p) }); }
+}
+function thiXong(t) {
+  const x = thiXep(), du = x.filter((q) => q.d >= C.THI.MOC[0][0]), top = x.slice(0, 3).map((q) => [q.p.name, q.d]); thi = null;
+  for (const q of du) {
+    const h = du.indexOf(q), moc = C.THI.MOC.filter(([d]) => q.d >= d).pop()[1], v = moc + (du.length > 1 ? C.THI.HANG[h] || 0 : 0), p = q.p; q.ve = v; p.stats.caVe += v; p.stats.caVeAll += v; if (du.length > 1 && !h) p.stats.caThi++; P.checkAch(p);
+    toast(p, `🏆 Hội thi bắn cá: ${q.d} điểm, hạng ${h + 1}. Thưởng ${v} phiếu quà!`, 'win');
+  }
+  for (const s of seated()) { const q = x.find((k) => k.p === s.p); send(s.p, { t: 'bn', now: t, thi: null, thiXong: { top, me: q ? q.d : 0, hang: q ? x.indexOf(q) + 1 : 0, ve: q && q.ve || 0 } }); }
+  if (du.length > 1) toastAll(`🏆 ${du[0].p.name} vô địch hội thi bắn cá với ${du[0].d} điểm!`, 'big');
+}
 // PHIẾU QUÀ: như máy ngoài siêu thị nhả phiếu, đổi quà ở quầy. Chỉ lấy đồ để khoe, không đổi ra tiền
 function tickets(p, x, bet) {
-  const n = Math.max(1, Math.round(x * C.VE[C.BETS.indexOf(bet)] * (S.bnVang(core.time()) ? C.VANG.X : 1))), d = P.ensureDay(p); p.stats.caVe += n; p.stats.caVeAll += n; d.ca = (d.ca || 0) + n;
+  const n = Math.max(1, Math.round(x * C.VE[C.BETS.indexOf(bet)] * (S.bnVang(core.time()) ? C.VANG.X : 1))), d = P.ensureDay(p); p.stats.caVe += n; p.stats.caVeAll += n; d.ca = (d.ca || 0) + n; thiDiem(p, x);
 }
 const topDay = () => { const day = S.vnDay(core.time()); return [...players.values()].filter((p) => p.username && p.daily && p.daily.day === day && p.daily.ca > 0).sort((a, b) => b.daily.ca - a.daily.ca).slice(0, 5).map((p) => ({ i: p.id, n: p.name, v: p.daily.ca })); };
 function shelf(p) { if (inZone(p, 'banca')) send(p, { t: 'bn', now: now(), qua: topDay() }); } // quầy quà: bảng tay súng hôm nay
@@ -289,6 +309,7 @@ function tick(t) {
     if (!s.p.ws || players.get(s.p.id) !== s.p || !inZone(s.p, 'banca')) return leave(s.p); // rời sạp hoặc rớt mạng
     for (const [id, b] of s.live) if (t - b.at > LIFE) { s.live.delete(id); s.p.money += b.bet; }
   });
+  thiTick(t);
   if (seats.every(Boolean)) { const s = seats.reduce((a, b) => (b.last < a.last ? b : a)); if (t - s.last > IDLE) { leave(s.p); toast(s.p, '🐟 Bể đang đủ người mà bạn nghỉ tay lâu rồi, nhường ghế một chút nhé. Ngồi lại lúc nào cũng được!'); } }
   if (!seated().length) { if (fish.size) fish.clear(); nv = null; if (ruong.size) missionTick(t); return; }
   missionTick(t);
@@ -313,7 +334,7 @@ module.exports = {
   // tiền trong hũ lưu lại để khởi động lại không mất phần người chơi đã góp
   potDirty: () => potDirty, touchPot() { potDirty = true; }, savePot() { potDirty = false; return { pot: Math.round(pot) }; },
   loadPot(d) { if (!potDirty && d && core.isNum(d.pot)) pot = core.clamp(Math.round(d.pot), C.JP_SEED, 1e9); },
-  open() { seats.forEach((s) => s && refund(s)); seats = Array(C.SEATS).fill(null); fish.clear(); nv = null; ruong.clear(); },
+  open() { seats.forEach((s) => s && refund(s)); seats = Array(C.SEATS).fill(null); fish.clear(); nv = null; thi = null; ruong.clear(); },
   handlers: { bn_sit: (p, m) => sit(p, m), bn_leave: leave, bn_shot: (p, m) => shot(p, m), bn_hit: (p, m) => hit(p, m), bn_skill: (p, m) => skill(p, m), bn_doi: swap, bn_sung: wield, bn_qua: shelf, bn_ruong: openChest },
   pub() { return { pot: Math.round(pot / 1000) * 1000, who: seated().map((s) => s.p.name) }; },
   me() { return null; },
