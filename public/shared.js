@@ -147,7 +147,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '8.3', list: ['🐉 Bể cá có thêm Lạc Long Quân cưỡi rồng cuộn và Tiên cá gảy đàn, ăn tới 210 lần', '🐡 Bốn loài mới: cá nóc hòm, cá chuồn, rắn biển khoang, tôm hùm xanh'] },
+    NEWS: { v: '8.4', list: ['🏆 Hồ sơ mỗi người có tủ khoe: cấp tay súng, huy chương cá, con ăn lớn nhất và thú bông đã gắp'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },

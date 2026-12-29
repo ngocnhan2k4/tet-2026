@@ -1463,7 +1463,7 @@ test('NW1', 'Tin bản mới: người cũ nghe một lần, người vừa lậ
   eq(await said('tin_cu', 0), S.NEWS.list.length); eq(await said('tin_moi', Date.now()), 0);
 });
 test('TS9', 'Hồ sơ của mình ghi rõ tài sản gồm những gì, cộng lại đúng tổng; người khác không xem được', async () => {
-  const a = await acc('ts_a'), b = await acc('ts_b'); a.owned.push('xe_hoi', 'non_la'); a.bag.rau = 10; G.HANDLERS.prof(a, { id: a.id }); const q = a.msgs.filter((x) => x.k === 'prof').pop().d; eq(q.split.xe, S.ITEMS.xe_hoi.price / 2); eq(q.split.cash + q.split.xe + q.split.gear + q.split.vil, q.nw); G.HANDLERS.prof(b, { id: a.id }); eq(b.msgs.filter((x) => x.k === 'prof').pop().d.split, undefined);
+  const a = await acc('ts_a'), b = await acc('ts_b'); a.owned.push('xe_hoi', 'non_la'); a.bag.rau = 10; G.HANDLERS.prof(a, { id: a.id }); const q = a.msgs.filter((x) => x.k === 'prof').pop().d; eq(q.ca, null); eq(q.thu.length, 0); a.stats.caDex = 3; a.cs = BC.cleanSo({ n: [30, 700], m: [5, 90] }); a.thu = G.gapthu.clean([0, 2]); G.HANDLERS.prof(b, { id: a.id }); const tu = b.msgs.filter((x) => x.k === 'prof').pop().d; eq(tu.ca.dex, 2); eq(tu.ca.bac.join(), '1,0,1'); eq(tu.ca.to.join(), '1,90'); eq(tu.thu.join(), '1'); eq(q.split.xe, S.ITEMS.xe_hoi.price / 2); eq(q.split.cash + q.split.xe + q.split.gear + q.split.vil, q.nw); G.HANDLERS.prof(b, { id: a.id }); eq(b.msgs.filter((x) => x.k === 'prof').pop().d.split, undefined);
 });
 test('XE4', 'Xe đạp: chở được bạn, nhanh hơn đi bộ nhưng chậm hơn xe máy', async () => {
   const a = await xeAt('dap_a', 'xe_dap'), b = await xeAt('dap_b'); G.HANDLERS.xe(a, {}); G.HANDLERS.xe_ride(b, { id: a.id }); ok(b.ride === a); ok(S.XE.xe_dap.v > 1 && S.XE.xe_dap.v < S.XE.xe_may.v && S.XE.xe_may.v < S.XE.xe_hoi.v);
