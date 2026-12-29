@@ -2046,6 +2046,13 @@ test('BN23', 'Bắn cá: cá chép vượt Vũ Môn ăn từng nấc, nấc cu�
   const g = BC.add(k, t); t += 9000; let tra = 0, ton = 0; for (let i = 0; i < 6000; i++) { a.bn = null; g.n = i % 4; if (!BC.fish.has(g.i)) BC.fish.set(g.i, g); const m = a.money, bet = K; BC.skill(a, { k: 'nguloi', bet, f: g.i }, t); ton += S.BANCA.SKILLS.nguloi.cost * bet; tra += a.money - m + S.BANCA.SKILLS.nguloi.cost * bet; } ok(tra / ton > .6 && tra / ton < 1.3, 'ngư lôi ' + (tra / ton).toFixed(2)); BC.open();
 });
 
+test('BN24', 'Bắn cá: cá mập háu đói nuốt cá nhỏ gần miệng, hệ số cộng thêm, có trần, con bị nuốt được trả đạn', () => {
+  BC.open(); const F = S.BANCA.FISH, k = F.findIndex((f) => f.den), ro = F.findIndex((f) => f.id === 'cua'), a = sitDown('A', { money: 1e9 }); BC.fish.clear(); let t = Date.now() + 1e6; const con = (q, x, y) => { const f = BC.add(q, t, { dir: 1, y0: y, y1: y, a: 0, w: 0, ph: 0, d: 20000, b: t }); f.x0 = x; return f; };
+  const m = con(k, 0, 250), c = con(ro, 0, 260), xa = con(ro, 0, 260); xa.b = t - 14000; const to = con(F.findIndex((f) => f.id === 'rua'), 0, 250), T = t + 9000; eq(S.bnHe(m), 30); BC.shot(a, { b: 1, a: 0, bet: K }, T); const tien = a.money; BC.nuot(T); eq(S.bnHe(m), 45); ok(!BC.fish.has(c.i)); ok(BC.fish.has(xa.i)); ok(BC.fish.has(to.i), 'con to không nuốt');
+  BC.hit(a, { b: 1, f: c.i }, T); eq(a.money, tien + K, 'trả đạn'); m.an = 500; eq(S.bnHe(m), F[k].den); const d = con(ro, 0, 255); BC.nuot(T + 2000); ok(BC.fish.has(d.i), 'no rồi thôi'); m.an = 45; const R0 = Math.random, NEN = S.BANCA.RTP - S.BANCA.JACKPOT - S.BANCA.SIEU; const ban = (id, r) => { a.bn = null; BC.shot(a, { b: id, a: 0, bet: K }, T); const q = a.money; fixRandom(r); BC.hit(a, { b: id, f: m.i }, T); Math.random = R0; return (a.money - q) / K; };
+  eq(ban(2, NEN / 75 + 1e-4), 0); eq(ban(3, NEN / 75 - 1e-4), 75); ok(!BC.fish.has(m.i)); BC.open();
+});
+
 test('TT1', 'Sổ tân thủ: việc nào thưởng việc đó một lần, đủ mười việc có quà lớn rồi đóng sổ; lưu lại được', async () => {
   const T = S.TANTHU, a = await acc('tanthu1'); a.tt = null; eq(T.VIEC.length, 10); eq(new Set(T.VIEC.map((q) => q[0])).size, 10); const tr = PG.pubFor(a); eq(tr.tt.join(''), '0'.repeat(10)); PG.ensureDay(a).quests = []; a.daily.wk.q = [];
   for (const [, , , , , go] of T.VIEC) if (go.startsWith('g:')) ok(S.V.SPOT_GO[go.slice(2)], go); let m = a.money, v = a.stats.caVe; for (const [ev, k, , tien, ve] of T.VIEC) { const m0 = a.money, v0 = a.stats.caVe, xong = a.tt.filter((n, i) => n >= T.VIEC[i][1]).length; for (let i = 0; i < k + 2; i++) PG.track(a, ev); eq(a.money - m0, tien + (xong === 9 ? T.QUA : 0), ev); eq(a.stats.caVe - v0, ve); }

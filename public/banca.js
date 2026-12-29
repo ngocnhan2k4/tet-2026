@@ -4,7 +4,7 @@
 const Banca = (() => {
   const C = S.BANCA, W = C.W, H = C.H, BASE = H - 20, TAU = Math.PI * 2;
   const root = $('#banca'), cv = $('#bnCv'), g = cv.getContext('2d'), stage = cv.parentElement;
-  const DAU = { no: '💥', set: '⚡', khoan: '🔩', xoay: '🌀', dan: '🎁', quay: '🎡', lien3: '🧨', nap: '🔫' }, tre = new Map(); // tre: con dính vụ nổ sau thì chờ tới lượt mới chìm
+  const DAU = { no: '💥', set: '⚡', khoan: '🔩', xoay: '🌀', dan: '🎁', quay: '🎡', lien3: '🧨', nap: '🔫', nuot: '🍴' }, tre = new Map(); // tre: con dính vụ nổ sau thì chờ tới lượt mới chìm
   const UPRIGHT = { tiendan: 1, laclongquan: 1, cuabom: 1, cuaphao: 1, kraken: 1, auco: 1, saobien: 1, cutcanh: 1, thachsanh: 1, thienloi: 1, tauma: 1, tam: 1, haicau: 1, giong: 1, changhang: 1, ongtao: 1, natra: 1, trai: 1, ngokhong: 1, thuytinh: 1, chantinh: 1, denlong: 1, cuavua: 1, kimquy: 1, congchua: 1, cocvang: 1, tuongtom: 1, haitac: 1, cua: 1, cuakhoan: 1, ngua: 1, sua: 1, bachtuoc: 1, tienca: 1, thantai: 1, longvuong: 1 }; // quay đầu thì lật ngang, không chổng ngược
   const fish = new Map(); let bullets = [], fx = [], coins = [], parts = [], seats = [], kick = [], angs = [], betOf = [], stacks = [];
   let on = false, mine = -1, off = null, bi = Math.max(0, C.BETS.indexOf(+store.get('chotet_dan'))), tia = +store.get('chotet_tia') === 3 ? 3 : 1, auto = false, lockOn = false, lock = null, armed = null, down = false, ang = 0, lastShot = 0, bid = 1, raf = 0, last = 0;
@@ -12,7 +12,7 @@ const Banca = (() => {
   const now = () => Date.now() + (off || 0), sx = (i) => (i + .5) * W / C.SEATS, rnd = (a, b) => a + Math.random() * (b - a);
   const kieu = (i) => { const k = i === mine && ME ? ME.prog.stats.caKieu : seats[i] && seats[i].d; return k && BancaDan.co(k) ? k : 0; };
   const COL = ['#bfefff', '#8dff9a', '#ffe27a', '#ffb04a', '#ff7a5a', '#ff6ad0'];
-  const payOf = (f) => (f.nho ? f.nho[f.nho.length - 1][0] + '–' + f.nho[0][0] : f.nac ? f.nac[0] + '–' + f.nac[f.nac.length - 1] : f.xs ? f.xs[0] + '–' + f.xs[f.xs.length - 1] : f.x);
+  const payOf = (f) => (f.nho ? f.nho[f.nho.length - 1][0] + '–' + f.nho[0][0] : f.den ? f.x + '–' + f.den : f.nac ? f.nac[0] + '–' + f.nac[f.nac.length - 1] : f.xs ? f.xs[0] + '–' + f.xs[f.xs.length - 1] : f.x);
   const inView = (p) => p.u >= 0 && p.u <= 1 && p.x > 8 && p.x < W - 8;
 
   const TALL = { tiendan: 1.7, laclongquan: 1.9, kraken: 1.32, auco: 1.66, thachsanh: 1.72, thienloi: 1.74, tauma: 1.72, tam: 1.72, giong: 1.78, changhang: 1.72, ongtao: 1.72, natra: 1.7, kylan: 1.42, phuong: 1.5, ngokhong: 1.72, thuytinh: 1.62, chantinh: 1.7 }; // trùm đội mũ cao: tên treo trên đầu, sát mặt nước quá thì đưa xuống chân
@@ -102,6 +102,10 @@ const Banca = (() => {
     for (let i = 0; i < (own ? 26 : 8); i++) coins.push({ x: x + rnd(-F.r, F.r) * .5, y: y + rnd(-F.r, F.r) * .5, dx: rnd(-130, 130), dy: rnd(-130, 80), tx: sx(q.s), ty: BASE - 10, t: -i * .022 });
     banner = { a: `🐲 LÊN NẤC ${q.n + 1}, GIỜ LÀ ×${F.nac[q.n]}!`, b: own ? `Bạn ăn ×${q.x}, bắn tiếp đi, nó chưa đi đâu!` : `${seats[q.s] ? seats[q.s].name : 'Bạn cùng bàn'} ăn ×${q.x}. Ai trúng tiếp thì ăn hệ số mới!`, t: 0 }; Sound.play(own ? 'win' : 'coin', 60); Sound.play('phao', 300);
   }
+  function an(q) { // cá mập háu đói vừa nuốt một con: con mồi bay vào miệng, hệ số cộng lên
+    const f = fish.get(q.f), m = fish.get(q.q), T = now(); fish.delete(q.q); if (lock === q.q) lock = null; if (!f) return; f.an = q.n; f.nhai = 1; if (!on || !m) return; const a = S.fishPos(f, T), b = S.fishPos(m, T), F = C.FISH[f.k], M = C.FISH[m.k];
+    fx.push({ k: 'moi', id: M.id, r: M.r, x: b.x, y: b.y, f, t: 0 }, { k: 'txt', txt: `Ngoàm! ×${S.bnHe(f)}`, x: clamp(a.x, 60, W - 60), y: clamp(a.y - F.r - 26, 60, H - 120), t: 0, z: 17, c: '#ffe27a' }); Sound.play('pop', 120);
+  }
   function kill(m) {
     const f = fish.get(m.die); if (!f) return; fish.delete(m.die); if (lock === m.die) lock = null; if (!on) return; const p = S.fishPos(f, now()), F = C.FISH[f.k]; if (F.sp === 'raid') { fx.push({ k: 'chim', id: F.id, r: F.r, x: p.x, y: p.y, t: 0 }); return; } const x = clamp(p.x, 40, W - 40), y = clamp(p.y, 60, H - 120), own = m.by === mine;
     if (!(!m.win && fx.some((e) => e.k === 'swirl' && e.t < .1))) fx.push({ k: 'die', id: F.id, r: F.r, x: p.x, y: p.y, ang: p.ang, t: 0, boss: !!F.boss });
@@ -144,15 +148,15 @@ const Banca = (() => {
     // cá: con to vẽ sau cho nổi
     pos.sort((a, b) => a[2].r - b[2].r);
     for (const [f, p, F] of pos) {
-      f.hurt = Math.max(0, (f.hurt || 0) - dt * 5); if (F.nac) BancaArt.nac = f.n || 0; const j = f.hurt ? rnd(-3, 3) * f.hurt : 0, at2 = ice ? (f.still || (f.still = t)) : t; if (!ice) f.still = 0;
+      f.hurt = Math.max(0, (f.hurt || 0) - dt * 5); if (F.nac) BancaArt.nac = f.n || 0; if (F.den) BancaArt.ham = f.nhai = Math.max(0, (f.nhai || 0) - dt * 2.4); const to = F.den ? 1 + .3 * (S.bnHe(f) - F.x) / (F.den - F.x) : 1, j = f.hurt ? rnd(-3, 3) * f.hurt : 0, at2 = ice ? (f.still || (f.still = t)) : t; if (!ice) f.still = 0;
       if (F.boss) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = .16 + Math.sin(t * 4) * .06; g.fillStyle = '#ffd75e'; g.beginPath(); g.arc(p.x, p.y, F.r * (1.25 + Math.sin(t * 3) * .08), 0, TAU); g.fill(); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
       if (f.vua) { g.save(); g.translate(p.x, p.y); g.rotate(t * 1.6); g.beginPath(); g.arc(0, 0, F.r * 1.7, 0, TAU); g.fillStyle = 'rgba(255,205,60,.2)'; g.fill(); g.setLineDash([10, 8]); line('#ffd23f', 3); g.restore(); g.save(); g.translate(p.x, p.y); g.scale(1.4, 1.4); drawFish(g, F.id, F.r, 0, 0, p.ang, at2 + f.i); g.restore(); tag('👑 VUA', p.x, p.y - F.r * 1.7 - 4, 15, '#ffe27a'); }
-      else drawFish(g, F.id, F.r, p.x + j, p.y + j, p.ang, at2 + f.i);
+      else drawFish(g, F.id, F.r * to, p.x + j, p.y + j, p.ang, at2 + f.i);
       if (nv && f.k === nv.k && !f.vua) { const y = p.y - F.r - 9 - Math.abs(Math.sin(t * 5)) * 5; g.fillStyle = '#7dff9a'; g.beginPath(); g.moveTo(p.x - 8, y - 9); g.lineTo(p.x + 8, y - 9); g.lineTo(p.x, y + 2); g.closePath(); g.fill(); line('rgba(4,50,26,.8)', 2); } // con đang cần hạ
       if (f.hurt > .25 && !settings.low && !f.vua && F.sp !== 'raid') { g.globalCompositeOperation = 'lighter'; drawFish(g, F.id, F.r, p.x + j, p.y + j, p.ang, at2 + f.i, f.hurt * .55); g.globalCompositeOperation = 'source-over'; }
       if (ice) { g.fillStyle = 'rgba(190,235,255,.3)'; g.beginPath(); g.ellipse(p.x, p.y, F.r * 1.3, F.r * .95, 0, 0, TAU); g.fill(); g.strokeStyle = 'rgba(235,250,255,.8)'; g.lineWidth = 2; g.stroke(); }
       if (F.sp === 'raid') continue;
-      if (F.boss) tag(`${F.name} ×${F.nac ? S.bnHe(f) : payOf(F)}`, p.x, nameY(F, p.y), 17, '#ffe27a') /* né biển số hũ trên đỉnh bể */; else if (F.x >= 10) tag(F.sp ? `×${F.sp === 'quay' ? '?' : F.x} ${DAU[F.sp] || '❄'}` : '×' + (F.xs ? '?' : F.x), p.x, p.y - F.r * (F.sp === 'khoan' ? 2.1 : 1) - 12, F.x >= 50 ? 16 : 13, F.x >= 50 ? '#ffe27a' : '#fff');
+      if (F.boss) tag(`${F.name} ×${F.nac ? S.bnHe(f) : payOf(F)}`, p.x, nameY(F, p.y), 17, '#ffe27a') /* né biển số hũ trên đỉnh bể */; else if (F.x >= 10) tag(F.sp ? `×${F.sp === 'quay' ? '?' : S.bnHe(f)} ${DAU[F.sp] || '❄'}` : '×' + (F.xs ? '?' : F.x), p.x, p.y - F.r * to * (F.sp === 'khoan' ? 2.1 : 1) - 12, F.x >= 50 || F.den ? 16 : 13, F.x >= 50 || F.den ? '#ffe27a' : '#fff');
     }
     dim(pos, dt, t);
     if (surge) wash(dt, t);
@@ -187,6 +191,7 @@ const Banca = (() => {
     if (e.k === 'net') { const q = e.t / .34; if (q >= 1) return true; const r = e.r * (.5 + q * .6); if (e.d) { BancaDan.net(g, e.d, e.x, e.y, r * 1.12, q, t, (1 - q) * (e.own ? 1 : .55)); return false; } g.globalAlpha = (1 - q) * (e.own ? .95 : .5); g.beginPath(); for (let a = 0; a < 8; a++) { const v = a / 8 * TAU; g.moveTo(e.x, e.y); g.lineTo(e.x + Math.cos(v) * r, e.y + Math.sin(v) * r); } for (const z of [.4, .7, 1]) for (let a = 0; a <= 8; a++) { const v = a / 8 * TAU; g[a ? 'lineTo' : 'moveTo'](e.x + Math.cos(v) * r * z, e.y + Math.sin(v) * r * z); } line(e.c || '#fff6d0', 2.4); line('#ffffff', 1); g.globalAlpha = 1; }
     else if (e.k === 'phieu') { const q = e.t / 1.1; if (q >= 1) return true; g.globalAlpha = 1 - q * q; tag(`+${e.v} phiếu`, e.x, e.y - q * 46, e.v >= 20 ? 28 : 21, e.v >= 20 ? '#ffe27a' : '#ffffff'); g.globalAlpha = 1; }
     else if (e.k === 'nhay') { const N = C.BOM3.NHIP / 1000, i = Math.floor(e.t / N), q = e.t / N - i; if (i >= e.pts.length - 1) return true; const [a, b] = [e.pts[i], e.pts[i + 1]]; drawFish(g, 'cuabom', 32, a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q - Math.sin(q * Math.PI) * 90, 0, t); }
+    else if (e.k === 'moi') { const q = e.t / .32; if (q >= 1) return true; const p = S.fishPos(e.f, now()), F = C.FISH[e.f.k], a = e.x + (p.x + Math.cos(p.ang) * F.r * .7 - e.x) * q * q, b = e.y + (p.y - e.y) * q * q; drawFish(g, e.id, e.r * (1 - q * .75), a, b, Math.atan2(p.y - e.y, p.x - e.x), e.t * 3); }
     else if (e.k === 'chim') { const q = e.t / 2.4; if (q >= 1) return true; g.save(); g.translate(e.x + Math.sin(e.t * 22) * 7 * (1 - q), e.y + q * q * 420); g.rotate(Math.sin(e.t * 3) * .08); g.globalAlpha = 1 - q * q; BancaArt.draw(g, e.id, e.r, t); g.restore(); if (Math.random() < .5) spark(e.x + rnd(-150, 150), e.y + rnd(-60, 120), 3, ['#ffffff', '#bff5ff'], 120, -160, 5); } // Thuồng Luồng chìm xuống đáy
     else if (e.k === 'die') { const len = e.boss ? 1.8 : .85, q = e.t / len; if (q >= 1) return true; const s = 1 + Math.sin(Math.min(1, q * 3) * Math.PI) * .25 - Math.max(0, q - .55); g.save(); g.translate(e.x + (e.boss ? rnd(-6, 6) * (1 - q) : 0), e.y - q * 24); g.rotate(e.boss ? Math.sin(e.t * 18) * .12 : q * 7); g.scale(s, s); drawFish(g, e.id, e.r, 0, 0, e.ang, t, Math.min(1, (1 - q) * 2)); g.restore(); if (e.boss && Math.random() < dt * 9) boom(e.x + rnd(-e.r, e.r), e.y + rnd(-e.r, e.r) * .6, e.r); }
     else if (e.k === 'boom') { const q = e.t / .6; if (q >= 1) return true; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - q; g.fillStyle = q < .15 ? '#fffbe0' : '#ff9a2a'; g.beginPath(); g.arc(e.x, e.y, e.r * (.2 + q * .6), 0, TAU); g.fill(); g.beginPath(); g.arc(e.x, e.y, e.r * Math.min(1, q * 1.5), 0, TAU); line('#ffe27a', 12 * (1 - q) + 2); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
@@ -385,7 +390,7 @@ const Banca = (() => {
     if (m.no !== undefined) bullets = bullets.filter((b) => { if (!(b.own && b.id === m.no)) return true; if (b.fr) { dan++; bar(); } return false; });
     if (m.dan !== undefined) { dan = m.dan; if (dan) { danB = m.db; if (on) { banner = { a: `🎁 ${dan} VIÊN MIỄN PHÍ!`, b: `Mỗi viên ${S.short(C.BETS[danB])}, bắn thoải mái không trừ tiền`, t: 0 }; Sound.play('ach', 200); shout('Đạn miễn phí!'); } } if (on) bar(); }
     if (m.roi && on) drip(m.roi);
-    if (m.nac) nac(m.nac);
+    if (m.nac) nac(m.nac); if (m.an) an(m.an);
     if (m.shot && on) launch(m.shot[0], m.shot[1], m.shot[2]);
     if (m.fx && on) weapon(m.fx);
     if (m.bang) { frozen = now() + m.bang; if (on) Sound.play('bang', 200); }

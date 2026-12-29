@@ -147,7 +147,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '8.5', list: ['🌱 Sổ tân thủ ở bảng Nhiệm vụ: mười việc làm quen chợ, việc nào xong thưởng việc đó, đủ mười có quà lớn'] },
+    NEWS: { v: '8.6', list: ['🦈 Bắn cá có Cá mập háu đói đeo yếm cầm nĩa: để nó nuốt cá nhỏ càng nhiều thì hệ số càng cao, no nhất tới ×150'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -282,7 +282,7 @@
       JACKPOT: 0.02, JP_SEED: 100 * K, // hũ Thần Tài: phần hoàn vốn dành cho hũ (nằm trong RTP), và tiền mồi mỗi lần hũ nổ
       // nhiệm vụ cả bể: loài cần hạ (số con khi một người, mỗi người thêm), thời gian, nghỉ giữa hai lần; rương [phiếu, xác suất]
       NV: { K: [[0, 10, 4], [10, 9, 4], [1, 9, 3], [11, 6, 2], [2, 6, 2], [12, 5, 2], [3, 5, 2]], MS: 60000, REST: [70000, 110000], PICK: 15000, CHEST: [[100, .5], [200, .3], [500, .15], [2000, .05]] },
-      SKILLS: { laser: { cost: 10, n: 'Tia laser', wide: 14 }, bom: { cost: 20, n: 'Bom sấm', r: 150 }, nguloi: { cost: 15, n: 'Ngư lôi' }, sieu: { cost: 10, n: 'Siêu Pháo', wide: 52 } }, SIEU: 0.03, SKILL_CD: 4000, SKILL_MAX: 12, FREEZE: 6000, SCENES: 9, // số cảnh bể, mỗi đợt sóng đổi một cảnh
+      SKILLS: { laser: { cost: 10, n: 'Tia laser', wide: 14 }, bom: { cost: 20, n: 'Bom sấm', r: 150 }, nguloi: { cost: 15, n: 'Ngư lôi' }, sieu: { cost: 10, n: 'Siêu Pháo', wide: 52 } }, SIEU: 0.03, SKILL_CD: 4000, NUOT: 150, SKILL_MAX: 12, FREEZE: 6000, SCENES: 9, // số cảnh bể, mỗi đợt sóng đổi một cảnh
       FISH: [
         { id: 'long', name: 'Cá lòng tong', x: 2, r: 15, d: 13, w: 22, school: true },
         { id: 'ro', name: 'Cá rô đồng', x: 3, r: 20, d: 15, w: 16, school: true },
@@ -364,6 +364,7 @@
         { id: 'tomhum', name: 'Tôm hùm xanh', x: 17, r: 38, d: 22, w: 4, y: [330, 415], wave: 8 },
         { id: 'tiendan', name: 'Tiên cá gảy đàn', x: 105, xs: [60, 90, 110, 160], r: 72, d: 30, w: 0, y: [225, 315], wave: 28, boss: 'Tiếng đàn gọi lộc về: ăn từ 60 tới 160 lần!' },
         { id: 'laclongquan', name: 'Lạc Long Quân', x: 140, xs: [80, 120, 150, 210], r: 74, d: 31, w: 0, y: [235, 320], wave: 22, boss: 'Vua rồng biển Đông hiện thân: ăn từ 80 tới 210 lần!' },
+        { id: 'haudoi', name: 'Cá mập háu đói', x: 30, den: 150, r: 58, d: 30, w: 1.5, y: [150, 350], wave: 16, sp: 'nuot', tip: 'Nuốt cá nhỏ gần miệng, nuốt con nào cộng hệ số con đó, no nhất tới ×150' },
       ],
       // SĂN TRÙM CHUNG: Thuồng Luồng đứng giữa bể, mỗi viên trúng trừ 1 máu và quay `nho` [hệ số, xác suất] (tổng đúng bằng RTP trừ phần hũ). Hạ được trong MS thì chia phiếu theo công
       RAID: { MS: 90000, MAU: 280, THEM: 160, DAU: 240000, NGHI: [660000, 900000], VE: 200, CHIA: 500, AN_UI: 60 },
@@ -430,7 +431,7 @@
   S.HUY = { MOC: [[12, [30, 150, 600]], [50, [10, 50, 200]], [1e9, [3, 12, 40]]], VE: [40, 120, 400], TEN: ['Đồng', 'Bạc', 'Vàng'], BT: ['🥉', '🥈', '🥇'] };
   S.huyMoc = (k) => S.HUY.MOC.find(([x]) => S.BANCA.FISH[k].x <= x)[1];
   S.huyBac = (k, n) => S.huyMoc(k).filter((q) => n >= q).length; // 0 chưa có, 1 đồng, 2 bạc, 3 vàng
-  S.bnHe = (f) => { const F = S.BANCA.FISH[f.k]; return F.nac ? F.nac[f.n || 0] : F.x; }; // hệ số lúc này của một con đang bơi
+  S.bnHe = (f) => { const F = S.BANCA.FISH[f.k]; return F.nac ? F.nac[f.n || 0] : F.den ? Math.min(F.den, F.x + (f.an || 0)) : F.x; }; // hệ số lúc này của một con đang bơi
   // Sổ tân thủ: mười việc làm quen chợ, làm lúc nào cũng được, xong việc nào nhận quà việc đó. [sự kiện, số lần, lời, tiền, phiếu, chỗ đi]
   S.TANTHU = { QUA: 300000, VIEC: [
     ['chat', 1, 'Chào cả chợ một câu trong khung chat', 30000, 0, ''], ['que', 1, 'Xin quẻ đầu năm ở Thầy đồ', 30000, 0, 'g:cho'], ['ban_ca', 3, 'Hạ 3 con cá ở sạp bắn cá', 0, 200, 'g:banca'], ['gap', 1, 'Gắp thú bông một lượt, ngày nào cũng có một lượt miễn phí', 0, 100, 'm:gapthu'], ['cho_ca', 1, 'Rước một con cá về hồ của bạn rồi cho ăn', 60000, 0, 'm:hoca'],

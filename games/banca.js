@@ -386,6 +386,15 @@ function around(f, sp, t, i) { // đám bị lây: nóc bom nổ theo vòng, s�
   if (sp === 'xoay') return near.filter((q) => q.d <= 280 && C.FISH[q.f.k].x <= 8).slice(0, C.SKILL_MAX).map((q) => q.f);
   return (sp === 'no' ? near.filter((q) => q.d <= 170).slice(0, C.SKILL_MAX) : near.slice(0, 6)).map((q) => q.f);
 }
+let nuotAt = 0; // cá mập háu đói: chừng một giây nuốt một con cá nhỏ gần miệng, hệ số của nó cộng thêm hệ số con vừa nuốt
+function nuot(t) {
+  if (t < nuotAt) return; nuotAt = t + 900; let ds = null;
+  for (const f of [...fish.values()]) {
+    const K = C.FISH[f.k]; if (!K.den || S.bnHe(f) >= K.den || !fish.has(f.i)) continue; ds = ds || visible(t); const me = ds.find((q) => q.f === f); if (!me) continue; const mx = me.at.x + Math.cos(me.at.ang) * K.r * .8;
+    const moi = ds.filter((q) => fish.has(q.f.i) && !q.f.vua && !C.FISH[q.f.k].boss && !C.FISH[q.f.k].sp && C.FISH[q.f.k].x <= 15).map((q) => [q.f, Math.hypot(q.at.x - mx, q.at.y - me.at.y)]).filter((q) => q[1] <= C.NUOT).sort((a, b) => a[1] - b[1])[0]; if (!moi) continue;
+    fish.delete(moi[0].i); f.an = (f.an || 0) + C.FISH[moi[0].k].x; say({ an: { f: f.i, q: moi[0].i, n: f.an } });
+  }
+}
 function freeze(t) {
   iceEnd = t + C.FREEZE;
   for (const f of fish.values()) {
@@ -441,6 +450,7 @@ function tick(t) {
   for (const f of fish.values()) if (gone(f, t)) fish.delete(f.i);
   const born = [];
   if (t < iceEnd) return; // đang đóng băng thì không thả thêm cá
+  nuot(t);
   if (t >= tideAt) { sweep(t); return; }
   if (t >= bossAt) { // trùm thay phiên nhau, mỗi lúc một con
     bossAt = t + 35000 + Math.random() * 20000;
@@ -455,7 +465,7 @@ function tick(t) {
 }
 const pending = (tk) => seats.reduce((a, s) => a + (s && s.p.token === tk ? [...s.live.values()].reduce((x, b) => x + b.bet, freeVal(s)) : 0), 0);
 module.exports = {
-  zone: 'banca', sit, leave, shot, hit, skill, freeze, around, tide, sweep, scene: () => scene, FORMS, tick, pending, fish, seatOf, add, spawn, seats: () => seats, may: () => may, mission, muaMo, luom, mua: () => mua, raidMo, raid: () => raid, nv: () => nv, ruong, pot: () => pot, LIFE,
+  zone: 'banca', sit, leave, shot, hit, skill, freeze, nuot, around, tide, sweep, scene: () => scene, FORMS, tick, pending, fish, seatOf, add, spawn, seats: () => seats, may: () => may, mission, muaMo, luom, mua: () => mua, raidMo, raid: () => raid, nv: () => nv, ruong, pot: () => pot, LIFE,
   // tiền trong hũ lưu lại để khởi động lại không mất phần người chơi đã góp
   potDirty: () => potDirty, touchPot() { potDirty = true; }, savePot() { potDirty = false; return { pot: Math.round(pot), hu: hu.map((q) => [Math.round(q.v * 100) / 100, Math.round(q.no)]) }; }, hu: () => hu, huPhieu,
   loadPot(d) { if (!potDirty && d && core.isNum(d.pot)) pot = core.clamp(Math.round(d.pot), C.JP_SEED, 1e9); if (!potDirty && d && Array.isArray(d.hu)) d.hu.forEach((q, k) => { if (hu[k] && Array.isArray(q) && core.isNum(q[0]) && core.isNum(q[1])) hu[k] = { v: core.clamp(q[0], C.HU[k].bat, C.HU[k].den), no: core.clamp(q[1], C.HU[k].tu, C.HU[k].den) }; }); },
