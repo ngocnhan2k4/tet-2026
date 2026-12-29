@@ -1,4 +1,4 @@
-CHỢ TẾT v7.96 - game 3D nhiều người, có tài khoản, lưu tiền ở MongoDB
+CHỢ TẾT v7.97 - game 3D nhiều người, có tài khoản, lưu tiền ở MongoDB
 Tiền trong game là tiền ảo để vui: không nạp, không rút. Cuối Tết chủ chợ trao Giải Phú Ông Chợ Tết cho 3 người giàu nhất.
 Mọi trò đều hên xui thật, không ai bịp được.
 
@@ -47,6 +47,7 @@ Mọi trò đều hên xui thật, không ai bịp được.
    - Liên hoàn: hạ cá nối tiếp nhau dưới 3,5 giây một con, tới 5, 10, 20, 40 con có thêm phiếu.
    - Ba hũ phiếu góc phải bể: viên nào trúng cá cũng góp vào. Hũ Đồng nổ trong khoảng 100 tới 300 phiếu, Bạc 600 tới 1.500, Vàng 4.000 tới 10.000, ai bắn viên làm đầy thì ăn cả hũ.
    Hồ cá cảnh: 🎪 Vui hội, mục 🐠 Hồ cá. Hạ được loài nào ở sạp bắn cá thì dùng phiếu quà rước loài đó về nuôi, chọn cảnh hồ, cho ăn mỗi ngày một lần có phiếu. Bấm tên người khác để ghé hồ của họ và thả tim.
+   Máy gắp thú bông: 🎪 Vui hội, mục 🧸 Gắp thú. Đưa càng tới ngay trên con thú, chờ bớt đung đưa rồi bấm gắp. Mỗi ngày một lượt miễn phí, chơi thêm bằng phiếu bắn cá; con trùng đổi lại được phiếu.
    Bắn cá, mưa lì xì: năm tới tám phút một lần bao đỏ rơi khắp bể, chạm bao nào lượm phiếu bao đó, mỗi trận tối đa 12 bao, ai lượm phần nấy.
    Bắn cá, bạn máy và cấp tay súng: bể vắng thì có một hai bạn máy (tên có 🤖) ngồi bắn cho vui, không ăn tiền, hũ hay phiếu của ai, bấm vào ghế đó là họ nhường. Kiếm phiếu thì lên cấp từ Tập sự tới Huyền thoại biển cả, mỗi cấp thưởng phiếu một lần, xem ở quầy quà.
    Sạp Bắn cá ông Cường: kiểu máy bắn cá siêu thị. Giữ để bắn, đổi mức đạn là đổi súng. F khoá mục tiêu (đạn đuổi theo cá),

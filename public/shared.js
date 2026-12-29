@@ -147,7 +147,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '7.96', list: ['🧨 Bắn cá có Cua bom liên hoàn: hạ được thì nó chạy khắp bể nổ liền ba lần', '🔫 Cua pháo laser: ăn ×10 và nạp đầy bình Siêu Pháo để bắn miễn phí một phát', '🐙 Hai nhân vật lớn mới: Bạch Tuộc Khổng Lồ ôm rương vàng và Mẹ Âu Cơ bọc trăm trứng, cùng bốn loài cá mới'] },
+    NEWS: { v: '7.97', list: ['🧸 Máy gắp thú bông: canh càng bớt đung đưa rồi bấm gắp, mỗi ngày một lượt miễn phí, có 18 loại để sưu tầm. Vào 🎪 Vui hội, mục Gắp thú'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -219,6 +219,8 @@
       su_ke: { name: 'Sư kê', desc: 'Gà chiến của bạn thắng 20 trận' },
       vo_dich_ca: { name: 'Vô địch bể cá', desc: 'Đứng đầu 3 hội thi bắn cá có từ hai người' },
       keo_khoe: { name: 'Lực điền bãi biển', desc: 'Thắng 10 trận kéo co' },
+      thu_bong: { name: 'Tay gắp thú', desc: 'Có 6 loại thú bông trên kệ' },
+      thu_du: { name: 'Vua máy gắp', desc: 'Đủ bộ 18 loại thú bông' },
       ho_dep: { name: 'Hồ cá muôn màu', desc: 'Nuôi 8 loài khác nhau trong hồ cá cảnh cùng lúc' },
       ho_thuong: { name: 'Hồ cá được thương', desc: 'Hồ cá cảnh được 20 tim' },
       lai_do: { name: 'Người lái đò', desc: 'Chèo đò Tràng An được 95 điểm trở lên' },
@@ -412,6 +414,12 @@
   S.SAP = { X: -73.6, Y: 45.8, R: 2, LUOT: 3, THUONG: 60 * K, PHACH: 48, NUA: 270, DAU: 2600, DEP: 65, DUOC: 135 }; // nhảy sạp: PHACH số phách, NUA ms một nửa phách, DAU ms chờ đầu bài, DEP / DUOC ms lệch cho phép
   S.HOCA = { O: 4, MAX: 12, MO: [500, 1000, 2000, 3000, 5000, 8000, 12000, 16000], AN: 8, TIM: 10, CHO: 10, NHAN: 10 }; // hồ cá cảnh: số chỗ lúc đầu, tối đa, phiếu mở từng chỗ, phiếu mỗi con khi cho ăn, phiếu mỗi tim, một ngày thả được mấy hồ, nhận phiếu tối đa mấy tim
   S.hcGia = (k) => S.BANCA.FISH[k].x * 10; // phiếu rước một con về hồ
+  S.GAP = { // máy gắp thú bông: phiếu mỗi lượt, lượt miễn phí một ngày, số con trong thùng (còn ít hơn IT thì xếp thùng mới), chỗ xếp, bán kính kẹp dính, độ chắc theo cỡ, phiếu đổi lại con trùng
+    GIA: 60, FREE: 1, N: 9, IT: 5, X0: .235, X1: .95, R: .045, NGHI: 2500, CHAC: [.6, .4, .22], BAN: [15, 30, 80],
+    THU: [['he', 'Cá hề', 0], ['buom', 'Cá bướm', 0], ['tom', 'Tôm', 0], ['cua', 'Cua đồng', 0], ['saobien', 'Sao biển', 0], ['capira', 'Cá răng đao', 0], ['ngua', 'Cá ngựa', 0],
+      ['rua', 'Rùa biển', 1], ['cutcanh', 'Chim cánh cụt', 1], ['bachtuoc', 'Bạch tuộc', 1], ['mattrang', 'Cá mặt trăng', 1], ['haicau', 'Hải cẩu', 1], ['caheo', 'Cá heo', 1],
+      ['tienca', 'Nàng tiên cá', 2], ['ngokhong', 'Tôn Ngộ Không', 2], ['natra', 'Na Tra', 2], ['kraken', 'Bạch Tuộc Khổng Lồ', 2], ['auco', 'Mẹ Âu Cơ', 2]].map(([id, n, c]) => ({ id, n, c })),
+  };
   S.DOTA = { X: -76, Y: 99, R: 2, LUOT: 3, THUONG: 70 * K, COT: 64, LUONG: 5, NHIP: 480, DAU: 2600, TRU: 7 }; // chèo đò Tràng An: COT hàng ngang, NHIP ms mỗi hàng, TRU điểm mất mỗi lần va đá
   S.CONG = { X: -112, Y: 47, R: 3.4, NGHE: 20, LUOT: 3, DAU: 3, TOP: 8, THUONG: 10 * K, NHANH: 90, CHO: 60000 }; // cồng chiêng ở sân nhà rông: R tầm đánh, NGHE tầm nghe (ô), DAU số tiếng của nhịp đầu, TOP số nhịp một bài
   S.NIEU = { W: 620, H: 400, X0: 310, Y0: 360, SO: 5, DI: 62, R: 30, NHIN: 3500, GIAY: 16, LUOT: 5, DO: [['kẹo lạc', 20 * K, .34], ['bao lì xì', 50 * K, .28], ['nước', 0, .1], ['bột phấn', 0, .08], ['bao lì xì dày', 100 * K, .15], ['nén bạc', 200 * K, .05]] }; // đập niêu đất: DI điểm mỗi giây, R tầm gậy, DO [đồ trong niêu, tiền, phần]

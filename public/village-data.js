@@ -331,6 +331,7 @@
 
   Object.assign(S.QUESTS, {
     keo_co: { txt: 'Thắng {n} trận kéo co ở bãi biển', goal: 1, reward: 60 * K },
+    gap: { txt: 'Chơi máy gắp thú bông một lượt', goal: 1, reward: 40 * K },
     cho_ca: { txt: 'Cho cá trong hồ cá cảnh ăn', goal: 1, reward: 40 * K },
     lai_do: { txt: 'Chèo đò Tràng An được 60 điểm trở lên', goal: 1, reward: 60 * K },
     nhay_sap: { txt: 'Nhảy sạp được 70 điểm trở lên ở bản nhà sàn', goal: 1, reward: 60 * K },

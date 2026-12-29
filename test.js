@@ -2009,6 +2009,16 @@ test('BN19', 'Bắn cá: cua bom nổ ba chỗ, trả đúng tổng; cua pháo t
   BC.open();
 });
 
+test('GT1', 'Máy gắp thú: một lượt miễn phí, sau đó trừ đúng phiếu; kẹp giữa mới chắc; con cuối giữ lại; cày đổi thú luôn lỗ phiếu; lưu kệ', async () => {
+  const M = G.gapthu, h = M.handlers, C = S.GAP, a = await acc('gapthu1'), R0 = Math.random; let t = Date.now() + 1e6; const last = () => a.msgs.filter((m) => m.t === 'gt').pop(); a.stats.caVe = 0; const tha = (x, r) => { t += 9000; if (r !== undefined) Math.random = () => r; try { h.gt_tha(a, { x }, t); } finally { Math.random = R0; } return last(); };
+  for (const q of C.THU) ok(S.BANCA.FISH.some((f) => f.id === q.id), q.id); ok(M.tyLe(0, 0) === C.CHAC[0] && M.tyLe(0, C.R) === 0 && M.tyLe(0, C.R / 2) < C.CHAC[0]);
+  h.gt_tha(a, { x: .5 }, t); eq(a.stats.gapThu, 0, 'chưa mở máy'); h.gt_vao(a, {}); let q = last(); eq(q.ds.length, C.N); eq(q.con, 1); q.ds.forEach((z, i) => { ok(z[1] > .2 && z[1] < .98); if (i) ok(z[1] - q.ds[i - 1][1] > C.R, 'cách nhau'); });
+  const k = q.ds[3][0]; q = tha(q.ds[3][1], 0); eq(q.kq.ok, 1); eq(q.kq.k, k); eq(a.thu[k], 1); eq(q.ds.length, C.N - 1); eq(q.con, 0); eq(a.stats.thuBong, 1); q = tha(q.ds[2][1], 0); eq(q.het, 1, 'hết phiếu'); eq(a.thu.reduce((x, y) => x + y), 1);
+  a.stats.caVe = 1000; const c0 = a.stats.gapThu; h.gt_tha(a, { x: .5 }, t + 100000); h.gt_tha(a, { x: .5 }, t + 100001); eq(a.stats.gapThu, c0 + 1, 'càng đang chạy'); eq(a.stats.caVe, 1000 - C.GIA); t += 100000; for (const x of [null, 'a', NaN, {}, undefined]) h.gt_tha(a, { x }, t += 9000); eq(a.stats.caVe, 1000 - C.GIA);
+  q = tha(q.ds[0][1], .9999); eq(q.kq.ok, 0); h.gt_ban(a, { k }); eq(a.thu[k] >= 1, true, 'giữ con cuối'); a.thu[k] = 3; const v = a.stats.caVe; h.gt_ban(a, { k }); eq(a.stats.caVe - v, C.BAN[C.THU[k].c]); eq(a.thu[k], 2);
+  C.CHAC.forEach((p, i) => ok(p * C.BAN[i] < C.GIA * .6, 'không cày được')); eq(M.clean(JSON.parse(JSON.stringify(a.thu))).join(), a.thu.join()); eq(M.clean([1, -2, 'x', 3]).slice(0, 4).join(), '1,0,0,3'); a.stats.caVe = 1e9; for (let i = 0; i < 400; i++) { q = tha(Math.random()); ok(q.ds.length >= C.IT && q.ds.every((z, j) => !j || z[1] > q.ds[j - 1][1])); }
+});
+
 // ---------- chạy & kết quả ----------
 (async () => {
   const [part, of] = (process.argv[2] || '0/1').split('/').map(Number); // node test.js 0/4 … 3/4: chia ra chạy song song cho nhanh

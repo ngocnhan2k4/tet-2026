@@ -51,12 +51,12 @@ const dapnieu = require('./games/dapnieu');
 const cong = require('./games/cong');
 const nemcon = require('./games/nemcon');
 const nhaysap = require('./games/nhaysap');
-const dotrangan = require('./games/dotrangan'), hoca = require('./games/hoca');
+const dotrangan = require('./games/dotrangan'), hoca = require('./games/hoca'), gapthu = require('./games/gapthu');
 const keoco = require('./games/keoco');
 const taxi = require('./games/taxi');
 const thuyen = require('./games/thuyen');
 const choitrau = require('./games/choitrau');
-const GAMES = [baucua, race, cards, tienlen, shop, thaydo, daga, loto, bocGame, banca, rps, events, noel, village, xe, taxi, hoi, oaq, ngua, caro, cotuong, banbe, ochu, thiep, gachien, dapnieu, cong, nemcon, nhaysap, dotrangan, hoca, keoco, thuyen, choitrau, xoso];
+const GAMES = [baucua, race, cards, tienlen, shop, thaydo, daga, loto, bocGame, banca, rps, events, noel, village, xe, taxi, hoi, oaq, ngua, caro, cotuong, banbe, ochu, thiep, gachien, dapnieu, cong, nemcon, nhaysap, dotrangan, hoca, gapthu, keoco, thuyen, choitrau, xoso];
 
 const PORT = Number(process.env.PORT) || 3979;
 const IS_MAIN = require.main === module; // false khi test.js require file này
@@ -140,7 +140,7 @@ function newPlayer(token) {
     owned: [], equip: { hat: null, shirt: null, acc: null, chu: null },
     money: S.START_MONEY, mute: 0, ban: 0, lastAct: 0, chat: '', chatUntil: 0, emote: -1, emoteUntil: 0, tutorial: false,
     lastBeg: 0, lastItem: 0, lastChatQ: 0, ws: null,
-    daily: P.blankDaily(), stats: P.blankStats(), ach: [], title: '', wtitles: [], bb: { f: [], x: [] }, ochu: null, thiep: { in: [], day: '', to: [] }, gc: null, hc: null, season: { week: '', profit: 0, prev: null },
+    daily: P.blankDaily(), stats: P.blankStats(), ach: [], title: '', wtitles: [], bb: { f: [], x: [] }, ochu: null, thiep: { in: [], day: '', to: [] }, gc: null, hc: null, thu: null, season: { week: '', profit: 0, prev: null },
     ...village.blankPlayer(),
   };
 }
@@ -161,7 +161,7 @@ function cleanDaily(d) {
   const o = P.blankDaily();
   if (!d || typeof d !== 'object') return o;
   if (typeof d.day === 'string') o.day = d.day;
-  o.claimed = !!d.claimed; o.fb = clamp(num(d.fb) | 0, 0, 99); o.beg = clamp(num(d.beg) | 0, 0, 999); o.pig = clamp(num(d.pig) | 0, 0, S.PIG_DAY); o.thuyen = clamp(num(d.thuyen) | 0, 0, 99); o.trau = clamp(num(d.trau) | 0, 0, 99); o.nieu = clamp(num(d.nieu) | 0, 0, 99); o.cong = clamp(num(d.cong) | 0, 0, 99); o.con = clamp(num(d.con) | 0, 0, 99); o.sap = clamp(num(d.sap) | 0, 0, 99); o.dota = clamp(num(d.dota) | 0, 0, 99); o.keo = clamp(num(d.keo) | 0, 0, 99); o.caDon = clamp(num(d.caDon) | 0, 0, 999999); o.caBi = clamp(num(d.caBi) | 0, 0, 511); o.tl = clamp(num(d.tl) | 0, -1e9, 1e9); o.got = clamp(num(d.got) | 0, 0, 1e9); o.ca = clamp(num(d.ca) | 0, 0, 1e9);
+  o.claimed = !!d.claimed; o.fb = clamp(num(d.fb) | 0, 0, 99); o.beg = clamp(num(d.beg) | 0, 0, 999); o.pig = clamp(num(d.pig) | 0, 0, S.PIG_DAY); o.thuyen = clamp(num(d.thuyen) | 0, 0, 99); o.trau = clamp(num(d.trau) | 0, 0, 99); o.nieu = clamp(num(d.nieu) | 0, 0, 99); o.cong = clamp(num(d.cong) | 0, 0, 99); o.con = clamp(num(d.con) | 0, 0, 99); o.sap = clamp(num(d.sap) | 0, 0, 99); o.dota = clamp(num(d.dota) | 0, 0, 99); o.keo = clamp(num(d.keo) | 0, 0, 99); o.gap = clamp(num(d.gap) | 0, 0, 99); o.caDon = clamp(num(d.caDon) | 0, 0, 999999); o.caBi = clamp(num(d.caBi) | 0, 0, 511); o.tl = clamp(num(d.tl) | 0, -1e9, 1e9); o.got = clamp(num(d.got) | 0, 0, 1e9); o.ca = clamp(num(d.ca) | 0, 0, 1e9);
   o.streak = clamp(num(d.streak) | 0, 0, 7); if (typeof d.streakDay === 'string') o.streakDay = d.streakDay;
   if (Array.isArray(d.quests)) o.quests = d.quests.filter((q) => q && S.QUESTS[q.id]).slice(0, S.QUESTS_PER_DAY).map((q) => ({ id: q.id, n: clamp(num(q.n) | 0, 0, S.QUESTS[q.id].goal), done: !!q.done }));
   if (typeof d.gift === 'string') o.gift = d.gift; if (typeof d.oaq === 'string') o.oaq = d.oaq; if (typeof d.ngua === 'string') o.ngua = d.ngua; if (typeof d.caro === 'string') o.caro = d.caro; if (typeof d.cot === 'string') o.cot = d.cot;
@@ -188,7 +188,7 @@ function playerFromDoc(d) {
   for (const slot of S.SLOTS) { const id = d.equip && d.equip[slot]; p.equip[slot] = id && p.owned.includes(id) && S.ITEMS[id].slot === slot ? id : null; }
   p.moi = d.moi && typeof d.moi.by === 'string' ? { by: d.moi.by, days: num(d.moi.days), done: !!d.moi.done } : null; p.moiN = num(d.moiN);
   p.lastSeen = d.lastSeen || 0; p.born = d.createdAt ? +new Date(d.createdAt) || 0 : 0;
-  p.bb = banbe.clean(d.bb); p.ochu = ochu.clean(d.ochu); p.thiep = thiep.clean(d.thiep); p.gc = gachien.clean(d.gc); p.hc = hoca.clean(d.hc); p.vso = cleanVso(d.vso); p.net = typeof d.net === 'string' ? d.net.slice(0, 12) : '';
+  p.bb = banbe.clean(d.bb); p.ochu = ochu.clean(d.ochu); p.thiep = thiep.clean(d.thiep); p.gc = gachien.clean(d.gc); p.hc = hoca.clean(d.hc); p.thu = gapthu.clean(d.thu); p.vso = cleanVso(d.vso); p.net = typeof d.net === 'string' ? d.net.slice(0, 12) : '';
   p.daily = cleanDaily(d.daily);
   if (d.stats && typeof d.stats === 'object') for (const k of Object.keys(p.stats)) p.stats[k] = Math.max(0, num(d.stats[k]));
   p.ach = Array.isArray(d.ach) ? [...new Set(d.ach.filter((id) => S.ACHIEVEMENTS[id]))] : [];
@@ -395,7 +395,7 @@ async function feedback(p, m) {
 function snapshot(p) {
   return {
     displayName: p.name, look: p.look, money: p.money + pendingFor(p.token), owned: p.owned, equip: p.equip, lastSeen: p.lastSeen || 0,
-    daily: p.daily, stats: p.stats, ach: p.ach, title: p.title, wtitles: p.wtitles, season: p.season, tutorial: p.tutorial, moi: p.moi, moiN: p.moiN, village: village.snap(p), vso: p.vso, net: p.net, bb: p.bb, ochu: p.ochu, thiep: p.thiep, gc: p.gc, hc: p.hc, mute: p.mute, ban: p.ban,
+    daily: p.daily, stats: p.stats, ach: p.ach, title: p.title, wtitles: p.wtitles, season: p.season, tutorial: p.tutorial, moi: p.moi, moiN: p.moiN, village: village.snap(p), vso: p.vso, net: p.net, bb: p.bb, ochu: p.ochu, thiep: p.thiep, gc: p.gc, hc: p.hc, thu: p.thu, mute: p.mute, ban: p.ban,
   };
 }
 function markSaved(p) { p._saved = JSON.stringify(snapshot(p)); }
@@ -727,7 +727,7 @@ module.exports = {
   ...pick(race, ['raceNew', 'raceBet', 'raceItem', 'raceTick', 'racePayout']),
   ...pick(cards, ['tables', 'KINDS', 'xdTotal', 'xdEval', 'xdCompare', 'caoEval', 'caoCompare', 'tblNew', 'cdBet', 'cdUndo', 'cdDeal', 'cdHit', 'cdStand', 'cdShowdown', 'cdTick']),
   buy: shop.buy, sell: shop.sell, equip: shop.equip, beg: shop.beg, shop, thaydo, daga, loto, boc: bocGame, banca, rps, events, noel, village, changePassword, lixi: checkin,
-  openMarket, pendingFor, topList, short, fmt, feedback, HANDLERS, tienlen, chatLog, board, admin, safeName, syncOnce, loadChat, broadcast, gameTick, guard, xe, hoi, oaq, ngua, caro, cotuong, banbe, ochu, thiep, gachien, dapnieu, cong, nemcon, nhaysap, dotrangan, hoca, keoco, taxi, clientIp,
+  openMarket, pendingFor, topList, short, fmt, feedback, HANDLERS, tienlen, chatLog, board, admin, safeName, syncOnce, loadChat, broadcast, gameTick, guard, xe, hoi, oaq, ngua, caro, cotuong, banbe, ochu, thiep, gachien, dapnieu, cong, nemcon, nhaysap, dotrangan, hoca, gapthu, keoco, taxi, clientIp,
   thuyen, choitrau, giai, clientError, useStore, signup, login, logout, userFromSession, playerFromDoc, snapshot, syncDirty, flushWrites, verifyPassword, server, startLoops, stopLoops, clientConfig,
   get phase() { return core.state.phase; }, set phase(v) { core.state.phase = v; },
   get bc() { return baucua.bc; }, get race() { return race.race; },
