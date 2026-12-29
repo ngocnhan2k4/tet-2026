@@ -147,7 +147,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '8.10', list: ['🍼 Bắn cá có Cá bống mẹ trong truyện Tấm Cám: hạ được là cả đàn bống con bung ra khắp bể'] },
+    NEWS: { v: '8.10', list: ['📖 Sổ cá ở sạp bắn cá có nút lọc theo nhóm, tìm con chưa có nhanh hơn'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },

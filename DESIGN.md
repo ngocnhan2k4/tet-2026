@@ -610,6 +610,7 @@ Bản mới nhất là v7.28.0 (26/12/2026): khu Danh lam, địa chỉ https://
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 30/12/2026 | v8.10.1 | Sổ cá có nút lọc: tất cả, cá nhỏ, cá lớn, có phép, trùm, chưa có; bảng loài đưa lên đầu, luật chơi xuống dưới |
 | 30/12/2026 | v8.10.0 | Bắn cá: cá bống mẹ ×22 (khăn mỏ quạ, giỏ cơm như truyện Tấm Cám), hạ được thì chín cá bống con bung ra từ chỗ đó và toả khắp bể, hoàn vốn không đổi; 89 loài. Ca test BN27 |
 | 30/12/2026 | v8.9.1 | Người mới: hết hướng dẫn từng bước thì có thẻ nhỏ chỉ việc kế tiếp trong Sổ tân thủ kèm nút Tới đó, bấm Để sau là thôi nhắc; ẩn khi đang mở bảng trò chơi |
 | 30/12/2026 | v8.9.0 | Bắn cá: Đua phiếu tuần, phiếu kiếm cả tuần cộng dồn, sang thứ Hai trao 5.000, 3.000, 2.000 phiếu cho ba người đầu (sổ chốt tuần lưu cùng hũ Thần Tài); nút khoe ảnh không còn đè lên các bảng. Ca test BN26 |
