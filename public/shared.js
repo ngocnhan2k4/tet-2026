@@ -147,7 +147,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '7.98', list: ['✨ Bắn cá có 8 kiểu đạn và lưới mới: Hoa Mai, Lì Xì, Đèn Lồng, Sao Băng, Tiền Vàng, Hoa Sen, Pháo Hoa, Rồng Lửa. Đổi bằng phiếu ở kệ quà', '📸 Trúng lớn ở bể cá là có nút Khoe ảnh, gửi bạn bè liền tay'] },
+    NEWS: { v: '7.99', list: ['🐡 Trùm chung mới ở bể cá: Ngư Tinh trong truyện Lạc Long Quân, thay phiên với Thuồng Luồng, trúng là có thể rơi tới ×50'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -230,7 +230,7 @@
       nghe_cong: { name: 'Nghe nhân cồng', desc: 'Nhớ đúng 60 nhịp cồng của già làng' },
       do_doc: { name: 'Đô đốc biển Tết', desc: 'Lên cấp Đô đốc ở bắn cá' },
       rong_than: { name: 'Gọi Rồng Thần', desc: 'Gom đủ bảy viên ngọc ở bắn cá' },
-      diet_luong: { name: 'Diệt Thuồng Luồng', desc: 'Góp sức hạ Thuồng Luồng ba đầu 5 lần' },
+      diet_luong: { name: 'Diệt Thuồng Luồng', desc: 'Góp sức hạ trùm chung ở sạp bắn cá 5 lần' },
       mat_than: { name: 'Bịt mắt vẫn trúng', desc: 'Đập trúng 20 cái niêu' },
       canh_noi: { name: 'Canh nồi giỏi', desc: 'Góp vào 10 nồi bánh chưng làng' },
       kheo_chuc: { name: 'Khéo chúc', desc: 'Gửi 10 tấm thiệp Tết' },
@@ -326,7 +326,7 @@
         { id: 'kylan', name: 'Hoả Kỳ Lân', x: 160, xs: [80, 120, 160, 280], r: 72, d: 32, w: 0, y: [180, 320], wave: 28, boss: 'Linh thú đạp lửa: vòng quay ăn từ 80 tới 280 lần!' },
         { id: 'phuong', name: 'Phượng Hoàng lửa', x: 115, xs: [60, 90, 120, 190], r: 70, d: 28, w: 0, y: [190, 320], wave: 44, boss: 'Chim lửa bay qua thuỷ cung: vòng quay ăn từ 60 tới 190 lần!' },
         { id: 'vongquay', name: 'Cá vòng quay', x: 40, xs: [10, 20, 30, 60, 80], r: 42, d: 23, w: 1.5, y: [150, 370], sp: 'quay', tip: 'Hạ được là quay thưởng: ×10, ×20, ×30, ×60 hay ×80' },
-        { id: 'thuongluong', name: 'Thuồng Luồng ba đầu', x: 200, r: 122, d: 95, w: 0, sp: 'raid', nho: [[20, 0.011], [5, 0.06], [2, 0.185]], tip: 'Trùm chung cả bể: có thanh máu, trúng là có thể rơi ×2, ×5, ×20' },
+        { id: 'thuongluong', name: 'Thuồng Luồng ba đầu', x: 200, r: 122, d: 95, w: 0, sp: 'raid', moc: ['Một đầu đã gục!', 'Chỉ còn một đầu!'], bt: '🐉', nho: [[20, 0.011], [5, 0.06], [2, 0.185]], tip: 'Trùm chung cả bể: có thanh máu, trúng là có thể rơi ×2, ×5, ×20' },
         { id: 'ongtao', name: 'Ông Táo cưỡi cá chép', x: 105, xs: [60, 90, 110, 160], r: 72, d: 31, w: 0, y: [215, 320], wave: 20, boss: 'Về trời báo cáo: ăn từ 60 tới 160 lần!' },
         { id: 'natra', name: 'Na Tra', x: 135, xs: [70, 110, 140, 220], r: 68, d: 26, w: 0, y: [225, 320], wave: 32, boss: 'Đạp phong hoả luân: ăn từ 70 tới 220 lần!' },
         { id: 'trai', name: 'Trai ngậm ngọc', x: 18, r: 32, d: 27, w: 3.6, y: [340, 410], wave: 18 },
@@ -353,6 +353,7 @@
         { id: 'casutu', name: 'Cá sư tử', x: 21, r: 36, d: 22, w: 3, y: [140, 380], wave: 18 },
         { id: 'kraken', name: 'Bạch Tuộc Khổng Lồ', x: 150, xs: [90, 120, 150, 240], r: 72, d: 32, w: 0, y: [220, 310], wave: 26, boss: 'Vua biển sâu ôm rương vàng: ăn từ 90 tới 240 lần!' },
         { id: 'auco', name: 'Mẹ Âu Cơ', x: 95, xs: [60, 80, 100, 140], r: 72, d: 31, w: 0, y: [225, 315], wave: 24, boss: 'Bọc trăm trứng nở ra lộc: ăn từ 60 tới 140 lần!' },
+        { id: 'ngutinh', name: 'Ngư Tinh', x: 200, r: 118, d: 95, w: 0, sp: 'raid', nho: [[50, 0.004], [10, 0.024], [3, 0.15]], moc: ['Vảy cứng đã nứt!', 'Ngư Tinh nổi giận!'], bt: '🐡', tip: 'Trùm chung trong truyện Lạc Long Quân: có thanh máu, trúng là có thể rơi ×3, ×10, ×50' },
       ],
       // SĂN TRÙM CHUNG: Thuồng Luồng đứng giữa bể, mỗi viên trúng trừ 1 máu và quay `nho` [hệ số, xác suất] (tổng đúng bằng RTP trừ phần hũ). Hạ được trong MS thì chia phiếu theo công
       RAID: { MS: 90000, MAU: 280, THEM: 160, DAU: 240000, NGHI: [660000, 900000], VE: 200, CHIA: 500, AN_UI: 60 },
