@@ -139,7 +139,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '7.61', list: ['🏇 Trường đua: pháo và lì xì giờ chỉ để vui mắt, ném bao nhiêu cũng không đổi được con nào thắng', '🐟 Bể bắn cá đầy mà ai ngồi không lâu quá thì nhường ghế cho người tới sau', '🃏 Chơi tiến lên, bốc lì xì, oẳn tù tì giờ cũng được tính là quen chợ; bốc trúng lớn được tính nhiệm vụ'] },
+    NEWS: { v: '7.62', list: ['🎯 Bắn cá có NHIỆM VỤ CẢ BỂ: cả bàn cùng hạ đủ cá trong 60 giây, ai góp sức cũng được chọn một rương phiếu, trúng tới 2.000 phiếu'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -177,6 +177,7 @@
       tan_binh: { name: 'Lính mới chợ Tết', desc: 'Chơi ván đầu tiên' },
       dai_gia: { name: 'Đại gia chợ Tết', desc: 'Tài sản từ 10 triệu' },
       ty_phu: { name: 'Tỷ phú phố chợ', desc: 'Tài sản từ 50 triệu' },
+      dong_doi: { name: 'Đồng đội bể cá', desc: 'Góp sức xong 10 nhiệm vụ cả bể ở sạp bắn cá' },
       an_dam: { name: 'Ăn đậm', desc: 'Một ván lãi từ 1 triệu' },
       chay_tui: { name: 'Cháy túi', desc: 'Tiền về 0đ' },
       con_no: { name: 'Con nợ Ông Địa', desc: 'Xin Ông Địa lì xì 10 lần' },
@@ -244,6 +245,8 @@
       W: 960, H: 540, SEATS: 6, RTP: 0.94, SPEED: 820, BETS: [1 * K, 2 * K, 5 * K, 10 * K, 20 * K, 50 * K],
       // vũ khí đặc biệt: giá = số lần tiền đạn đang chọn, chia đều cho mọi con trong tầm; bom nổ trong bán kính r, laser quét dọc nòng súng
       JACKPOT: 0.02, JP_SEED: 100 * K, // hũ Thần Tài: phần hoàn vốn dành cho hũ (nằm trong RTP), và tiền mồi mỗi lần hũ nổ
+      // nhiệm vụ cả bể: loài cần hạ (số con khi một người, mỗi người thêm), thời gian, nghỉ giữa hai lần; rương [phiếu, xác suất]
+      NV: { K: [[0, 10, 4], [10, 9, 4], [1, 9, 3], [11, 6, 2], [2, 6, 2], [12, 5, 2], [3, 5, 2]], MS: 60000, REST: [70000, 110000], PICK: 15000, CHEST: [[100, .5], [200, .3], [500, .15], [2000, .05]] },
       SKILLS: { laser: { cost: 10, n: 'Tia laser', wide: 14 }, bom: { cost: 20, n: 'Bom sấm', r: 150 }, nguloi: { cost: 15, n: 'Ngư lôi' } }, SKILL_CD: 4000, SKILL_MAX: 12, FREEZE: 6000, SCENES: 5, // số cảnh bể, mỗi đợt sóng đổi một cảnh
       FISH: [
         { id: 'long', name: 'Cá lòng tong', x: 2, r: 15, d: 13, w: 22, school: true },

@@ -687,6 +687,15 @@ test('BN5', 'Bắn cá: phiếu quà theo hệ số, đổi quà đúng giá m�
   BC.fish.clear(); const oc = put(idx('ocxoay'), .5), c1 = put(3, .6), c2 = put(0, .4), to = put(idx('rua'), .52), xa = put(0, .95); eq(BC.around(oc, 'xoay', t, 0).map((q) => q.i).sort().join(), [c1.i, c2.i].sort().join()); ok(to && xa);
   Math.random = real; BC.fish.clear(); let spent = 0; m2 = a.money; for (let i = 0; i < 60000; i++) { t += B.SKILL_CD; BC.fish.clear(); f = put([3, 0, 7][i % 3], .5); BC.skill(a, { k: 'nguloi', f: f.i, bet: K }, t); spent += 15 * K; } const back = 1 + (a.money - m2) / spent; ok(back > .88 && back < 1, 'hoàn vốn ngư lôi ' + back.toFixed(3)); BC.open();
 });
+test('BN6', 'Bắn cá: nhiệm vụ cả bể tính chung, ai góp mới có rương, mở một lần, chỉ thưởng phiếu; hết giờ thì thôi; không chọn thì mở giúp', async () => {
+  const N = S.BANCA.NV, H = G.HANDLERS; BC.open(); const a = await acc('nv_a', 'banca'), b = await acc('nv_b', 'banca'), c = await acc('nv_c', 'banca'); for (const p of [a, b, c]) { p.money = 1e8; BC.sit(p); } const real = Date.now; let t = real(); Date.now = () => t; const rnd = Math.random;
+  try {
+    const kill = (p, k, n) => { const f = BC.add(k, t, { d: 10000, y0: 250, y1: 250, a: 0, dir: 1 }); f.b = t - 5000; BC.shot(p, { b: n, a: 0, bet: K }); Math.random = () => 0; BC.hit(p, { b: n, f: f.i }); Math.random = rnd; t += 300; };
+    BC.fish.clear(); BC.mission(t, N.K[0]); const need = BC.nv().need; eq(need, N.K[0][1] + 2 * N.K[0][2]); kill(a, 3, 1); eq(BC.nv().n, 0, 'sai loài'); H.bn_ruong(a, { i: 0 }); eq(a.stats.caNv, 0);
+    for (let i = 0; i < need - 1; i++) kill(a, 0, 10 + i); eq(BC.nv().n, need - 1); kill(b, 0, 500); eq(BC.nv(), null, 'xong'); eq(BC.ruong.size, 2); eq(c.stats.caNv, 0, 'không góp'); const m = a.money, v = a.stats.caVe, vals = BC.ruong.get(a.token).vals; for (const i of [-1, 3, 1.5, '1', null]) H.bn_ruong(a, { i }); eq(a.stats.caVe, v); H.bn_ruong(a, { i: 1 }); H.bn_ruong(a, { i: 2 }); eq(a.stats.caVe, v + vals[1], 'một rương'); eq(a.money, m); eq(a.stats.caNv, 1);
+    const vb = b.stats.caVe; t += N.PICK + 1; BC.tick(t); ok(b.stats.caVe > vb, 'mở giúp'); eq(BC.ruong.size, 0); BC.mission(t); t += N.MS + 1; BC.tick(t); eq(BC.ruong.size, 0); ok(!BC.nv() || BC.nv().until > t); eq(Math.round(N.CHEST.reduce((s, q) => s + q[1], 0) * 1000), 1000);
+  } finally { Date.now = real; Math.random = rnd; BC.open(); }
+});
 test('BG1', 'Đua con giáp: cả nhóm ném pháo cũng không đổi con nào thắng, hình lệch rồi về đúng chỗ, chưa ai tới đích thì hình cũng chưa tới', () => {
   const R = require('./games/race'), real = Math.random; const run = (nem) => {
     let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }; const ps = nem ? Array.from({ length: 7 }, (_, i) => mkP('n' + i, 'race')) : []; Math.random = rnd; R.raceNew(); const r = G.race; let t = Date.now(), n = 0; r.phase = 'run'; r.start = t; const now = Date.now;

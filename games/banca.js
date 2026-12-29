@@ -15,6 +15,7 @@ const FULL = 22; // số cá trong bể
 const BOSSES = C.FISH.map((f, i) => (f.boss ? i : -1)).filter((i) => i >= 0);
 let seats = Array(C.SEATS).fill(null); // { p, live: Map(id đạn → { bet, at }), tok, tokAt, ang, bet }
 let fish = new Map(), nextId = 1, spawnAt = 0, bossAt = 0, lastBoss = -1, tideAt = 0, iceEnd = 0, pot = C.JP_SEED, callAt = 0, potDirty = false, scene = 0;
+let nv = null, nvAt = 0; const ruong = new Map(); // nhiệm vụ cả bể đang chạy; rương đang chờ chọn: mã người chơi → { p, vals, until }
 const gone = (f, t, slack = 0) => t > f.b + f.d + (f.fd || 0) + slack;
 const gunX = (i) => (i + .5) * C.W / C.SEATS, GUN_Y = C.H - 20;
 
@@ -77,13 +78,13 @@ function sweep(t) {
 }
 // trùm hiếm ra thì réo cả chợ vô bắn chung, mười phút réo một lần thôi cho khỏi phiền
 function call(K, t) { if (t < callAt || K.x < 90 || !seated().length || seated().length >= C.SEATS) return; callAt = t + 600000; toastAll(`🐟 ${K.name} đang lượn ở sạp bắn cá ông Cường, ai rảnh vô bắn chung!`); }
-function spawn(t) {
-  const k = randomKind(), one = add(k, t), out = [one];
+function spawn(t, k = randomKind()) {
+  const one = add(k, t), out = [one];
   if (C.FISH[k].school) for (let n = 2 + Math.floor(Math.random() * 3), j = 1; j <= n; j++) out.push(add(k, t + j * 420, { dir: one.dir, y0: one.y0 + (j % 2 ? 22 : -22), y1: one.y1 + (j % 2 ? 22 : -22), a: one.a, w: one.w, ph: one.ph, d: one.d })); // đi cả đàn
   return out;
 }
 function fill(t) { // bể trống mà có người mới ngồi: thả sẵn cá đang bơi dở
-  fish.clear(); bossAt = t + 25000; spawnAt = t + 800; tideAt = t + 90000; iceEnd = 0;
+  fish.clear(); bossAt = t + 25000; spawnAt = t + 800; tideAt = t + 90000; iceEnd = 0; nv = null; nvAt = t + 15000;
   while (fish.size < FULL) for (const f of spawn(t)) f.b -= Math.round(f.d * core.rnd(0.1, 0.6));
 }
 
@@ -99,7 +100,7 @@ function sit(p, m) {
     seats[i] = { p, live: new Map(), last: t };
     say({ seats: seatPub() }, p);
   }
-  send(p, { t: 'bn', now: t, pot: Math.round(pot), scene, open: i, seats: seatPub(), fish: [...fish.values()] });
+  send(p, { t: 'bn', now: t, pot: Math.round(pot), scene, open: i, seats: seatPub(), fish: [...fish.values()], nv: nvPub(t) });
 }
 const refund = (s) => { for (const b of s.live.values()) s.p.money += b.bet; s.live.clear(); };
 function leave(p) {
@@ -171,7 +172,35 @@ function wield(p, m) { // chọn súng: 0 là súng của sạp
   const k = Number.isInteger(m.i) ? m.i : -1; if (k !== 0 && !(k > 0 && k <= C.QUA.length && hasGun(p, k - 1))) return;
   p.stats.sung = k; say({ seats: seatPub() });
 }
+/* NHIỆM VỤ CẢ BỂ: cả bàn cùng hạ đủ số con của một loài trong một phút. Ai có góp thì được chọn một trong ba rương phiếu;
+   ba rương rút sẵn trước khi chọn, chọn xong mở cả ba cho xem. Chỉ thưởng phiếu quà, không thưởng tiền. */
+const nvPub = (t) => (nv ? { k: nv.k, n: nv.n, need: nv.need, left: Math.max(0, nv.until - t) } : null);
+function mission(t, pickOne = core.pick(C.NV.K)) {
+  const [k, base, more] = pickOne; nv = { k, n: 0, need: base + more * (seated().length - 1), until: t + C.NV.MS, by: new Map() }; say({ nv: nvPub(t) });
+}
+function missionOver(t, won) {
+  const by = nv.by; nv = null; nvAt = t + core.rnd(...C.NV.REST); say({ nv: null, nvx: won ? 1 : 0 }); if (!won) return;
+  for (const p of by.keys()) {
+    p.stats.caNv++; ruong.set(p.token, { p, vals: [0, 1, 2].map(chest), until: t + C.NV.PICK }); send(p, { t: 'bn', now: t, ruong: { ms: C.NV.PICK } }); P.checkAch(p);
+  }
+}
+function chest() { let r = Math.random(); for (const [v, w] of C.NV.CHEST) { if (r < w) return v; r -= w; } return C.NV.CHEST[0][0]; }
+function openChest(p, m) {
+  const r = ruong.get(p.token), i = m && m.i; if (!r || !Number.isInteger(i) || i < 0 || i > 2) return;
+  ruong.delete(p.token); const v = r.vals[i], d = P.ensureDay(p); p.stats.caVe += v; p.stats.caVeAll += v; d.ca = (d.ca || 0) + v; send(p, { t: 'bn', now: now(), mo: { i, vals: r.vals } });
+  if (v >= 2000) toastAll(`🎟️ ${p.name} mở trúng rương ${v.toLocaleString('vi-VN')} phiếu ở sạp bắn cá!`, 'big');
+}
+function missionTick(t) {
+  for (const r of ruong.values()) if (t >= r.until) openChest(r.p, { i: Math.floor(Math.random() * 3) }); // không chọn thì mở giúp một rương
+  if (nv && t >= nv.until) missionOver(t, false);
+  else if (!nv && t >= nvAt && tideAt - t > C.NV.MS + 3000 && t >= spawnAt) mission(t); // đừng để sóng lớn cuốn mất cá giữa nhiệm vụ
+}
+function count(p, kinds) { // cá vừa hạ có đúng loài đang cần không
+  const n = nv ? kinds.filter((k) => k === nv.k).length : 0; if (!n) return; nv.n += n; nv.by.set(p, (nv.by.get(p) || 0) + n);
+  const t = now(); if (nv.n >= nv.need) missionOver(t, true); else say({ nv: nvPub(t) });
+}
 function collect(p, kinds) { // ghi loài mới vào sổ cá, chỉ lấy tiếng, không thưởng tiền
+  count(p, kinds);
   for (const k of kinds) if (!S.dexHas(p.stats.caDex, k)) {
     p.stats.caDex = (p.stats.caDex || 0) + 2 ** k;
     toast(p, `📘 Sổ cá có thêm ${C.FISH[k].name} (${S.dexCount(p.stats.caDex)}/${C.FISH.length})`);
@@ -242,7 +271,8 @@ function tick(t) {
     for (const [id, b] of s.live) if (t - b.at > LIFE) { s.live.delete(id); s.p.money += b.bet; }
   });
   if (seats.every(Boolean)) { const s = seats.reduce((a, b) => (b.last < a.last ? b : a)); if (t - s.last > IDLE) { leave(s.p); toast(s.p, '🐟 Bể đang đủ người mà bạn nghỉ tay lâu rồi, nhường ghế một chút nhé. Ngồi lại lúc nào cũng được!'); } }
-  if (!seated().length) { if (fish.size) fish.clear(); return; }
+  if (!seated().length) { if (fish.size) fish.clear(); nv = null; if (ruong.size) missionTick(t); return; }
+  missionTick(t);
   for (const f of fish.values()) if (gone(f, t)) fish.delete(f.i);
   const born = [];
   if (t < iceEnd) return; // đang đóng băng thì không thả thêm cá
@@ -252,7 +282,7 @@ function tick(t) {
     if (![...fish.values()].some((f) => C.FISH[f.k].boss)) { const k = core.pick(BOSSES.filter((i) => i !== lastBoss)); lastBoss = k; born.push(add(k, t)); say({ boss: k }); call(C.FISH[k], t); }
   }
   if (t >= spawnAt && fish.size < FULL) {
-    spawnAt = t + 450; const fresh = spawn(t);
+    spawnAt = t + 450; const fresh = nv && Math.random() < .5 ? spawn(t, nv.k) : spawn(t);
     if (Math.random() < 0.05 && C.FISH[fresh[0].k].x <= 8 && ![...fish.values()].some((f) => f.vua)) fresh[0].vua = 1;
     born.push(...fresh);
   }
@@ -260,12 +290,12 @@ function tick(t) {
 }
 const pending = (tk) => seats.reduce((a, s) => a + (s && s.p.token === tk ? [...s.live.values()].reduce((x, b) => x + b.bet, 0) : 0), 0);
 module.exports = {
-  zone: 'banca', sit, leave, shot, hit, skill, freeze, around, tide, sweep, scene: () => scene, FORMS, tick, pending, fish, seatOf, add, spawn, seats: () => seats, pot: () => pot, LIFE,
+  zone: 'banca', sit, leave, shot, hit, skill, freeze, around, tide, sweep, scene: () => scene, FORMS, tick, pending, fish, seatOf, add, spawn, seats: () => seats, mission, nv: () => nv, ruong, pot: () => pot, LIFE,
   // tiền trong hũ lưu lại để khởi động lại không mất phần người chơi đã góp
   potDirty: () => potDirty, touchPot() { potDirty = true; }, savePot() { potDirty = false; return { pot: Math.round(pot) }; },
   loadPot(d) { if (!potDirty && d && core.isNum(d.pot)) pot = core.clamp(Math.round(d.pot), C.JP_SEED, 1e9); },
-  open() { seats.forEach((s) => s && refund(s)); seats = Array(C.SEATS).fill(null); fish.clear(); },
-  handlers: { bn_sit: (p, m) => sit(p, m), bn_leave: leave, bn_shot: (p, m) => shot(p, m), bn_hit: (p, m) => hit(p, m), bn_skill: (p, m) => skill(p, m), bn_doi: swap, bn_sung: wield, bn_qua: shelf },
+  open() { seats.forEach((s) => s && refund(s)); seats = Array(C.SEATS).fill(null); fish.clear(); nv = null; ruong.clear(); },
+  handlers: { bn_sit: (p, m) => sit(p, m), bn_leave: leave, bn_shot: (p, m) => shot(p, m), bn_hit: (p, m) => hit(p, m), bn_skill: (p, m) => skill(p, m), bn_doi: swap, bn_sung: wield, bn_qua: shelf, bn_ruong: openChest },
   pub() { return { pot: Math.round(pot / 1000) * 1000, who: seated().map((s) => s.p.name) }; },
   me() { return null; },
 };

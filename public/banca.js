@@ -107,9 +107,10 @@ const Banca = (() => {
       if (F.boss) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = .16 + Math.sin(t * 4) * .06; g.fillStyle = '#ffd75e'; g.beginPath(); g.arc(p.x, p.y, F.r * (1.25 + Math.sin(t * 3) * .08), 0, TAU); g.fill(); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
       if (f.vua) { g.save(); g.translate(p.x, p.y); g.rotate(t * 1.6); g.beginPath(); g.arc(0, 0, F.r * 1.7, 0, TAU); g.fillStyle = 'rgba(255,205,60,.2)'; g.fill(); g.setLineDash([10, 8]); line('#ffd23f', 3); g.restore(); g.save(); g.translate(p.x, p.y); g.scale(1.4, 1.4); drawFish(g, F.id, F.r, 0, 0, p.ang, at2 + f.i); g.restore(); tag('👑 VUA', p.x, p.y - F.r * 1.7 - 4, 15, '#ffe27a'); }
       else drawFish(g, F.id, F.r, p.x + j, p.y + j, p.ang, at2 + f.i);
+      if (nv && f.k === nv.k && !f.vua) { const y = p.y - F.r - 9 - Math.abs(Math.sin(t * 5)) * 5; g.fillStyle = '#7dff9a'; g.beginPath(); g.moveTo(p.x - 8, y - 9); g.lineTo(p.x + 8, y - 9); g.lineTo(p.x, y + 2); g.closePath(); g.fill(); line('rgba(4,50,26,.8)', 2); } // con đang cần hạ
       if (f.hurt > .25 && !settings.low && !f.vua) { g.globalCompositeOperation = 'lighter'; drawFish(g, F.id, F.r, p.x + j, p.y + j, p.ang, at2 + f.i, f.hurt * .55); g.globalCompositeOperation = 'source-over'; }
       if (ice) { g.fillStyle = 'rgba(190,235,255,.3)'; g.beginPath(); g.ellipse(p.x, p.y, F.r * 1.3, F.r * .95, 0, 0, TAU); g.fill(); g.strokeStyle = 'rgba(235,250,255,.8)'; g.lineWidth = 2; g.stroke(); }
-      if (F.boss) tag(`${F.name} ×${payOf(F)}`, p.x, Math.max(58, p.y - F.r - 22), 17, '#ffe27a') /* né biển số hũ trên đỉnh bể */; else if (F.x >= 10) tag(F.sp ? `×${F.x} ${F.sp === 'no' ? '💥' : F.sp === 'set' ? '⚡' : F.sp === 'khoan' ? '🔩' : F.sp === 'xoay' ? '🌀' : '❄'}` : '×' + (F.xs ? '?' : F.x), p.x, p.y - F.r * (F.sp === 'khoan' ? 2.1 : 1) - 12, F.x >= 50 ? 16 : 13, F.x >= 50 ? '#ffe27a' : '#fff');
+      if (F.boss) tag(`${F.name} ×${payOf(F)}`, p.x, Math.max(nv ? 98 : 58, p.y - F.r - 22), 17, '#ffe27a') /* né biển số hũ trên đỉnh bể */; else if (F.x >= 10) tag(F.sp ? `×${F.x} ${F.sp === 'no' ? '💥' : F.sp === 'set' ? '⚡' : F.sp === 'khoan' ? '🔩' : F.sp === 'xoay' ? '🌀' : '❄'}` : '×' + (F.xs ? '?' : F.x), p.x, p.y - F.r * (F.sp === 'khoan' ? 2.1 : 1) - 12, F.x >= 50 ? 16 : 13, F.x >= 50 ? '#ffe27a' : '#fff');
     }
     dim(pos, dt, t);
     if (surge) wash(dt, t);
@@ -119,7 +120,7 @@ const Banca = (() => {
     for (let i = fx.length - 1; i >= 0; i--) if (effect(fx[i], dt, t)) fx.splice(i, 1);
     for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.t += dt; if (p.t > p.life) { parts.splice(i, 1); continue; } p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; g.globalAlpha = 1 - p.t / p.life; g.fillStyle = p.c; g.beginPath(); g.arc(p.x, p.y, p.r, 0, TAU); g.fill(); } g.globalAlpha = 1;
     for (let i = 0; i < C.SEATS; i++) seat(i, t, dt);
-    jar(dt, t);
+    jar(dt, t); if (nv) task(t);
     for (let i = coins.length - 1; i >= 0; i--) { const c = coins[i]; c.t += dt; if (c.t < 0) continue; const q = Math.min(1, c.t / .8), e = q * q * q; const x = c.x + c.dx * q * (1 - q) * 3 + (c.tx - c.x) * e, y = c.y + c.dy * q * (1 - q) * 3 + (c.ty - c.y) * e, z = Math.abs(Math.cos(c.t * 13)); coin(x, y, 9, z); if (q >= 1) { coins.splice(i, 1); spark(c.tx, c.ty, 3, ['#ffe27a'], 90); } }
     if ((down || auto) && lock === null && mine >= 0) { const a = muzzle(mine, ang, 80), b = muzzle(mine, ang, 270); g.setLineDash([4, 12]); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); line('rgba(255,255,255,.4)', 2.5); g.setLineDash([]); }
     if (armed) { if (armed === 'nguloi') { const id = pick(mouse.x, mouse.y), q = id !== null && at.get(id); if (q) reticle(q[1].x, q[1].y, q[2].r, t); } else if (armed === 'bom') { g.setLineDash([10, 8]); g.beginPath(); g.arc(mouse.x, mouse.y, C.SKILLS.bom.r, 0, TAU); line('#ffb02e', 3); g.setLineDash([]); } else { const a = muzzle(mine, aimAt(mouse.x, mouse.y), 60), b = muzzle(mine, aimAt(mouse.x, mouse.y), 1100); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); line('rgba(90,230,255,.45)', C.SKILLS.laser.wide * 2); } tag(armed === 'nguloi' ? 'Chạm con cá muốn phóng ngư lôi' : armed === 'bom' ? 'Chạm chỗ muốn thả bom' : 'Chạm hướng muốn quét laser', W / 2, 76, 20, '#fff'); }
@@ -205,6 +206,26 @@ const Banca = (() => {
     g.fillStyle = '#a3121c'; g.beginPath(); g.arc(0, 0, 20, 0, TAU); g.fill(); line('#ffe27a', 3); tag(big.name, 0, 146, 24, '#ffe27a');
     const tick = Math.floor(rot / a); if (tick !== big.tick && q < 1) { big.tick = tick; Sound.play('click', 45); }
   }
+  function task(t) { // bảng nhiệm vụ cả bể, treo ngay dưới hũ
+    const left = Math.max(0, nv.end - now()) / 1000, F = C.FISH[nv.k], w = 330, x = W / 2 - w / 2, y = 46, z = nv.hit = Math.max(0, (nv.hit || 0) - .05), hot = left < 10 && left % 1 > .5;
+    g.save(); g.translate(W / 2, y + 20); g.scale(1 + z * .12, 1 + z * .12); g.translate(-W / 2, -y - 20);
+    g.fillStyle = 'rgba(6,44,60,.88)'; g.beginPath(); g.roundRect(x, y, w, 40, 14); g.fill(); line(hot ? '#ff6b5e' : '#7dff9a', 2.5);
+    g.fillStyle = 'rgba(255,255,255,.16)'; g.beginPath(); g.roundRect(x + 52, y + 27, w - 112, 7, 4); g.fill(); g.fillStyle = '#7dff9a'; g.beginPath(); g.roundRect(x + 52, y + 27, Math.max(7, (w - 112) * Math.min(1, nv.n / nv.need)), 7, 4); g.fill();
+    const k = Math.min(1, 15 / F.r); g.save(); g.translate(x + 27, y + 20); g.scale(k, k); drawFish(g, F.id, F.r, 0, 0, 0, t); g.restore();
+    tag(`Cả bể hạ ${F.name}: ${Math.min(nv.n, nv.need)}/${nv.need}`, x + 52 + (w - 112) / 2, y + 20, 15, '#fff'); tag(Math.ceil(left) + 's', x + w - 28, y + 27, 19, hot ? '#ff8a7a' : '#ffe27a'); g.restore();
+  }
+  let nv = null, chestTm = 0;
+  function mission(m) {
+    const T = now(), old = nv; nv = m.nv ? { ...m.nv, end: T + m.nv.left, hit: old && old.k === m.nv.k && m.nv.n > old.n ? 1 : 0 } : null; if (!on) return;
+    if (nv && !old && m.open === undefined) { banner = { a: '🎯 NHIỆM VỤ CẢ BỂ', b: `Cùng hạ ${nv.need} con ${C.FISH[nv.k].name} trong ${Math.round(nv.left / 1000)} giây, ai góp sức cũng được mở rương phiếu`, t: 0 }; Sound.play('bao', 300); shout('Nhiệm vụ cả bể!'); }
+    if (m.nvx === 1) { banner = { a: '🎉 XONG NHIỆM VỤ!', b: 'Ai có hạ được con nào thì chọn một rương', t: 0 }; Sound.play('ach', 200); } else if (m.nvx === 0) banner = { a: 'HẾT GIỜ RỒI!', b: 'Thiếu chút nữa thôi, chờ nhiệm vụ sau nhé', t: 0 };
+  }
+  function chests(m) { // ba rương: chọn một, mở xong cho xem cả ba
+    const box = $('#bnRuong'); clearTimeout(chestTm); if (!on) return;
+    if (m.ruong) { banner = null; box.innerHTML = `<b>🎉 Xong nhiệm vụ! Chọn một rương</b><div>${[0, 1, 2].map((i) => `<button data-r="${i}" aria-label="Rương ${i + 1}"><i>🎁</i></button>`).join('')}</div>`; box.classList.remove('hidden', 'mo'); chestTm = setTimeout(() => box.classList.add('hidden'), m.ruong.ms + 3000); return; }
+    box.innerHTML = `<b>🎟️ Bạn được ${num(m.mo.vals[m.mo.i])} phiếu!</b><div>${m.mo.vals.map((v, i) => `<span class="${i === m.mo.i ? 'on' : ''}"><i>🎟️</i>${num(v)}</span>`).join('')}</div>`; box.classList.add('mo'); box.classList.remove('hidden'); Sound.play(m.mo.vals[m.mo.i] >= 500 ? 'ach' : 'coin'); chestTm = setTimeout(() => box.classList.add('hidden'), 2800);
+  }
+  $('#bnRuong').addEventListener('click', (e) => { const b = e.target.closest('[data-r]'); if (!b) return; sendMsg({ t: 'bn_ruong', i: +b.dataset.r }); $('#bnRuong').querySelectorAll('button').forEach((q) => { q.disabled = true; }); });
   function jar(dt) { // hũ Thần Tài trên đỉnh bể, số chạy dần
     if (!pot) return; potShown = potShown && Math.abs(pot - potShown) < pot * 2 ? potShown + (pot - potShown) * Math.min(1, dt * 4) : pot;
     const s = 'HŨ THẦN TÀI  ' + S.fmt(Math.round(potShown / 100) * 100);
@@ -236,6 +257,7 @@ const Banca = (() => {
     if (m.fish) { fish.clear(); for (const f of m.fish) fish.set(f.i, f); }
     if (m.add) for (const f of m.add) fish.set(f.i, f);
     if (m.open !== undefined) { frozen = 0; for (const f of m.fish || []) if (f.fa !== undefined) frozen = Math.max(frozen, f.fa + f.fd); show(m.open); }
+    if (m.nv !== undefined) mission(m); if (m.ruong || m.mo) chests(m);
     if (m.close) hide(false);
     if (m.qua) { top5 = m.qua; quaKey = ''; }
     if (m.no !== undefined) bullets = bullets.filter((b) => !(b.own && b.id === m.no));
@@ -261,7 +283,7 @@ const Banca = (() => {
 
   /* ---------- mở / đóng, điều khiển ---------- */
   function show(i) { mine = i; if (on) return; repaint(); on = window.BANCA_ON = true; for (const q in keys) keys[q] = false; bullets = []; fx = []; coins = []; parts = []; stacks = []; down = auto = lockOn = false; lock = armed = banner = big = jp = null; won.length = 0; Sound.arcade(true); root.classList.remove('hidden'); document.body.classList.add('fishing'); info = false; barTxt = ''; bar(); resize(); last = performance.now(); raf = requestAnimationFrame(frame); Analytics.log('bet', { game: 'banca', amount: C.BETS[bi] }); }
-  function hide(tell = true) { if (tell) sendMsg({ t: 'bn_leave' }); if (!on) return; on = window.BANCA_ON = false; Talk.refresh(); down = auto = false; mine = -1; Sound.arcade(false); cancelAnimationFrame(raf); root.classList.add('hidden'); document.body.classList.remove('fishing'); fish.clear(); }
+  function hide(tell = true) { if (tell) sendMsg({ t: 'bn_leave' }); if (!on) return; on = window.BANCA_ON = false; Talk.refresh(); down = auto = false; mine = -1; Sound.arcade(false); cancelAnimationFrame(raf); root.classList.add('hidden'); $('#bnRuong').classList.add('hidden'); nv = null; document.body.classList.remove('fishing'); fish.clear(); }
   function skills(cd) { for (const [id, key] of [['#bnLaser', 'laser'], ['#bnBom', 'bom'], ['#bnLoi', 'nguloi']]) { const b = $(id); b.querySelector('small').textContent = cd ? cd + 's' : S.short(C.BETS[bi] * C.SKILLS[key].cost); b.disabled = cd > 0; b.classList.toggle('on', armed === key); b.setAttribute('aria-pressed', armed === key); } }
   function bar() {
     $('#bnBet').textContent = S.short(C.BETS[bi]); $('#bnBet').style.color = COL[bi]; $('#bnDn').disabled = bi === 0; $('#bnUp').disabled = bi === C.BETS.length - 1;
@@ -281,7 +303,7 @@ const Banca = (() => {
   $('#bnInfo').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.doi) { sendMsg({ t: 'bn_doi', i: +b.dataset.doi }); sendMsg({ t: 'bn_qua' }); } if (b.dataset.sung) sendMsg({ t: 'bn_sung', i: +b.dataset.sung }); Sound.play('click'); });
   const panel = (k) => { info = info === k ? false : k; quaKey = ''; $('#bnInfo').innerHTML = ''; if (info === 'qua') sendMsg({ t: 'bn_qua' }); bar(); };
   function help() {
-    $('#bnInfo').innerHTML = `<b>Hạ được con nào thì ăn tiền đạn × hệ số</b><p class="bnHow">📘 Sổ cá của bạn: <b>${S.dexCount(dex())}/${C.FISH.length}</b> loài. Đủ bộ được danh hiệu Vua Biển.</p><p class="bnHow"><b>🌊 Sóng lớn</b>: vài phút một lần cuốn sạch bể, đổi cảnh rồi thả đội hình cá xếp chữ, xoay vòng, đám rước trùm.</p><div class="bnGrid">${[...C.FISH.keys()].sort((a, b) => C.FISH[a].x - C.FISH[b].x).map((n) => { const f = C.FISH[n]; return `<div class="${f.boss ? 'boss' : ''} ${S.dexHas(dex(), n) ? 'da' : ''}"><canvas width="150" height="96" data-n="${n}"></canvas><span>${f.name}</span><i>×${payOf(f)}</i>${f.tip ? `<em>${f.tip}</em>` : ''}</div>`; }).join('')}</div>
+    $('#bnInfo').innerHTML = `<b>Hạ được con nào thì ăn tiền đạn × hệ số</b><p class="bnHow">📘 Sổ cá của bạn: <b>${S.dexCount(dex())}/${C.FISH.length}</b> loài. Đủ bộ được danh hiệu Vua Biển.</p><p class="bnHow"><b>🌊 Sóng lớn</b>: vài phút một lần cuốn sạch bể, đổi cảnh rồi thả đội hình cá xếp chữ, xoay vòng, đám rước trùm.</p><p class="bnHow"><b>🎯 Nhiệm vụ cả bể</b>: cả bàn cùng hạ đủ số con được giao trong một phút. Ai hạ được dù chỉ một con cũng được chọn một trong ba rương phiếu (100 tới 2.000 phiếu).</p><div class="bnGrid">${[...C.FISH.keys()].sort((a, b) => C.FISH[a].x - C.FISH[b].x).map((n) => { const f = C.FISH[n]; return `<div class="${f.boss ? 'boss' : ''} ${S.dexHas(dex(), n) ? 'da' : ''}"><canvas width="150" height="96" data-n="${n}"></canvas><span>${f.name}</span><i>×${payOf(f)}</i>${f.tip ? `<em>${f.tip}</em>` : ''}</div>`; }).join('')}</div>
       <p class="bnHow"><b>🔒 Khoá</b>: chạm con nào, đạn đuổi theo con đó. <b>⚡ Laser</b> (${C.SKILLS.laser.cost} viên): quét một đường. <b>💣 Bom</b> (${C.SKILLS.bom.cost} viên): nổ một vùng. <b>🚀 Ngư lôi</b> (${C.SKILLS.nguloi.cost} viên): dồn hết vào một con, hợp săn trùm. Tiền vũ khí chia đều cho các con trong tầm.</p>
       <p class="bnHow"><b>👑 Cá vua</b>: có vương miện và vòng vàng, hạ được thì ăn luôn cả đàn cùng loại.</p><p class="bnHow"><b>🏮 Hũ Thần Tài</b>: mỗi viên trúng cá góp ${Math.round(C.JACKPOT * 100)}% vào hũ và có cơ may nổ hũ, đạn càng to cơ may càng cao.</p><small>Cá càng to càng khó hạ. Súng nào, vũ khí nào cũng hoàn vốn trung bình ${Math.round(C.RTP * 100)}%, hên xui thật. Đạn dội thành bể tới khi trúng cá, chưa trúng mà bạn rời bàn thì được trả lại.</small>`;
     $('#bnInfo').querySelectorAll('canvas').forEach((c) => { const f = C.FISH[+c.dataset.n], x = c.getContext('2d'), z = Math.min(1.3, 36 / f.r); x.translate(75, 50); x.scale(z, z); BancaArt.draw(x, f.id, f.r, 1); });
@@ -291,7 +313,7 @@ const Banca = (() => {
   function pick(x, y) { let best = null, d = 1e9; const T = now(); for (const f of fish.values()) { const p = S.fishPos(f, T), r = C.FISH[f.k].r, q = Math.hypot(p.x - x, p.y - y); if (inView(p) && q < r + 16 && q / r < d) { d = q / r; best = f.i; } } return best; }
   function toggleLock() { lockOn = !lockOn; lock = lockOn && auto ? biggest(now()) : null; if (lockOn && !auto) addFeed('🔒 Chạm vào con cá muốn bắn, đạn sẽ đuổi theo nó.'); Sound.play('click'); bar(); }
   stage.addEventListener('pointerdown', (e) => {
-    if (e.target.closest('#bnInfo') || e.target.closest('button')) return; e.preventDefault(); if (mine < 0) return; mouse = point(e);
+    if (e.target.closest('#bnInfo') || e.target.closest('#bnRuong') || e.target.closest('button')) return; e.preventDefault(); if (mine < 0) return; mouse = point(e);
     const seat = Math.floor(mouse.x / (W / C.SEATS)); // chạm vào ghế trống ở đáy bể thì dời qua đó
     if (mouse.y > H - 62 && seat >= 0 && seat < C.SEATS && seat !== mine && !seats[seat]) return sendMsg({ t: 'bn_sit', i: seat });
     if (armed) return skill(armed, mouse.x, mouse.y);
