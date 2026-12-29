@@ -482,6 +482,15 @@ body.mobile #carBtn { right: auto; left: calc(290px + env(safe-area-inset-left))
 #joinBtn { position: sticky; bottom: 0; z-index: 2; } /* màn hình thấp vẫn thấy ngay nút vào chợ */
 body.mobile.landscape #join .logo { display: none; } body.mobile.landscape #join h1 { font-size: 24px; margin: 0 0 4px; } body.mobile.landscape #join .preview canvas { height: 110px; width: auto; }
 .joinbox .logo { display: block; margin: 0 auto -4px; border-radius: 18px; }
+/* điện thoại cầm ngang: hai ô mật khẩu đứng cạnh nhau để thấy được nút Tạo tài khoản, khỏi cuộn */
+@media (max-height: 460px) {
+  #authForm:has(#aPass2Wrap:not(.hidden)) { max-width: 520px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; align-content: start; }
+  #authForm:has(#aPass2Wrap:not(.hidden)) > * { grid-column: 1 / -1; min-width: 0; }
+  #authForm:has(#aPass2Wrap:not(.hidden)) > label[for="aPass"] { grid-column: 1; grid-row: 3; }
+  #authForm:has(#aPass2Wrap:not(.hidden)) > #aPass { grid-column: 1; grid-row: 4; }
+  #authForm:has(#aPass2Wrap:not(.hidden)) > #aPass2Wrap { grid-column: 2; grid-row: 3 / span 2; }
+  #authForm input { padding-top: 6px; padding-bottom: 6px; }
+}
 /* cửa sổ máy tính hẹp: thu khung chat và tin báo lại để không đè lên bảng bên phải */
 @media (max-width: 780px) { body:not(.mobile) #talk, body:not(.mobile) #feed { width: max(180px, calc(100vw - 424px)); } body:not(.mobile) #side { width: min(388px, calc(100vw - 216px)); } }
 /* cửa sổ máy tính thấp: nút bên trái gọn lại và chỉ hiện 2 tin mới nhất, để không chồng lên nhau */

@@ -94,8 +94,10 @@ async function doLogout() {
     $('#authHint').textContent = m === 'signup'
       ? 'Tên đăng nhập 3–20 ký tự: chữ thường không dấu, số, dấu _. Mật khẩu tối thiểu 6 ký tự. Quên mật khẩu là không lấy lại được.'
       : 'Chưa có tài khoản? Chọn tab Đăng ký.';
+    if (m === 'signup') $('#authHint').textContent += ' Đã có tài khoản thì chọn tab Đăng nhập.';
     $('#authErr').textContent = '';
   };
+  if (store.get('chotet_session') === null) setMode('signup'); // máy chưa vào chợ lần nào thì mở sẵn tab Đăng ký
   document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => setMode(t.dataset.tab)));
   $('#aUser').addEventListener('input', (e) => { const v = e.target.value.toLowerCase().replace(/\s/g, ''); if (v !== e.target.value) e.target.value = v; });
   $('#authForm').addEventListener('submit', async (e) => {

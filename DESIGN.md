@@ -610,6 +610,7 @@ Bản mới nhất là v7.28.0 (26/12/2026): khu Danh lam, địa chỉ https://
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 29/12/2026 | v7.51.1 | Người mới mở sẵn tab Đăng ký; điện thoại cầm ngang thấy được nút Tạo tài khoản, khỏi cuộn |
 | 29/12/2026 | v7.51.0 | Bắn cá: Cua mũi khoan, hạ được thì mũi khoan xuyên bể theo hướng từ súng; tính như cả đám nên vẫn hoàn vốn như mọi con |
 | 29/12/2026 | v7.50.1 | Bắn cá: vẽ lại nàng tiên cá, Long Vương cho rõ trên điện thoại, liền đầu rồng ở súng cấp 5, mặt Thần Tài và hải tặc to hơn |
 | 29/12/2026 | v7.50.0 | Vá đường lách tiền trước giải Tết: lộc tặng quà có hạn phía nhận; đăng ký dồn dập không lọt quá hạn; tiến lên thắng ròng tối đa 1tr/ngày; quỹ Niên thú theo số người lúc nó tới; chặn mã gửi dạng mảng; trần nhận tiền tính lại lúc chốt đấu giá; xin lộc tính cả tiền đang đặt; tỉ lệ đá gà đo kỹ hơn |
