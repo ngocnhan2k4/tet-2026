@@ -146,7 +146,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '7.71', list: ['🏆 Hội thi bắn cá mỗi giờ lúc rưỡi: 5 phút đua hạ cá lấy phiếu quà, đạn to hay nhỏ điểm như nhau'] },
+    NEWS: { v: '7.72', list: ['🏺 Đập niêu đất: bịt mắt đi theo tiếng bà con hô, đập trúng niêu có quà. Bấm Vui hội, chọn Đập niêu'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -217,6 +217,7 @@
       dong_vui: { name: 'Đông vui', desc: 'Có 3 người bạn trong chợ' },
       su_ke: { name: 'Sư kê', desc: 'Gà chiến của bạn thắng 20 trận' },
       vo_dich_ca: { name: 'Vô địch bể cá', desc: 'Đứng đầu 3 hội thi bắn cá có từ hai người' },
+      mat_than: { name: 'Bịt mắt vẫn trúng', desc: 'Đập trúng 20 cái niêu' },
       canh_noi: { name: 'Canh nồi giỏi', desc: 'Góp vào 10 nồi bánh chưng làng' },
       kheo_chuc: { name: 'Khéo chúc', desc: 'Gửi 10 tấm thiệp Tết' },
       hay_chu: { name: 'Hay chữ', desc: 'Giải được 7 ô chữ Tết' },
@@ -346,6 +347,7 @@
   const VN = 7 * 3600e3;
   S.vnDay = (t) => new Date(t + VN).toISOString().slice(0, 10); // '2026-12-19'
   // vé mua lúc t thuộc kỳ nào, kỳ mới nhất đã tới giờ xổ, và giờ xổ của một kỳ
+  S.NIEU = { W: 620, H: 400, X0: 310, Y0: 360, SO: 5, DI: 62, R: 30, NHIN: 3500, GIAY: 16, LUOT: 5, DO: [['kẹo lạc', 20 * K, .34], ['bao lì xì', 50 * K, .28], ['nước', 0, .1], ['bột phấn', 0, .08], ['bao lì xì dày', 100 * K, .15], ['nén bạc', 200 * K, .05]] }; // đập niêu đất: DI điểm mỗi giây, R tầm gậy, DO [đồ trong niêu, tiền, phần]
   S.bnThi = (t) => { const T = S.BANCA.THI, u = t % 3600e3 - T.PHUT * 60e3; return u >= 0 && u < T.MS ? T.MS - u : 0; }; // đang hội thi bắn cá thì trả về còn bao nhiêu ms
   S.bnVang = (t) => { const d = new Date(t + VN); return S.BANCA.VANG.H.includes(d.getUTCHours()) ? 3600e3 - t % 3600e3 : 0; }; // đang Giờ vàng bắn cá thì trả về còn bao nhiêu ms
   S.xsoDay = (t) => S.vnDay(t + 86400e3 - S.XOSO.AT);

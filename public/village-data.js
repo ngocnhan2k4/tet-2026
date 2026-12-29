@@ -304,6 +304,7 @@
   V.SPOT_GO = { cho: { x: S.SPAWN.x / T, y: S.SPAWN.y / T, n: '🏮 Chợ Tết' }, choque: { x: 14.5, y: 59.4, n: '🧺 Chợ quê' }, nhalang: { x: 32.8, y: 61.6, n: '🏛️ Nhà làng' }, xuong: { x: 54, y: 60.5, n: '🔨 Xưởng nghề' }, rung: { x: -8, y: 60.5, n: '🎋 Rừng tre' }, ben: { x: 21.9, y: 65, n: '🎣 Bến sông' }, dong: { x: -33, y: 33, n: '🌾 Đồng lúa' }, hosen: { x: 90, y: 31.4, n: '🪷 Hồ sen' }, chua: { x: 90, y: 45.5, n: '🛕 Chùa làng' }, pho: { x: 22, y: 100, n: '🎡 Phố đi bộ' }, doiche: { x: -11, y: 101.5, n: '🌿 Đồi chè' }, chonoi: { x: 68.8, y: 100.5, n: '🛶 Chợ nổi' }, cauvang: { x: 119, y: 103, n: '🙌 Cầu Vàng' }, dalat: { x: 124, y: 119, n: '🌲 Đà Lạt' }, baibien: { x: 21, y: 126.5, n: '🏖️ Bãi biển' }, danhlam: { x: 114, y: 33, n: '🏯 Danh lam' } };
 
   Object.assign(S.QUESTS, {
+    nieu: { txt: 'Đập trúng {n} cái niêu ở Vui hội', goal: 2, reward: 60 * K },
     thiep: { txt: 'Gửi {n} tấm thiệp Tết', goal: 2, reward: 60 * K }, noi: { txt: 'Góp vào {n} nồi bánh chưng ở Nhà làng', goal: 1, reward: 80 * K }, gc_win: { txt: 'Gà chiến thắng {n} trận', goal: 3, reward: 100 * K },
     fish: { txt: 'Câu {n} con cá ở bến sông', goal: 5, reward: 70 * K },
     craft: { txt: 'Làm {n} món ở xưởng nghề', goal: 3, reward: 100 * K },

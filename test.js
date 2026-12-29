@@ -1825,6 +1825,17 @@ test('BN9', 'Bắn cá: hội thi lúc rưỡi mỗi giờ, đạn to nhỏ cùn
   const va = a.stats.caVe, vb = b.stats.caVe, vc = c.stats.caVe, m = a.money; setNow('2026-12-30T09:35:01'); BC.tick(t); BC.tick(t + 100); eq(a.stats.caVe - va, T.MOC[0][1] + T.HANG[1]); eq(b.stats.caVe - vb, T.MOC[1][1] + T.HANG[0]); eq(c.stats.caVe, vc); eq(a.money, m, 'chỉ thưởng phiếu'); eq(b.stats.caThi, 1); ok(c.msgs.some((x) => x.thiXong)); BC.open();
 });
 
+test('DN1', 'Đập niêu: ngày 5 lượt, trúng mới có quà, đi nhanh quá hay quá giờ thì hụt, mỗi lượt một cú đập', async () => {
+  const C = S.NIEU, H = G.HANDLERS, a = await acc('nieu_a'), kq = () => a.msgs.filter((m) => m.t === 'dn' && m.kq).pop().kq, D = G.dapnieu; eq(Math.round(C.DO.reduce((s, d) => s + d[2], 0) * 100), 100); setNow('2026-12-30T10:00:00'); PG.ensureDay(a).quests = [];
+  for (let i = 0; i < 300; i++) { const ds = D.dat(); eq(ds.length, C.SO); for (const [x, y] of ds) ok(x > 30 && x < C.W - 30 && y > 50 && y < 200); ds.forEach((p, k) => ds.slice(k + 1).forEach((q) => ok(Math.hypot(p[0] - q[0], p[1] - q[1]) > C.R, 'hai niêu sát nhau'))); }
+  const m0 = a.money; H.dn_dap(a, { x: 1, y: 1 }); eq(a.msgs.filter((m) => m.t === 'dn').length, 0, 'chưa vào sân');
+  const vao = () => { D.luot.delete(a.token); H.dn_vao(a); return D.luot.get(a.token); };
+  let o = vao(); H.dn_dap(a, { x: o.ds[0][0], y: o.ds[0][1] }); eq(kq().i, -1, 'vừa vào đã tới nơi'); eq(a.money, m0);
+  o = vao(); o.at -= 12000; fixRandom(.5); H.dn_dap(a, { x: o.ds[1][0] + 5, y: o.ds[1][1] }); eq(kq().i, 1); eq(a.money - m0, 50 * K); eq(a.stats.nieu, 1); H.dn_dap(a, { x: o.ds[1][0], y: o.ds[1][1] }); eq(a.money - m0, 50 * K, 'một lượt một cú'); G.core.rnd && 0;
+  o = vao(); o.at -= 12000; H.dn_dap(a, { x: C.X0, y: C.Y0 }); eq(kq().i, -1); o = vao(); o.at -= 60000; H.dn_dap(a, { x: o.ds[0][0], y: o.ds[0][1] }); eq(kq().i, -1, 'quá giờ'); o = vao(); o.at -= 9000; H.dn_dap(a, { x: 'a', y: null }); eq(a.daily.nieu, 5); eq(G.playerFromDoc({ _id: 'x', username: 'nieu_x', ...JSON.parse(JSON.stringify(G.snapshot(a))) }).daily.nieu, 5, 'khởi động lại không được thêm lượt');
+  eq(vao(), undefined, 'hết lượt'); eq(a.money - m0, 50 * K); setNow('2026-12-31T10:00:00'); ok(vao(), 'ngày mới');
+});
+
 // ---------- chạy & kết quả ----------
 (async () => {
   const [part, of] = (process.argv[2] || '0/1').split('/').map(Number); // node test.js 0/4 … 3/4: chia ra chạy song song cho nhanh

@@ -619,3 +619,6 @@ body.mobile #bnRuong { padding: 8px 12px; } body.mobile #banca #bnRuong button, 
 .noiLua u{position:absolute;top:0;bottom:0;background:rgba(88,214,110,.6)}
 .noiLua i{position:absolute;top:-1px;bottom:-1px;width:5px;margin-left:-2px;background:#fff;border-radius:3px;box-shadow:0 0 5px #000;transition:left .4s}
 .noiKe{margin-top:8px;padding:8px 10px;border-left:3px solid #ffd23f;background:rgba(0,0,0,.2);border-radius:6px;font-size:13px;line-height:1.45}
+#dnCv { width: 100%; max-width: min(620px, 118vh); display: block; margin: 0 auto; border-radius: 12px; border: 3px solid #7a3a12; box-sizing: border-box; touch-action: none; }
+.dnB { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 10px; flex-wrap: wrap; } .dnB [data-dn=dap] { min-width: 120px; font-size: 20px; min-height: 48px; } .dnB [data-re] { width: 84px; font-size: 22px; touch-action: none; user-select: none; -webkit-user-select: none; }
+@media (max-height: 460px) { #dnCv { max-width: min(100%, 96vh); } .dnB { margin-top: 6px; } }

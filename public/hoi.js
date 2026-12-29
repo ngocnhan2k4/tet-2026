@@ -7,7 +7,7 @@ const Hoi = (() => {
 
   /* ---- cửa sổ chính ---- */
   function hoiModal() {
-    const tabs = [['vui', '🎆 Đèn, pháo, ảnh'], ['chu', '🧩 Ô chữ'], ['ga', '🐓 Gà chiến'], ['ngua', '🐴 Cá ngựa'], ['caro', '❌⭕ Caro'], ['oaq', '♟️ Ô ăn quan'], ['ca', '🎣 Sổ cá'], ['dau', '📮 Sổ dấu']];
+    const tabs = [['vui', '🎆 Đèn, pháo, ảnh'], ['chu', '🧩 Ô chữ'], ['ga', '🐓 Gà chiến'], ['nieu', '🏺 Đập niêu'], ['ngua', '🐴 Cá ngựa'], ['caro', '❌⭕ Caro'], ['oaq', '♟️ Ô ăn quan'], ['ca', '🎣 Sổ cá'], ['dau', '📮 Sổ dấu']];
     let h = `<h2>🎪 VUI HỘI</h2><div class="tabs mtabs">${tabs.map(([k, l]) => `<button class="tab ${tab === k ? 'on' : ''}" data-hoi="tab" data-k="${k}">${l}</button>`).join('')}</div><div class="mscroll">`;
     if (tab === 'vui') h += `<h4>🏮 Thả đèn trời <small>${sh(H.DEN)}</small></h4><p>Viết một điều ước, đèn bay lên cho cả chợ cùng thấy.</p><input id="hWish" type="text" maxlength="${H.WISH}" placeholder="VD: Năm mới cả nhà mạnh khoẻ" aria-label="Điều ước"><div class="vbtns">${B('🏮 Thả đèn', 'den', 'green')}</div>
       <h4>🎆 Bắn pháo hoa <small>${sh(H.PHAO)}</small></h4><p>Một dàn pháo bắn ngay chỗ bạn đứng, ai ở gần cũng xem được.</p><div class="vbtns">${B('🎆 Bắn pháo hoa', 'phao', 'green')}</div>
@@ -102,6 +102,7 @@ const Hoi = (() => {
     const b = e.target.closest('[data-hoi]'); if (!b || !joined) return; const a = b.dataset.hoi, i = +b.dataset.i; if (a === 'tug') { tug(); b.blur(); return; } Sound.play('click');
     if (a === 'tab' && b.dataset.k === 'chu') openModal('ochu');
     else if (a === 'tab' && b.dataset.k === 'ga') openModal('gachien');
+    else if (a === 'tab' && b.dataset.k === 'nieu') openModal('dapnieu');
     else if (a === 'tab') { tab = b.dataset.k; if (tab === 'ca') sendMsg({ t: 'kyluc' }); hoiModal(); }
     else if (a === 'den') sendWish(); else if (a === 'phao') { sendMsg({ t: 'hoi_phao' }); closeModal(); Analytics.log('hoi', { act: 'phao' }); }
     else if (a === 'chup') { closeModal(); want = true; } else if (a === 'share') { // kèm link mời: người nhận bấm vào được ngay, người gửi được tính là rủ

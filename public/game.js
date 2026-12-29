@@ -215,6 +215,7 @@ function connect() {
     } else if (m.t === 'vil') { Vil.onMsg(m);
     } else if (m.t === 'ochu') { OChu.onMsg(m);
     } else if (m.t === 'gc') { GaChien.onMsg(m);
+    } else if (m.t === 'dn') { DapNieu.onMsg(m);
     } else if (m.t === 'thiep') { Thiep.onMsg(m);
     } else if (m.t === 'bb') { BanBe.onMsg(m);
     } else if (m.t === 'hoi') { Hoi.onMsg(m);
@@ -1019,7 +1020,7 @@ let modalKind = null, modalKey = '', questTab = 'today', fbKind = 'idea', BOARD 
 function openModal(kind) {
   modalKind = kind; modalKey = '';
   $('#modal').classList.remove('hidden');
-  if (kind === 'xoso') Xoso.open(); else if (kind === 'ngua') Ngua.open(); else if (kind === 'caro') Caro.open(); else if (kind === 'ochu') OChu.open(); else if (kind === 'thiep') Thiep.open(); else if (kind === 'gachien') GaChien.open(); else if (kind === 'banbe') BanBe.open(); else if (kind === 'quest') renderQuestModal(); else if (kind === 'help') helpModal(); else if (kind === 'coffee') coffeeModal(); else if (kind === 'settings') renderSettings(); else if (kind === 'feedback') renderFeedback(); else if (!Hoi.modal(kind)) Vil.modal(kind);
+  if (kind === 'xoso') Xoso.open(); else if (kind === 'ngua') Ngua.open(); else if (kind === 'caro') Caro.open(); else if (kind === 'ochu') OChu.open(); else if (kind === 'thiep') Thiep.open(); else if (kind === 'gachien') GaChien.open(); else if (kind === 'dapnieu') DapNieu.open(); else if (kind === 'banbe') BanBe.open(); else if (kind === 'quest') renderQuestModal(); else if (kind === 'help') helpModal(); else if (kind === 'coffee') coffeeModal(); else if (kind === 'settings') renderSettings(); else if (kind === 'feedback') renderFeedback(); else if (!Hoi.modal(kind)) Vil.modal(kind);
   Analytics.log('open_panel', { panel: kind });
 }
 function closeModal() { modalKind = null; $('#modal').classList.add('hidden'); $('#modalBody').innerHTML = ''; }
