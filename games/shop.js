@@ -32,6 +32,7 @@ function buy(p, id) {
   const where = it.slot === 'chu' ? 'thaydo' : 'shop';
   if (!inZone(p, where)) return toast(p, where === 'thaydo' ? 'Tới chỗ Thầy đồ mới xin chữ được!' : 'Vào shop mới mua được!');
   if (p.owned.includes(id)) return;
+  if (it.qua) return toast(p, `${it.name} chỉ đổi được bằng phiếu quà ở sạp bắn cá ông Cường`);
   if (it.rare) {
     ensureMarket();
     if (!market.items.includes(id)) return toast(p, `${it.name} hôm nay không bày bán. Mai ghé lại xem!`);
@@ -63,6 +64,7 @@ function sell(p, id) {
   const it = S.ITEMS[id];
   if (!it || !p.owned.includes(id)) return;
   if (!inZone(p, 'shop') && !inZone(p, 'thaydo')) return;
+  if (it.qua) return toast(p, 'Quà ông Cường tặng, giữ lại làm kỷ niệm chứ ai bán');
   p.owned = p.owned.filter((x) => x !== id);
   if (p.equip[it.slot] === id) p.equip[it.slot] = null;
   const back = refund(p, id), get = back || Math.floor(it.price / 2); if (p.fresh) delete p.fresh[id];

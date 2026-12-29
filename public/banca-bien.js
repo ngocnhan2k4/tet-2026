@@ -174,3 +174,23 @@
     rock(c, 24, 470, 100, 90, '#6a3a40', '#1c0810', 'rgba(255,110,40,.4)'); rock(c, 940, 462, 96, 100, '#6a3a40', '#1c0810', 'rgba(255,110,40,.4)'); for (const [x, y, s] of [[160, 512, 1], [800, 516, 1.1]]) for (const [dx, h] of [[-16, 40], [0, 62], [16, 34]]) { shape(c, P(`M${x + dx * s - 8} ${y} L${x + dx * s - 5} ${y - h * s} L${x + dx * s + 5} ${y - h * s} L${x + dx * s + 8} ${y} Z`), lin(c, 0, y - h * s, 0, y, '#8a4a40', '#2c1018'), '#12040a', 1.6); star(c, x + dx * s, y - h * s, 5, '#ffb04a'); } // ống khói nước nóng
     branch(c, rnd, 70, 520, -PI / 2 + .2, 26, 9, '#ff4a2a', '#ffd080', 3); branch(c, rnd, 890, 520, -PI / 2 - .2, 28, 9, '#ff8a1a', '#fff0a0', 3); dark(c, .5, '16,0,8'); });
 })();
+// Ốc xoáy nước: hạ được thì tạo xoáy hút cả đám cá nhỏ quanh nó
+BancaArt.add('ocxoay', () => {
+  const { P, E, sprite, put, lin, rad, fill, stroke, shape, vol, gloss, eye, TAU } = BancaArt.kit;
+  const shell = sprite(-100, -92, 84, 92, 1, (x) => {
+    const p = P('M62 22 C64 -48 8 -88 -40 -70 C-92 -50 -104 18 -66 56 C-32 88 26 78 44 44 Z');
+    vol(x, p, lin(x, -80, -80, 50, 80, '#fff4e0', '#ffd9b0', '#e08a5a'), { d: 20, edge: '#5a2410', ew: 4 });
+    x.save(); x.clip(p); for (let i = 0; i < 9; i++) { const a = -2.9 + i * .52; stroke(x, P(`M-14 6 Q${-14 + Math.cos(a) * 46 + 14 * Math.sin(a)} ${6 + Math.sin(a) * 46 - 14 * Math.cos(a)} ${-14 + Math.cos(a) * 118} ${6 + Math.sin(a) * 118}`), i % 2 ? '#c8432a' : '#e8703a', 15 - i * .5); } x.restore();
+    let d = 'M-14 6'; for (let i = 0; i < 46; i++) { const a = i * .3, r = 2 + i * 1.12; d += ` L${(-14 + Math.cos(a) * r).toFixed(1)} ${(6 + Math.sin(a) * r).toFixed(1)}`; } stroke(x, P(d), '#5a2410', 4.5); stroke(x, P(d), 'rgba(255,240,220,.5)', 1.6);
+    stroke(x, p, '#5a2410', 4); gloss(x, p, -34, -44, 32, 15, .85, -.5);
+  });
+  const face = sprite(18, -40, 100, 60, 1, (x) => {
+    const p = P('M34 -18 C58 -34 88 -20 90 4 C92 30 66 48 40 42 C28 30 26 4 34 -18 Z'); vol(x, p, rad(x, 62, 0, 4, 50, '#ffd0c0', '#f0866a', '#b84a3a'), { d: 9, edge: '#5a1a14', ew: 3.4 });
+    eye(x, 66, -2, 12.5, '#2a9ad8', '#c8f4ff'); stroke(x, P('M60 24 Q70 30 78 22'), '#5a1a14', 3.4); gloss(x, p, 56, -20, 14, 5, .7, -.2);
+  });
+  return (g, t) => {
+    g.save(); g.rotate(-t * 2.6); for (let i = 0; i < 3; i++) { g.rotate(TAU / 3); g.beginPath(); for (let k = 0; k <= 18; k++) { const a = k * .11, r = 104 - k * 1.6; g[k ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } g.strokeStyle = 'rgba(190,240,255,.75)'; g.lineWidth = 8; g.stroke(); g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 2.6; g.stroke(); } g.restore();
+    g.lineCap = 'round'; for (let i = 0; i < 5; i++) { const y = 10 + i * 7, w = Math.sin(t * 5 + i) * 8; g.beginPath(); g.moveTo(80 - i * 5, y); g.quadraticCurveTo(100, y + 8 + w, 112 - i * 5, y + 18 - w); g.strokeStyle = '#5a1a14'; g.lineWidth = 11 - i; g.stroke(); g.strokeStyle = '#f0967a'; g.lineWidth = 7 - i; g.stroke(); }
+    put(g, face); put(g, shell);
+  };
+});

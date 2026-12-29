@@ -454,7 +454,7 @@ function autoLow(dt) {
 /* =================== LỚP CHỮ TRÊN CẢNH 3D =================== */
 const floats = []; // số bay lên: { x, y, h, txt, col, t }
 const floatText = (x, y, h, txt, col) => { floats.push({ x, y, h, txt, col, t: 0 }); if (floats.length > 30) floats.shift(); };
-const HAT_H = { non_la: .16, sung_de: .15, mu_than_tai: .2, vuong_mien: .2, mao_ngoc_hoang: .12, khan_dong: .03, mu_noel: .22, sung_tuan_loc: .34 };
+const HAT_H = { non_la: .16, sung_de: .15, mu_than_tai: .2, vuong_mien: .2, mao_ngoc_hoang: .12, khan_dong: .03, mu_noel: .22, sung_tuan_loc: .34, kinh_lan: .08, mu_map: .3 };
 const NOEL = S.noelOpen(Date.now());
 const FONT = '"Segoe UI", Tahoma, sans-serif';
 const SIGNS = [['🎲 BẦU CUA', 10, 5.4, 3.3], ['🏇 TRƯỜNG ĐUA CON GIÁP', 31.5, 3.2, 3.5], ['🛍️ SHOP ĐỒ TẾT', 8.5, 20.4, 4.1], ['🧧 ÔNG ĐỊA', 22, 19.2, 4.1], ['🃏 SÒNG BÀI TẾT', 35, 17.5, 3.9],
@@ -692,9 +692,9 @@ const onSale = (it) => !!(st.shop && st.shop.sale > 0 && !it.rare && !it.tet && 
 const priceNow = (it) => (onSale(it) ? Math.round(it.price * (1 - S.SALE_OFF) / 1000) * 1000 : it.price);
 function itemRow(id, it, { canBuy = true, note = '' } = {}) {
   const own = ME.owned.includes(id), on = ME.equip[it.slot] === id;
-  return `<div class="item ${it.rare ? 'rare' : it.tet || it.noel ? 'tet' : ''}"><div><div><b>${it.name}</b> <span class="price">${onSale(it) ? `<s>${sh(it.price)}</s> ` : ''}${sh(priceNow(it))}</span>${on ? ' · <span style="color:#9fe6a0">đang dùng</span>' : ''}</div>${it.perk ? `<div class="perk">✨ ${it.perk}</div>` : ''}${note ? `<div class="perk note">${note}</div>` : ''}</div><div class="acts">` +
+  return `<div class="item ${it.rare ? 'rare' : it.tet || it.noel ? 'tet' : ''}"><div><div><b>${it.name}</b> <span class="price">${it.qua ? '' : `${onSale(it) ? `<s>${sh(it.price)}</s> ` : ''}${sh(priceNow(it))}`}</span>${on ? ' · <span style="color:#9fe6a0">đang dùng</span>' : ''}</div>${it.perk ? `<div class="perk">✨ ${it.perk}</div>` : ''}${note ? `<div class="perk note">${note}</div>` : ''}</div><div class="acts">` +
     (!own ? (canBuy ? `<button class="btn sm" data-act="buy" data-id="${id}" ${priceNow(it) >= 1e6 ? `data-sure="Chắc chưa? -${sh(priceNow(it))}"` : ''}>Mua</button>` : '')
-      : (on ? `<button class="btn sm" data-act="unequip" data-slot="${it.slot}">Tháo</button>` : `<button class="btn sm green" data-act="equip" data-id="${id}">Dùng</button>`) + `<button class="btn sm red" data-act="sell" data-id="${id}" data-sure="${ME.refund && ME.refund[id] ? `Trả lại? +${sh(ME.refund[id])}` : `Bán thật? +${sh(Math.floor(it.price / 2))}`}">${ME.refund && ME.refund[id] ? 'Trả lại' : 'Bán'}</button>`) +
+      : (on ? `<button class="btn sm" data-act="unequip" data-slot="${it.slot}">Tháo</button>` : `<button class="btn sm green" data-act="equip" data-id="${id}">Dùng</button>`) + (it.qua ? '' : `<button class="btn sm red" data-act="sell" data-id="${id}" data-sure="${ME.refund && ME.refund[id] ? `Trả lại? +${sh(ME.refund[id])}` : `Bán thật? +${sh(Math.floor(it.price / 2))}`}">${ME.refund && ME.refund[id] ? 'Trả lại' : 'Bán'}</button>`)) +
     `</div></div>`;
 }
 function sideShop(side) {
@@ -705,6 +705,7 @@ function sideShop(side) {
   const groups = { hat: '🎩 Mũ', shirt: '👘 Áo', acc: '✨ Phụ kiện', pet: '🐾 Thú cưng (chạy theo bạn)', xe: '🚗 Xe cộ (phím G để lái)' };
   let h = `<h3>🛍️ SHOP ĐỒ TẾT</h3>${sp.sale > 0 ? `<div class="saleTag">🏷️ ĐANG GIẢM ${S.SALE_OFF * 100}% đồ thường!</div>` : ''}<p style="font-size:12px;margin:0 0 8px">Mua xong mặc luôn. Món có ✨ chỉ có tác dụng khi đang mặc. Tài sản = tiền + nửa giá đồ đang có (bán lại được nửa giá).</p>`;
   // đồ Noel
+  const quaIds = ME.owned.filter((id) => S.ITEMS[id].qua); if (quaIds.length) h += `<div class="shopgrp"><b>🎁 Quà bắn cá</b>${quaIds.map((id) => itemRow(id, S.ITEMS[id], { canBuy: false })).join('')}</div>`;
   const noelIds = Object.keys(S.ITEMS).filter((id) => S.ITEMS[id].noel && (st.noel || ME.owned.includes(id)));
   if (noelIds.length) h += `<div class="shopgrp"><b>🎄 Đồ Noel</b> <span class="sub3">${st.noel ? 'chỉ bán tới hết 25/12' : 'đã ngừng bán'}</span>${noelIds.map((id) => itemRow(id, S.ITEMS[id], { canBuy: !!st.noel })).join('')}</div>`;
   // đồ hiếm hôm nay
@@ -720,7 +721,7 @@ function sideShop(side) {
   h += '</div>';
   for (const slot of Object.keys(groups)) {
     h += `<div class="shopgrp"><b>${groups[slot]}</b>`;
-    for (const [id, it] of Object.entries(S.ITEMS)) if (it.slot === slot && !it.rare && !it.tet && !it.noel) h += itemRow(id, it);
+    for (const [id, it] of Object.entries(S.ITEMS)) if (it.slot === slot && !it.rare && !it.tet && !it.noel && !it.qua) h += itemRow(id, it);
     h += '</div>';
   }
   side.innerHTML = h;

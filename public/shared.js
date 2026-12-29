@@ -102,6 +102,11 @@
       sung_tuan_loc: { name: 'Sừng tuần lộc', slot: 'hat', price: 300 * K, perk: '', noel: true },
       ao_len_do: { name: 'Áo len đỏ', slot: 'shirt', price: 500 * K, perk: '', noel: true },
       gay_keo: { name: 'Gậy kẹo', slot: 'acc', price: 150 * K, perk: '', noel: true },
+      // quà đổi bằng phiếu ở sạp bắn cá, không bán bằng tiền
+      gau_bong: { name: 'Gấu bông', slot: 'acc', price: 0, perk: '', qua: true },
+      kinh_lan: { name: 'Kính lặn ống thở', slot: 'hat', price: 0, perk: '', qua: true },
+      mu_map: { name: 'Mũ cá mập', slot: 'hat', price: 0, perk: '', qua: true },
+      pet_vit: { name: 'Vịt vàng siêu thị', slot: 'pet', price: 0, perk: '', qua: true },
       // chữ thư pháp (Thầy đồ)
       chu_phuc: { name: 'Chữ Phúc', slot: 'chu', price: 88000, perk: '', glyph: 'Phúc' },
       chu_loc: { name: 'Chữ Lộc', slot: 'chu', price: 88000, perk: '', glyph: 'Lộc' },
@@ -133,7 +138,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '7.58', list: ['🐴 Cờ cá ngựa bốn người: mở 🎪 Vui hội, tab Cá ngựa. Rủ bạn vào chung bàn, thiếu người thì máy ngồi thế, không cược tiền', '🎟️ Đã sửa lỗi vé số bị mất khi chợ khởi động lại. Vé mua từ bây giờ được giữ tới lúc xổ', '⚡ Chợ nhẹ mạng hơn hẳn lúc đông người, vào chợ và chạy xe mượt hơn'] },
+    NEWS: { v: '7.59', list: ['🎟️ Bắn cá ông Cường có QUẦY QUÀ: hạ cá là máy nhả phiếu, đem đổi Súng Rồng Vàng, Súng Cá Mập, Súng Đầu Lân, gấu bông, mũ cá mập, vịt vàng...', '🚀 Vũ khí mới: ngư lôi dồn hết vào một con, hợp săn trùm. Loài mới: Ốc xoáy nước hút cả đám cá nhỏ quanh nó', '🐴 Cờ cá ngựa bốn người ở 🎪 Vui hội. Vé số mua từ bây giờ được giữ tới lúc xổ dù chợ khởi động lại'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -237,7 +242,7 @@
       W: 960, H: 540, SEATS: 6, RTP: 0.94, SPEED: 820, BETS: [1 * K, 2 * K, 5 * K, 10 * K, 20 * K, 50 * K],
       // vũ khí đặc biệt: giá = số lần tiền đạn đang chọn, chia đều cho mọi con trong tầm; bom nổ trong bán kính r, laser quét dọc nòng súng
       JACKPOT: 0.02, JP_SEED: 100 * K, // hũ Thần Tài: phần hoàn vốn dành cho hũ (nằm trong RTP), và tiền mồi mỗi lần hũ nổ
-      SKILLS: { laser: { cost: 10, n: 'Tia laser', wide: 14 }, bom: { cost: 20, n: 'Bom sấm', r: 150 } }, SKILL_CD: 4000, SKILL_MAX: 12, FREEZE: 6000, SCENES: 5, // số cảnh bể, mỗi đợt sóng đổi một cảnh
+      SKILLS: { laser: { cost: 10, n: 'Tia laser', wide: 14 }, bom: { cost: 20, n: 'Bom sấm', r: 150 }, nguloi: { cost: 15, n: 'Ngư lôi' } }, SKILL_CD: 4000, SKILL_MAX: 12, FREEZE: 6000, SCENES: 5, // số cảnh bể, mỗi đợt sóng đổi một cảnh
       FISH: [
         { id: 'long', name: 'Cá lòng tong', x: 2, r: 15, d: 13, w: 22, school: true },
         { id: 'ro', name: 'Cá rô đồng', x: 3, r: 20, d: 15, w: 16, school: true },
@@ -273,6 +278,13 @@
         { id: 'cuavua', name: 'Cua Hoàng Đế', x: 110, xs: [60, 90, 120, 170], r: 66, d: 32, w: 0, y: [250, 360], wave: 12, boss: 'Giương càng ra oai: ăn từ 60 tới 170 lần' },
         { id: 'kimquy', name: 'Thần Kim Quy', x: 120, r: 70, d: 34, w: 0, y: [160, 320], wave: 20, boss: 'Rùa thần ngậm gươm báu: ăn gấp 120 lần' },
         { id: 'congchua', name: 'Công chúa Thuỷ Cung', x: 100, xs: [50, 80, 100, 170], r: 68, d: 32, w: 0, y: [180, 320], wave: 26, boss: 'Nàng ngự vỏ trai ngọc: ăn từ 50 tới 170 lần' },
+        { id: 'ocxoay', name: 'Ốc xoáy nước', x: 14, r: 34, d: 22, w: 1.7, y: [140, 380], sp: 'xoay', tip: 'Hút trọn đám cá nhỏ gần nó' },
+      ],
+      // PHIẾU QUÀ như máy ngoài siêu thị: hạ cá được phiếu = hệ số × hệ số mức đạn, đem đổi quà ở quầy. Phiếu không đổi ra tiền, quà chỉ để khoe.
+      VE: [1, 1.2, 1.5, 2, 2.5, 3],
+      QUA: [
+        { g: 'dao', n: 'Súng Hoa Đào', ve: 1500 }, { id: 'gau_bong', ve: 3000 }, { id: 'kinh_lan', ve: 4000 }, { g: 'map', n: 'Súng Cá Mập', ve: 6000 }, { id: 'mu_map', ve: 9000 },
+        { g: 'lan', n: 'Súng Đầu Lân', ve: 14000 }, { g: 'phao', n: 'Súng Thần Công', ve: 22000 }, { id: 'pet_vit', ve: 30000 }, { g: 'rong', n: 'Súng Rồng Vàng', ve: 50000 },
       ],
     },
     RPS: ['✌️', '✊', '🖐️'], RPS_NAME: ['Kéo', 'Búa', 'Bao'], RPS_RANGE: 72,

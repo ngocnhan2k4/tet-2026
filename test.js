@@ -237,7 +237,7 @@ test('G5b', 'Ghi DB lỗi thì tự thử lại, không mất thay đổi', asyn
 });
 test('G6', 'Tiền Việt: khởi đầu 1.000.000đ, chip 10k–500k, giá đồ chẵn nghìn, ghi gọn đúng', () => {
   eq(S.START_MONEY, 1000000); eq(S.CHIPS.join(), '10000,50000,100000,500000');
-  ok(Object.values(S.ITEMS).every((it) => it.price % 1000 === 0 && it.price >= 40000), 'giá đồ');
+  ok(Object.values(S.ITEMS).every((it) => it.qua ? it.price === 0 : it.price % 1000 === 0 && it.price >= 40000), 'giá đồ');
   eq(S.short(1250000), '1,25tr'); eq(S.short(500000), '500k'); eq(S.short(2000000), '2tr'); eq(S.short(12500), '12,5k'); eq(S.fmt(1250000), '1.250.000đ');
 });
 test('G7', 'BXH mọi lúc: tính cả người đã thoát, xếp theo tài sản', () => {
@@ -675,6 +675,18 @@ test('NG2', 'Cờ cá ngựa: lập bàn, người khác vào chung, đủ giờ
   g.phase = 'play'; g.win = -1; NG.quit(a); ok(!NG.of.get(a.token)); ok(g.seats[sa].auto && !g.seats[sa].tk); ok(NG.tables.has(g)); NG.quit(b); eq(NG.tables.size, 0, 'hết người thì dẹp bàn');
   NG.join(a); NG.startNow(a); const v = NG.of.get(a.token); t = Date.now(); Math.random = real; for (let i = 0; i < 40000 && v.phase === 'play'; i++) { t += 700; NG.tick(t); } eq(v.phase, 'end', 'bỏ máy đó thì máy đánh hết ván'); ok(R.won(v.h, v.win)); NG.open();
 });
+test('BN5', 'Bắn cá: phiếu quà theo hệ số, đổi quà đúng giá một lần, chỉ dùng súng đã đổi; ngư lôi dồn vào một con; ốc xoáy chỉ hút cá nhỏ gần nó', async () => {
+  const real = Math.random, B = S.BANCA, H = G.HANDLERS; BC.open(); const a = await acc('doi_qua', 'banca'); a.money = 1e10; BC.sit(a); let t = Date.now(), n = 1;
+  const put = (k, x, y = 270) => { const f = BC.add(k, t, { d: 10000, y0: y, y1: y, a: 0, dir: 1 }); f.b = t - x * 10000; return f; }, idx = (id) => B.FISH.findIndex((f) => f.id === id);
+  BC.fish.clear(); let f = put(3, .5); BC.shot(a, { b: n, a: 0, bet: K }, t); fixRandom(0); BC.hit(a, { b: n++, f: f.i }, t); eq(a.stats.caVe, 8); t += 1000; f = put(3, .5); BC.shot(a, { b: n, a: 0, bet: 50 * K }, t); BC.hit(a, { b: n++, f: f.i }, t); eq(a.stats.caVe, 8 + 24); eq(PG.ensureDay(a).ca, 32);
+  H.bn_doi(a, { i: 0 }); eq(a.stats.caSung, 0, 'thiếu phiếu'); for (const i of [-1, 99, 1.5, '0', null]) H.bn_doi(a, { i }); H.bn_sung(a, { i: 1 }); eq(a.stats.sung, 0, 'chưa có súng');
+  a.stats.caVe = 1e5; const g = B.QUA.findIndex((q) => q.g === 'rong'), h = B.QUA.findIndex((q) => q.id === 'mu_map'); H.bn_doi(a, { i: g }); H.bn_doi(a, { i: g }); eq(a.stats.caVe, 1e5 - B.QUA[g].ve, 'trừ một lần'); eq(a.stats.sung, g + 1); H.bn_doi(a, { i: h }); ok(a.owned.includes('mu_map') && a.equip.hat === 'mu_map');
+  H.bn_sung(a, { i: 0 }); eq(a.stats.sung, 0); H.bn_sung(a, { i: 1 }); eq(a.stats.sung, 0); at(a, 'shop'); const m = a.money; G.sell(a, 'mu_map'); G.buy(a, 'kinh_lan'); eq(a.money, m); ok(a.owned.includes('mu_map') && !a.owned.includes('kinh_lan'), 'không mua bán được'); at(a, 'banca'); BC.sit(a);
+  for (const q of B.QUA) ok(q.ve > 0 && (q.g ? q.n : S.ITEMS[q.id].qua), 'quà'); a.bn = null;
+  BC.fish.clear(); t += 1e4; f = put(idx('sau'), .5); const near = put(0, .52); fixRandom(0); let m2 = a.money; BC.skill(a, { k: 'nguloi', f: f.i, bet: K }, t); eq(a.money - m2, 15 * K * 50 - 15 * K); ok(BC.fish.has(near.i), 'chỉ trúng một con'); m2 = a.money; t += 1e4; BC.skill(a, { k: 'nguloi', f: 999999, bet: K }, t); BC.skill(a, { k: 'nguloi', bet: K }, t); eq(a.money, m2, 'không có cá thì không tốn');
+  BC.fish.clear(); const oc = put(idx('ocxoay'), .5), c1 = put(3, .6), c2 = put(0, .4), to = put(idx('rua'), .52), xa = put(0, .95); eq(BC.around(oc, 'xoay', t, 0).map((q) => q.i).sort().join(), [c1.i, c2.i].sort().join()); ok(to && xa);
+  Math.random = real; BC.fish.clear(); let spent = 0; m2 = a.money; for (let i = 0; i < 60000; i++) { t += B.SKILL_CD; BC.fish.clear(); f = put([3, 0, 7][i % 3], .5); BC.skill(a, { k: 'nguloi', f: f.i, bet: K }, t); spent += 15 * K; } const back = 1 + (a.money - m2) / spent; ok(back > .88 && back < 1, 'hoàn vốn ngư lôi ' + back.toFixed(3)); BC.open();
+});
 test('LS1', 'Mọi thứ của người chơi đều được ghi xuống kho: vé số, quà đã nhận còn nguyên sau khi khởi động lại', async () => {
   const f = require('fs').readFileSync('lib/store.js', 'utf8'), list = JSON.parse('[' + /PLAYER_FIELDS = \[([^\]]*)\]/.exec(f)[1].replace(/'/g, '"') + ']');
   const p = await acc('luu_du', 'shop'); for (const k of Object.keys(G.snapshot(p))) ok(list.includes(k), 'kho quên ghi: ' + k);
@@ -994,7 +1006,7 @@ test('QL6', 'Bảng tỉ lệ: server cũ ghi thêm lúc deploy thì server mớ
   const g = b.data.g; eq(g.bc.n, 14); eq(g.bc.bet, 1700); eq(g.bc.ret, 1300); eq(g.race.n, 1); eq(b.data.since, 5); eq(old.g.bc.n, 10); b.load(null); b.add('bc', 10, 5); b.rebase(null); eq(b.data.g.bc.n, 1); ok(b.data.since > 0); ok(b.dirty); b.load(null);
 });
 test('QL4', 'Heo đất chỉ ra tiền khi đang chơi; đứng yên quá 5 phút thì ngủ, nhắc một lần, đi lại là dậy', async () => {
-  const p = await acc('heo_1', 'shop'); p.owned = ['heo_dat']; p.equip.acc = 'heo_dat'; G.openMarket(); let t = Date.now() + 20000; p.lastAct = t; const m0 = p.money; G.gameTick(t, 0); eq(p.money - m0, S.PIG_INCOME);
+  const p = await acc('heo_1', 'shop'); p.owned = ['heo_dat']; p.equip.acc = 'heo_dat'; G.openMarket(); let t = Date.now() + 20000; p.lastAct = t; G.events.state.nextAt = Infinity; /* đừng để Ông Địa rải lộc trúng lúc đang đếm tiền */ const m0 = p.money; G.gameTick(t, 0); eq(p.money - m0, S.PIG_INCOME);
   t += S.PIG_IDLE + 10000; const m1 = p.money; G.gameTick(t, 0); G.gameTick(t += 10000, 0); eq(p.money, m1, 'treo máy'); eq(p.msgs.filter((m) => m.t === 'toast' && /Heo đất ngủ/.test(m.text)).length, 1);
   const real = Date.now; Date.now = () => t; try { G.HANDLERS.pos(p, { x: p.x, y: p.y }); ok(p.lastAct < t, 'gửi vị trí mà không đi thì không tính'); G.HANDLERS.pos(p, { x: p.x + 5, y: p.y }); } finally { Date.now = real; } G.gameTick(t += 10000, 0); eq(p.money - m1, S.PIG_INCOME);
 });
