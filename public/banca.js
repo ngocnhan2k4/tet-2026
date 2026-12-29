@@ -4,7 +4,7 @@
 const Banca = (() => {
   const C = S.BANCA, W = C.W, H = C.H, BASE = H - 20, TAU = Math.PI * 2;
   const root = $('#banca'), cv = $('#bnCv'), g = cv.getContext('2d'), stage = cv.parentElement;
-  const UPRIGHT = { denlong: 1, cuavua: 1, kimquy: 1, congchua: 1, cocvang: 1, tuongtom: 1, haitac: 1, cua: 1, cuakhoan: 1, ngua: 1, sua: 1, bachtuoc: 1, tienca: 1, thantai: 1, longvuong: 1 }; // quay đầu thì lật ngang, không chổng ngược
+  const UPRIGHT = { ngokhong: 1, thuytinh: 1, chantinh: 1, denlong: 1, cuavua: 1, kimquy: 1, congchua: 1, cocvang: 1, tuongtom: 1, haitac: 1, cua: 1, cuakhoan: 1, ngua: 1, sua: 1, bachtuoc: 1, tienca: 1, thantai: 1, longvuong: 1 }; // quay đầu thì lật ngang, không chổng ngược
   const fish = new Map(); let bullets = [], fx = [], coins = [], parts = [], seats = [], kick = [], angs = [], betOf = [], stacks = [];
   let on = false, mine = -1, off = null, bi = Math.max(0, C.BETS.indexOf(+store.get('chotet_dan'))), auto = false, lockOn = false, lock = null, armed = null, down = false, ang = 0, lastShot = 0, bid = 1, raf = 0, last = 0;
   const won = []; let pot = 0, potShown = 0, jp = null, shake = 0, scene = 0, surge = null, banner = null, big = null, frozen = 0, ready = 0, back = null, k = 1, dpr = 1, moneyTxt = '', barTxt = '', info = false, mouse = { x: W / 2, y: H / 2 };
@@ -13,6 +13,8 @@ const Banca = (() => {
   const payOf = (f) => (f.xs ? f.xs[0] + '–' + f.xs[f.xs.length - 1] : f.x);
   const inView = (p) => p.u >= 0 && p.u <= 1 && p.x > 8 && p.x < W - 8;
 
+  const TALL = { ngokhong: 1.72, thuytinh: 1.62, chantinh: 1.7 }; // trùm đội mũ cao: tên treo trên đầu, sát mặt nước quá thì đưa xuống chân
+  const nameY = (F, y) => { const top = nv ? 98 : 58, up = y - F.r * (TALL[F.id] || 1) - (TALL[F.id] ? 6 : 22); return TALL[F.id] && up < top ? y + F.r * 1.12 + 20 : Math.max(top, up); };
   function drawFish(ctx, id, r, x, y, a, t, alpha = 1) {
     ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); const left = Math.cos(a) < 0;
     if (UPRIGHT[id]) { if (left) ctx.scale(-1, 1); ctx.rotate(clamp(Math.atan2(Math.sin(a), Math.abs(Math.cos(a))), -.2, .2)); }
@@ -110,7 +112,7 @@ const Banca = (() => {
       if (nv && f.k === nv.k && !f.vua) { const y = p.y - F.r - 9 - Math.abs(Math.sin(t * 5)) * 5; g.fillStyle = '#7dff9a'; g.beginPath(); g.moveTo(p.x - 8, y - 9); g.lineTo(p.x + 8, y - 9); g.lineTo(p.x, y + 2); g.closePath(); g.fill(); line('rgba(4,50,26,.8)', 2); } // con đang cần hạ
       if (f.hurt > .25 && !settings.low && !f.vua) { g.globalCompositeOperation = 'lighter'; drawFish(g, F.id, F.r, p.x + j, p.y + j, p.ang, at2 + f.i, f.hurt * .55); g.globalCompositeOperation = 'source-over'; }
       if (ice) { g.fillStyle = 'rgba(190,235,255,.3)'; g.beginPath(); g.ellipse(p.x, p.y, F.r * 1.3, F.r * .95, 0, 0, TAU); g.fill(); g.strokeStyle = 'rgba(235,250,255,.8)'; g.lineWidth = 2; g.stroke(); }
-      if (F.boss) tag(`${F.name} ×${payOf(F)}`, p.x, Math.max(nv ? 98 : 58, p.y - F.r - 22), 17, '#ffe27a') /* né biển số hũ trên đỉnh bể */; else if (F.x >= 10) tag(F.sp ? `×${F.x} ${F.sp === 'no' ? '💥' : F.sp === 'set' ? '⚡' : F.sp === 'khoan' ? '🔩' : F.sp === 'xoay' ? '🌀' : '❄'}` : '×' + (F.xs ? '?' : F.x), p.x, p.y - F.r * (F.sp === 'khoan' ? 2.1 : 1) - 12, F.x >= 50 ? 16 : 13, F.x >= 50 ? '#ffe27a' : '#fff');
+      if (F.boss) tag(`${F.name} ×${payOf(F)}`, p.x, nameY(F, p.y), 17, '#ffe27a') /* né biển số hũ trên đỉnh bể */; else if (F.x >= 10) tag(F.sp ? `×${F.x} ${F.sp === 'no' ? '💥' : F.sp === 'set' ? '⚡' : F.sp === 'khoan' ? '🔩' : F.sp === 'xoay' ? '🌀' : '❄'}` : '×' + (F.xs ? '?' : F.x), p.x, p.y - F.r * (F.sp === 'khoan' ? 2.1 : 1) - 12, F.x >= 50 ? 16 : 13, F.x >= 50 ? '#ffe27a' : '#fff');
     }
     dim(pos, dt, t);
     if (surge) wash(dt, t);

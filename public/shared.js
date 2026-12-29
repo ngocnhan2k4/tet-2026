@@ -139,7 +139,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '7.63', list: ['👥 BẠN BÈ: bấm tên ai đó để mở hồ sơ rồi Kết bạn. Có bạn rồi thì biết bạn đang ở đâu, bấm một cái là tới chỗ bạn, hoặc rủ bạn tới chỗ mình'] },
+    NEWS: { v: '7.64', list: ['🐵 Ba trùm mới ở sạp bắn cá: Tề Thiên Đại Thánh cưỡi mây (tới ×284), Thuỷ Tinh dâng nước, Chằn Tinh vác chuỳ gai'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -285,6 +285,9 @@
         { id: 'kimquy', name: 'Thần Kim Quy', x: 120, r: 70, d: 34, w: 0, y: [160, 320], wave: 20, boss: 'Rùa thần ngậm gươm báu: ăn gấp 120 lần' },
         { id: 'congchua', name: 'Công chúa Thuỷ Cung', x: 100, xs: [50, 80, 100, 170], r: 68, d: 32, w: 0, y: [180, 320], wave: 26, boss: 'Nàng ngự vỏ trai ngọc: ăn từ 50 tới 170 lần' },
         { id: 'ocxoay', name: 'Ốc xoáy nước', x: 14, r: 34, d: 22, w: 1.7, y: [140, 380], sp: 'xoay', tip: 'Hút trọn đám cá nhỏ gần nó' },
+        { id: 'ngokhong', name: 'Tề Thiên Đại Thánh', x: 125, xs: [36, 72, 108, 284], r: 68, d: 26, w: 0, y: [170, 310], wave: 44, boss: 'Bảy mươi hai phép: ăn từ 36 tới 284 lần' },
+        { id: 'thuytinh', name: 'Thuỷ Tinh', x: 130, xs: [70, 100, 130, 220], r: 70, d: 34, w: 0, y: [170, 310], wave: 30, boss: 'Dâng nước đòi Mỵ Nương: ăn từ 70 tới 220 lần' },
+        { id: 'chantinh', name: 'Chằn Tinh', x: 95, xs: [50, 70, 100, 160], r: 70, d: 32, w: 0, y: [180, 320], wave: 16, boss: 'Thạch Sanh đâu, mau tới! Ăn từ 50 tới 160 lần' },
       ],
       // PHIẾU QUÀ như máy ngoài siêu thị: hạ cá được phiếu = hệ số × hệ số mức đạn, đem đổi quà ở quầy. Phiếu không đổi ra tiền, quà chỉ để khoe.
       VE: [1, 1.2, 1.5, 2, 2.5, 3],
