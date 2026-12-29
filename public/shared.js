@@ -147,7 +147,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '7.89', list: ['🏺 Miền di sản mở ở tây nam: Đền Hùng, Tràng An, Mỹ Sơn, Gành Đá Đĩa. Đóng đủ bốn dấu được thêm 200k', '🏆 Quầy quà bắn cá có bảng vàng tay súng từ trước tới nay', '🔧 Mở rương, thắng hội thi, hạ trùm là lên cấp tay súng ngay; ngồi vào giữa mưa lì xì vẫn lượm được'] },
+    NEWS: { v: '7.90', list: ['🏴‍☠️ Bắn cá có Tàu Ma ăn từ 50 tới 180 lần, cô Tấm cưỡi cá bống ăn từ 60 tới 150 lần', '🦈 Thêm cá mập đầu búa, cá voi sát thủ và hải cẩu tung bóng'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -327,6 +327,11 @@
         { id: 'giong', name: 'Thánh Gióng', x: 145, xs: [80, 120, 150, 230], r: 74, d: 24, w: 0, y: [225, 330], wave: 22, boss: 'Ngựa sắt phun lửa: ăn từ 80 tới 230 lần!' },
         { id: 'changhang', name: 'Chị Hằng', x: 120, xs: [70, 100, 130, 180], r: 72, d: 30, w: 0, y: [215, 320], wave: 26, boss: 'Ngồi trăng ôm thỏ ngọc: ăn từ 70 tới 180 lần!' },
         { id: 'cavang', name: 'Cá vàng ba đuôi', x: 9, r: 25, d: 22, w: 7, wave: 26 },
+        { id: 'bua', name: 'Cá mập đầu búa', x: 38, r: 52, d: 19, w: 1.8, y: [130, 370], wave: 20 },
+        { id: 'sathu', name: 'Cá voi sát thủ', x: 55, r: 62, d: 23, w: 1.4, y: [150, 340], wave: 34 },
+        { id: 'haicau', name: 'Hải cẩu tung bóng', x: 24, r: 42, d: 21, w: 2.8, y: [190, 380], wave: 26 },
+        { id: 'tauma', name: 'Tàu ma', x: 110, xs: [50, 90, 120, 180], r: 76, d: 36, w: 0, y: [225, 320], wave: 16, boss: 'Con tàu mất tích hiện về: ăn từ 50 tới 180 lần!' },
+        { id: 'tam', name: 'Cô Tấm cưỡi cá bống', x: 100, xs: [60, 80, 110, 150], r: 70, d: 30, w: 0, y: [215, 320], wave: 28, boss: 'Ai nhặt được hài? Ăn từ 60 tới 150 lần!' },
       ],
       // SĂN TRÙM CHUNG: Thuồng Luồng đứng giữa bể, mỗi viên trúng trừ 1 máu và quay `nho` [hệ số, xác suất] (tổng đúng bằng RTP trừ phần hũ). Hạ được trong MS thì chia phiếu theo công
       RAID: { MS: 90000, MAU: 280, THEM: 160, DAU: 240000, NGHI: [660000, 900000], VE: 200, CHIA: 500, AN_UI: 60 },
@@ -334,7 +339,7 @@
       CAP: [[0, 'Tập sự', '🔰', 0], [300, 'Dân chài', '🎣', 100], [1500, 'Thợ lặn', '🤿', 300], [5000, 'Thuyền viên', '⚓', 600], [15000, 'Thuyền trưởng', '🧭', 1200], [40000, 'Đô đốc', '🎖️', 2500], [100000, 'Huyền thoại biển cả', '🔱', 5000]],
       MAY: { TEN: ['Cu Tèo', 'Bé Na', 'Chú Tư', 'Cô Ba', 'Anh Hai'], SO: [0, 2, 1] }, // bạn máy ngồi bắn cho vui khi bể vắng: SO[số người thật] là số bạn máy
       // đơn hàng mỗi ngày của ông Cường: mỗi nhóm bốc một loài, đủ số thì có phiếu, xong cả ba thì thêm THEM phiếu
-      DON: { THEM: 200, NHOM: [{ K: ['ro', 'he', 'tom', 'buom', 'chep', 'mucong', 'ngua', 'cavang'], N: 12, VE: 50 }, { K: ['tre', 'cua', 'mattrang', 'kiem', 'trai', 'lixi', 'duoi', 'rua'], N: 4, VE: 120 }, { K: ['cocvang', 'kimlong', 'map', 'tuongtom', 'sau', 'bachtuoc'], N: 1, VE: 250 }] },
+      DON: { THEM: 200, NHOM: [{ K: ['ro', 'he', 'tom', 'buom', 'chep', 'mucong', 'ngua', 'cavang'], N: 12, VE: 50 }, { K: ['tre', 'cua', 'mattrang', 'kiem', 'trai', 'lixi', 'duoi', 'rua', 'haicau'], N: 4, VE: 120 }, { K: ['cocvang', 'kimlong', 'map', 'tuongtom', 'sau', 'bachtuoc', 'bua', 'sathu'], N: 1, VE: 250 }] },
       // mưa lì xì: N bao rơi trong bể, mỗi người lượm tối đa TRAN bao; GIA là [phiếu, xác suất]
       MUA: { N: 30, MS: 10000, TRAN: 12, DAU: 150000, NGHI: [300000, 480000], GIA: [[5, 0.5], [10, 0.3], [20, 0.15], [50, 0.05]] },
       NGOC: { P: 0.0015, QUAY: [[500, 0.42], [1000, 0.35], [2000, 0.17], [5000, 0.05], [10000, 0.01]] }, // bảy viên ngọc: mỗi phiếu kiếm được có P cơ may kèm một viên còn thiếu; đủ bảy viên thì Rồng Thần quay [phiếu, xác suất]

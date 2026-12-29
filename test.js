@@ -616,7 +616,7 @@ test('Y9', 'Bắn cá: sổ cá ghi loài đã hạ (cả đám nổ lây), đ�
   const real = Math.random; BC.open(); const a = await acc('socaA', 'banca'), B = S.BANCA; BC.sit(a); let t = Date.now();
   const kill = (k, i) => { const f = target(k); t += 200; BC.shot(a, { b: i, a: 0, bet: K }, t); fixRandom(0); BC.hit(a, { b: i, f: f.i }, f.b + 3000); Math.random = real; };
   eq(S.dexCount(a.stats), 0); kill(0, 1); kill(0, 2); eq(S.dexCount(a.stats), 1); ok(S.dexHas(a.stats, 0)); ok(!S.dexHas(a.stats, 1));
-  const cuoi = B.FISH.findIndex((f) => f.id === 'vongquay'); a.stats.caDex = 2 ** B.FISH.length - 1 - 2 ** cuoi; eq(S.dexCount(a.stats), B.FISH.length - 1); const m = a.money; kill(cuoi, 3); eq(S.dexCount(a.stats), B.FISH.length); ok(a.ach.includes('du_bo_ca'), 'Vua Biển');
+  const cuoi = B.FISH.findIndex((f) => f.id === 'vongquay'); a.stats.caDex = 2 ** 52 - 1 - 2 ** cuoi; a.stats.caDex2 = 2 ** (B.FISH.length - 52) - 1; eq(S.dexCount(a.stats), B.FISH.length - 1); const m = a.money; kill(cuoi, 3); eq(S.dexCount(a.stats), B.FISH.length); ok(a.ach.includes('du_bo_ca'), 'Vua Biển');
   BC.open();
 });
 test('Y10', 'Bắn cá: cá vua ăn cả đàn cùng loại, không đụng loài khác; đàn vòng tròn bơi trong bể', () => {

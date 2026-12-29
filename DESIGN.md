@@ -610,6 +610,7 @@ Bản mới nhất là v7.28.0 (26/12/2026): khu Danh lam, địa chỉ https://
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 30/12/2026 | v7.90.0 | Bể bắn cá thêm năm hình: trùm Tàu Ma (50 tới 180 lần) và Cô Tấm cưỡi cá bống (60 tới 150 lần), cá mập đầu búa ×38, cá voi sát thủ ×55, hải cẩu tung bóng ×24. Tranh ở banca-tauma.js. Sổ cá chia hai ô số (caDex, caDex2), chứa tới 104 loài |
 | 30/12/2026 | v7.89.0 | Mở miền di sản ở tây nam: Đền Hùng, Tràng An có đò và thuỷ đình, tháp Mỹ Sơn, Gành Đá Đĩa; bộ dấu thứ tư 200k và thành tựu Về nguồn. Một khu 3D dựng lỗi thì chỉ thiếu khu đó. Vá chín lỗi từ đợt soát: rủ kéo co réo liên tục, chuỗi ném còn cộng dồn qua ngày, đứng dậy ngồi lại ép nhiệm vụ bể tới sớm, rương/hội thi/trùm chưa lên cấp ngay, ngồi giữa mưa lì xì không thấy mưa, vé số sót khi máy tắt ngang, đối thủ mở ván mới làm mất bảng kết quả, máy cờ tướng nghĩ quá lâu, sổ cá nới tới 104 loài. Quầy bắn cá có bảng vàng từ trước tới nay |
 | 30/12/2026 | v7.88.0 | Quầy quà bắn cá thêm ba súng cho người chơi lâu: Trống Đồng (80.000 phiếu), Phượng Hoàng (120.000), Ngựa Sắt (200.000), vẫn chỉ khác hình. Nhảy sạp và kéo co nhận chạm khắp màn hình, vì ngón cái hay đặt ngoài khung vẽ |
 | 30/12/2026 | v7.87.0 | Bắn cá thêm ba loài, đủ 52 (public/banca-giong.js): trùm Thánh Gióng cưỡi ngựa sắt phun lửa cầm bụi tre đằng ngà (80/120/150/230), trùm Chị Hằng ngồi trăng ôm thỏ ngọc (70/100/130/180), cá vàng ba đuôi ×9. Sổ cá lưu bằng mặt nạ bit trong số thực nên 52 là hết chỗ, muốn thêm loài nữa phải đổi cách lưu |

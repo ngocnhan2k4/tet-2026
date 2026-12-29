@@ -38,8 +38,8 @@ const COTUONG = (() => {
   // chọn nước cho bên s; lv 0 dễ (chỉ thấy một nước, hay lơ đễnh), 1 vừa, 2 khó. cam: các nước không được đi (tránh lặp chiếu)
   function best(b, s, lv, cam = []) {
     let ms = legal(b, s).filter((m) => !cam.includes(m)); if (!ms.length) ms = legal(b, s); if (!ms.length) return -1; if (lv === 0 && Math.random() < .25) return ms[Math.floor(Math.random() * ms.length)];
-    const B = b.slice(), sc = score(B, s); let list = ms.map((m) => ({ m, v: 0, r: Math.random() * (lv === 0 ? 14 : 1.5) })); nodes = 0; het = Date.now() + 30; cap = [1500, 8000, 26000][lv]; let ra = list[0];
-    for (let d = 1; d <= [1, 2, 5][lv]; d++) { let al = -1e9, xong = true; for (const o of list) { const f = (o.m / 100) | 0, t = o.m % 100, p = B[f], q = B[t]; B[t] = p; B[f] = 0; o.v = -tim(B, -s, d - 1, -1e9, -al + 20, -(sc + val(p, t) - val(p, f) + (q ? val(q, t) : 0))) + o.r; B[f] = p; B[t] = q; if (nodes > cap) { xong = false; break; } if (o.v > al) al = o.v; } if (!xong) break; list.sort((x, y) => y.v - x.v); ra = list[0]; if (ra.v > 8000) break; }
+    const B = b.slice(), sc = score(B, s); let list = ms.map((m) => ({ m, v: 0, r: Math.random() * (lv === 0 ? 14 : 1.5) })); nodes = 0; cap = [1500, 8000, 26000][lv]; let ra = list[0];
+    for (let d = 1; d <= [1, 2, 5][lv]; d++) { het = d < 3 ? Infinity : d === 3 ? Date.now() + 30 : het; let al = -1e9, xong = true; for (const o of list) { const f = (o.m / 100) | 0, t = o.m % 100, p = B[f], q = B[t]; B[t] = p; B[f] = 0; o.v = -tim(B, -s, d - 1, -1e9, -al + 20, -(sc + val(p, t) - val(p, f) + (q ? val(q, t) : 0))) + o.r; B[f] = p; B[t] = q; if (nodes > cap) { xong = false; break; } if (o.v > al) al = o.v; } if (!xong) break; list.sort((x, y) => y.v - x.v); ra = list[0]; if (ra.v > 8000) break; }
     return ra.m;
   }
   const chep = (b) => b.map((v) => 'ABCDEFG.abcdefg'[v + 7]).join(''), doc = (t) => [...t].map((c) => 'ABCDEFG.abcdefg'.indexOf(c) - 7); // bàn cờ gửi qua mạng thành 90 chữ
