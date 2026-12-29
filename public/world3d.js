@@ -378,7 +378,7 @@ function buildWorld() {
   for (let k = 0; k < 34; k++) { const e = k < 20 ? [32 + k * .52, k % 2 ? 43 : 50] : [k % 2 ? 32 : 42, 43.3 + (k - 20) * .5]; if ((Math.abs(e[0] - 37) < 1.1 && k < 20) || (e[0] > 37 && e[1] > 43.8)) continue; g.ico(e[0], .06, e[1], rnd(.22, .36), pickR(['#a8a29a', '#8f8a84', '#bdb7ae']), { d: 0, sy: .7 }); }
   for (let k = 0; k < 40; k++) { let x = rnd(32.5, 41.5), z = rnd(43.5, 49.5); if (Math.abs(x - 37) < 1.4 || (x > 37 && z > 43.6)) continue; g.cyl(x, .075, z, .3, .3, .02, pickR(['#3f9b45', '#58b053', '#2f8a4a']), { seg: 10 }); if (k % 3 === 0) { for (let a = 0; a < 7; a++) g.sph(x + Math.cos(a * .9) * .1, .2, z + Math.sin(a * .9) * .1, .08, a % 2 ? '#ff9ebb' : '#ffc4d4', { sy: 1.7, seg: 6 }); g.sph(x, .24, z, .05, '#ffd23f', { seg: 6 }); } }
   for (let k = 0; k < 14; k++) { const z = 43.25 + k * .5; g.box(37, .1, z, 2, .06, .46, k % 2 ? '#c08a4e' : '#b07a40'); } for (const s of [-1, 1]) for (let k = 0; k < 8; k++) { const z = 43 + k; if (s > 0 && k > 3) continue; g.cyl(37 + s, 0, z, .05, .06, .75, '#c1121f', { seg: 7 }); g.sph(37 + s, .78, z, .07, '#ffd23f', { seg: 7 }); if (k < (s > 0 ? 3 : 7)) g.box(37 + s, .58, z + .5, .06, .07, 1, '#c1121f'); }
-  buildBanca(g, gl);
+  buildBanca(g, gl); buildGap(g, gl);
   // dây cờ + đèn lồng ngang phố
   for (const [x, z0, len = 3.2] of [[4, 14.4], [13, 14.4], [19.5, 14.4], [27, 14.4], [34, 14.4], [41, 14.4], [7, 27.05, 1.9], [19, 27.05, 1.9], [31, 27.05, 1.9], [39, 27.05, 1.9], [8, 38.4], [21, 38.4], [33, 38.4]]) {
     for (const z of [z0, z0 + len]) if (!'STKlcF'.includes(GRID[Math.floor(z)][Math.floor(x)])) g.cyl(x, 0, z, .05, .06, 3.2, '#6b4226', { seg: 7 }); else g.cyl(x, 0, z, .03, .03, 3.2, '#6b4226', { seg: 5 });
@@ -410,6 +410,17 @@ function buildBanca(g, gl) {
   // bể kính sau quầy, cá bơi bên trong
   const tk = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.15, .34), new THREE.MeshLambertMaterial({ color: '#6fd0ec', transparent: true, opacity: .38, depthWrite: false })); tk.position.set(40, 1.38, 44.4); scene.add(tk); g.box(40, .72, 44.4, 3.3, .08, .42, '#e0a93a'); g.box(40, 1.94, 44.4, 3.3, .07, .42, '#e0a93a');
   D.tank = [['#ff7a2f', .13], ['#ffd23f', .1], ['#e63946', .11], ['#8dff9a', .09], ['#ffffff', .1]].map(([c, s], i) => { const b = new Geo(); b.sph(0, 0, 0, s, c, { sx: 1.6, sz: .6, seg: 10 }); b.cone(-s * 2, -s * .7, 0, s * .8, s * 1.4, c, { rz: -1.57, seg: 5 }); b.sph(s, s * .25, s * .45, s * .2, '#111111', { seg: 6 }); const m = b.build(MAT, false); m.position.set(40, 1 + i * .17, 44.4); scene.add(m); return m; });
+}
+/* ---- máy gắp thú bông: tủ kính, càng thép, đống thú bên trong ---- */
+function buildGap(g, gl) {
+  const x = 42.5, z = 44.5; g.box(x, 0, z, .96, .82, .92, '#c81e3c'); g.box(x, .8, z, 1, .06, .96, '#ffd23f'); g.box(x, 2.02, z, 1, .34, .96, '#c81e3c'); g.box(x, 2.34, z, 1.06, .06, 1.02, '#ffd23f'); g.box(x, .86, z - .44, .96, 1.18, .05, '#7a4ae0');
+  for (const a of [-1, 1]) for (const b of [-1, 1]) g.box(x + a * .46, .84, z + b * .43, .06, 1.2, .06, '#ffd23f');
+  g.box(x - .2, .16, z + .47, .4, .34, .03, '#1c0628'); g.box(x - .2, .5, z + .47, .46, .05, .05, '#ffd23f'); g.cyl(x + .24, .82, z + .42, .02, .02, .16, '#e8ecf6', { seg: 6 }); g.sph(x + .24, 1, z + .42, .05, '#ff3b4a', { seg: 8 }); g.cyl(x + .4, .84, z + .4, .05, .05, .04, '#3fe07a', { seg: 8 });
+  const C = ['#ff9a3a', '#5ac8ff', '#ff6aa8', '#ffe27a', '#8affc0', '#c88aff', '#ffffff']; for (let i = 0; i < 12; i++) { const a = x - .34 + (i % 4) * .22, b = z - .28 + Math.floor(i / 4) * .24, h = .95 + (i * 7 % 5) * .025, c = C[i % 7]; g.sph(a, h, b, .125, c, { seg: 9 }); g.sph(a, h + .15, b + .02, .09, c, { seg: 8 }); for (const s of [-1, 1]) { g.sph(a + s * .06, h + .23, b, .034, c, { seg: 6 }); g.sph(a + s * .034, h + .165, b + .1, .015, '#111111', { seg: 5 }); } }
+  g.box(x, 1.98, z, .9, .03, .05, '#d8dce8'); g.cyl(x + .1, 1.62, z, .012, .012, .36, '#e8ecf6', { seg: 5 }); g.box(x + .1, 1.55, z, .12, .08, .12, '#e8303f'); for (let i = 0; i < 3; i++) { const a = i * 2.094; g.bar(x + .1, 1.57, z, x + .1 + Math.cos(a) * .12, 1.47, z + Math.sin(a) * .12, .022, '#f4f6ff'); g.bar(x + .1 + Math.cos(a) * .12, 1.47, z + Math.sin(a) * .12, x + .1 + Math.cos(a) * .05, 1.36, z + Math.sin(a) * .05, .02, '#f4f6ff'); }
+  const k = new THREE.Mesh(new THREE.BoxGeometry(.94, 1.16, .9), new THREE.MeshLambertMaterial({ color: '#d8f4ff', transparent: true, opacity: .2, depthWrite: false })); k.position.set(x, 1.44, z); scene.add(k);
+  for (let i = 0; i < 7; i++) gl.sph(x - .42 + i * .14, 2.1, z + .5, .032, i % 2 ? '#ffe27a' : '#ff9ad0', { seg: 6 });
+  scene.add(plane(canvasTex(256, 64, (c) => { c.fillStyle = '#7a0a14'; c.fillRect(0, 0, 256, 64); c.fillStyle = '#ffe27a'; c.font = '900 38px "Segoe UI",sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('GẮP THÚ', 128, 35); }), .8, .2, x, 2.19, z + .505, false));
 }
 /* ---- Noel: cây thông, hộp quà, đèn màu dọc phố ---- */
 function buildNoel() {

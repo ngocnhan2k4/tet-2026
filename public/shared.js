@@ -147,7 +147,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '7.99', list: ['🐡 Trùm chung mới ở bể cá: Ngư Tinh trong truyện Lạc Long Quân, thay phiên với Thuồng Luồng, trúng là có thể rơi tới ×50'] },
+    NEWS: { v: '7.99', list: ['🧸 Máy gắp thú đã đặt ngay cạnh sạp bắn cá ông Cường, lại gần là chơi được'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -418,7 +418,7 @@
   S.HOCA = { O: 4, MAX: 12, MO: [500, 1000, 2000, 3000, 5000, 8000, 12000, 16000], AN: 8, TIM: 10, CHO: 10, NHAN: 10 }; // hồ cá cảnh: số chỗ lúc đầu, tối đa, phiếu mở từng chỗ, phiếu mỗi con khi cho ăn, phiếu mỗi tim, một ngày thả được mấy hồ, nhận phiếu tối đa mấy tim
   S.hcGia = (k) => S.BANCA.FISH[k].x * 10; // phiếu rước một con về hồ
   S.GAP = { // máy gắp thú bông: phiếu mỗi lượt, lượt miễn phí một ngày, số con trong thùng (còn ít hơn IT thì xếp thùng mới), chỗ xếp, bán kính kẹp dính, độ chắc theo cỡ, phiếu đổi lại con trùng
-    GIA: 60, FREE: 1, N: 9, IT: 5, X0: .235, X1: .95, R: .045, NGHI: 2500, CHAC: [.6, .4, .22], BAN: [15, 30, 80],
+    X: 42.5, Y: 45.6, GIA: 60, FREE: 1, N: 9, IT: 5, X0: .235, X1: .95, R: .045, NGHI: 2500, CHAC: [.6, .4, .22], BAN: [15, 30, 80],
     THU: [['he', 'Cá hề', 0], ['buom', 'Cá bướm', 0], ['tom', 'Tôm', 0], ['cua', 'Cua đồng', 0], ['saobien', 'Sao biển', 0], ['capira', 'Cá răng đao', 0], ['ngua', 'Cá ngựa', 0],
       ['rua', 'Rùa biển', 1], ['cutcanh', 'Chim cánh cụt', 1], ['bachtuoc', 'Bạch tuộc', 1], ['mattrang', 'Cá mặt trăng', 1], ['haicau', 'Hải cẩu', 1], ['caheo', 'Cá heo', 1],
       ['tienca', 'Nàng tiên cá', 2], ['ngokhong', 'Tôn Ngộ Không', 2], ['natra', 'Na Tra', 2], ['kraken', 'Bạch Tuộc Khổng Lồ', 2], ['auco', 'Mẹ Âu Cơ', 2]].map(([id, n, c]) => ({ id, n, c })),
@@ -533,6 +533,7 @@
   fill(24, 45, 1, 1, 'Y');           // gốc cây lì xì
   fill(32, 43, 10, 7, 'w'); fill(36, 43, 2, 7, 'b'); // ao sen + cầu gỗ
   fill(38, 44, 4, 2, 'G'); fill(38, 46, 4, 4, 'b'); // sạp bắn cá ông Cường + sàn gỗ trên ao
+  fill(42, 43, 1, 2, 'G');           // máy gắp thú cạnh sạp bắn cá
   [[4, 42], [14, 42], [19, 42], [29, 42], [4, 50], [14, 50], [19, 50], [29, 50], [31, 42], [42, 42]].forEach(([x, y]) => { grid[y][x] = 'l'; });
   [[2, 43, 'm'], [2, 48, 'd'], [18, 44, 'm'], [10, 51, 'd'], [30, 46, 'm'], [31, 51, 'd'], [42, 50, 'm'], [2, 37, 'd'], [24, 51, 'd']].forEach(([x, y, ch]) => { grid[y][x] = ch; });
   const SOLID = new Set(['#', 'T', 'F', '=', 'S', 'A', 'w', 'm', 'd', 'l', 'K', 'X', 'C', 'f', 'B', 'H', 'P', 'N', 'Q', 'L', 'Y', 'G']);
