@@ -74,6 +74,16 @@ const FORMS = {
   hoamai(t, dir, out) { // bông mai năm cánh, nhuỵ là cá lì xì
     const k = core.pick([12, 40, 3]); for (let i = 0; i < 25; i++) { const a = i / 25 * Math.PI * 2 - Math.PI / 2, r = 72 + 66 * Math.abs(Math.cos(2.5 * (a + Math.PI / 2))); place(out, t, .054, dir, k, 160 + Math.cos(a) * r, 250 + Math.sin(a) * r); } place(out, t, .054, dir, 6, 160, 250);
   },
+  muiten(t, dir, out) { // mũi tên bay như đàn chim: con to dẫn đầu, hai cánh xoè dần ra sau
+    const k = core.pick([1, 12, 40]); place(out, t, .06, dir, core.pick([13, 17, 27]), 0, 245); for (let r = 1; r < 10; r++) for (const q of [-1, 1]) place(out, t, .06, dir, k, 24 + r * 34, 245 + q * r * 17);
+  },
+  longden(t, dir, out) { // lồng đèn: thân bầu, quai trên, tua dưới, lòng đèn là cá lì xì
+    const k = core.pick([3, 12]), g = small(); for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2; place(out, t, .055, dir, k, 150 + Math.cos(a) * 118, 230 + Math.sin(a) * 78); }
+    for (const x of [96, 150, 204]) place(out, t, .055, dir, g, x, 126); for (const x of [120, 150, 180]) for (let r = 0; r < 3; r++) place(out, t, .055, dir, g, x, 330 + r * 26); for (const x of [104, 150, 196]) place(out, t, .055, dir, 6, x, 230);
+  },
+  duoimoi(t, dir, out) { // cá mập háu đói rượt cả đàn cá nhỏ: để nó kịp ăn no hay hạ sớm là tuỳ bạn
+    const v = .05, mapDoi = C.FISH.findIndex((f) => f.sp === 'nuot'); for (let c = 0; c < 9; c++) for (let r = 0; r < 3; r++) place(out, t, v, dir, r === 1 ? 1 : small(), c * 40 + (r === 1 ? 20 : 0), 205 + r * 45, { a: 12, w: 9, ph: c * .6 + r }); place(out, t, v * 1.16, dir, mapDoi, 520, 250);
+  },
   xoanoc(t, dir, out) { // đường xoắn ốc, giữa là một con to
     place(out, t, .052, dir, core.pick([7, 13, 41]), 170, 245); const k = small(); for (let i = 0; i < 26; i++) { const a = i * .55, r = 62 + i * 3.8; place(out, t, .052, dir, k, 170 + Math.cos(a) * r, 245 + Math.sin(a) * r); }
   },

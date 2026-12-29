@@ -10,7 +10,7 @@ const dung = (p) => P.ensureDay(p).sap || 0, con = (p) => C.LUOT - dung(p);
 function soan() { // [nhịp (tính bằng nửa phách), chân 0 trái / 1 phải / 2 cả hai, bậc giai điệu]: nửa đầu thưa, nửa sau dày
   const bai = []; let chan = 0, bac = 4;
   for (let b = 0; b < C.PHACH * 2; b++) { const cuoi = b % 16 === 14, chan2 = b % 2 === 0, day = b / (C.PHACH * 2); if (!cuoi && !(chan2 ? Math.random() < .62 + day * .33 : Math.random() < day * .42)) continue; if (b % 16 === 15) continue; if (Math.random() < .78) chan = 1 - chan; bac = core.clamp(bac + core.pick([-2, -1, -1, 1, 1, 2]), 0, 9); bai.push([b, cuoi ? 2 : chan, bac]); }
-  return bai;
+  return bai.length < 36 ? soan() : bai; // bài quá thưa thì soạn lại
 }
 const dai = (bai) => bai[bai.length - 1][0] * C.NUA; // ms từ nốt đầu nhịp 0 tới nốt cuối
 function vao(p) {

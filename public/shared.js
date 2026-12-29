@@ -147,7 +147,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '8.13', list: ['👑 Bảng vàng bắn cá mỗi ngày: ai ăn hệ số cao nhất thì lên đầu bảng, nửa đêm ba người đầu có phiếu'] },
+    NEWS: { v: '8.14', list: ['🦇 Bể bắn cá có cảnh Động Phong Nha, Sóng lớn thêm đội hình lồng đèn, mũi tên và cá mập rượt mồi'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -283,7 +283,7 @@
       JACKPOT: 0.02, JP_SEED: 100 * K, // hũ Thần Tài: phần hoàn vốn dành cho hũ (nằm trong RTP), và tiền mồi mỗi lần hũ nổ
       // nhiệm vụ cả bể: loài cần hạ (số con khi một người, mỗi người thêm), thời gian, nghỉ giữa hai lần; rương [phiếu, xác suất]
       NV: { K: [[0, 10, 4], [10, 9, 4], [1, 9, 3], [11, 6, 2], [2, 6, 2], [12, 5, 2], [3, 5, 2]], MS: 60000, REST: [70000, 110000], PICK: 15000, CHEST: [[100, .5], [200, .3], [500, .15], [2000, .05]] },
-      SKILLS: { laser: { cost: 10, n: 'Tia laser', wide: 14 }, bom: { cost: 20, n: 'Bom sấm', r: 150 }, nguloi: { cost: 15, n: 'Ngư lôi' }, sieu: { cost: 10, n: 'Siêu Pháo', wide: 52 } }, SIEU: 0.03, SKILL_CD: 4000, NUOT: 150, SKILL_MAX: 12, FREEZE: 6000, SCENES: 9, // số cảnh bể, mỗi đợt sóng đổi một cảnh
+      SKILLS: { laser: { cost: 10, n: 'Tia laser', wide: 14 }, bom: { cost: 20, n: 'Bom sấm', r: 150 }, nguloi: { cost: 15, n: 'Ngư lôi' }, sieu: { cost: 10, n: 'Siêu Pháo', wide: 52 } }, SIEU: 0.03, SKILL_CD: 4000, NUOT: 150, SKILL_MAX: 12, FREEZE: 6000, SCENES: 10, // số cảnh bể, mỗi đợt sóng đổi một cảnh
       FISH: [
         { id: 'long', name: 'Cá lòng tong', x: 2, r: 15, d: 13, w: 22, school: true },
         { id: 'ro', name: 'Cá rô đồng', x: 3, r: 20, d: 15, w: 16, school: true },
