@@ -610,7 +610,7 @@ test('Y8', 'Bắn cá: hũ Thần Tài lớn dần theo tiền đạn, nổ thì
   eq(a.msgs.filter((m) => m.t === 'bn').at(-1).pot, B.JP_SEED, 'gửi số tiền trong hũ'); const p0 = BC.pot(); shoot(1, 0.6); eq(BC.pot(), p0 + 1 * K, 'góp 2% của 50k');
   const m = a.money; shoot(3, 0.9999999, 0.6); eq(a.money, m - 50 * K + p0 + 1 * K, 'nổ hũ'); ok(a.msgs.some((q) => q.jp && q.jp.win === p0 + 1 * K)); eq(BC.pot(), B.JP_SEED, 'hũ về tiền mồi');
   Math.random = real; const m1 = a.money; let spent = 0; for (let i = 10; i < 120010; i++) { shoot(i); spent += 50 * K; }
-  const back = 1 + (a.money - m1) / spent; ok(back > 0.91 && back < 0.97, 'hoàn vốn có hũ ' + back.toFixed(3)); BC.open();
+  const back = 1 + (a.money - m1 + a.stats.caNo) / spent; ok(back > 0.91 && back < 0.97, 'hoàn vốn có hũ ' + back.toFixed(3)); BC.open();
 });
 test('Y9', 'Bắn cá: sổ cá ghi loài đã hạ (cả đám nổ lây), đủ bộ được danh hiệu Vua Biển, không thưởng tiền', async () => {
   const real = Math.random; BC.open(); const a = await acc('socaA', 'banca'), B = S.BANCA; BC.sit(a); let t = Date.now();
@@ -1768,8 +1768,8 @@ test('BN7', 'Bắn cá: Kình Ngư nhả ngọc và cá tiếp đạn hoàn vố
   const W = B.FISH[idx('tiepdan')]; BC.fish.clear(); let m = a.money; fixRandom(0); fire(put('tiepdan'), 5 * K); eq(s().free, W.free); eq(a.money - m, 5 * K * (W.x - W.free) - 5 * K); eq(BC.pending(a.token), W.free * 5 * K);
   Math.random = () => .999; m = a.money; BC.fish.clear(); const f = put('sau'); fire(f, 50 * K); eq(a.money, m, 'đạn miễn phí không trừ tiền'); eq(s().free, W.free - 1); a.bn = null; BC.shot(a, { b: n, a: 0, bet: K }, t); eq(s().free, W.free - 2); BC.hit(a, { b: n++, f: 999999 }, t); eq(a.money, m + 5 * K, 'bắn hụt vì cá đã bị hạ thì trả đúng giá viên đó');
   m = a.money; BC.leave(a); eq(a.money, m + (W.free - 2) * 5 * K, 'đứng dậy quy ra tiền'); eq(BC.pending(a.token), 0); BC.sit(a); ok(!s().free);
-  { const F = B.FISH[idx('kinhngu')]; ok(F.drip[0] * F.drip[1] < B.RTP - B.JACKPOT); }
-  BC.fish.clear(); const k = put('kinhngu'); const kill = (B.RTP - B.JACKPOT - .3) / 140; Math.random = () => kill + .1; m = a.money; fire(k); eq(a.money, m + K, 'rơi ngọc ×2'); ok(BC.fish.has(k.i), 'trùm vẫn còn'); Math.random = () => kill + .16; m = a.money; fire(k); eq(a.money, m - K); Math.random = () => kill - .0001; m = a.money; fire(k); eq(a.money, m + 139 * K); ok(!BC.fish.has(k.i)); Math.random = real; BC.open(); ok(H.bn_shot);
+  { const F = B.FISH[idx('kinhngu')]; ok(F.drip[0] * F.drip[1] < B.RTP - B.JACKPOT - B.SIEU); }
+  BC.fish.clear(); const k = put('kinhngu'); const kill = (B.RTP - B.JACKPOT - B.SIEU - .3) / 140; Math.random = () => kill + .1; m = a.money; fire(k); eq(a.money, m + K, 'rơi ngọc ×2'); ok(BC.fish.has(k.i), 'trùm vẫn còn'); Math.random = () => kill + .16; m = a.money; fire(k); eq(a.money, m - K); Math.random = () => kill - .0001; m = a.money; fire(k); eq(a.money, m + 139 * K); ok(!BC.fish.has(k.i)); Math.random = real; BC.open(); ok(H.bn_shot);
 });
 
 test('TH1', 'Thiệp Tết: gửi được cho người vắng, mỗi người một tấm một ngày, có mức trong ngày, lọc chữ, đọc và bỏ đúng tấm, lưu lại đúng', async () => {
@@ -1846,7 +1846,7 @@ test('CG1', 'Cồng chiêng: phải đứng gần dàn cồng, người quanh s�
 });
 
 test('BN10', 'Săn Thuồng Luồng: thanh máu chung, tiền rơi đúng phần hoàn vốn, hạ được chia phiếu theo công, hết giờ thì lặn', async () => {
-  const B = S.BANCA, R = B.RAID, k = B.FISH.findIndex((f) => f.sp === 'raid'), F = B.FISH[k]; ok(Math.abs(F.nho.reduce((a, [x, q]) => a + x * q, 0) - (B.RTP - B.JACKPOT)) < 1e-9, 'hoàn vốn như con khác');
+  const B = S.BANCA, R = B.RAID, k = B.FISH.findIndex((f) => f.sp === 'raid'), F = B.FISH[k]; ok(Math.abs(F.nho.reduce((a, [x, q]) => a + x * q, 0) - (B.RTP - B.JACKPOT - B.SIEU)) < 1e-9, 'hoàn vốn như con khác');
   BC.open(); const a = await acc('raid_a', 'banca'), b = await acc('raid_b', 'banca'); for (const p of [a, b]) { p.money = 1e9; PG.ensureDay(p).quests = []; BC.sit(p); p.stats.caVe = 0; } let t = Date.now(), id = 1; BC.raidMo(t); const o = BC.raid(), f = o.f; eq(o.dau, R.MAU + R.THEM);
   t += 3000; const pos = S.fishPos(f, t); ok(pos.x > 380 && pos.x < 580 && pos.y > 230 && pos.y < 300); const ban = (p, n, r) => { for (let i = 0; i < n; i++) { p.bn = null; const m = p.money; BC.shot(p, { b: id, a: 0, bet: K }, t); fixRandom(r); BC.hit(p, { b: id++, f: BC.raid() ? BC.raid().f.i : 0 }, t); Math.random = core0; if (i === 0) ban.d = p.money - m; } }, core0 = Math.random;
   ban(a, 1, .005); eq(ban.d, 19 * K, 'rơi ×20'); ban(a, 1, .05); eq(ban.d, 4 * K); ban(a, 1, .2); eq(ban.d, K); ban(a, 1, .9); eq(ban.d, -K); eq(o.mau, o.dau - 4); ok(BC.fish.has(f.i), 'không chết vì hên');
@@ -1870,6 +1870,14 @@ test('NC1', 'Ném còn: phải ở sân bản, đường bay tính ở máy ch�
   H.nc_vao(a, {}); let o = N.san.get(a.token), m0 = a.money; H.nc_nem(a, tim(o)); eq(a.daily.con, 0, 'ném dồn'); o.at -= 800; H.nc_nem(a, { vx: 9999, vy: 0 }); H.nc_nem(a, { vx: 'a', vy: 1 }); eq(a.daily.con, 0, 'lực lạ'); H.nc_nem(a, tim(o)); eq(a.money - m0, C.THUONG); eq(nc().pop().kq.ok, 1);
   o = N.san.get(a.token); o.at -= 800; H.nc_nem(a, tim(o)); eq(a.money - m0, C.THUONG * 2 + C.THEM, 'trúng liền'); o = N.san.get(a.token); eq(o.lien, 2); o.at -= 800; H.nc_nem(a, { vx: 100, vy: 0 }); eq(nc().pop().kq.ok, 0); eq(N.san.get(a.token).lien, 0); eq(a.stats.nemCon, 2);
   for (let i = 0; i < 3; i++) { o = N.san.get(a.token); o.at -= 800; H.nc_nem(a, { vx: 100, vy: 0 }); } eq(a.daily.con, C.LUOT); eq(nc().pop().san, null); eq(N.san.size, 0); H.nc_vao(a, {}); eq(N.san.size, 0, 'hết lượt'); eq(G.playerFromDoc({ _id: 'x', username: 'con_x', ...JSON.parse(JSON.stringify(G.snapshot(a))) }).daily.con, C.LUOT); setNow('2026-12-31T10:00:00'); H.nc_vao(a, {}); eq(N.san.size, 1, 'ngày mới');
+});
+
+test('BN12', 'Siêu Pháo: bắn trúng thì cất đúng 3%, đủ bình mới bắn được, không trừ tiền, trả lại đủ phần đã cất', async () => {
+  const B = S.BANCA, a = await acc('sieu_a', 'banca'); a.money = 1e9; BC.open(); PG.ensureDay(a).quests = []; BC.sit(a); const t = Date.now(), k = B.FISH.findIndex((f) => f.id === 'rua'); let id = 1; const con = () => { const f = BC.add(k, t, { d: 10000, a: 0, dir: 1, y0: 250, y1: 250 }); f.b = t - 5000; return f; };
+  const co = Math.random; Math.random = () => .9999; for (let i = 0; i < 20; i++) { a.bn = null; BC.shot(a, { b: id, a: 0, bet: B.BETS[2] }, t); BC.hit(a, { b: id++, f: con().i }, t); } eq(a.stats.caNo, Math.round(20 * B.SIEU * B.BETS[2])); BC.fish.clear();
+  a.stats.caNo = 10 * K - 1; let f = con(), at = S.fishPos(f, t), g = Math.atan2(at.x - B.W / B.SEATS / 2, B.H - 20 - at.y), m = a.money; const ban = () => BC.skill(a, { k: 'sieu', bet: B.BETS[5], a: g }, t); ban(); eq(a.stats.caSieu, 0, 'chưa đầy'); eq(a.money, m);
+  a.stats.caNo = 10 * K + 500; const q = 1 / 25; Math.random = () => q + .001; ban(); eq(a.stats.caNo, 500); eq(a.money, m, 'miễn phí'); ok(BC.fish.has(f.i)); a.stats.caNo = 10 * K; Math.random = () => q - .001; ban(); eq(a.money - m, 10 * K * 25); ok(!BC.fish.has(f.i)); eq(a.stats.caNo, 0, 'không tự nạp lại'); eq(a.stats.caSieu, 2);
+  a.stats.caNo = 10 * B.BETS[3] + 7; con(); Math.random = () => .99; ban(); eq(a.stats.caNo, 7, 'lấy mức đạn cao nhất bình đủ trả'); Math.random = co; eq(G.playerFromDoc({ _id: 'x', username: 'sieu_x', ...JSON.parse(JSON.stringify(G.snapshot(a))) }).stats.caNo, 7); BC.open();
 });
 
 // ---------- chạy & kết quả ----------

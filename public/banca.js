@@ -37,14 +37,15 @@ const Banca = (() => {
     lastShot = t; const id = bid++; sendMsg({ t: 'bn_shot', b: id, a: +ang.toFixed(3), bet }); launch(mine, ang, lv, id, lock); if (fr) { bullets[bullets.length - 1].fr = 1; dan--; bar(); } Sound.play('ban', 60);
   }
   function launch(i, a, b, id, tgt) { const m = muzzle(i, a); bullets.push({ x: m.x, y: m.y, vx: Math.sin(a) * C.SPEED, vy: -Math.cos(a) * C.SPEED, own: id !== undefined, id, i, b, t: 0, tgt: tgt == null ? null : tgt }); kick[i] = 1; angs[i] = a; betOf[i] = b; if (bullets.length > 160) bullets.shift(); }
+  const day = () => Math.min(1, nang / (C.SKILLS.sieu.cost * C.BETS[bi])), phao = () => (day() >= 1 ? 'sieu' : 'laser'); // bình đầy thì nút Laser thành Siêu Pháo miễn phí
   function skill(key, x, y) { // vũ khí đặc biệt: gửi lên server, hiệu ứng vẽ khi server báo lại
     const K = C.SKILLS[key], t = performance.now(); armed = null; bar();
-    if (mine < 0 || Date.now() < ready || broke(C.BETS[bi] * K.cost, t)) return;
+    if (mine < 0 || (key !== 'sieu' && (Date.now() < ready || broke(C.BETS[bi] * K.cost, t)))) return;
     if (key === 'nguloi') { const id = x === undefined ? (lock !== null ? lock : biggest(now())) : pick(x, y); const f = id !== null && fish.get(id); if (!f) return void addFeed('🚀 Chạm đúng con cá muốn phóng ngư lôi nhé'); const p = S.fishPos(f, now()); ang = aimAt(p.x, p.y); sendMsg({ t: 'bn_skill', k: key, f: id, bet: C.BETS[bi] }); }
     else if (key === 'bom') sendMsg({ t: 'bn_skill', k: key, x: Math.round(x), y: Math.round(y), bet: C.BETS[bi] });
     else { ang = aimAt(x, y); sendMsg({ t: 'bn_skill', k: key, a: +ang.toFixed(3), bet: C.BETS[bi] }); }
   }
-  function arm(key) { if (Date.now() < ready) return; armed = armed === key ? null : key; Sound.play('click'); bar(); }
+  function arm(key) { if (key !== 'sieu' && Date.now() < ready) return; armed = armed === key ? null : key; Sound.play('click'); bar(); }
   function biggest(T) { let best = null, v = 0; for (const f of fish.values()) { const p = S.fishPos(f, T), x = C.FISH[f.k].x; if (x > v && inView(p)) { v = x; best = f.i; } } return best; }
 
   /* ---------- hiệu ứng ---------- */
@@ -53,8 +54,9 @@ const Banca = (() => {
   function bolt(x0, y0, x1, y1) { const pts = [[x0, y0]], n = 7; for (let i = 1; i < n; i++) { const q = i / n, w = 22 * Math.sin(q * Math.PI); pts.push([x0 + (x1 - x0) * q + rnd(-w, w), y0 + (y1 - y0) * q + rnd(-w, w)]); } pts.push([x1, y1]); return pts; }
   function weapon(e) {
     const own = e.s === mine, T = now(), where = (id) => { const f = fish.get(id); return f ? S.fishPos(f, T) : null; };
-    if (own && C.SKILLS[e.k]) { ready = Date.now() + C.SKILL_CD; }
-    if (e.k === 'laser') { fx.push({ k: 'laser', s: e.s, a: e.a, t: 0 }); angs[e.s] = e.a; kick[e.s] = 1; shake = .5; Sound.play('laser', 120); for (const id of e.ids) { const p = where(id); if (p) spark(p.x, p.y, 14, ['#bfffff', '#4ad8ff', '#ffffff'], 260); } }
+    if (own && C.SKILLS[e.k] && e.k !== 'sieu') { ready = Date.now() + C.SKILL_CD; }
+    if (e.k === 'sieu') { fx.push({ k: 'sieu', s: e.s, a: e.a, t: 0 }); angs[e.s] = e.a; kick[e.s] = 1; shake = 1; Sound.play('no', 200); Sound.play('laser', 200); if (own) { shout('Siêu Pháo!'); armed = null; } for (const id of e.ids) { const p = where(id); if (p) spark(p.x, p.y, 22, ['#fff6b0', '#ff9a2a', '#ff4a8a', '#ffffff'], 380); } }
+    else if (e.k === 'laser') { fx.push({ k: 'laser', s: e.s, a: e.a, t: 0 }); angs[e.s] = e.a; kick[e.s] = 1; shake = .5; Sound.play('laser', 120); for (const id of e.ids) { const p = where(id); if (p) spark(p.x, p.y, 14, ['#bfffff', '#4ad8ff', '#ffffff'], 260); } }
     else if (e.k === 'bom') { const m = muzzle(e.s, 0); fx.push({ k: 'lob', x0: m.x, y0: m.y, x: e.x, y: e.y, r: C.SKILLS.bom.r, t: 0 }); kick[e.s] = 1; }
     else if (e.k === 'nguloi') { const m = muzzle(e.s, e.a); fx.push({ k: 'rocket', x0: m.x, y0: m.y, x: e.x, y: e.y, t: 0 }); angs[e.s] = e.a; kick[e.s] = 1; Sound.play('laser', 200); }
     else if (e.k === 'xoay') { fx.push({ k: 'swirl', x: e.x, y: e.y, t: 0, in: e.ids.map((id) => [fish.get(id), where(id)]).filter(([f, p]) => f && p).map(([f, p]) => [C.FISH[f.k].id, C.FISH[f.k].r, p.x, p.y]) }); shake = .5; Sound.play('bao', 300); shout('Xoáy nước!'); }
@@ -140,7 +142,7 @@ const Banca = (() => {
     const mt = ME ? fmt(ME.money) : ''; if (mt !== moneyTxt) { moneyTxt = mt; $('#bnMoney').textContent = '🧧 ' + mt; }
     const pr = ME && ME.prog && ME.prog.stats; if (pr && pr.caVe !== veTxt) { veTxt = pr.caVe; $('#bnVe').textContent = num(veTxt); }
     if (info === 'qua') gifts();
-    const cd = Math.max(0, Math.ceil((ready - Date.now()) / 1000)), bt = cd + '|' + armed; if (bt !== barTxt) { barTxt = bt; skills(cd); }
+    const cd = Math.max(0, Math.ceil((ready - Date.now()) / 1000)), bt = cd + '|' + armed + '|' + Math.round(day() * 100); if (bt !== barTxt) { barTxt = bt; skills(cd); }
   }
   const line = (c, w) => { g.strokeStyle = c; g.lineWidth = w; g.lineJoin = g.lineCap = 'round'; g.stroke(); };
   function tag(s, x, y, z, c) { g.font = `900 ${z}px "Segoe UI",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round'; g.lineWidth = Math.max(3, z * .22); g.strokeStyle = 'rgba(50,8,10,.85)'; g.strokeText(s, x, y); g.fillStyle = c; g.fillText(s, x, y); }
@@ -154,6 +156,7 @@ const Banca = (() => {
     else if (e.k === 'die') { const len = e.boss ? 1.8 : .85, q = e.t / len; if (q >= 1) return true; const s = 1 + Math.sin(Math.min(1, q * 3) * Math.PI) * .25 - Math.max(0, q - .55); g.save(); g.translate(e.x + (e.boss ? rnd(-6, 6) * (1 - q) : 0), e.y - q * 24); g.rotate(e.boss ? Math.sin(e.t * 18) * .12 : q * 7); g.scale(s, s); drawFish(g, e.id, e.r, 0, 0, e.ang, t, Math.min(1, (1 - q) * 2)); g.restore(); if (e.boss && Math.random() < dt * 9) boom(e.x + rnd(-e.r, e.r), e.y + rnd(-e.r, e.r) * .6, e.r); }
     else if (e.k === 'boom') { const q = e.t / .6; if (q >= 1) return true; g.globalCompositeOperation = 'lighter'; g.globalAlpha = 1 - q; g.fillStyle = q < .15 ? '#fffbe0' : '#ff9a2a'; g.beginPath(); g.arc(e.x, e.y, e.r * (.2 + q * .6), 0, TAU); g.fill(); g.beginPath(); g.arc(e.x, e.y, e.r * Math.min(1, q * 1.5), 0, TAU); line('#ffe27a', 12 * (1 - q) + 2); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
     else if (e.k === 'lob') { const q = e.t / .45; if (q >= 1) { boom(e.x, e.y, e.r); return true; } const x = e.x0 + (e.x - e.x0) * q, y = e.y0 + (e.y - e.y0) * q - Math.sin(q * Math.PI) * 110; g.fillStyle = '#23272f'; g.beginPath(); g.arc(x, y, 14, 0, TAU); g.fill(); line('#ffd23f', 2.5); spark(x, y - 16, 2, ['#ffe27a', '#ff6a2a'], 80); g.beginPath(); g.arc(e.x, e.y, 20 + Math.sin(e.t * 30) * 5, 0, TAU); line('#ff4a3a', 3); }
+    else if (e.k === 'sieu') tiaSieu(e);
     else if (e.k === 'laser') { const q = e.t / .75; if (q >= 1) return true; const a = muzzle(e.s, e.a, 58), b = muzzle(e.s, e.a, 1200), w = C.SKILLS.laser.wide * (q < .12 ? q / .12 : 1 - (q - .12) / .88) * (2.2 + Math.sin(e.t * 60) * .3); g.globalCompositeOperation = 'lighter'; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); line('rgba(40,160,255,.35)', w * 2); line('rgba(80,230,255,.75)', w); line('#ffffff', w * .4); g.beginPath(); const z = bolt(a.x, a.y, a.x + Math.sin(e.a) * 620, a.y - Math.cos(e.a) * 620); z.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x, y)); line('rgba(200,250,255,.8)', 2); g.fillStyle = '#bff6ff'; g.beginPath(); g.arc(a.x, a.y, w * .8, 0, TAU); g.fill(); g.globalCompositeOperation = 'source-over'; }
     else if (e.k === 'drill') { const q = e.t / .65; if (q >= 1) return true; const a = muzzle(e.s, e.a, 58), b = muzzle(e.s, e.a, 58 + q * 1200); g.globalCompositeOperation = 'lighter'; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.globalAlpha = 1 - q * q; line('rgba(255,170,30,.45)', 34); line('rgba(255,230,120,.8)', 14); line('#ffffff', 4); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
       g.save(); g.translate(b.x, b.y); g.rotate(e.a); g.beginPath(); g.moveTo(0, -52); g.lineTo(21, 14); g.lineTo(-21, 14); g.closePath(); g.fillStyle = '#ffc21a'; g.fill(); line('#5a3200', 3); for (let y = -30 + (e.t * 260) % 15; y < 10; y += 15) { const w = 21 * (y + 52) / 66; g.beginPath(); g.moveTo(-w, y + 5); g.lineTo(w, y - 5); line('#8a5200', 4); } g.restore(); }
@@ -224,6 +227,7 @@ const Banca = (() => {
     const k = Math.min(1, 15 / F.r); g.save(); g.translate(x + 27, y + 20); g.scale(k, k); drawFish(g, F.id, F.r, 0, 0, 0, t); g.restore();
     tag(`Cả bể hạ ${F.name}: ${Math.min(nv.n, nv.need)}/${nv.need}`, x + 52 + (w - 112) / 2, y + 20, 15, '#fff'); tag(Math.ceil(left) + 's', x + w - 28, y + 27, 19, hot ? '#ff8a7a' : '#ffe27a'); g.restore();
   }
+  let nang = 0; // tiền đã cất trong bình Siêu Pháo
   let ngoc = 0, vien = [], rong = null, cho = [W / 2, 200]; // ngọc đang có (bit), viên đang bay về ô, Rồng Thần đang hiện, chỗ con cá vừa hạ
   const oNgoc = (i) => [W - 25, 172 + i * 29];
   function dayNgoc(dt, t) { // bảy ô ngọc ở mép phải bể
@@ -234,6 +238,12 @@ const Banca = (() => {
     rong.t += dt; const s = rong.t; if (s > 4.7) { big = { ve: 1, x: rong.v, name: 'Rồng Thần ban phiếu', xs: C.NGOC.QUAY.map((q) => q[0]), t: 0 }; rong = null; return; }
     g.fillStyle = `rgba(14,6,40,${.55 * Math.min(1, s * 2, (4.7 - s) * 2)})`; g.fillRect(-20, -20, W + 40, H + 40); const R = 78 * Math.min(1, s * 1.4) * (1 - Math.max(0, s - 4) / .7); for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + s * 2.2; RongThan.ngoc(g, W / 2 + Math.cos(a) * R, 250 + Math.sin(a) * R, 20, i, true, t); }
     RongThan.draw(g, s, t, !!settings.low); if (s < 3) tag('RỒNG THẦN XUẤT HIỆN!', W / 2, 88, 38, '#ffe27a');
+  }
+  function tiaSieu(e) { // cột sáng cầu vồng to bằng nửa bể, lõi trắng, có vòng xoắn chạy theo
+    const q = e.t / 1.1; if (q >= 1) return true; const a = muzzle(e.s, e.a, 58), w = C.SKILLS.sieu.wide * (q < .1 ? q / .1 : q > .7 ? (1 - q) / .3 : 1) * (1 + Math.sin(e.t * 50) * .08); g.save(); g.translate(a.x, a.y); g.rotate(e.a); g.globalCompositeOperation = 'lighter';
+    const s = g.createLinearGradient(-w * 1.5, 0, w * 1.5, 0); s.addColorStop(0, 'rgba(255,60,140,0)'); s.addColorStop(.2, 'rgba(255,90,60,.75)'); s.addColorStop(.38, 'rgba(255,200,60,.95)'); s.addColorStop(.5, '#ffffff'); s.addColorStop(.62, 'rgba(120,255,200,.95)'); s.addColorStop(.8, 'rgba(70,120,255,.75)'); s.addColorStop(1, 'rgba(160,60,255,0)'); g.fillStyle = s; g.fillRect(-w * 1.5, -1150, w * 3, 1150);
+    for (const z of [0, Math.PI]) { g.beginPath(); for (let i = 0; i <= 46; i++) g.lineTo(Math.sin(i * .55 - e.t * 26 + z) * w * 1.05, -i * 24); line('rgba(255,255,220,.85)', 5); } for (let i = 0; i < 3; i++) { const r = ((e.t * 2.2 + i / 3) % 1); g.globalAlpha = 1 - r; g.beginPath(); g.ellipse(0, -r * 520, w * (1 + r), w * .32, 0, 0, TAU); line('#fff2b0', 6); } g.globalAlpha = 1;
+    const c = g.createRadialGradient(0, 0, 2, 0, 0, w * 1.6); c.addColorStop(0, '#ffffff'); c.addColorStop(.4, 'rgba(255,220,120,.8)'); c.addColorStop(1, 'rgba(255,120,60,0)'); g.fillStyle = c; g.beginPath(); g.arc(0, 0, w * 1.6, 0, TAU); g.fill(); g.restore(); shake = Math.max(shake, .5 * (1 - q)); return false;
   }
   let tuKhoa = false, nv = null, chestTm = 0, raid = null; // raid: trùm chung { i, mau, dau, end, hien: máu đang vẽ }
   function thanhMau(t, dt) { // thanh máu của Thuồng Luồng, treo dưới hũ
@@ -305,6 +315,7 @@ const Banca = (() => {
     if (m.fish) { fish.clear(); for (const f of m.fish) fish.set(f.i, f); }
     if (m.add) for (const f of m.add) fish.set(f.i, f);
     if (m.open !== undefined) { frozen = 0; for (const f of m.fish || []) if (f.fa !== undefined) frozen = Math.max(frozen, f.fa + f.fd); show(m.open); }
+    if (m.no100 !== undefined) nang = m.no100;
     if (m.ngoc !== undefined && on) { ngoc = m.ngoc; vien.push({ i: m.vien, x: cho[0], y: cho[1], t: 0, v: m.rong || 0 }); if (!m.rong) addFeed(`🔮 Nhặt được viên ngọc thứ ${[0, 1, 2, 3, 4, 5, 6].filter((i) => m.ngoc >> i & 1).length}/7, đủ bảy viên thì Rồng Thần hiện ra!`); Sound.play('ach', 200); }
     if (m.raid !== undefined || m.raidXong) sanTrum(m);
     if (m.thi !== undefined || m.thiXong) hoiThi(m);
@@ -335,9 +346,11 @@ const Banca = (() => {
   cv.addEventListener('contextrestored', () => { if (on) { repaint(); $('#bnInfo').innerHTML = ''; bar(); } });
 
   /* ---------- mở / đóng, điều khiển ---------- */
-  function show(i) { mine = i; if (on) return; dan = 0; ngoc = (ME && ME.prog && ME.prog.stats.caNgoc) || 0; vien = []; rong = null; repaint(); on = window.BANCA_ON = true; for (const q in keys) keys[q] = false; bullets = []; fx = []; coins = []; parts = []; stacks = []; down = auto = lockOn = false; lock = armed = banner = big = jp = null; won.length = 0; Sound.arcade(true); root.classList.remove('hidden'); document.body.classList.add('fishing'); info = false; barTxt = ''; bar(); resize(); last = performance.now(); raf = requestAnimationFrame(frame); Analytics.log('bet', { game: 'banca', amount: C.BETS[bi] }); }
+  function show(i) { mine = i; if (on) return; dan = 0; nang = (ME && ME.prog && ME.prog.stats.caNo) || 0; ngoc = (ME && ME.prog && ME.prog.stats.caNgoc) || 0; vien = []; rong = null; repaint(); on = window.BANCA_ON = true; for (const q in keys) keys[q] = false; bullets = []; fx = []; coins = []; parts = []; stacks = []; down = auto = lockOn = false; lock = armed = banner = big = jp = null; won.length = 0; Sound.arcade(true); root.classList.remove('hidden'); document.body.classList.add('fishing'); info = false; barTxt = ''; bar(); resize(); last = performance.now(); raf = requestAnimationFrame(frame); Analytics.log('bet', { game: 'banca', amount: C.BETS[bi] }); }
   function hide(tell = true) { if (tell) sendMsg({ t: 'bn_leave' }); if (!on) return; on = window.BANCA_ON = false; Talk.refresh(); down = auto = false; mine = -1; Sound.arcade(false); cancelAnimationFrame(raf); root.classList.add('hidden'); $('#bnRuong').classList.add('hidden'); nv = null; document.body.classList.remove('fishing'); fish.clear(); }
-  function skills(cd) { for (const [id, key] of [['#bnLaser', 'laser'], ['#bnBom', 'bom'], ['#bnLoi', 'nguloi']]) { const b = $(id); b.querySelector('small').textContent = cd ? cd + 's' : S.short(C.BETS[bi] * C.SKILLS[key].cost); b.disabled = cd > 0; b.classList.toggle('on', armed === key); b.setAttribute('aria-pressed', armed === key); } }
+  function skills(cd) { const f = day(), z = $('#bnLaser'), full = f >= 1; z.style.setProperty('--no', Math.round(f * 100) + '%'); if (z.classList.contains('sieu') !== full) { z.classList.toggle('sieu', full); z.querySelector('span').textContent = full ? 'Siêu Pháo' : 'Laser'; z.firstChild.textContent = full ? '🌟' : '⚡'; z.setAttribute('aria-label', full ? 'Siêu Pháo miễn phí' : 'Tia laser'); if (armed === 'laser' || armed === 'sieu') armed = null; if (full && on) { addFeed('🌟 Bình năng lượng đầy! Bấm Siêu Pháo để bắn một phát miễn phí'); Sound.play('ach', 200); } }
+    for (const [id, key] of [['#bnLaser', 'laser'], ['#bnBom', 'bom'], ['#bnLoi', 'nguloi']]) { const b = $(id); b.querySelector('small').textContent = cd ? cd + 's' : S.short(C.BETS[bi] * C.SKILLS[key].cost); b.disabled = cd > 0; b.classList.toggle('on', armed === key || (armed === 'sieu' && key === 'laser')); b.setAttribute('aria-pressed', b.classList.contains('on')); }
+    if (full) { z.disabled = false; z.querySelector('small').textContent = 'miễn phí'; } }
   function bar() {
     $('#bnBet').textContent = dan ? `🎁 ${dan} viên` : S.short(C.BETS[bi]); $('#bnBet').style.color = COL[dan ? danB : bi]; $('#bnBet').previousElementSibling.textContent = dan ? `Miễn phí, ${S.short(C.BETS[danB])}` : 'Mỗi viên'; $('#bnDn').disabled = bi === 0; $('#bnUp').disabled = bi === C.BETS.length - 1;
     for (const [id, v] of [['#bnAuto', auto], ['#bnLock', lockOn]]) { $(id).classList.toggle('on', v); $(id).setAttribute('aria-pressed', v); }
@@ -357,7 +370,7 @@ const Banca = (() => {
   const panel = (k) => { info = info === k ? false : k; quaKey = ''; $('#bnInfo').innerHTML = ''; if (info === 'qua') sendMsg({ t: 'bn_qua' }); bar(); };
   function help() {
     $('#bnInfo').innerHTML = `<b>Hạ được con nào thì ăn tiền đạn × hệ số</b><p class="bnHow">📘 Sổ cá của bạn: <b>${S.dexCount(dex())}/${C.FISH.length}</b> loài. Đủ bộ được danh hiệu Vua Biển.</p><p class="bnHow"><b>🌊 Sóng lớn</b>: vài phút một lần cuốn sạch bể, đổi cảnh rồi thả đội hình cá xếp chữ, xoay vòng, đám rước trùm.</p><p class="bnHow"><b>🐉 Thuồng Luồng ba đầu</b>: trùm chung có thanh máu, đứng giữa bể 90 giây. Viên nào trúng cũng có thể rơi ×2, ×5, ×20; hạ được thì cả bàn chia phiếu theo công.</p><p class="bnHow"><b>🔮 Bảy viên ngọc</b>: hạ cá thỉnh thoảng nhặt được ngọc, đạn to và cá to thì dễ có hơn. Đủ bảy viên (cột bên phải bể), Rồng Thần hiện ra quay thưởng 500 tới 10.000 phiếu.</p><p class="bnHow"><b>🎯 Nhiệm vụ cả bể</b>: cả bàn cùng hạ đủ số con được giao trong một phút. Ai hạ được dù chỉ một con cũng được chọn một trong ba rương phiếu (100 tới 2.000 phiếu).</p><div class="bnGrid">${[...C.FISH.keys()].sort((a, b) => C.FISH[a].x - C.FISH[b].x).map((n) => { const f = C.FISH[n]; return `<div class="${f.boss ? 'boss' : ''} ${S.dexHas(dex(), n) ? 'da' : ''}"><canvas width="150" height="96" data-n="${n}"></canvas><span>${f.name}</span><i>×${payOf(f)}</i>${f.tip ? `<em>${f.tip}</em>` : ''}</div>`; }).join('')}</div>
-      <p class="bnHow"><b>🔒 Khoá</b>: chạm con nào, đạn đuổi theo con đó. <b>⚡ Laser</b> (${C.SKILLS.laser.cost} viên): quét một đường. <b>💣 Bom</b> (${C.SKILLS.bom.cost} viên): nổ một vùng. <b>🚀 Ngư lôi</b> (${C.SKILLS.nguloi.cost} viên): dồn hết vào một con, hợp săn trùm. Tiền vũ khí chia đều cho các con trong tầm.</p>
+      <p class="bnHow"><b>🔒 Khoá</b>: chạm con nào, đạn đuổi theo con đó. <b>⚡ Laser</b> (${C.SKILLS.laser.cost} viên): quét một đường. <b>💣 Bom</b> (${C.SKILLS.bom.cost} viên): nổ một vùng. <b>🚀 Ngư lôi</b> (${C.SKILLS.nguloi.cost} viên): dồn hết vào một con, hợp săn trùm. Tiền vũ khí chia đều cho các con trong tầm.</p><p class="bnHow"><b>🌟 Siêu Pháo</b>: mỗi viên trúng cá cất ${Math.round(C.SIEU * 100)}% tiền đạn vào bình của bạn (vòng quanh nút Laser), phần này nằm trong ${Math.round(C.RTP * 100)}% hoàn vốn. Đầy bình thì bắn một phát thật lớn, không tốn tiền. Đứng dậy bình vẫn giữ nguyên.</p>
       <p class="bnHow"><b>👑 Cá vua</b>: có vương miện và vòng vàng, hạ được thì ăn luôn cả đàn cùng loại.</p><p class="bnHow"><b>🏮 Hũ Thần Tài</b>: mỗi viên trúng cá góp ${Math.round(C.JACKPOT * 100)}% vào hũ và có cơ may nổ hũ, đạn càng to cơ may càng cao.</p><small>Cá càng to càng khó hạ. Súng nào, vũ khí nào cũng hoàn vốn trung bình ${Math.round(C.RTP * 100)}%, hên xui thật. Đạn dội thành bể tới khi trúng cá, chưa trúng mà bạn rời bàn thì được trả lại.</small>`;
     BancaArt.mau = raid ? raid.mau / raid.dau : 1; $('#bnInfo').querySelectorAll('canvas').forEach((c) => { const f = C.FISH[+c.dataset.n], x = c.getContext('2d'), z = Math.min(1.3, 36 / f.r); x.translate(75, 50); x.scale(z, z); BancaArt.draw(x, f.id, f.r, 1); });
   }
@@ -375,13 +388,13 @@ const Banca = (() => {
     down = true; fire(performance.now()); /* bắn ngay, đợi khung hình sau thì máy yếu chạm nhanh sẽ mất phát */ try { stage.setPointerCapture(e.pointerId); } catch { }
   });
   stage.addEventListener('pointermove', (e) => { mouse = point(e); if (lock === null) ang = aimAt(mouse.x, mouse.y); }); for (const q of ['pointerup', 'pointercancel']) stage.addEventListener(q, () => { down = false; });
-  $('#bnUp').addEventListener('click', () => step(1)); $('#bnDn').addEventListener('click', () => step(-1)); $('#bnAuto').addEventListener('click', () => { auto = !auto; bar(); }); $('#bnLock').addEventListener('click', toggleLock); $('#bnLaser').addEventListener('click', () => arm('laser')); $('#bnBom').addEventListener('click', () => arm('bom')); $('#bnLoi').addEventListener('click', () => (lock !== null ? skill('nguloi') : arm('nguloi'))); $('#bnHelp').addEventListener('click', () => panel('help')); $('#bnQua').addEventListener('click', () => panel('qua')); $('#bnX').addEventListener('click', () => hide());
+  $('#bnUp').addEventListener('click', () => step(1)); $('#bnDn').addEventListener('click', () => step(-1)); $('#bnAuto').addEventListener('click', () => { auto = !auto; bar(); }); $('#bnLock').addEventListener('click', toggleLock); $('#bnLaser').addEventListener('click', () => arm(phao())); $('#bnBom').addEventListener('click', () => arm('bom')); $('#bnLoi').addEventListener('click', () => (lock !== null ? skill('nguloi') : arm('nguloi'))); $('#bnHelp').addEventListener('click', () => panel('help')); $('#bnQua').addEventListener('click', () => panel('qua')); $('#bnX').addEventListener('click', () => hide());
   addEventListener('keydown', (e) => {
     if (!on || modalKind) return; e.stopImmediatePropagation(); if (document.activeElement === chatEl) { if (e.code === 'Escape') chatEl.blur(); return; } if (e.key === 'Enter') { down = false; e.preventDefault(); openChat(); return; }
     if (e.code === 'Escape') { if (info) { info = false; bar(); } else if (armed) { armed = null; bar(); } else hide(); } else if (e.code === 'Space') { down = true; if (!e.repeat) fire(performance.now()); e.preventDefault(); }
     else if (!e.repeat && (e.code === 'ArrowUp' || e.code === 'KeyE')) step(1); else if (!e.repeat && (e.code === 'ArrowDown' || e.code === 'KeyQ')) step(-1);
     else if (!e.repeat && e.code === 'KeyF') toggleLock(); else if (!e.repeat && e.code === 'KeyT') { auto = !auto; bar(); }
-    else if (!e.repeat && (e.code === 'KeyZ' || e.code === 'KeyX')) skill(e.code === 'KeyZ' ? 'laser' : 'bom', mouse.x, mouse.y);
+    else if (!e.repeat && (e.code === 'KeyZ' || e.code === 'KeyX')) skill(e.code === 'KeyZ' ? phao() : 'bom', mouse.x, mouse.y);
     else if (!e.repeat && e.code === 'KeyC') skill('nguloi');
     else if (e.code === 'ArrowLeft' || e.code === 'KeyA') { lock = null; ang = Math.max(-1.45, ang - .06); } else if (e.code === 'ArrowRight' || e.code === 'KeyD') { lock = null; ang = Math.min(1.45, ang + .06); }
   }, true);

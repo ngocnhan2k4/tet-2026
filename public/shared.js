@@ -146,7 +146,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '7.77', list: ['🎯 Ném còn ở bản nhà sàn (vùng cao phía tây): kéo, ngắm gió, thả cho quả còn qua vòng. Mỗi ngày 6 quả miễn phí'] },
+    NEWS: { v: '7.78', list: ['🌟 Bắn cá có Siêu Pháo: bắn trúng thì tích năng lượng, đầy bình được một phát lớn miễn phí', '📱 Bắn cá trên màn dọc: nút vũ khí nằm dưới bể, không còn đè lên súng'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -264,10 +264,11 @@
     BANCA: {
       W: 960, H: 540, SEATS: 6, RTP: 0.94, SPEED: 820, BETS: [1 * K, 2 * K, 5 * K, 10 * K, 20 * K, 50 * K],
       // vũ khí đặc biệt: giá = số lần tiền đạn đang chọn, chia đều cho mọi con trong tầm; bom nổ trong bán kính r, laser quét dọc nòng súng
+      // SIEU (cạnh SKILLS): mỗi viên trúng cất 3% tiền đạn vào bình năng lượng của người bắn, đủ 10 viên thì được một phát Siêu Pháo miễn phí trị giá đúng số đã cất
       JACKPOT: 0.02, JP_SEED: 100 * K, // hũ Thần Tài: phần hoàn vốn dành cho hũ (nằm trong RTP), và tiền mồi mỗi lần hũ nổ
       // nhiệm vụ cả bể: loài cần hạ (số con khi một người, mỗi người thêm), thời gian, nghỉ giữa hai lần; rương [phiếu, xác suất]
       NV: { K: [[0, 10, 4], [10, 9, 4], [1, 9, 3], [11, 6, 2], [2, 6, 2], [12, 5, 2], [3, 5, 2]], MS: 60000, REST: [70000, 110000], PICK: 15000, CHEST: [[100, .5], [200, .3], [500, .15], [2000, .05]] },
-      SKILLS: { laser: { cost: 10, n: 'Tia laser', wide: 14 }, bom: { cost: 20, n: 'Bom sấm', r: 150 }, nguloi: { cost: 15, n: 'Ngư lôi' } }, SKILL_CD: 4000, SKILL_MAX: 12, FREEZE: 6000, SCENES: 5, // số cảnh bể, mỗi đợt sóng đổi một cảnh
+      SKILLS: { laser: { cost: 10, n: 'Tia laser', wide: 14 }, bom: { cost: 20, n: 'Bom sấm', r: 150 }, nguloi: { cost: 15, n: 'Ngư lôi' }, sieu: { cost: 10, n: 'Siêu Pháo', wide: 52 } }, SIEU: 0.03, SKILL_CD: 4000, SKILL_MAX: 12, FREEZE: 6000, SCENES: 5, // số cảnh bể, mỗi đợt sóng đổi một cảnh
       FISH: [
         { id: 'long', name: 'Cá lòng tong', x: 2, r: 15, d: 13, w: 22, school: true },
         { id: 'ro', name: 'Cá rô đồng', x: 3, r: 20, d: 15, w: 16, school: true },
@@ -314,10 +315,10 @@
         { id: 'kylan', name: 'Hoả Kỳ Lân', x: 160, xs: [80, 120, 160, 280], r: 72, d: 32, w: 0, y: [180, 320], wave: 28, boss: 'Linh thú đạp lửa: vòng quay ăn từ 80 tới 280 lần!' },
         { id: 'phuong', name: 'Phượng Hoàng lửa', x: 115, xs: [60, 90, 120, 190], r: 70, d: 28, w: 0, y: [190, 320], wave: 44, boss: 'Chim lửa bay qua thuỷ cung: vòng quay ăn từ 60 tới 190 lần!' },
         { id: 'vongquay', name: 'Cá vòng quay', x: 40, xs: [10, 20, 30, 60, 80], r: 42, d: 23, w: 1.5, y: [150, 370], sp: 'quay', tip: 'Hạ được là quay thưởng: ×10, ×20, ×30, ×60 hay ×80' },
-        { id: 'thuongluong', name: 'Thuồng Luồng ba đầu', x: 200, r: 122, d: 95, w: 0, sp: 'raid', nho: [[20, 0.011], [5, 0.06], [2, 0.2]], tip: 'Trùm chung cả bể: có thanh máu, trúng là có thể rơi ×2, ×5, ×20' },
+        { id: 'thuongluong', name: 'Thuồng Luồng ba đầu', x: 200, r: 122, d: 95, w: 0, sp: 'raid', nho: [[20, 0.011], [5, 0.06], [2, 0.185]], tip: 'Trùm chung cả bể: có thanh máu, trúng là có thể rơi ×2, ×5, ×20' },
       ],
       // SĂN TRÙM CHUNG: Thuồng Luồng đứng giữa bể, mỗi viên trúng trừ 1 máu và quay `nho` [hệ số, xác suất] (tổng đúng bằng RTP trừ phần hũ). Hạ được trong MS thì chia phiếu theo công
-      RAID: { MS: 90000, MAU: 220, THEM: 160, DAU: 240000, NGHI: [660000, 900000], VE: 200, CHIA: 500, AN_UI: 60 },
+      RAID: { MS: 90000, MAU: 280, THEM: 160, DAU: 240000, NGHI: [660000, 900000], VE: 200, CHIA: 500, AN_UI: 60 },
       NGOC: { P: 0.0015, QUAY: [[500, 0.42], [1000, 0.35], [2000, 0.17], [5000, 0.05], [10000, 0.01]] }, // bảy viên ngọc: mỗi phiếu kiếm được có P cơ may kèm một viên còn thiếu; đủ bảy viên thì Rồng Thần quay [phiếu, xác suất]
       // PHIẾU QUÀ như máy ngoài siêu thị: hạ cá được phiếu = hệ số × hệ số mức đạn, đem đổi quà ở quầy. Phiếu không đổi ra tiền, quà chỉ để khoe.
       VE: [1, 1.2, 1.5, 2, 2.5, 3], THI: { PHUT: 30, MS: 300000, TRAN: 120, MOC: [[200, 300], [600, 600], [1200, 1000]], HANG: [1000, 600, 300] }, /* hội thi: mỗi giờ lúc rưỡi, 5 phút; điểm là hệ số cá hạ được (một lần tối đa TRAN) nên đạn to nhỏ ngang nhau; MOC [điểm, phiếu], HANG cộng thêm cho ba người đầu khi có từ hai người */
