@@ -610,6 +610,7 @@ Bản mới nhất là v7.28.0 (26/12/2026): khu Danh lam, địa chỉ https://
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 30/12/2026 | v8.9.0 | Bắn cá: Đua phiếu tuần, phiếu kiếm cả tuần cộng dồn, sang thứ Hai trao 5.000, 3.000, 2.000 phiếu cho ba người đầu (sổ chốt tuần lưu cùng hũ Thần Tài); nút khoe ảnh không còn đè lên các bảng. Ca test BN26 |
 | 30/12/2026 | v8.8.0 | Bắn cá thêm sáu loài (banca-roi.js): Chú Tễu múa rối nước ×95, Chú Cuội cưỡi cây đa ×130, kỳ nhông biển, ốc mượn hồn, cá ngừ vây vàng, cá thỏi vàng; cả thảy 87 loài |
 | 30/12/2026 | v8.7.0 | Bắn cá: Hành trình biển Đông 40 ải qua 8 vùng biển (hạ đúng loài, đủ số, cá lớn, trùm, cá có phép, liên hoàn), xong ải có phiếu, hết vùng báo cả chợ, thành tựu Thuyền trưởng biển Đông. Vá: cá chép lên nấc làm màn hình bắn cá khựng một giây, đạn kiểu của người khác vẽ thiếu, khoá mục tiêu nhìn đúng hệ số hiện tại, ít tiền thì ba tia tự về một tia, ăn nấc từ ×40 có nút khoe ảnh. Ca test BN25 |
 | 30/12/2026 | v8.6.0 | Bắn cá thêm Cá mập háu đói: chừng một giây nuốt một con cá nhỏ gần miệng, nuốt con nào hệ số cộng thêm con đó (×30 tới ×150), thân to dần; con bị nuốt thì đạn đang bay được trả. 81 loài. Ca test BN24 |

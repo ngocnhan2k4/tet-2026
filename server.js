@@ -165,7 +165,7 @@ function cleanDaily(d) {
   o.streak = clamp(num(d.streak) | 0, 0, 7); if (typeof d.streakDay === 'string') o.streakDay = d.streakDay;
   if (Array.isArray(d.quests)) o.quests = d.quests.filter((q) => q && S.QUESTS[q.id]).slice(0, S.QUESTS_PER_DAY).map((q) => ({ id: q.id, n: clamp(num(q.n) | 0, 0, S.QUESTS[q.id].goal), done: !!q.done }));
   if (typeof d.gift === 'string') o.gift = d.gift; if (typeof d.oaq === 'string') o.oaq = d.oaq; if (typeof d.ngua === 'string') o.ngua = d.ngua; if (typeof d.caro === 'string') o.caro = d.caro; if (typeof d.cot === 'string') o.cot = d.cot;
-  if (d.wk && typeof d.wk.week === 'string' && Array.isArray(d.wk.q)) o.wk = { week: d.wk.week, q: d.wk.q.filter((q) => q && S.WEEKLY[q.id]).slice(0, S.WEEKLY_N).map((q) => ({ id: q.id, n: clamp(num(q.n) | 0, 0, S.WEEKLY[q.id].goal), done: !!q.done })) };
+  if (d.wk && typeof d.wk.week === 'string' && Array.isArray(d.wk.q)) o.wk = { week: d.wk.week, q: d.wk.q.filter((q) => q && S.WEEKLY[q.id]).slice(0, S.WEEKLY_N).map((q) => ({ id: q.id, n: clamp(num(q.n) | 0, 0, S.WEEKLY[q.id].goal), done: !!q.done })), ...(d.wk.ca > 0 ? { ca: clamp(num(d.wk.ca) | 0, 0, 1e9) } : {}) };
   if (d.que && S.QUE[d.que.kind]) o.que = { kind: d.que.kind, verse: cleanText(d.que.verse, 200) };
   return o;
 }

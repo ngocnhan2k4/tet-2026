@@ -388,7 +388,7 @@ const Banca = (() => {
     if (m.nv !== undefined) mission(m); if (m.ruong || m.mo) chests(m);
     if (m.close) hide(false);
     if (m.so) { so = m.so; if (info && $('#bnInfo .bnGrid')) help(); }
-    if (m.qua) { top5 = m.qua; vang5 = m.vang || []; quaKey = ''; }
+    if (m.qua) { top5 = m.qua; vang5 = m.vang || []; tuan5 = m.tuan || []; quaKey = ''; }
     if (m.no !== undefined) bullets = bullets.filter((b) => { if (!(b.own && b.id === m.no)) return true; if (b.fr) { dan++; bar(); } return false; });
     if (m.dan !== undefined) { dan = m.dan; if (dan) { danB = m.db; if (on) { banner = { a: `🎁 ${dan} VIÊN MIỄN PHÍ!`, b: `Mỗi viên ${S.short(C.BETS[danB])}, bắn thoải mái không trừ tiền`, t: 0 }; Sound.play('ach', 200); shout('Đạn miễn phí!'); } } if (on) bar(); }
     if (m.roi && on) drip(m.roi);
@@ -427,7 +427,7 @@ const Banca = (() => {
     $('#bnInfo').classList.toggle('hidden', !info); document.body.classList.toggle('bnopen', !!info); if (info === 'help' && !$('#bnInfo').firstChild) help(); if (info === 'qua') gifts(); if (info === 'don' && !$('#bnInfo').firstChild) donHTML();
   }
   /* ---------- quầy quà: phiếu đổi súng, mũ, gấu bông ---------- */
-  let veTxt = -1, top5 = [], vang5 = [], quaKey = ''; const num = (n) => n.toLocaleString('vi-VN');
+  let veTxt = -1, top5 = [], vang5 = [], tuan5 = [], quaKey = ''; const num = (n) => n.toLocaleString('vi-VN');
   function capHTML(s) { // thanh cấp tay súng
     const k = s.caCap || 0, c = C.CAP[k], n = C.CAP[k + 1], q = n ? Math.max(0, Math.min(1, (s.caVeAll - c[0]) / (n[0] - c[0]))) : 1; return `<div class="bnCap"><span>${c[2]} <b>${c[1]}</b></span><i><u style="width:${Math.round(q * 100)}%"></u></i><span>${n ? `${num(Math.max(0, n[0] - s.caVeAll))} phiếu nữa lên ${n[2]} ${n[1]}` : 'Cấp cao nhất rồi!'}</span></div>`;
   }
@@ -436,6 +436,7 @@ const Banca = (() => {
     box.innerHTML = `<b>🎟️ Bạn có ${num(s.caVe)} phiếu quà</b><p class="bnHow">Hạ cá là máy nhả phiếu, cá hệ số càng cao, đạn càng to thì phiếu càng nhiều. Quà chỉ để khoe, súng nào cũng bắn như nhau.</p>${capHTML(s)}<div class="vbtns"><button data-gt="mo">🧸 Máy gắp thú</button><button data-hc="mo_hc">🐠 Rước cá về hồ của bạn</button></div><div class="bnQuaG">${C.QUA.map((q, i) => { const own = q.g ? s.caSung & (1 << i) : ME.owned.includes(q.id), use = q.g ? s.sung === i + 1 : own && ME.equip[S.ITEMS[q.id].slot] === q.id;
       return `<div class="${own ? 'co' : ''}">${q.g ? `<canvas width="184" height="148" data-g="${q.g}"></canvas>` : `<span class="ic">${{ gau_bong: '🧸', kinh_lan: '🤿', mu_map: '🦈', pet_vit: '🐥' }[q.id]}</span>`}<b>${q.g ? q.n : S.ITEMS[q.id].name}</b>${own ? (q.g ? `<button data-sung="${use ? 0 : i + 1}">${use ? 'Cất súng' : 'Dùng'}</button>` : `<button disabled>${use ? 'Đang mang' : 'Đã có'}</button>`) : `<button data-doi="${i}" ${s.caVe < q.ve ? 'disabled' : ''}>🎟️ ${num(q.ve)}</button>`}</div>`; }).join('')}</div>
       <b>✨ Kiểu đạn và lưới</b><p class="bnHow">Chỉ khác bề ngoài, cả bể đều thấy.</p><div class="bnQuaG">${C.DAN.map((q, i) => { const own = s.caDanCo & (1 << i), use = s.caKieu === i + 1; return `<div class="${own ? 'co' : ''}"><canvas width="184" height="148" data-dan="${i + 1}"></canvas><b>Đạn ${q.n}</b>${own ? `<button data-kieu="${use ? 0 : i + 1}">${use ? 'Cất' : 'Dùng'}</button>` : `<button data-kieu="${i + 1}" data-mua="1" ${s.caVe < q.ve ? 'disabled' : ''}>🎟️ ${num(q.ve)}</button>`}</div>`; }).join('')}</div>
+      <b>🎟️ Đua phiếu tuần này</b><p class="bnHow">Phiếu kiếm được cả tuần cộng dồn. Đêm Chủ nhật chốt sổ, ba người đầu được ${C.TUAN.map(num).join(', ')} phiếu.</p><div class="bnTop5">${tuan5.length ? tuan5.map((p, i) => `<span>${['🥇', '🥈', '🥉', '4.', '5.'][i]} ${p.i === myId ? 'Bạn' : esc(p.n)} <b>${num(p.v)}</b></span>`).join('') : '<span>Tuần này chưa ai mở hàng, bạn lên đầu bảng dễ lắm!</span>'}</div>
       <b>🏅 Tay súng hôm nay</b><div class="bnTop5">${top5.length ? top5.map((p, i) => `<span>${i + 1}. ${p.i === myId ? 'Bạn' : esc(p.n)} <b>${num(p.v)}</b></span>`).join('') : '<span>Chưa ai có phiếu nào, bắn phát mở hàng đi!</span>'}</div>${vang5.length ? `<b>🏆 Bảng vàng từ trước tới nay</b><div class="bnTop5">${vang5.map((p, i) => `<span>${['🥇', '🥈', '🥉', '4.', '5.'][i]} ${C.CAP[p.c][2]} ${p.i === myId ? 'Bạn' : esc(p.n)} <b>${num(p.v)}</b></span>`).join('')}</div>` : ''}`;
     box.querySelectorAll('[data-dan]').forEach((c) => { const x = c.getContext('2d'), k = +c.dataset.dan; x.scale(1.3, 1.3); BancaDan.net(x, k, 92, 50, 42, .35, 1, .95); x.translate(38, 88); x.rotate(-.5); BancaDan.bullet(x, k, 9, 1.05); });
     box.querySelectorAll('[data-g]').forEach((c) => { const x = c.getContext('2d'); x.translate(92, 116); x.scale(1.65, 1.65); BancaSung.draw(x, c.dataset.g, false, 0, 1, .35); }); box.scrollTop = y;
