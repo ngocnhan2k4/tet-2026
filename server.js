@@ -28,6 +28,7 @@ const daga = require('./games/daga');
 const loto = require('./games/loto');
 const bocGame = require('./games/boc');
 const banca = require('./games/banca');
+const xoso = require('./games/xoso');
 const rps = require('./games/rps');
 const village = require('./games/village');
 const events = require('./games/events');
@@ -42,7 +43,7 @@ const oaq = require('./games/oaq');
 const taxi = require('./games/taxi');
 const thuyen = require('./games/thuyen');
 const choitrau = require('./games/choitrau');
-const GAMES = [baucua, race, cards, tienlen, shop, thaydo, daga, loto, bocGame, banca, rps, events, noel, village, xe, taxi, hoi, oaq, thuyen, choitrau];
+const GAMES = [baucua, race, cards, tienlen, shop, thaydo, daga, loto, bocGame, banca, rps, events, noel, village, xe, taxi, hoi, oaq, thuyen, choitrau, xoso];
 
 const PORT = Number(process.env.PORT) || 3979;
 const IS_MAIN = require.main === module; // false khi test.js require file này
@@ -135,6 +136,11 @@ function cleanLook(l) {
   return o;
 }
 const num = (v, d = 0) => (isNum(v) ? v : d);
+function cleanVso(d) { // vé số đang chờ xổ và kết quả kỳ trước
+  const t = d && Array.isArray(d.t) ? d.t.filter((v) => Array.isArray(v) && typeof v[0] === 'string' && /^\d{6}$/.test(v[1])).slice(-200).map((v) => [v[0], v[1]]) : [];
+  const l = d && d.last;
+  return { t, last: l && typeof l.day === 'string' && isNum(l.win) && Array.isArray(l.hits) ? l : null };
+}
 function cleanDaily(d) {
   const o = P.blankDaily();
   if (!d || typeof d !== 'object') return o;
@@ -165,6 +171,7 @@ function playerFromDoc(d) {
   for (const slot of S.SLOTS) { const id = d.equip && d.equip[slot]; p.equip[slot] = id && p.owned.includes(id) && S.ITEMS[id].slot === slot ? id : null; }
   p.moi = d.moi && typeof d.moi.by === 'string' ? { by: d.moi.by, days: num(d.moi.days), done: !!d.moi.done } : null; p.moiN = num(d.moiN);
   p.lastSeen = d.lastSeen || 0; p.born = d.createdAt ? +new Date(d.createdAt) || 0 : 0;
+  p.vso = cleanVso(d.vso);
   p.daily = cleanDaily(d.daily);
   if (d.stats && typeof d.stats === 'object') for (const k of Object.keys(p.stats)) p.stats[k] = Math.max(0, num(d.stats[k]));
   p.ach = Array.isArray(d.ach) ? [...new Set(d.ach.filter((id) => S.ACHIEVEMENTS[id]))] : [];
@@ -287,6 +294,7 @@ function saveMisc(t, all) {
     store.getMeta('board').then((d) => board.rebase(d)).catch(() => { misc.based = false; }).finally(() => { misc.jobs--; }); return;
   }
   if (banca.potDirty() && (all || t - misc.jpAt > 20000)) { misc.jpAt = t; put('jackpot', banca.savePot(), () => banca.touchPot()); }
+  if (xoso.dirty()) put('xoso', xoso.save(), () => xoso.touch());
   if (board.dirty && (all || t - misc.boardAt > 60000)) { board.dirty = false; misc.boardAt = t; put('board', JSON.parse(JSON.stringify(board.data)), () => { board.dirty = true; }); }
 }
 async function loadChat() {
@@ -366,7 +374,7 @@ async function feedback(p, m) {
 function snapshot(p) {
   return {
     displayName: p.name, look: p.look, money: p.money + pendingFor(p.token), owned: p.owned, equip: p.equip, lastSeen: p.lastSeen || 0,
-    daily: p.daily, stats: p.stats, ach: p.ach, title: p.title, wtitles: p.wtitles, season: p.season, tutorial: p.tutorial, moi: p.moi, moiN: p.moiN, village: village.snap(p), mute: p.mute, ban: p.ban,
+    daily: p.daily, stats: p.stats, ach: p.ach, title: p.title, wtitles: p.wtitles, season: p.season, tutorial: p.tutorial, moi: p.moi, moiN: p.moiN, village: village.snap(p), vso: p.vso, mute: p.mute, ban: p.ban,
   };
 }
 function markSaved(p) { p._saved = JSON.stringify(snapshot(p)); }
@@ -568,7 +576,7 @@ function broadcast(t) {
       chat: p.chatUntil > t ? p.chat : '', emote: p.emoteUntil > t ? p.emote : -1, act: p.fish ? 1 : p.chop && p.chopAt === 'rung' ? 2 : 0, xe: p.drive ? p.equip.xe : 0, ride: p.ride ? p.ride.id : 0,
     })),
     who: Object.fromEntries(online().map((p) => [p.id, { look: p.look, equip: p.equip, money: p.money, nw: netWorth(p) }])), // phần ít đổi của từng người, máy khách ghép vào players
-    bc: baucua.pub(t), race: race.pub(t), cards: cards.pub(t), daga: daga.pub(t), shop: shop.pub(t), loto: loto.pub(t), banca: banca.pub(), ev: events.pub(t), noel: noel.pub(), thuyen: thuyen.pub(t), trau: choitrau.pub(t),
+    bc: baucua.pub(t), race: race.pub(t), cards: cards.pub(t), daga: daga.pub(t), shop: shop.pub(t), loto: loto.pub(t), banca: banca.pub(), ev: events.pub(t), noel: noel.pub(), xoso: xoso.pub(), thuyen: thuyen.pub(t), trau: choitrau.pub(t),
   };
   const pubStr = Object.entries(pub).map(([k, v]) => [k, JSON.stringify(v === undefined ? null : v)]);
   for (const p of online()) {
@@ -632,7 +640,7 @@ async function main() {
   P.season.last = await st.lastSeason();
   shop.loadMarket(await st.getMeta('market'));
   await village.load(st);
-  board.load(await st.getMeta('board')); await loadChat(); await giai.load(st); banca.loadPot(await st.getMeta('jackpot'));
+  board.load(await st.getMeta('board')); await loadChat(); await giai.load(st); banca.loadPot(await st.getMeta('jackpot')); xoso.load(await st.getMeta('xoso'));
   openMarket();
   startLoops();
   let closing = false;

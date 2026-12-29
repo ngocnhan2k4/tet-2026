@@ -542,3 +542,17 @@ body.mobile #boat { bottom: auto; top: calc(44px + env(safe-area-inset-top)); fo
 /* điện thoại: nút hành động nằm bên phải, không đè lên nút xe và thú cưỡi */
 body.mobile #vact, body.mobile #tut:not(.hidden) ~ #vact { left: auto; right: calc(20px + env(safe-area-inset-right)); bottom: calc(40px + env(safe-area-inset-bottom)); transform: none; } body.mobile #vact.bite { animation: vbite-mob .35s ease-in-out infinite; } @keyframes vbite-mob { 50% { transform: scale(1.08); } }
 .momoQr { display: block; margin: 0 auto; width: min(260px, 70vw, 50vh); border-radius: 12px; background: #fff; }
+
+/* vé số kiến thiết */
+.vsBuy input, .vsDo input { width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 8px; border: 2px solid #c99a2e; font-size: 16px; text-align: center; letter-spacing: 2px; }
+.vsBuy div { display: flex; gap: 6px; margin-top: 8px; } .vsBuy .btn { flex: 1; font-size: 13px; padding: 8px 4px; }
+.vsT { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.vsT .ve { background: linear-gradient(135deg, #fff6c8, #ffd977); color: #7a1210; border: 2px dashed #b3261e; border-radius: 8px; padding: 4px 10px; text-align: center; }
+.vsT .ve b { display: block; font-size: 20px; letter-spacing: 3px; font-variant-numeric: tabular-nums; } .vsT .ve small { font-size: 10px; }
+.vsDays { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; margin-bottom: 6px; }
+.vsDays button { border: 1px solid #c99a2e; background: transparent; color: inherit; border-radius: 6px; padding: 3px 8px; cursor: pointer; } .vsDays button.on { background: #ffd75e; color: #5a1008; font-weight: 800; }
+.vsKq { width: 100%; border-collapse: collapse; background: #fff8e6; color: #2a1408; font-variant-numeric: tabular-nums; }
+.vsKq th, .vsKq td { border: 1px solid #d8b878; padding: 3px 6px; } .vsKq th { width: 92px; text-align: left; font-size: 12px; background: #ffe9b0; } .vsKq th small { display: block; font-weight: 400; color: #8a5a10; }
+.vsKq td { text-align: center; } .vsKq i { display: inline-block; font-style: normal; font-weight: 800; font-size: 16px; padding: 0 8px; }
+.vsKq tr.db i, .vsKq tr.g8 i { color: #c8141c; font-size: 22px; } .vsKq i.hit { background: #c8141c; color: #fff; border-radius: 5px; }
+.vsDo { margin-top: 8px; text-align: center; }

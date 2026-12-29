@@ -207,6 +207,7 @@ function connect() {
     } else if (m.t === 'fx') { onFx(m);
     } else if (m.t === 'chat') { Talk.add(m.c);
     } else if (m.t === 'chats') { Talk.load(m.chats);
+    } else if (m.t === 'vs') { Xoso.onMsg(m);
     } else if (m.t === 'board') { BOARD = m.d; if (modalKind === 'quest' && questTab === 'fair') { modalKey = ''; renderQuestModal(); }
     } else if (m.t === 'adm') { // kết quả lệnh quản lý
       openModal('adm'); $('#modalBody').innerHTML = `<h2>${esc(m.title)}</h2><div class="mscroll">${m.lines.map((x) => `<div class="row admrow">${esc(x)}</div>`).join('')}</div>`;
@@ -552,7 +553,7 @@ function onState() {
   }
   $('#questBtn').classList.toggle('alert', !!(ME.prog && !ME.prog.claimed));
   renderTopbar(); renderNoel();
-  Vil.onState(); renderSide(); renderSocial(); Hoi.onState(); renderTut();
+  Vil.onState(); Xoso.onState(); renderSide(); renderSocial(); Hoi.onState(); renderTut();
   sideW = $('#side').classList.contains('hidden') ? 0 : $('#side').offsetWidth;
   if (modalKind === 'quest') renderQuestModal();
   if (sure) paintSure();
@@ -997,7 +998,7 @@ let modalKind = null, modalKey = '', questTab = 'today', fbKind = 'idea', BOARD 
 function openModal(kind) {
   modalKind = kind; modalKey = '';
   $('#modal').classList.remove('hidden');
-  if (kind === 'quest') renderQuestModal(); else if (kind === 'help') helpModal(); else if (kind === 'coffee') coffeeModal(); else if (kind === 'settings') renderSettings(); else if (kind === 'feedback') renderFeedback(); else if (!Hoi.modal(kind)) Vil.modal(kind);
+  if (kind === 'xoso') Xoso.open(); else if (kind === 'quest') renderQuestModal(); else if (kind === 'help') helpModal(); else if (kind === 'coffee') coffeeModal(); else if (kind === 'settings') renderSettings(); else if (kind === 'feedback') renderFeedback(); else if (!Hoi.modal(kind)) Vil.modal(kind);
   Analytics.log('open_panel', { panel: kind });
 }
 function closeModal() { modalKind = null; $('#modal').classList.add('hidden'); $('#modalBody').innerHTML = ''; }

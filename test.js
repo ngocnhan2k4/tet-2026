@@ -660,6 +660,23 @@ test('Y14', 'Bắn cá: chọn được ghế trống, ghế có người thì k
   eq(at(a), 0); eq(at(b), 1); G.HANDLERS.bn_sit(a, { i: 4 }); eq(at(a), 4); ok(!BC.seats()[0], 'ghế cũ trống'); G.HANDLERS.bn_sit(a, { i: 1 }); eq(at(a), 4, 'không giành ghế người khác'); G.HANDLERS.bn_sit(a, { i: 99 }); eq(at(a), 4);
   BC.shot(a, { b: 7, a: 0, bet: K }, Date.now()); G.HANDLERS.bn_sit(a, { i: 2 }); ok(BC.seats()[2].live.has(7), 'đạn đi theo'); BC.leave(a); G.HANDLERS.bn_sit(a, { i: 5 }); eq(at(a), 5, 'vào thẳng ghế đã chọn'); BC.open();
 });
+test('X1', 'Vé số: đúng cơ cấu giải miền Nam, trung bình trả lại 50% tiền vé', () => {
+  const X = S.XOSO, total = X.GIAI.reduce((s, [, , d, n, a]) => s + n * a / 10 ** d, 0) + 9 * X.PHU / 1e6 + 45 * X.KK / 1e6; eq(Math.round(total), X.PRICE / 2);
+  const kq = { g8: ['99'], g7: ['888'], g6: ['7777', '1111', '2222'], g5: ['3333'], g4: ['44444'], g3: ['55555'], g2: ['66666'], g1: ['00000'], db: ['123499'] };
+  eq(S.xsoDo('123499', kq).map((x) => x[0]).join(), 'Giải tám,Đặc biệt'); ok(S.xsoDo('923499', kq).some((x) => x[0] === 'Phụ đặc biệt')); ok(S.xsoDo('123490', kq).some((x) => x[0] === 'Khuyến khích')); ok(!S.xsoDo('923490', kq).length);
+});
+test('X2', 'Vé số: mua trừ tiền, giới hạn mỗi kỳ, sau 16:15 là kỳ hôm sau, tới giờ thì xổ một lần và trả thưởng cả người đang vắng', async () => {
+  const XS = require('./games/xoso'), core = require('./lib/core'), real = core.time; const t0 = Date.parse('2026-12-29T02:00:00Z'); let T = t0; core.time = () => T;
+  try {
+    eq(S.xsoDay(t0), '2026-12-29'); eq(S.xsoDay(Date.parse('2026-12-29T09:15:00Z')), '2026-12-30'); eq(S.xsoAt('2026-12-29'), Date.parse('2026-12-29T09:15:00Z'));
+    XS.reset(); XS.tick(); eq(XS.draws()[0].day, '2026-12-28'); const p = await acc('veso'); p.money = 1e6;
+    XS.buy(p, { so: '12345', n: 1 }); eq(p.money, 1e6, 'số thiếu chữ số'); XS.buy(p, { so: '000123', n: 5 }); eq(p.money, 950000); XS.buy(p, { n: 50 }); eq(p.vso.t.length, S.XOSO.MAX); eq(p.money, 1e6 - S.XOSO.MAX * 10000);
+    XS.tick(); eq(p.vso.t.length, 20, 'chưa tới giờ'); const ws = p.ws; p.ws = null; T = S.xsoAt('2026-12-29') + 1000; const before = p.money; XS.tick(); eq(p.vso.t.length, 0);
+    const kq = XS.draws()[0].kq; eq(XS.draws()[0].day, '2026-12-29'); eq(p.money - before, p.vso.last.win); ok(p.vso.last.n === 20 && !p.vso.last.told);
+    XS.tick(); eq(XS.draws()[0].kq, kq, 'không xổ lại'); eq(p.money - before, p.vso.last.win); p.ws = ws; XS.tick(); ok(p.vso.last.told);
+    const d = XS.save(); XS.reset(); XS.load(d); eq(XS.draws().length, 2);
+  } finally { core.time = real; XS.reset(); }
+});
 test('Y5', 'Bắn cá: có nhiệm vụ, thành tựu và tính BXH tuần; sạp đi bộ tới được; cá tính ra cùng chỗ ở mọi máy', async () => {
   BC.open(); const a = await acc('sanca', 'banca'); BC.sit(a); a.stats.bancas = 199; const f = target(1); BC.shot(a, { b: 1, a: 0, bet: 50 * K }); fixRandom(0); BC.hit(a, { b: 1, f: f.i }); ok(a.ach.includes('sat_ca'), 'thành tựu'); eq(a.season.profit, 100 * K); BC.open();
   const z = S.ZONES.banca, seen = new Set(), q = [[Math.floor(S.SPAWN.x / 16), Math.floor(S.SPAWN.y / 16)]]; while (q.length) { const [x, y] = q.pop(), k = x + ',' + y; if (seen.has(k) || x < 0 || y < 0 || x >= S.MAP_W || y >= S.MAP_H || S.solidAt(x * 16 + 8, y * 16 + 8)) continue; seen.add(k); q.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]); } ok(seen.has((z.x / 16 + 2) + ',' + (z.y / 16 + 2)), 'tới được sạp');

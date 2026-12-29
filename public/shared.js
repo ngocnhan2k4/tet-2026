@@ -132,7 +132,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '7.52', list: ['🪑 Bắn cá: chạm vào ghế trống để đổi chỗ; bảng xếp hạng hiện tên mọi người đang trong chợ; sửa lỗi hình bị vỡ','🌀 Bắn cá có Cua mũi khoan: hạ được thì mũi khoan xuyên bể, trúng con nào ăn con đó','⚖️ Để giải Tết công bằng: tiến lên thắng ròng tối đa 1 triệu mỗi ngày; lộc tặng quà mỗi người nhận tối đa 5 lần một ngày','👑 Bắn cá có Cá vua (hạ là ăn cả đàn cùng loại) và đàn cá bơi thành vòng tròn','📘 Bắn cá có Sổ cá: hạ đủ mọi loài được danh hiệu Vua Biển','🏴‍☠️ Bể cá có thêm Cóc vàng, Tướng tôm hùm và trùm Hải tặc kho báu','🏮 Sạp bắn cá có Hũ Thần Tài: bắn càng nhiều hũ càng to, viên nào cũng có cơ may nổ hũ','🐟 Sạp bắn cá làm mới kiểu máy siêu thị: nàng tiên cá, Long Vương, Thần Tài, cá mập, cá voi...', '🔒 Khoá mục tiêu, ⚡ laser, 💣 bom sấm; súng đổi theo mức đạn', '🐃 Đồng lúa có chọi trâu, Bến sông có đua thuyền', '🏆 Giải Phú Ông Chợ Tết: 3 người giàu nhất hết mùng 5 được chủ chợ thưởng'] },
+    NEWS: { v: '7.53', list: ['🎟️ Mở bán xổ số kiến thiết: vé 6 số 10k, xổ 16:15 mỗi ngày, đặc biệt 2 tỷ. Bấm nút Vé số để mua và dò','🪑 Bắn cá: chạm vào ghế trống để đổi chỗ; bảng xếp hạng hiện tên mọi người đang trong chợ; sửa lỗi hình bị vỡ','🌀 Bắn cá có Cua mũi khoan: hạ được thì mũi khoan xuyên bể, trúng con nào ăn con đó','⚖️ Để giải Tết công bằng: tiến lên thắng ròng tối đa 1 triệu mỗi ngày; lộc tặng quà mỗi người nhận tối đa 5 lần một ngày','👑 Bắn cá có Cá vua (hạ là ăn cả đàn cùng loại) và đàn cá bơi thành vòng tròn','📘 Bắn cá có Sổ cá: hạ đủ mọi loài được danh hiệu Vua Biển','🏴‍☠️ Bể cá có thêm Cóc vàng, Tướng tôm hùm và trùm Hải tặc kho báu','🏮 Sạp bắn cá có Hũ Thần Tài: bắn càng nhiều hũ càng to, viên nào cũng có cơ may nổ hũ','🐟 Sạp bắn cá làm mới kiểu máy siêu thị: nàng tiên cá, Long Vương, Thần Tài, cá mập, cá voi...', '🔒 Khoá mục tiêu, ⚡ laser, 💣 bom sấm; súng đổi theo mức đạn', '🐃 Đồng lúa có chọi trâu, Bến sông có đua thuyền', '🏆 Giải Phú Ông Chợ Tết: 3 người giàu nhất hết mùng 5 được chủ chợ thưởng'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -216,9 +216,15 @@
     // ---- v5: lô tô, bốc lì xì, oẳn tù tì, sự kiện chợ ----
     LOTO: { price: 50000, max: 3, balls: 45, rows: 3, cols: 5, minTickets: 8, back: 0.95 },
     // Trung bình trả lại bao nhiêu phần tiền cược (tính từ luật chơi hoặc mô phỏng), hiện ở bảng Tỉ lệ
-    FAIR: { bc: ['Bầu cua', 0.92], race: ['Đua con giáp', 0.91], daga: ['Đá gà', 0.93], xidach: ['Xì dách', 0.96], cao: ['Cào 3 lá', 0.99], loto: ['Lô tô', 0.95], boc: ['Cây lì xì', 0.925], banca: ['Bắn cá', 0.94] },
+    FAIR: { bc: ['Bầu cua', 0.92], race: ['Đua con giáp', 0.91], daga: ['Đá gà', 0.93], xidach: ['Xì dách', 0.96], cao: ['Cào 3 lá', 0.99], loto: ['Lô tô', 0.95], boc: ['Cây lì xì', 0.925], banca: ['Bắn cá', 0.94], xoso: ['Vé số kiến thiết', 0.5] },
     // Tiến lên: 3 chiếu theo mức đặt; MIN = số người thật ít nhất; PAY = nhận lại bao nhiêu phần khi về nhất, nhì, ba, bét
     TIENLEN: { DAY_WIN: 1000 * K, BETS: [10000, 50000, 200000], MIN: [1, 1, 2], PAY: [1.95, 1.475, 0.5, 0], WAIT: 15000, TURN: 20000, RESULT: 12000 },
+    // ---- xổ số kiến thiết ---- [khoá, tên giải, số chữ số, số lượng, tiền một tờ trúng], đúng cơ cấu vé miền Nam
+    XOSO: {
+      PRICE: 10000, MAX: 20, AT: (16 * 60 + 15) * 60000, PHU: 50e6, KK: 6e6, LOUD: 1e6,
+      GIAI: [['g8', 'Giải tám', 2, 1, 100e3], ['g7', 'Giải bảy', 3, 1, 200e3], ['g6', 'Giải sáu', 4, 3, 400e3], ['g5', 'Giải năm', 4, 1, 1e6], ['g4', 'Giải tư', 5, 7, 3e6],
+        ['g3', 'Giải ba', 5, 2, 10e6], ['g2', 'Giải nhì', 5, 1, 15e6], ['g1', 'Giải nhất', 5, 1, 30e6], ['db', 'Đặc biệt', 6, 1, 2e9]],
+    },
     BOC_COST: 50000,
     BOC: [[0, 0.367], [25 * K, 0.3], [50 * K, 0.17], [100 * K, 0.11], [250 * K, 0.045], [1000 * K, 0.008]], // [tiền trong bao, xác suất]
     // ---- sạp bắn cá ông Cường ---- x: hệ số ăn (xs: rút ngẫu nhiên, trung bình bằng x) · r: bán kính trúng · d: số giây bơi qua bể · w: độ hay gặp · y: tầng nước
@@ -288,6 +294,20 @@
   // Ngày / tuần theo giờ Việt Nam (UTC+7, không đổi giờ mùa hè)
   const VN = 7 * 3600e3;
   S.vnDay = (t) => new Date(t + VN).toISOString().slice(0, 10); // '2026-12-19'
+  // vé mua lúc t thuộc kỳ nào, kỳ mới nhất đã tới giờ xổ, và giờ xổ của một kỳ
+  S.xsoDay = (t) => S.vnDay(t + 86400e3 - S.XOSO.AT);
+  S.xsoDrawn = (t) => S.vnDay(t - S.XOSO.AT);
+  S.xsoAt = (day) => Date.parse(day + 'T00:00:00Z') - VN + S.XOSO.AT;
+  // một tờ vé số so với kết quả: các giải trúng [tên, tiền] (trúng nhiều giải thì lãnh hết)
+  S.xsoDo = (so, kq) => {
+    const out = [], db = kq.db[0];
+    for (const [k, name, , , amt] of S.XOSO.GIAI) for (const v of kq[k]) if (so.endsWith(v)) out.push([name, amt]);
+    if (so !== db) {
+      if (so.slice(1) === db.slice(1)) out.push(['Phụ đặc biệt', S.XOSO.PHU]);
+      else if (so[0] === db[0] && [1, 2, 3, 4, 5].filter((i) => so[i] !== db[i]).length === 1) out.push(['Khuyến khích', S.XOSO.KK]);
+    }
+    return out;
+  };
   S.vnWeek = (t) => { // ngày thứ Hai của tuần (VN)
     const d = new Date(t + VN), dow = (d.getUTCDay() + 6) % 7;
     return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - dow)).toISOString().slice(0, 10);
