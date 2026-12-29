@@ -13,7 +13,7 @@ const RATE = 8, BURST = 5, MAX_LIVE = 25; // tốc độ bắn: 8 viên/giây, t
 const FULL = 22; // số cá trong bể
 const BOSSES = C.FISH.map((f, i) => (f.boss ? i : -1)).filter((i) => i >= 0);
 let seats = Array(C.SEATS).fill(null); // { p, live: Map(id đạn → { bet, at }), tok, tokAt, ang, bet }
-let fish = new Map(), nextId = 1, spawnAt = 0, bossAt = 0, lastBoss = -1, tideAt = 0, iceEnd = 0, pot = C.JP_SEED, callAt = 0, potDirty = false;
+let fish = new Map(), nextId = 1, spawnAt = 0, bossAt = 0, lastBoss = -1, tideAt = 0, iceEnd = 0, pot = C.JP_SEED, callAt = 0, potDirty = false, scene = 0;
 const gone = (f, t, slack = 0) => t > f.b + f.d + (f.fd || 0) + slack;
 const gunX = (i) => (i + .5) * C.W / C.SEATS, GUN_Y = C.H - 20;
 
@@ -25,20 +25,54 @@ const seatPub = () => seats.map((s) => (s ? { id: s.p.id, name: s.p.name } : nul
 function add(k, t, o = {}) {
   const K = C.FISH[k], y0 = core.rnd(K.y ? K.y[0] : 70, K.y ? K.y[1] : C.H - 150);
   const f = { i: nextId++, k, dir: Math.random() < 0.5 ? 1 : -1, y0, y1: core.clamp(y0 + core.rnd(-90, 90), K.y ? K.y[0] : 60, K.y ? K.y[1] : C.H - 130), a: core.rnd(6, K.wave || 26), w: core.rnd(4, 9), ph: core.rnd(0, 6.28), b: t, d: Math.round(K.d * core.rnd(850, 1150)), ...o };
-  for (const q of ['y0', 'y1', 'a', 'w', 'ph']) f[q] = Math.round(f[q] * 10) / 10;
+  for (const q of ['y0', 'y1', 'a', 'w', 'ph', 'or', 'ow', 'op']) if (f[q] !== undefined) f[q] = Math.round(f[q] * 100) / 100;
   fish.set(f.i, f); return f;
 }
 const randomKind = () => { let r = Math.random() * C.FISH.reduce((a, f) => a + f.w, 0); for (let i = 0; i < C.FISH.length; i++) { if (r < C.FISH[i].w) return i; r -= C.FISH[i].w; } return 0; };
-function ring(t) { // đàn cá quây thành vòng tròn, giữa là cá lì xì
-  const dir = Math.random() < .5 ? 1 : -1, R = 120, cy = 250, born = [], D = 18000, one = (k, x, y) => { const v = (C.W + 4.4 * C.FISH[k].r) / D; born.push(add(k, t + 1500 + Math.round(x / v), { dir, y0: y, y1: y, a: 0, w: 0, ph: 0, d: D })); };
-  const k = core.pick([0, 10, 12]); for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; one(k, R * (1 - Math.cos(a)), Math.round(cy + R * Math.sin(a))); }
-  one(6, R, cy); return born;
+// ĐỘI HÌNH: cả đàn trôi cùng tốc độ v (px/ms). xr = cách mũi đội hình bao xa về phía sau; o = bay vòng quanh tâm nếu có or
+function place(born, t, v, dir, k, xr, y, o = {}) {
+  const m = C.FISH[k].r * 2.2 + (o.or || 0);
+  born.push(add(k, t + 3200 + Math.round((xr - m) / v), { dir, y0: y, y1: y, a: 0, w: 0, ph: 0, d: Math.round((C.W + 2 * m) / v), ...o }));
 }
-function tide(t) { // thủy triều cá: ba hàng cá nhỏ cùng chiều bơi ngang bể, hoặc một vòng tròn
-  if (Math.random() < .5) return ring(t);
-  const dir = Math.random() < .5 ? 1 : -1, born = [], rows = [core.pick([0, 10]), core.pick([1, 12]), core.pick([3, 2])];
-  rows.forEach((k, r) => { const y = 130 + r * 120; for (let c = 0; c < 8; c++) born.push(add(k, t + 1500 + c * 650 + r * 200, { dir, y0: y, y1: y, a: 14, w: 6, ph: c * .7, d: 15000 })); });
-  return born;
+const CHU = { T: ['###', '.#.', '.#.', '.#.', '.#.'], Ế: ['###', '#..', '##.', '#..', '###'], 2: ['###', '..#', '###', '#..', '###'], 0: ['###', '#.#', '#.#', '#.#', '###'], 7: ['###', '..#', '.#.', '.#.', '.#.'] };
+const small = () => core.pick([0, 10]);
+const FORMS = {
+  hang(t, dir, out) { // ba hàng cá nhỏ
+    const rows = [small(), core.pick([1, 12]), core.pick([3, 2])];
+    rows.forEach((k, r) => { for (let c = 0; c < 8; c++) place(out, t, .066, dir, k, c * 43 + r * 13, 130 + r * 120, { a: 14, w: 6, ph: c * .7 }); });
+  },
+  vong(t, dir, out) { // vòng tròn, giữa là cá lì xì
+    const k = core.pick([0, 10, 12]); for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; place(out, t, .06, dir, k, 120 * (1 - Math.cos(a)), 250 + 120 * Math.sin(a)); }
+    place(out, t, .06, dir, 6, 120, 250);
+  },
+  xoay(t, dir, out) { // hai vòng quay ngược chiều nhau, giữa là một con to
+    const v = .05, big = core.pick([7, 13, 24, 28, 29]); place(out, t, v, dir, big, 170, 245);
+    for (const [k, n, R, w] of [[small(), 9, 92, 13], [core.pick([1, 2, 12]), 14, 160, -10]]) for (let i = 0; i < n; i++) place(out, t, v, dir, k, 170, 245, { or: R, ow: w, op: i / n * 6.283 });
+  },
+  chu(t, dir, out) { // cá xếp chữ TẾT, hoặc năm mới
+    const word = core.pick(['TẾT', '2027']), k = small(), z = 40, cols = word.length * 4 - 1;
+    [...word].forEach((ch, n) => CHU[ch].forEach((row, y) => [...row].forEach((q, x) => { if (q === '#') { const c = n * 4 + x; place(out, t, .056, dir, k, (dir > 0 ? cols - 1 - c : c) * z, 150 + y * z); } })));
+    if (word === 'TẾT') for (const [x, y] of [[4.3, -1], [5, -1.6], [5.7, -1], [6.5, -2]]) place(out, t, .056, dir, k, (dir > 0 ? cols - 1 - x : x) * z, 150 + y * z); // dấu mũ và dấu sắc
+  },
+  tim(t, dir, out) { // trái tim, giữa là cá lì xì
+    const k = core.pick([3, 12]); for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2, x = 16 * Math.sin(a) ** 3, y = 13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a); place(out, t, .056, dir, k, 160 + x * 9.6, 235 - y * 9.6); }
+    place(out, t, .056, dir, 6, 160, 235);
+  },
+  doidau(t, dir, out) { // hai đoàn đi ngược chiều, cắt mặt nhau giữa bể
+    [[dir, 140, core.pick([1, 2])], [-dir, 235, core.pick([12, 3])], [dir, 330, small()]].forEach(([d, y, k]) => { for (let c = 0; c < 9; c++) place(out, t, .06, d, k, c * 62, y, { a: 16, w: 7, ph: c * .6 }); });
+  },
+  ruoc(t, dir, out) { // đám rước: trùm đi giữa, cá nhỏ hộ tống trước sau
+    const v = .044, b = core.pick(BOSSES), y = C.FISH[b].y ? core.clamp(250, ...C.FISH[b].y) : 250; lastBoss = b; place(out, t, v, dir, b, 330, y); bossAt = Math.max(bossAt, t + 45000);
+    const k = core.pick([1, 3, 12]); for (let c = 0; c < 12; c++) for (const q of [-1, 1]) place(out, t, v, dir, k, c * 60, y + q * 118, { a: 10, w: 9, ph: c * .5 });
+  },
+};
+function tide(t, form = core.pick(Object.keys(FORMS))) { // một đội hình bơi qua bể, chiều nào cũng có
+  const born = []; FORMS[form](t, Math.random() < .5 ? 1 : -1, born); return born;
+}
+// Sóng quét: cuốn sạch cá cũ, đổi cảnh bể rồi thả đội hình. Đạn đang bay tới con đã bị cuốn thì được trả lại như thường
+function sweep(t) {
+  fish.clear(); scene = (scene + 1 + Math.floor(Math.random() * (C.SCENES - 1))) % C.SCENES; tideAt = t + 150000 + Math.random() * 60000; spawnAt = t + 11000; bossAt = Math.max(bossAt, t + 20000);
+  const born = tide(t); say({ scene, fish: born }); return born;
 }
 // trùm hiếm ra thì réo cả chợ vô bắn chung, mười phút réo một lần thôi cho khỏi phiền
 function call(K, t) { if (t < callAt || K.x < 90 || !seated().length || seated().length >= C.SEATS) return; callAt = t + 600000; toastAll(`🐟 ${K.name} đang lượn ở sạp bắn cá ông Cường, ai rảnh vô bắn chung!`); }
@@ -64,7 +98,7 @@ function sit(p, m) {
     seats[i] = { p, live: new Map() };
     say({ seats: seatPub() }, p);
   }
-  send(p, { t: 'bn', now: t, pot: Math.round(pot), open: i, seats: seatPub(), fish: [...fish.values()] });
+  send(p, { t: 'bn', now: t, pot: Math.round(pot), scene, open: i, seats: seatPub(), fish: [...fish.values()] });
 }
 const refund = (s) => { for (const b of s.live.values()) s.p.money += b.bet; s.live.clear(); };
 function leave(p) {
@@ -188,7 +222,7 @@ function tick(t) {
   for (const f of fish.values()) if (gone(f, t)) fish.delete(f.i);
   const born = [];
   if (t < iceEnd) return; // đang đóng băng thì không thả thêm cá
-  if (t >= tideAt) { tideAt = t + 150000 + Math.random() * 60000; born.push(...tide(t)); say({ tide: 1 }); }
+  if (t >= tideAt) { sweep(t); return; }
   if (t >= bossAt) { // trùm thay phiên nhau, mỗi lúc một con
     bossAt = t + 35000 + Math.random() * 20000;
     if (![...fish.values()].some((f) => C.FISH[f.k].boss)) { const k = core.pick(BOSSES.filter((i) => i !== lastBoss)); lastBoss = k; born.push(add(k, t)); say({ boss: k }); call(C.FISH[k], t); }
@@ -202,7 +236,7 @@ function tick(t) {
 }
 const pending = (tk) => seats.reduce((a, s) => a + (s && s.p.token === tk ? [...s.live.values()].reduce((x, b) => x + b.bet, 0) : 0), 0);
 module.exports = {
-  zone: 'banca', sit, leave, shot, hit, skill, freeze, around, tide, tick, pending, fish, seatOf, add, spawn, seats: () => seats, pot: () => pot, LIFE,
+  zone: 'banca', sit, leave, shot, hit, skill, freeze, around, tide, sweep, scene: () => scene, FORMS, tick, pending, fish, seatOf, add, spawn, seats: () => seats, pot: () => pot, LIFE,
   // tiền trong hũ lưu lại để khởi động lại không mất phần người chơi đã góp
   potDirty: () => potDirty, touchPot() { potDirty = true; }, savePot() { potDirty = false; return { pot: Math.round(pot) }; },
   loadPot(d) { if (!potDirty && d && core.isNum(d.pot)) pot = core.clamp(Math.round(d.pot), C.JP_SEED, 1e9); },

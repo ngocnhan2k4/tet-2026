@@ -132,7 +132,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '7.55', list: ['🌉 Mở bờ Nam sông: qua Cầu Rồng, Cầu Khỉ hoặc Cầu Trường Tiền là tới 10 danh thắng mới, phố đi bộ, chợ nổi, Đà Lạt, bãi biển', '🎡 Đi vòng quay ngắm chợ từ trên cao, 🗺️ mỗi ngày đào một kho báu giấu ở bờ Nam (nút đào báo nóng lạnh)', '🎣 Câu cá biển, hái chè, nhặt vỏ sò; bán cho ghe ở chợ nổi giá cao hơn thương lái', '🌊 Thêm 9 lô nhà biển, mỗi người mua thêm được một lô','🎟️ Mở bán xổ số kiến thiết: vé 6 số 10k, xổ 16:15 mỗi ngày, đặc biệt 2 tỷ. Bấm nút Vé số để mua và dò','🚶 Bé Na, Cô Út, Anh Tèo đi bán vé số dạo trong chợ, lại gần là mua được','🪑 Bắn cá: chạm vào ghế trống để đổi chỗ; bảng xếp hạng hiện tên mọi người đang trong chợ; sửa lỗi hình bị vỡ','🌀 Bắn cá có Cua mũi khoan: hạ được thì mũi khoan xuyên bể, trúng con nào ăn con đó','⚖️ Để giải Tết công bằng: tiến lên thắng ròng tối đa 1 triệu mỗi ngày; lộc tặng quà mỗi người nhận tối đa 5 lần một ngày','👑 Bắn cá có Cá vua (hạ là ăn cả đàn cùng loại) và đàn cá bơi thành vòng tròn','📘 Bắn cá có Sổ cá: hạ đủ mọi loài được danh hiệu Vua Biển','🏴‍☠️ Bể cá có thêm Cóc vàng, Tướng tôm hùm và trùm Hải tặc kho báu','🏮 Sạp bắn cá có Hũ Thần Tài: bắn càng nhiều hũ càng to, viên nào cũng có cơ may nổ hũ','🐟 Sạp bắn cá làm mới kiểu máy siêu thị: nàng tiên cá, Long Vương, Thần Tài, cá mập, cá voi...', '🔒 Khoá mục tiêu, ⚡ laser, 💣 bom sấm; súng đổi theo mức đạn', '🐃 Đồng lúa có chọi trâu, Bến sông có đua thuyền', '🏆 Giải Phú Ông Chợ Tết: 3 người giàu nhất hết mùng 5 được chủ chợ thưởng'] },
+    NEWS: { v: '7.56', list: ['🌊 Bắn cá có sóng lớn: vài phút một lần cuốn sạch bể, đổi sang xác tàu đắm, biển băng, núi lửa, san hô phát sáng, rồi cá bơi xếp chữ TẾT, trái tim, vòng xoay', '👑 Sáu nhân vật mới trong bể: Công chúa Thuỷ Cung, Thần Kim Quy ngậm gươm, Cua Hoàng Đế, cá đèn lồng vực thẳm, cá rồng kim long, cá heo'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -235,7 +235,7 @@
       W: 960, H: 540, SEATS: 6, RTP: 0.94, SPEED: 820, BETS: [1 * K, 2 * K, 5 * K, 10 * K, 20 * K, 50 * K],
       // vũ khí đặc biệt: giá = số lần tiền đạn đang chọn, chia đều cho mọi con trong tầm; bom nổ trong bán kính r, laser quét dọc nòng súng
       JACKPOT: 0.02, JP_SEED: 100 * K, // hũ Thần Tài: phần hoàn vốn dành cho hũ (nằm trong RTP), và tiền mồi mỗi lần hũ nổ
-      SKILLS: { laser: { cost: 10, n: 'Tia laser', wide: 14 }, bom: { cost: 20, n: 'Bom sấm', r: 150 } }, SKILL_CD: 4000, SKILL_MAX: 12, FREEZE: 6000,
+      SKILLS: { laser: { cost: 10, n: 'Tia laser', wide: 14 }, bom: { cost: 20, n: 'Bom sấm', r: 150 } }, SKILL_CD: 4000, SKILL_MAX: 12, FREEZE: 6000, SCENES: 5, // số cảnh bể, mỗi đợt sóng đổi một cảnh
       FISH: [
         { id: 'long', name: 'Cá lòng tong', x: 2, r: 15, d: 13, w: 22, school: true },
         { id: 'ro', name: 'Cá rô đồng', x: 3, r: 20, d: 15, w: 16, school: true },
@@ -265,6 +265,12 @@
         { id: 'tuongtom', name: 'Tướng tôm hùm', x: 45, r: 50, d: 24, w: 1.8, y: [150, 360] },
         { id: 'haitac', name: 'Hải tặc kho báu', x: 85, xs: [30, 60, 90, 160], r: 62, d: 30, w: 0, y: [140, 330], wave: 28, boss: 'Kho báu trôi tới: ăn từ 30 tới 160 lần' },
         { id: 'cuakhoan', name: 'Cua mũi khoan', x: 12, r: 30, d: 20, w: 1.5, sp: 'khoan', tip: 'Mũi khoan từ súng bạn xuyên qua bể' },
+        { id: 'caheo', name: 'Cá heo', x: 28, r: 44, d: 14, w: 2.4, y: [130, 340], wave: 60 },
+        { id: 'kimlong', name: 'Cá rồng kim long', x: 35, r: 46, d: 22, w: 2, y: [130, 380] },
+        { id: 'denlong', name: 'Cá đèn lồng vực thẳm', x: 70, xs: [40, 60, 80, 100], r: 64, d: 30, w: 0, y: [180, 340], wave: 22, boss: 'Bể tối om, chỉ còn chiếc đèn: ăn từ 40 tới 100 lần' },
+        { id: 'cuavua', name: 'Cua Hoàng Đế', x: 110, xs: [60, 90, 120, 170], r: 66, d: 32, w: 0, y: [250, 360], wave: 12, boss: 'Giương càng ra oai: ăn từ 60 tới 170 lần' },
+        { id: 'kimquy', name: 'Thần Kim Quy', x: 120, r: 70, d: 34, w: 0, y: [160, 320], wave: 20, boss: 'Rùa thần ngậm gươm báu: ăn gấp 120 lần' },
+        { id: 'congchua', name: 'Công chúa Thuỷ Cung', x: 100, xs: [50, 80, 100, 170], r: 68, d: 32, w: 0, y: [180, 320], wave: 26, boss: 'Nàng ngự vỏ trai ngọc: ăn từ 50 tới 170 lần' },
       ],
     },
     RPS: ['✌️', '✊', '🖐️'], RPS_NAME: ['Kéo', 'Búa', 'Bao'], RPS_RANGE: 72,
@@ -338,7 +344,7 @@
   S.dexHas = (dex, k) => Math.floor((dex || 0) / 2 ** k) % 2 === 1;
   S.dexCount = (dex) => S.BANCA.FISH.reduce((n, f, k) => n + (S.dexHas(dex, k) ? 1 : 0), 0);
   S.fishPos = (f, t) => {
-    const B = S.BANCA, K = B.FISH[f.k], m = K.r * 2.2, tt = f.fa !== undefined && t > f.fa ? Math.max(f.fa, t - f.fd) : t, u = (tt - f.b) / f.d, /* fa, fd: đóng băng từ lúc nào, bao lâu */ at = (v) => ({ x: f.dir > 0 ? -m + (B.W + 2 * m) * v : B.W + m - (B.W + 2 * m) * v, y: f.y0 + (f.y1 - f.y0) * v + Math.sin(f.ph + v * f.w) * f.a });
+    const B = S.BANCA, K = B.FISH[f.k], R = f.or || 0, /* or, ow, op: bơi quay quanh tâm: bán kính, số radian cả chuyến, góc đầu */ m = K.r * 2.2 + R, tt = f.fa !== undefined && t > f.fa ? Math.max(f.fa, t - f.fd) : t, u = (tt - f.b) / f.d, /* fa, fd: đóng băng từ lúc nào, bao lâu */ at = (v) => ({ x: (f.dir > 0 ? -m + (B.W + 2 * m) * v : B.W + m - (B.W + 2 * m) * v) + (R && Math.cos(f.op + v * f.ow) * R), y: f.y0 + (f.y1 - f.y0) * v + Math.sin(f.ph + v * f.w) * f.a + (R && Math.sin(f.op + v * f.ow) * R) });
     const a = at(u), b = at(u + 0.004); return { x: a.x, y: a.y, ang: Math.atan2(b.y - a.y, b.x - a.x), u };
   };
   // ---- bản đồ ô vuông: dùng chung cho va chạm (client), chỗ rơi lì xì (server) và dựng cảnh 3D ----

@@ -624,7 +624,12 @@ test('Y10', 'Bắn cá: cá vua ăn cả đàn cùng loại, không đụng loà
   const put = (k, x) => { const f = BC.add(k, t, { d: 10000, y0: 270, y1: 270, a: 0, dir: 1 }); f.b = t - x * 10000; return f; };
   BC.fish.clear(); const vua = put(3, .5), c1 = put(3, .1), c2 = put(3, .9), khac = put(1, .5); vua.vua = 1;
   BC.shot(a, { b: 1, a: 0, bet: K }, t); const m = a.money; fixRandom(0); BC.hit(a, { b: 1, f: vua.i }, t); eq(a.money - m, 3 * B.FISH[3].x * K, 'ăn cả đàn'); ok(!BC.fish.has(c1.i) && !BC.fish.has(c2.i)); ok(BC.fish.has(khac.i), 'loài khác còn nguyên');
-  BC.fish.clear(); fixRandom(0.1); BC.tide(t); ok(BC.fish.size >= 15, 'vòng cá'); ok([...BC.fish.values()].every((q) => q.y0 >= 100 && q.y0 <= 400 && q.b > t), 'bơi trong bể'); BC.open();
+  for (const form of Object.keys(BC.FORMS)) for (const r of [0.1, 0.45, 0.9]) { // đội hình nào cũng bơi hết trong bể, chung một nhịp
+    BC.fish.clear(); fixRandom(r); BC.tide(t, form); const all = [...BC.fish.values()]; ok(all.length >= 15 && all.length <= 60, form + ' ' + all.length); ok(all.every((q) => q.b > t), form + ' chưa vào bể đã bắn được');
+    for (const q of all) for (let u = 0; u <= 1; u += .05) { const p = S.fishPos(q, q.b + q.d * u); ok(p.y > 20 && p.y < S.BANCA.H - 60, form + ' y ' + Math.round(p.y)); }
+    for (const q of all) { const p0 = S.fishPos(q, q.b), p1 = S.fishPos(q, q.b + q.d); ok([p0, p1].every((p) => p.x < 0 || p.x > S.BANCA.W), form + ' phải vào ra ngoài mép bể'); }
+  }
+  BC.open();
 });
 test('Y11', 'Bắn cá: đứng dậy ngồi lại không nạp lại vũ khí; tiền trong hũ lưu và đọc lại được', () => {
   BC.open(); const a = sitDown('A', { money: 1e9 }), t = Date.now(); const put = () => { BC.fish.clear(); const f = BC.add(3, t, { d: 100000, y0: 270, y1: 270, a: 0, dir: 1 }); f.b = t - 50000; };
@@ -654,6 +659,13 @@ test('Y13', 'Bắn cá: hạ Cua mũi khoan thì ăn cả cá nằm trên đư�
   const crab = put(k, ray(300), 300), on = put(3, ray(150), 150), off = put(3, ray(150) + 250, 150);
   BC.shot(a, { b: 1, a: 0, bet: K }, t); const m = a.money; fixRandom(0); BC.hit(a, { b: 1, f: crab.i }, t);
   eq(a.money - m, (B.FISH[k].x + B.FISH[3].x) * K, 'ăn cua và con trên đường'); ok(!BC.fish.has(on.i)); ok(BC.fish.has(off.i), 'con ngoài đường còn nguyên'); BC.open();
+});
+test('BN4', 'sóng quét cuốn sạch cá cũ, đổi cảnh, đạn đang bay được trả lại; người mới ngồi thấy đúng cảnh', () => {
+  BC.open(); const a = sitDown('A', { money: 1e6 }), t = Date.now(), old = [...BC.fish.keys()], was = BC.scene(); BC.shot(a, { b: 1, a: 0, bet: K }, t); const m = a.money; a.msgs.length = 0;
+  BC.sweep(t); ok(old.every((i) => !BC.fish.has(i)), 'cá cũ bị cuốn'); ok(BC.scene() !== was && BC.scene() >= 0 && BC.scene() < S.BANCA.SCENES, 'cảnh khác');
+  const msg = a.msgs.filter((q) => q.t === 'bn').at(-1); eq(msg.scene, BC.scene()); eq(msg.fish.length, BC.fish.size); BC.hit(a, { b: 1, f: old[0] }, t); eq(a.money, m + K, 'trả đạn');
+  const b = sitDown('B'); eq(b.msgs.filter((q) => q.t === 'bn' && q.open !== undefined).at(-1).scene, BC.scene());
+  eq(S.dexCount(2 ** S.BANCA.FISH.length - 1), S.BANCA.FISH.length, 'sổ cá đủ chỗ'); BC.open();
 });
 test('Y14', 'Bắn cá: chọn được ghế trống, ghế có người thì không giành được, đổi ghế đạn đang bay vẫn tính', async () => {
   BC.open(); const a = sitDown('A'), b = sitDown('B'), at = (p) => BC.seats().findIndex((s) => s && s.p === p);

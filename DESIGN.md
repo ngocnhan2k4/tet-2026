@@ -610,6 +610,7 @@ Bản mới nhất là v7.28.0 (26/12/2026): khu Danh lam, địa chỉ https://
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 30/12/2026 | v7.56.0 | Bắn cá thêm sóng quét: 150–210 giây một lần cuốn sạch bể, đổi ngẫu nhiên một trong 5 cảnh (Làng Biển, xác tàu đắm, san hô phát sáng, biển băng, núi lửa) rồi thả một trong 7 đội hình (hàng, vòng, hai vòng xoay ngược, chữ TẾT/2027, trái tim, đối đầu, đám rước trùm). `S.fishPos` có thêm or/ow/op để bơi quay quanh tâm. Sáu loài mới nối cuối FISH: cá heo, kim long, trùm cá đèn lồng (bể tối lại), Cua Hoàng Đế, Thần Kim Quy, Công chúa Thuỷ Cung; hình ở public/banca-bien.js. Tỉ lệ hạ vẫn là RTP / hệ số nên hoàn vốn không đổi |
 | 29/12/2026 | v7.55.0 | Mở bờ Nam (y 78 tới 140): ba cây cầu, 10 danh thắng (bộ dấu thứ hai, thưởng 500k), phố đi bộ có vòng quay, đồi chè, chợ nổi (ghe thu mua giá +20%), Đà Lạt, bãi biển, câu cá biển, 9 lô nhà biển (mỗi người một lô riêng loại, nối sau 40 lô cũ), kho báu mỗi ngày kiểu nóng lạnh. Luật ở games/bonam.js, hình ở public/nam3d.js. Tầm vẽ giới hạn theo màn sương (máy yếu nhìn gần hơn) nên nhẹ hơn bản cũ |
 | 29/12/2026 | v7.54.1 | Đá gà ghi rõ cửa trên/dưới, thắng thì lãi bao nhiêu và phần vest cộng thêm (góp ý ledinhhuy) |
 | 29/12/2026 | v7.54.0 | Ba người bán vé số dạo (Bé Na, Cô Út, Anh Tèo): lại gần mua từ xấp vé của họ, tối đa 5 tờ mỗi người bán một ngày |

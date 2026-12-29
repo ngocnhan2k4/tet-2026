@@ -4,10 +4,10 @@
 const Banca = (() => {
   const C = S.BANCA, W = C.W, H = C.H, BASE = H - 20, TAU = Math.PI * 2;
   const root = $('#banca'), cv = $('#bnCv'), g = cv.getContext('2d'), stage = cv.parentElement;
-  const UPRIGHT = { cocvang: 1, tuongtom: 1, haitac: 1, cua: 1, cuakhoan: 1, ngua: 1, sua: 1, bachtuoc: 1, tienca: 1, thantai: 1, longvuong: 1 }; // quay đầu thì lật ngang, không chổng ngược
+  const UPRIGHT = { denlong: 1, cuavua: 1, kimquy: 1, congchua: 1, cocvang: 1, tuongtom: 1, haitac: 1, cua: 1, cuakhoan: 1, ngua: 1, sua: 1, bachtuoc: 1, tienca: 1, thantai: 1, longvuong: 1 }; // quay đầu thì lật ngang, không chổng ngược
   const fish = new Map(); let bullets = [], fx = [], coins = [], parts = [], seats = [], kick = [], angs = [], betOf = [], stacks = [];
   let on = false, mine = -1, off = null, bi = Math.max(0, C.BETS.indexOf(+store.get('chotet_dan'))), auto = false, lockOn = false, lock = null, armed = null, down = false, ang = 0, lastShot = 0, bid = 1, raf = 0, last = 0;
-  const won = []; let pot = 0, potShown = 0, jp = null, shake = 0, banner = null, big = null, frozen = 0, ready = 0, back = null, k = 1, dpr = 1, moneyTxt = '', barTxt = '', info = false, mouse = { x: W / 2, y: H / 2 };
+  const won = []; let pot = 0, potShown = 0, jp = null, shake = 0, scene = 0, surge = null, banner = null, big = null, frozen = 0, ready = 0, back = null, k = 1, dpr = 1, moneyTxt = '', barTxt = '', info = false, mouse = { x: W / 2, y: H / 2 };
   const now = () => Date.now() + (off || 0), sx = (i) => (i + .5) * W / C.SEATS, rnd = (a, b) => a + Math.random() * (b - a);
   const COL = ['#bfefff', '#8dff9a', '#ffe27a', '#ffb04a', '#ff7a5a', '#ff6ad0'];
   const payOf = (f) => (f.xs ? f.xs[0] + '–' + f.xs[f.xs.length - 1] : f.x);
@@ -22,7 +22,7 @@ const Banca = (() => {
 
   /* ---------- khung hình ---------- */
   function resize() { dpr = Math.min(devicePixelRatio || 1, settings.low ? 1.25 : 2); const b = stage.getBoundingClientRect(); k = Math.max(.1, Math.min((b.width - 20) / W, (b.height - 20) / H)); cv.style.width = W * k + 'px'; cv.style.height = H * k + 'px'; cv.width = Math.round(W * k * dpr); cv.height = Math.round(H * k * dpr); }
-  function paintBack() { back = document.createElement('canvas'); back.width = W * 1.5; back.height = H * 1.5; const x = back.getContext('2d'); x.scale(1.5, 1.5); BancaArt.back(x, W, H); }
+  function paintBack() { back = document.createElement('canvas'); back.width = W * 1.5; back.height = H * 1.5; const x = back.getContext('2d'); x.scale(1.5, 1.5); BancaArt.back(x, W, H, scene); }
   const muzzle = (i, a, d = 62) => ({ x: sx(i) + Math.sin(a) * d, y: BASE - Math.cos(a) * d });
   const aimAt = (x, y) => (mine >= 0 ? clamp(Math.atan2(x - sx(mine), Math.max(1, BASE - y)), -1.45, 1.45) : 0);
 
@@ -95,7 +95,8 @@ const Banca = (() => {
     g.setTransform(k * dpr, 0, 0, k * dpr, 0, 0); shake = Math.max(0, shake - dt * 2.2); if (shake && !settings.low) g.translate(rnd(-9, 9) * shake, rnd(-9, 9) * shake);
     heal(ts); g.fillStyle = '#0b4a72'; g.fillRect(-20, -20, W + 40, H + 40); // nền đặc: hình nền có mất thì cũng không để lại vệt
     g.drawImage(back, 0, 0, W, H);
-    BancaArt.ambient(g, W, H, t, dt, !!settings.low);
+    BancaArt.ambient(g, W, H, t, dt, !!settings.low, scene);
+    if (surge) drawOld();
     // cá: con to vẽ sau cho nổi
     pos.sort((a, b) => a[2].r - b[2].r);
     for (const [f, p, F] of pos) {
@@ -107,6 +108,8 @@ const Banca = (() => {
       if (ice) { g.fillStyle = 'rgba(190,235,255,.3)'; g.beginPath(); g.ellipse(p.x, p.y, F.r * 1.3, F.r * .95, 0, 0, TAU); g.fill(); g.strokeStyle = 'rgba(235,250,255,.8)'; g.lineWidth = 2; g.stroke(); }
       if (F.boss) tag(`${F.name} ×${payOf(F)}`, p.x, Math.max(58, p.y - F.r - 22), 17, '#ffe27a') /* né biển số hũ trên đỉnh bể */; else if (F.x >= 10) tag(F.sp ? `×${F.x} ${F.sp === 'no' ? '💥' : F.sp === 'set' ? '⚡' : F.sp === 'khoan' ? '🌀' : '❄'}` : '×' + (F.xs ? '?' : F.x), p.x, p.y - F.r * (F.sp === 'khoan' ? 2.1 : 1) - 12, F.x >= 50 ? 16 : 13, F.x >= 50 ? '#ffe27a' : '#fff');
     }
+    dim(pos, dt, t);
+    if (surge) wash(dt, t);
     if (lock !== null && at.get(lock)) reticle(at.get(lock)[1].x, at.get(lock)[1].y, at.get(lock)[2].r, t);
     // đạn: quả cầu năng lượng kéo đuôi, mức càng cao càng to
     for (const b of bullets) { const a = Math.atan2(b.vy, b.vx), z = 5 + b.b * 1.1, c = COL[b.b]; g.globalAlpha = b.own ? 1 : .55; g.save(); g.translate(b.x, b.y); g.rotate(a); g.fillStyle = c + '44'; g.beginPath(); g.ellipse(-z * 2, 0, z * 3, z * .8, 0, 0, TAU); g.fill(); g.fillStyle = c + '88'; g.beginPath(); g.arc(0, 0, z * 1.5, 0, TAU); g.fill(); g.fillStyle = c; g.beginPath(); g.arc(0, 0, z, 0, TAU); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(z * .15, 0, z * .5, 0, TAU); g.fill(); if (b.b >= 3) { g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.rotate(t * 14); g.beginPath(); g.arc(0, 0, z * 1.25, 0, 2); g.stroke(); g.beginPath(); g.arc(0, 0, z * 1.25, 3.1, 5.1); g.stroke(); } g.restore(); } g.globalAlpha = 1;
@@ -152,6 +155,20 @@ const Banca = (() => {
     g.save(); g.translate(x, BASE); BancaArt.cannon(g, b, me2, kick[i], t, a); g.restore();
     if (won[i]) tag('+' + S.short(won[i]), x - 47, H - 66, 12, '#8dff9a');
     tag(S.short(C.BETS[b]), x, H - 4, 14, me2 ? '#ffe27a' : '#fff'); tag(me2 ? 'BẠN' : s.name, x - 47, H - 52, me2 ? 13 : 12, me2 ? '#ffe27a' : '#dff1ff');
+  }
+  // cá đèn lồng tới thì bể tối lại, chỉ sáng quanh chiếc đèn
+  let dusk = 0;
+  function dim(pos, dt, t) {
+    const q = pos.find((e) => e[2].id === 'denlong' && inView(e[1])); dusk = clamp(dusk + (q ? dt : -dt) * 1.2, 0, 1); if (q) dim.at = [q[1].x + (Math.cos(q[1].ang) < 0 ? -1 : 1) * q[2].r * 1.18, q[1].y - q[2].r * 1.1]; if (!dusk || !dim.at) return;
+    const [x, y] = dim.at, r = g.createRadialGradient(x, y, 30, x, y, 430 + Math.sin(t * 5) * 14); r.addColorStop(0, 'rgba(255,225,120,.16)'); r.addColorStop(.3, 'rgba(20,8,50,.12)'); r.addColorStop(1, 'rgba(3,0,18,.72)'); g.globalAlpha = dusk; g.fillStyle = r; g.fillRect(-20, -20, W + 40, H + 40); g.globalAlpha = 1;
+  }
+  // sóng quét: bức tường nước chạy ngang bể, trước sóng còn cảnh cũ với đàn cá cũ, sau sóng là cảnh mới
+  const front = () => W + 160 - surge.t / 1.9 * (W + 420);
+  function drawOld() { const x = front(); if (x <= 0) return; g.save(); g.beginPath(); g.rect(0, 0, x, H); g.clip(); g.drawImage(surge.old, 0, 0, W, H); for (const [id, r, px, py, a] of surge.fish) drawFish(g, id, r, px - Math.max(0, px + 90 - x), py, a, surge.t * 3); g.restore(); }
+  function wash(dt, t) {
+    surge.t += dt; const x = front(), edge = (y, o) => x + o + Math.sin(y * .021 + t * 7) * 20 + Math.sin(y * .05 - t * 5) * 8;
+    for (const [o, c, w] of [[0, 'rgba(20,110,170,.55)', 240], [26, 'rgba(80,190,230,.55)', 130], [46, 'rgba(210,245,255,.75)', 46]]) { g.fillStyle = c; g.beginPath(); g.moveTo(edge(-20, o - 40), -20); for (let y = -20; y <= H + 20; y += 20) g.lineTo(edge(y, o - 40), y); for (let y = H + 20; y >= -20; y -= 20) g.lineTo(edge(y, o) + w - 40, y); g.fill(); }
+    if (x > -60 && x < W + 60) spark(edge(rnd(0, H), 0), rnd(0, H), 5, ['#ffffff', '#c8f2ff'], 220, 120, 7); if (x < -300) surge = null;
   }
   function warn(dt, t) {
     banner.t += dt; const q = banner.t / 2.8; if (q >= 1) { banner = null; return; } const z = q < .1 ? q / .1 : q > .8 ? (1 - q) / .2 : 1, y = 170;
@@ -205,6 +222,10 @@ const Banca = (() => {
     if (m.pot !== undefined) pot = m.pot;
     if (m.seats) { const had = {}; seats.forEach((s, i) => { if (s) had[s.id] = [won[i], stacks[i]]; }); m.seats.forEach((s, i) => { const h = s && had[s.id]; if (h) [won[i], stacks[i]] = [h[0] || 0, h[1] || []]; else { stacks[i] = []; won[i] = 0; } }); seats = m.seats; } // đổi ghế thì điểm đi theo người
     if (m.jp && on) { const own = m.jp.s === mine; jp = { t: 0, win: m.jp.win, name: own ? 'BẠN TRÚNG!' : (seats[m.jp.s] ? seats[m.jp.s].name : '') }; won[m.jp.s] = (won[m.jp.s] || 0) + m.jp.win; shake = 1; shout('Nổ hũ Thần Tài!'); Sound.play('phao', 500); Sound.play('ach', 200); }
+    if (m.scene !== undefined && m.scene !== scene) {
+      const T = now(), old = back; surge = on && m.open === undefined && old ? { t: 0, old, fish: [...fish.values()].map((f) => [f, S.fishPos(f, T)]).filter(([, p]) => p.u > 0 && p.u < 1).map(([f, p]) => [C.FISH[f.k].id, C.FISH[f.k].r, p.x, p.y, p.ang]) } : null;
+      scene = m.scene; lock = null; if (on) paintBack(); if (surge) { banner = { a: '🌊 SÓNG LỚN TRÀN QUA!', b: 'Bể đổi cảnh: ' + BancaArt.sceneName(scene), boss: true, t: 0 }; Sound.play('bao', 500); shout('Sóng lớn tràn qua!'); }
+    }
     if (m.fish) { fish.clear(); for (const f of m.fish) fish.set(f.i, f); }
     if (m.add) for (const f of m.add) fish.set(f.i, f);
     if (m.open !== undefined) { frozen = 0; for (const f of m.fish || []) if (f.fa !== undefined) frozen = Math.max(frozen, f.fa + f.fd); show(m.open); }
@@ -214,7 +235,6 @@ const Banca = (() => {
     if (m.fx && on) weapon(m.fx);
     if (m.bang) { frozen = now() + m.bang; if (on) Sound.play('bang', 200); }
     if (m.boss !== undefined && on) { const F = C.FISH[m.boss]; banner = { a: `⚠ ${F.name.toUpperCase()} XUẤT HIỆN! ⚠`, b: F.boss, boss: true, t: 0 }; Sound.play('bao', 500); shout(F.name + ' xuất hiện!'); }
-    if (m.tide && on) { banner = { a: '🌊 ĐÀN CÁ TRÀN QUA!', b: 'Cá bơi từng hàng, bắn cho sướng tay', boss: true, t: 0 }; Sound.play('bao', 500); shout('Đàn cá tràn qua!'); }
     if (m.die !== undefined) kill(m);
   }
 
@@ -242,7 +262,7 @@ const Banca = (() => {
     $('#bnInfo').classList.toggle('hidden', !info); if (info && !$('#bnInfo').firstChild) help();
   }
   function help() {
-    $('#bnInfo').innerHTML = `<b>Hạ được con nào thì ăn tiền đạn × hệ số</b><p class="bnHow">📘 Sổ cá của bạn: <b>${S.dexCount(dex())}/${C.FISH.length}</b> loài. Đủ bộ được danh hiệu Vua Biển.</p><div class="bnGrid">${[...C.FISH.keys()].sort((a, b) => C.FISH[a].x - C.FISH[b].x).map((n) => { const f = C.FISH[n]; return `<div class="${f.boss ? 'boss' : ''} ${S.dexHas(dex(), n) ? 'da' : ''}"><canvas width="150" height="96" data-n="${n}"></canvas><span>${f.name}</span><i>×${payOf(f)}</i>${f.tip ? `<em>${f.tip}</em>` : ''}</div>`; }).join('')}</div>
+    $('#bnInfo').innerHTML = `<b>Hạ được con nào thì ăn tiền đạn × hệ số</b><p class="bnHow">📘 Sổ cá của bạn: <b>${S.dexCount(dex())}/${C.FISH.length}</b> loài. Đủ bộ được danh hiệu Vua Biển.</p><p class="bnHow"><b>🌊 Sóng lớn</b>: vài phút một lần cuốn sạch bể, đổi cảnh rồi thả đội hình cá xếp chữ, xoay vòng, đám rước trùm.</p><div class="bnGrid">${[...C.FISH.keys()].sort((a, b) => C.FISH[a].x - C.FISH[b].x).map((n) => { const f = C.FISH[n]; return `<div class="${f.boss ? 'boss' : ''} ${S.dexHas(dex(), n) ? 'da' : ''}"><canvas width="150" height="96" data-n="${n}"></canvas><span>${f.name}</span><i>×${payOf(f)}</i>${f.tip ? `<em>${f.tip}</em>` : ''}</div>`; }).join('')}</div>
       <p class="bnHow"><b>🔒 Khoá</b>: chạm con nào, đạn đuổi theo con đó. <b>⚡ Laser</b> (${C.SKILLS.laser.cost} viên): quét một đường. <b>💣 Bom</b> (${C.SKILLS.bom.cost} viên): nổ một vùng. Tiền vũ khí chia đều cho các con trong tầm.</p>
       <p class="bnHow"><b>👑 Cá vua</b>: có vương miện và vòng vàng, hạ được thì ăn luôn cả đàn cùng loại.</p><p class="bnHow"><b>🏮 Hũ Thần Tài</b>: mỗi viên trúng cá góp ${Math.round(C.JACKPOT * 100)}% vào hũ và có cơ may nổ hũ, đạn càng to cơ may càng cao.</p><small>Cá càng to càng khó hạ. Súng nào, vũ khí nào cũng hoàn vốn trung bình ${Math.round(C.RTP * 100)}%, hên xui thật. Đạn dội thành bể tới khi trúng cá, chưa trúng mà bạn rời bàn thì được trả lại.</small>`;
     $('#bnInfo').querySelectorAll('canvas').forEach((c) => { const f = C.FISH[+c.dataset.n], x = c.getContext('2d'), z = Math.min(1.3, 36 / f.r); x.translate(75, 50); x.scale(z, z); BancaArt.draw(x, f.id, f.r, 1); });

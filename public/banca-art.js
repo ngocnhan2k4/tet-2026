@@ -1576,7 +1576,9 @@ const BancaArt = (() => {
     }
     vol(x, E(cx, cy + 3, s * .42, s * .24), c1, { d: s * .1, edge: 'rgba(40,0,30,.6)', ew: 1.2 });
   }
-  function back(ctx, W, H) {
+  const SCENES = [{ name: 'Làng Biển' }]; // cảnh 0 vẽ ngay dưới đây, các cảnh khác ở banca-bien.js
+  function back(ctx, W, H, n = 0) {
+    if (n && SCENES[n]) return SCENES[n].paint(ctx, W, H);
     ctx.save(); ctx.lineCap = ctx.lineJoin = 'round';
     ctx.scale(W / 960, H / 540); const rnd = seeded(20261229);
     ctx.fillStyle = lin(ctx, 0, 0, 0, 540, '#4fd0e4', [.22, '#1c9ac4'], [.55, '#0f5c94'], [.8, '#0a3a6e'], [1, '#082a52']); ctx.fillRect(0, 0, 960, 540);
@@ -1678,7 +1680,8 @@ const BancaArt = (() => {
     const shade = sprite(-44, -18, 40, 18, 1, (x) => fill(x, P('M38 0 C24 -18 -8 -14 -24 -3 L-42 -14 L-36 0 L-42 14 L-24 3 C-8 14 24 18 38 0 Z'), 'rgb(4,34,66)'));
     return { weed, shaft, bubble, shade, bubbles: [] };
   }
-  function ambient(ctx, W, H, t, dt, low) {
+  const MOTE = [null, null, ['rgba(140,255,240,.8)', 'rgba(255,170,250,.7)', -6], ['rgba(255,255,255,.9)', 'rgba(225,245,255,.7)', 22], ['rgba(255,190,70,.9)', 'rgba(255,100,40,.8)', -34]]; // hạt lơ lửng: sinh vật phát sáng, tuyết biển, tàn lửa
+  function ambient(ctx, W, H, t, dt, low, n = 0) {
     const a = amb || (amb = makeAmbient());
     ctx.save(); ctx.scale(W / 960, H / 540); const A = ctx.globalAlpha;
     if (!low) {
@@ -1693,7 +1696,8 @@ const BancaArt = (() => {
     }
     ctx.globalAlpha = A;
     // rong biển đung đưa
-    for (let i = 0; i < WEEDS.length; i++) {
+    const mo = MOTE[n]; if (mo) for (let i = 0; i < (low ? 14 : 44); i++) { const x = ((i * 197.3 + Math.sin(t * .5 + i) * 22) % 960 + 960) % 960, y = ((i * 89.7 + t * mo[2] * (.6 + i % 5 * .2)) % 540 + 540) % 540; ctx.globalAlpha = A * (.45 + Math.sin(t * 2 + i * 1.7) * .4); ctx.fillStyle = mo[i % 2]; ctx.beginPath(); ctx.arc(x, y, 1.1 + i % 4 * .6, 0, TAU); ctx.fill(); } ctx.globalAlpha = A;
+    for (let i = 0; n < 3 && i < WEEDS.length; i++) {
       const [x, h, c] = WEEDS[i], s = a.weed[c], z = h / 120, y = 536 - (i % 3) * 8;
       if (low) { ctx.drawImage(s.c, x + s.x * z, y + s.y * z, s.w * z, s.h * z); continue; }
       const n = 7, cw = s.c.width, ch = s.c.height, off = (u) => Math.sin(t * 1.5 + i * 1.7 - u * 2.2) * 17 * u * u * z;
@@ -1713,5 +1717,6 @@ const BancaArt = (() => {
 
   // trình duyệt có lúc xoá trắng các hình vẽ sẵn (card đồ hoạ khởi động lại, máy ngủ dậy): bỏ hết để vẽ lại
   function reset() { rigs.clear(); guns.clear(); folks.clear(); flashS = null; amb = null; for (const k in glows) delete glows[k]; }
-  return { draw, back, ambient, cannon, hunter, reset };
+  return { draw, back, ambient, cannon, hunter, reset, sceneName: (n) => (SCENES[n] || SCENES[0]).name, scene(n, name, paint) { SCENES[n] = { name, paint }; }, add(id, make) { MAKE[id] = make; }, has: (id) => !!MAKE[id],
+    kit: { P, E, sprite, put, at, lin, rad, fill, stroke, shape, inner, gloss, vol, fin, scales, eye, blink, wave, bend, bez, taper, glow, sparkle, paddle, TAU, PI, branch, rock, anemone, seeded } };
 })();
