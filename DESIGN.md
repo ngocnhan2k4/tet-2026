@@ -610,6 +610,7 @@ Bản mới nhất là v7.28.0 (26/12/2026): khu Danh lam, địa chỉ https://
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 30/12/2026 | v7.98.0 | Bắn cá: tám kiểu đạn và lưới đổi bằng phiếu (public/banca-dan.js, S.BANCA.DAN, bn_kieu), trúng ×40 trở lên thì lưu ảnh có khung để khoe (nút 📸, Hoi.luuAnh/khoe) |
 | 30/12/2026 | v7.97.0 | Máy gắp thú bông (games/gapthu.js, public/gap-thu.js, p.thu): càng đung đưa theo con lắc, kẹp càng giữa càng chắc theo tỉ lệ công bố, mỗi ngày một lượt miễn phí, thêm lượt bằng phiếu bắn cá, 18 loại thú sưu tầm, con trùng đổi lại phiếu |
 | 30/12/2026 | v7.96.0 | Bắn cá thêm tám loài (public/banca-cua.js): cua bom liên hoàn nổ ba chỗ (sp lien3), cua pháo nạp đầy bình Siêu Pháo (sp nap), cá răng đao, ốc anh vũ, lươn điện, cá sư tử, trùm Bạch Tuộc Khổng Lồ và Mẹ Âu Cơ; trang tự tải lại khi hụt một tệp mã, chờ nạp đủ mã mới vào chợ; tools/soat-bien.js dò tên biến chưa khai báo |
 | 30/12/2026 | v7.95.0 | Hồ cá cảnh (games/hoca.js, public/ho-ca.js, p.hc): rước loài đã hạ ở sạp bắn cá bằng phiếu, mở chỗ, chọn cảnh, cho ăn mỗi ngày, khách thả tim, bảng hồ đẹp; vá lỗi tự bắn có chế độ nhắm làm bể đứng hình (từ v7.92), test BN18 chạy thật hàm chọn cá |

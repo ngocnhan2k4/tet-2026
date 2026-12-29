@@ -47,12 +47,22 @@ const Hoi = (() => {
 
   /* ---- chụp ảnh ---- */
   function snap() { // gọi ngay sau khi vẽ xong một khung hình, lúc ảnh 3D còn trong bộ nhớ
-    if (!want) return; want = false; const a = $('#world'), b = $('#game'), w = Math.min(1600, a.width), k = w / a.width, hh = Math.round(a.height * k), c = document.createElement('canvas'), bar = Math.round(w * .07), x = c.getContext('2d');
-    c.width = w; c.height = hh + bar; x.drawImage(a, 0, 0, w, hh); x.drawImage(b, 0, 0, w, hh);
+    if (!want) return; want = false; khung([$('#world'), $('#game')], (bl) => { luu(bl); Sound.play('pop'); openModal('photo'); }); Analytics.log('hoi', { act: 'photo' });
+  }
+  const luu = (bl) => { if (shot) URL.revokeObjectURL(shot.url); shot = { url: URL.createObjectURL(bl), file: new File([bl], 'cho-tet.jpg', { type: 'image/jpeg' }) }; };
+  function khung(lop, xong) { // chồng các lớp hình, đóng khung vàng, ghi tên và địa chỉ chợ
+    const a = lop[0], w = Math.min(1600, a.width), k = w / a.width, hh = Math.round(a.height * k), c = document.createElement('canvas'), bar = Math.round(w * .07), x = c.getContext('2d');
+    c.width = w; c.height = hh + bar; for (const b of lop) x.drawImage(b, 0, 0, w, hh);
     x.fillStyle = '#7a0f14'; x.fillRect(0, hh, w, bar); x.strokeStyle = '#ffd23f'; x.lineWidth = Math.max(4, w * .006); x.strokeRect(x.lineWidth / 2, x.lineWidth / 2, w - x.lineWidth, hh + bar - x.lineWidth); x.fillStyle = '#ffd23f'; x.fillRect(0, hh, w, x.lineWidth * .6);
     x.textBaseline = 'middle'; x.fillStyle = '#ffe08a'; x.font = `900 ${bar * .42}px "Segoe UI",sans-serif`; x.textAlign = 'left'; x.fillText('🧧 CHỢ TẾT ĐINH MÙI 2027', bar * .4, hh + bar * .54, w * .55); x.textAlign = 'right'; x.font = `700 ${bar * .3}px "Segoe UI",sans-serif`; x.fillText(`${myName} · ${location.host}`, w - bar * .4, hh + bar * .54, w * .4);
-    c.toBlob((bl) => { if (!bl) return addFeed('📸 Máy này chưa chụp được'); if (shot) URL.revokeObjectURL(shot.url); shot = { url: URL.createObjectURL(bl), file: new File([bl], 'cho-tet.jpg', { type: 'image/jpeg' }) }; Sound.play('pop'); openModal('photo'); }, 'image/jpeg', .9);
-    Analytics.log('hoi', { act: 'photo' });
+    c.toBlob((bl) => { if (!bl) return addFeed('📸 Máy này chưa chụp được'); xong(bl); }, 'image/jpeg', .9);
+  }
+  function goiChiaSe() { // kèm link mời: người nhận bấm vào được ngay, người gửi được tính là rủ
+    let ru = ''; try { ru = JSON.parse(store.get('chotet_user')).username || ''; } catch { }
+    navigator.share({ files: [shot.file], title: 'Chợ Tết', text: `Vào chợ Tết chơi với tui nè! ${location.origin}/${ru ? '?ru=' + encodeURIComponent(ru) : ''}` }).catch(() => { });
+  }
+  function khoe() { // gửi ảnh vừa lưu; máy không có nút chia sẻ thì tải về
+    if (!shot) return; if (navigator.canShare && navigator.canShare({ files: [shot.file] })) return void goiChiaSe(); const l = document.createElement('a'); l.href = shot.url; l.download = 'cho-tet.jpg'; l.click(); addFeed('📸 Đã tải ảnh về máy, gửi bạn bè khoe đi!');
   }
   function photoModal() { if (!shot) return; const can = navigator.canShare && navigator.canShare({ files: [shot.file] }); paint(`<h2>📸 ẢNH CHỢ TẾT</h2><img class="hshot" src="${shot.url}" alt="Ảnh vừa chụp"><div class="vbtns"><a class="btn green" href="${shot.url}" download="cho-tet.jpg">💾 Tải về</a>${can ? B('📤 Chia sẻ', 'share') : ''}${B('📸 Chụp lại', 'chup')}</div>`); }
 
@@ -108,10 +118,7 @@ const Hoi = (() => {
     else if (a === 'tab' && b.dataset.k === 'nieu') openModal('dapnieu');
     else if (a === 'tab') { tab = b.dataset.k; if (tab === 'ca') sendMsg({ t: 'kyluc' }); hoiModal(); }
     else if (a === 'den') sendWish(); else if (a === 'phao') { sendMsg({ t: 'hoi_phao' }); closeModal(); Analytics.log('hoi', { act: 'phao' }); }
-    else if (a === 'chup') { closeModal(); want = true; } else if (a === 'share') { // kèm link mời: người nhận bấm vào được ngay, người gửi được tính là rủ
-      let ru = ''; try { ru = JSON.parse(store.get('chotet_user')).username || ''; } catch { }
-      navigator.share({ files: [shot.file], title: 'Chợ Tết', text: `Vào chợ Tết chơi với tui nè! ${location.origin}/${ru ? '?ru=' + encodeURIComponent(ru) : ''}` }).catch(() => { });
-    }
+    else if (a === 'chup') { closeModal(); want = true; } else if (a === 'share') goiChiaSe();
     else if (a === 'bot') { closeModal(); sendMsg({ t: 'oq_bot', lv: i }); Analytics.log('oaq', { lv: i }); } else if (a === 'inv') { closeModal(); sendMsg({ t: 'oq_inv', to: b.dataset.id }); }
     else if (a === 'yes' || a === 'no') { sendMsg({ t: 'oq_ans', ok: a === 'yes' }); if (modalKind === 'oaq') closeModal(); } else if (a === 'board') openModal('oaq');
     else if (a === 'pick') { pick = pick === i ? -1 : i; draw(); } else if (a === 'go') { if (pick >= 0) sendMsg({ t: 'oq_go', i: pick, dir: +b.dataset.d }); pick = -1; draw(); }
@@ -123,5 +130,5 @@ const Hoi = (() => {
   const show = (k) => { tab = k; openModal('hoi'); };
   function modal(k) { if (k === 'hoi') { if (tab === 'ca') sendMsg({ t: 'kyluc' }); hoiModal(); } else if (k === 'prof') profModal(); else if (k === 'oaq') draw(); else if (k === 'photo') photoModal(); else return false; return true; }
   function onMsg(m) { if (m.k === 'kyluc') kl = m.d; else if (m.k === 'prof') { prof = m.d; if (modalKind === 'prof') profModal(); } }
-  return { show, friend, modal, onMsg, onState, eventHTML, snap, tug };
+  return { show, friend, modal, onMsg, onState, eventHTML, snap, tug, khoe, luuAnh: (cv, xong) => khung([cv], (bl) => { luu(bl); xong(); }) };
 })();

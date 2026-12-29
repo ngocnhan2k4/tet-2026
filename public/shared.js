@@ -147,7 +147,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '7.97', list: ['🧸 Máy gắp thú bông: canh càng bớt đung đưa rồi bấm gắp, mỗi ngày một lượt miễn phí, có 18 loại để sưu tầm. Vào 🎪 Vui hội, mục Gắp thú'] },
+    NEWS: { v: '7.98', list: ['✨ Bắn cá có 8 kiểu đạn và lưới mới: Hoa Mai, Lì Xì, Đèn Lồng, Sao Băng, Tiền Vàng, Hoa Sen, Pháo Hoa, Rồng Lửa. Đổi bằng phiếu ở kệ quà', '📸 Trúng lớn ở bể cá là có nút Khoe ảnh, gửi bạn bè liền tay'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
