@@ -632,6 +632,20 @@ test('Y11', 'Bắn cá: đứng dậy ngồi lại không nạp lại vũ khí; 
   for (let i = 0; i < 20; i++) { BC.shot(a, { b: i, a: 0, bet: K }, t + 200); if (i % 3 === 0) { BC.leave(a); BC.sit(a); } } ok(a.money >= m - 6 * K, 'không xả đạn bằng cách ngồi lại ' + (m - a.money));
   const was = BC.savePot().pot; ok(!BC.potDirty()); BC.loadPot({ pot: was + 5000 }); eq(BC.pot(), was + 5000); BC.loadPot({ pot: 'x' }); BC.loadPot(null); eq(BC.pot(), was + 5000); BC.loadPot({ pot: S.BANCA.JP_SEED }); BC.open();
 });
+test('Y12', 'Lách tiền: lộc tặng quà có hạn cả phía nhận, Niên thú không phình quỹ vì nick vào muộn, tiến lên thắng tới trần thì nghỉ, mã gửi mảng bị bỏ, xin lộc tính cả tiền đang đặt', async () => {
+  G.events.open(); const a = mkP('A'); G.events.start('nien'); const ev = G.events.state.ev; eq(ev.n0, 1);
+  const alts = [...Array(8)].map((_, i) => mkP('p' + i)); for (const p of [a, ...alts]) { p.x = ev.x; p.y = ev.y; }
+  ev.dmg.set(a.token, 372); for (const p of alts) ev.dmg.set(p.token, 1); ev.hp = 0; const m0 = [a, ...alts].reduce((s, p) => s + p.money, 0); G.events.tick(Date.now(), 0.05);
+  const made = [a, ...alts].reduce((s, p) => s + p.money, 0) - m0; ok(made <= 620 * K, 'quỹ theo 1 người lúc bắt đầu: ' + made);
+  const b = mkP('B', 'tienlen'); require('./lib/progress').ensureDay(b).tl = S.TIENLEN.DAY_WIN; const m1 = b.money; G.HANDLERS.tl_join(b, { b: 0 }); eq(b.money, m1, 'chạm trần thì không vào ván mới');
+  // xin lộc: tiền đang ngồi chiếu vẫn là tiền của mình
+  const c = mkP('C', 'ongdia', { money: 0 }); at(c, 'tienlen'); c.money = 200 * K; G.HANDLERS.tl_join(c, { b: 2 }); at(c, 'ongdia'); const m2 = c.money; eq(m2, 0, 'đã ngồi vào chiếu'); c.lastBeg = 0; G.HANDLERS.beg(c, {}); eq(c.money, m2, 'còn 200k đang đặt thì không được xin');
+  // lộc tặng quà: nhiều nick cùng tặng một người thì người nhận chỉ được lộc vài lần
+  const main = await acc('nhan_qua', 'shop'), mm = main.money; for (let i = 0; i < 8; i++) { const g = await acc('nick_qua' + i, 'shop'); g.x = main.x; g.y = main.y; g.bag = g.bag || {}; const id = 'rau'; g.bag[id] = 1; G.HANDLERS.v_gift(g, { to: main.id, id }); }
+  eq(main.money - mm, 100 * K, 'chỉ 5 lần lộc');
+  // đăng ký dồn dập cùng một mạng không lọt quá hạn
+  const same = ip(); const rs = await Promise.all([...Array(30)].map((_, i) => G.signup('don_dap' + i, 'matkhau1', same))); ok(rs.filter((r) => r.ok).length <= 20, 'lọt ' + rs.filter((r) => r.ok).length);
+});
 test('Y5', 'Bắn cá: có nhiệm vụ, thành tựu và tính BXH tuần; sạp đi bộ tới được; cá tính ra cùng chỗ ở mọi máy', async () => {
   BC.open(); const a = await acc('sanca', 'banca'); BC.sit(a); a.stats.bancas = 199; const f = target(1); BC.shot(a, { b: 1, a: 0, bet: 50 * K }); fixRandom(0); BC.hit(a, { b: 1, f: f.i }); ok(a.ach.includes('sat_ca'), 'thành tựu'); eq(a.season.profit, 100 * K); BC.open();
   const z = S.ZONES.banca, seen = new Set(), q = [[Math.floor(S.SPAWN.x / 16), Math.floor(S.SPAWN.y / 16)]]; while (q.length) { const [x, y] = q.pop(), k = x + ',' + y; if (seen.has(k) || x < 0 || y < 0 || x >= S.MAP_W || y >= S.MAP_H || S.solidAt(x * 16 + 8, y * 16 + 8)) continue; seen.add(k); q.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]); } ok(seen.has((z.x / 16 + 2) + ',' + (z.y / 16 + 2)), 'tới được sạp');

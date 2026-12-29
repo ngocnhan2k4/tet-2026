@@ -47,7 +47,7 @@ function pairUp() {
   const names = [...NAMES], a = names.splice(Math.floor(Math.random() * names.length), 1)[0], b = pick(names);
   for (let k = 0; ; k++) {
     const c = [newCock(a), newCock(b)], p = winRate(c[0], c[1]);
-    if ((p > 0.3 && p < 0.7) || k > 40) { c.p = p; return c; } // tỉ lệ tính từ chính lần đo này, đo lại thì có lúc lệch ra ngoài khoảng
+    if ((p > 0.3 && p < 0.7) || k > 40) { c.p = winRate(c[0], c[1], 8000); return c; } // tỉ lệ tính từ chính lần đo này, đo lại thì có lúc lệch ra ngoài khoảng
   }
 }
 

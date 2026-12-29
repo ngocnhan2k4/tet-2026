@@ -78,8 +78,8 @@ function beg(p) {
   const t = now();
   if (p.money >= S.BEG_LIMIT) return toast(p, `👴 Ông Địa: "Còn ${fmt(p.money)} mà xin gì nữa con!" (chỉ phát khi dưới ${fmt(S.BEG_LIMIT)})`);
   // đồ mới mua còn trả lại được đủ tiền thì tính như tiền đang có, không thì mua rồi xin rồi trả lại mãi được
-  const held = p.owned.reduce((s, id) => s + refund(p, id), 0);
-  if (p.money + held >= S.BEG_LIMIT) return toast(p, `👴 Ông Địa: "Đồ mới mua còn trả lại được mà, xin gì nữa con!"`);
+  const held = p.owned.reduce((s, id) => s + refund(p, id), 0) + (core.pendingFor ? core.pendingFor(p.token) : 0) + (core.bidsOf ? core.bidsOf(p) : 0);
+  if (p.money + held >= S.BEG_LIMIT) return toast(p, `👴 Ông Địa: "Con còn tiền đang đặt hoặc đồ mới mua trả lại được mà, xin gì nữa!"`);
   if (P.ensureDay(p).beg >= S.BEG_MAX) return toast(p, `👴 Ông Địa: "Hôm nay ông hết lộc cho con rồi, mai ghé nghen!" (tối đa ${S.BEG_MAX} lần một ngày)`);
   const d = P.ensureDay(p), full = d.beg < S.BEG_FULL, cd = full ? S.BEG_COOLDOWN : S.BEG_LESS_CD;
   if (t - p.lastBeg < cd) return toast(p, `👴 Ông Địa: "Từ từ, ${Math.ceil((cd - (t - p.lastBeg)) / 1000)} giây nữa quay lại."`);

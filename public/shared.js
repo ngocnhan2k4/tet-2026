@@ -132,7 +132,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '7.49', list: ['👑 Bắn cá có Cá vua (hạ là ăn cả đàn cùng loại) và đàn cá bơi thành vòng tròn','📘 Bắn cá có Sổ cá: hạ đủ mọi loài được danh hiệu Vua Biển','🏴‍☠️ Bể cá có thêm Cóc vàng, Tướng tôm hùm và trùm Hải tặc kho báu','🏮 Sạp bắn cá có Hũ Thần Tài: bắn càng nhiều hũ càng to, viên nào cũng có cơ may nổ hũ','🐟 Sạp bắn cá làm mới kiểu máy siêu thị: nàng tiên cá, Long Vương, Thần Tài, cá mập, cá voi...', '🔒 Khoá mục tiêu, ⚡ laser, 💣 bom sấm; súng đổi theo mức đạn', '🐃 Đồng lúa có chọi trâu, Bến sông có đua thuyền', '🏆 Giải Phú Ông Chợ Tết: 3 người giàu nhất hết mùng 5 được chủ chợ thưởng'] },
+    NEWS: { v: '7.50', list: ['⚖️ Để giải Tết công bằng: tiến lên thắng ròng tối đa 1 triệu mỗi ngày; lộc tặng quà mỗi người nhận tối đa 5 lần một ngày','👑 Bắn cá có Cá vua (hạ là ăn cả đàn cùng loại) và đàn cá bơi thành vòng tròn','📘 Bắn cá có Sổ cá: hạ đủ mọi loài được danh hiệu Vua Biển','🏴‍☠️ Bể cá có thêm Cóc vàng, Tướng tôm hùm và trùm Hải tặc kho báu','🏮 Sạp bắn cá có Hũ Thần Tài: bắn càng nhiều hũ càng to, viên nào cũng có cơ may nổ hũ','🐟 Sạp bắn cá làm mới kiểu máy siêu thị: nàng tiên cá, Long Vương, Thần Tài, cá mập, cá voi...', '🔒 Khoá mục tiêu, ⚡ laser, 💣 bom sấm; súng đổi theo mức đạn', '🐃 Đồng lúa có chọi trâu, Bến sông có đua thuyền', '🏆 Giải Phú Ông Chợ Tết: 3 người giàu nhất hết mùng 5 được chủ chợ thưởng'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -218,7 +218,7 @@
     // Trung bình trả lại bao nhiêu phần tiền cược (tính từ luật chơi hoặc mô phỏng), hiện ở bảng Tỉ lệ
     FAIR: { bc: ['Bầu cua', 0.92], race: ['Đua con giáp', 0.91], daga: ['Đá gà', 0.93], xidach: ['Xì dách', 0.96], cao: ['Cào 3 lá', 0.99], loto: ['Lô tô', 0.95], boc: ['Cây lì xì', 0.925], banca: ['Bắn cá', 0.94] },
     // Tiến lên: 3 chiếu theo mức đặt; MIN = số người thật ít nhất; PAY = nhận lại bao nhiêu phần khi về nhất, nhì, ba, bét
-    TIENLEN: { BETS: [10000, 50000, 200000], MIN: [1, 1, 2], PAY: [1.95, 1.475, 0.5, 0], WAIT: 15000, TURN: 20000, RESULT: 12000 },
+    TIENLEN: { DAY_WIN: 1000 * K, BETS: [10000, 50000, 200000], MIN: [1, 1, 2], PAY: [1.95, 1.475, 0.5, 0], WAIT: 15000, TURN: 20000, RESULT: 12000 },
     BOC_COST: 50000,
     BOC: [[0, 0.367], [25 * K, 0.3], [50 * K, 0.17], [100 * K, 0.11], [250 * K, 0.045], [1000 * K, 0.008]], // [tiền trong bao, xác suất]
     // ---- sạp bắn cá ông Cường ---- x: hệ số ăn (xs: rút ngẫu nhiên, trung bình bằng x) · r: bán kính trúng · d: số giây bơi qua bể · w: độ hay gặp · y: tầng nước

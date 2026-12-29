@@ -610,6 +610,7 @@ Bản mới nhất là v7.28.0 (26/12/2026): khu Danh lam, địa chỉ https://
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 29/12/2026 | v7.50.0 | Vá đường lách tiền trước giải Tết: lộc tặng quà có hạn phía nhận; đăng ký dồn dập không lọt quá hạn; tiến lên thắng ròng tối đa 1tr/ngày; quỹ Niên thú theo số người lúc nó tới; chặn mã gửi dạng mảng; trần nhận tiền tính lại lúc chốt đấu giá; xin lộc tính cả tiền đang đặt; tỉ lệ đá gà đo kỹ hơn |
 | 29/12/2026 | v7.49.1 | Vá lỗ hổng: số ngẫu nhiên chuyển sang bộ sinh của hệ điều hành (trước đó có thể tính ngược ra ván sau); ngồi lại không nạp lại vũ khí; tiền trong hũ được lưu |
 | 29/12/2026 | v7.49.0 | Bắn cá: Cá vua (ăn cả đàn cùng loại, vẫn hoàn vốn như mọi con), đàn cá quây vòng tròn |
 | 29/12/2026 | v7.48.1 | Trùm hiếm (từ ×90) ra thì báo cả chợ vô bắn chung, mười phút một lần |

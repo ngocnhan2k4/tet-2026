@@ -139,7 +139,7 @@ function cleanDaily(d) {
   const o = P.blankDaily();
   if (!d || typeof d !== 'object') return o;
   if (typeof d.day === 'string') o.day = d.day;
-  o.claimed = !!d.claimed; o.fb = clamp(num(d.fb) | 0, 0, 99); o.beg = clamp(num(d.beg) | 0, 0, 999); o.pig = clamp(num(d.pig) | 0, 0, S.PIG_DAY); o.thuyen = clamp(num(d.thuyen) | 0, 0, 99); o.trau = clamp(num(d.trau) | 0, 0, 99); o.got = clamp(num(d.got) | 0, 0, 1e9);
+  o.claimed = !!d.claimed; o.fb = clamp(num(d.fb) | 0, 0, 99); o.beg = clamp(num(d.beg) | 0, 0, 999); o.pig = clamp(num(d.pig) | 0, 0, S.PIG_DAY); o.thuyen = clamp(num(d.thuyen) | 0, 0, 99); o.trau = clamp(num(d.trau) | 0, 0, 99); o.tl = clamp(num(d.tl) | 0, -1e9, 1e9); o.got = clamp(num(d.got) | 0, 0, 1e9);
   o.streak = clamp(num(d.streak) | 0, 0, 7); if (typeof d.streakDay === 'string') o.streakDay = d.streakDay;
   if (Array.isArray(d.quests)) o.quests = d.quests.filter((q) => q && S.QUESTS[q.id]).slice(0, S.QUESTS_PER_DAY).map((q) => ({ id: q.id, n: clamp(num(q.n) | 0, 0, S.QUESTS[q.id].goal), done: !!q.done }));
   if (typeof d.gift === 'string') o.gift = d.gift; if (typeof d.oaq === 'string') o.oaq = d.oaq;
@@ -219,6 +219,8 @@ async function signup(username, password, ip = 'local', ref = '') {
   if (typeof password !== 'string' || password.length < 6 || password.length > 100) return { ok: false, error: 'Mật khẩu tối thiểu 6 ký tự' };
   const made = (newAccs.get(ip) || []).filter((x) => now() - x < 3600e3);
   if (made.length >= SIGNUP_LIMIT) return { ok: false, error: 'Mạng này vừa tạo nhiều tài khoản quá, một tiếng nữa thử lại nhé.' };
+  const slot = now(); made.push(slot); newAccs.set(ip, made); // giữ chỗ trước mọi lệnh await
+  const giveBack = () => { const l = newAccs.get(ip) || [], k = l.indexOf(slot); if (k >= 0) l.splice(k, 1); };
   const id = crypto.randomBytes(6).toString('hex');
   const doc = {
     _id: id, username, ...(await hashPassword(password)), displayName: username,
@@ -228,8 +230,7 @@ async function signup(username, password, ip = 'local', ref = '') {
   // người rủ: phải là tài khoản có thật và không vào cùng địa chỉ mạng (chặn tự rủ mình bằng nick phụ)
   const by = ref ? [...players.values()].find((x) => x.username === normName(ref)) : null;
   if (by && by.ip !== ip) doc.moi = { by: by.id, days: 0, done: false };
-  try { await store.createUser(doc); } catch (e) { if (e && e.code === 'dup') return { ok: false, error: 'Tên đăng nhập đã có người dùng' }; throw e; }
-  made.push(now()); newAccs.set(ip, made);
+  try { await store.createUser(doc); } catch (e) { giveBack(); if (e && e.code === 'dup') return { ok: false, error: 'Tên đăng nhập đã có người dùng' }; throw e; }
   const p = playerFromDoc(doc); p.synced = true; players.set(id, p); markSaved(p);
   TG.notify(`🆕 Người chơi mới: <b>${TG.esc(username)}</b> · tổng ${[...players.values()].filter((x) => x.username).length} tài khoản`);
   return { ok: true, session: await newSession(id), user: publicUser(p) };
@@ -520,6 +521,7 @@ wss.on('connection', (ws, req) => {
       return;
     }
     if (!me || me.ws !== ws) return; // chưa đăng nhập, hoặc đã bị máy khác thay
+    if (['id', 'item', 'k', 'kind', 'to', 'who', 'slot', 'aid'].some((f) => m[f] !== null && typeof m[f] === 'object')) return; // mã gửi lên phải là chữ hoặc số
     const h = Object.prototype.hasOwnProperty.call(HANDLERS, m.t) ? HANDLERS[m.t] : null;
     if (m.t !== 'pos') me.lastAct = t;
     if (h) try { h(me, m); } catch (e) { // một lệnh lỗi không được kéo sập cả chợ

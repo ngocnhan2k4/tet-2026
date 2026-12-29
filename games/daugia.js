@@ -61,8 +61,10 @@ module.exports = (vil) => { // vil: { time, has, give, take, itemName, tell }
       const seller = players.get(a.seller), buyer = a.by && players.get(a.by);
       if (!buyer) { if (seller) { give(seller, a.item, a.n); tell(seller, `📦 Không ai trả giá, ${itemName(a.item, a.n)} đã về túi bạn`); } continue; }
       give(buyer, a.item, a.n); if (seller) { buyer.stats.wins++; checkAch(buyer); } tell(buyer, `📦 Bạn thắng đấu giá ${itemName(a.item, a.n)} với ${fmt(a.amt)}`, 'win');
-      const net = Math.round(a.amt * (1 - V.AUCTION.fee)), over = a.amt - worth(a);
       if (!seller) continue;
+      const extra = Math.max(0, a.amt - worth(a) - guard.room(seller)); // trong lúc chờ chốt người gửi có thể đã nhận đủ từ chỗ khác
+      if (extra > 0) { a.amt -= extra; buyer.money += extra; tell(buyer, `📦 ${seller.name} đã nhận đủ tiền từ người khác hôm nay, hoàn lại bạn ${fmt(extra)}`, 'secret'); }
+      const net = Math.round(a.amt * (1 - V.AUCTION.fee)), over = a.amt - worth(a);
       seller.money += net; seller.stats.sales += a.n; tell(seller, `📦 ${buyer.name} mua ${itemName(a.item, a.n)} của bạn: +${fmt(net)} (đã trừ phí chợ)`, 'win');
       if (over > 0) guard.gave(buyer, seller, over, 'đấu giá cao'); else guard.gave(seller, buyer, -over, 'đấu giá rẻ');
     }

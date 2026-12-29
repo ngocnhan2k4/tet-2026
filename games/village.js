@@ -319,7 +319,7 @@ function freeNear(p, i, id) {
 const blocked = (l, id, at, self) => l.decor.some((d) => d !== self && (d.id === 'tham') === (id === 'tham') && Math.hypot(d.x - at.x, d.y - at.y) < 0.45);
 const homeOf = (p) => (p.inside !== null && p.inside !== undefined ? p.inside : V.lotAt(p.x, p.y));
 function place(p, m) {
-  const i = homeOf(p), f = Object.prototype.hasOwnProperty.call(V.FURN, m.id) ? V.FURN[m.id] : null; if (i < 0 || !f || L[i].owner !== p.token || !L[i].lv) return; const l = L[i], inn = p.inside === i;
+  const i = homeOf(p), f = typeof m.id === 'string' && Object.prototype.hasOwnProperty.call(V.FURN, m.id) ? V.FURN[m.id] : null; if (i < 0 || !f || L[i].owner !== p.token || !L[i].lv) return; const l = L[i], inn = p.inside === i;
   if (!!f.out === inn) return toast(p, f.out ? 'Món này bày ngoài sân' : 'Món này bày trong nhà');
   const f0 = standOn(p, i), max = [V.YARD_DECOR, V.HOUSES[l.lv].decor, V.LAU.decor][f0], now = l.decor.filter((d) => floorOf(d) === f0).length;
   if (now >= max) return toast(p, `Chỗ này bày tối đa ${max} món`);
@@ -460,7 +460,8 @@ function gift(p, m) {
   const q = players.get(m.to); if (!q || q === p || !q.ws || !V.item(m.id) || !near(p, q, 80)) return;
   if (!guard.canGive(p, V.item(m.id).v, q) || !take(p, m.id)) return;
   give(q, m.id); guard.gave(p, q, V.item(m.id).v, 'tặng ' + V.item(m.id).n); let bonus = '';
-  if (p.username && q.username && !(p.vday.day === day() && (p.vday.pals || []).includes(q.token)) && daily(p, 'gift', V.GIFT_DAY)) { (p.vday.pals = p.vday.pals || []).push(q.token); p.money += V.GIFT; q.money += V.GIFT; bonus = `, cả hai được ${fmt(V.GIFT)}`; }
+  if (p.username && q.username && !(p.vday.day === day() && (p.vday.pals || []).includes(q.token)) && guard.room(q) >= V.GIFT && (today(q), (q.vday.giftIn || 0) < V.GIFT_DAY) && daily(p, 'gift', V.GIFT_DAY)) {
+    q.vday.giftIn = (q.vday.giftIn || 0) + 1; guard.receive(q, V.GIFT); (p.vday.pals = p.vday.pals || []).push(q.token); p.money += V.GIFT; q.money += V.GIFT; bonus = `, cả hai được ${fmt(V.GIFT)}`; }
   toast(p, `🎁 Tặng ${q.name} ${itemName(m.id)}${bonus}`, 'win'); toast(q, `🎁 ${p.name} tặng bạn ${itemName(m.id)}${bonus}`, 'win');
 }
 
@@ -638,6 +639,7 @@ function cleanPlayer(d) { // đọc phần của làng trong bản ghi người 
 }
 const snap = (p) => ({ bag: p.bag, jobs: p.jobs, home: p.home, pens: p.pens, nha: p.nha, cho: p.cho, quan: p.quan, tho: p.tho, stall: p.stall, mail: p.mail, vday: p.vday, news: p.news, trip: p.trip });
 // Tài sản: đất + nhà tính nửa giá, hàng hoá tính nửa giá thu mua, cây đang trồng tính nửa tiền giống (chín rồi thì nửa giá nông sản), tiền đang đấu giá tính đủ
+core.bidsOf = (p) => D.list.reduce((s, a) => s + (a.by === p.token ? a.amt : 0), 0); // tiền đang treo ở đấu giá
 core.extraWorth = (p) => {
   if (!p.bag) return 0; let s = 0;
   for (const k in p.bag) s += V.item(k).v * p.bag[k]; if (p.stall) for (const g of p.stall.goods) s += V.item(g.id).v * g.n; for (const k in p.jobs) s += V.item(p.jobs[k].id).v * p.jobs[k].n;

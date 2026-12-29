@@ -7,6 +7,7 @@ const TL = require('../public/tienlen');
 const { S, players, now, toast, toastAll, inZone, pay, fmt, playing } = core;
 
 const guard = require('../lib/guard');
+const P = require('../lib/progress');
 const C = S.TIENLEN, BOTS = ['Bà Sáu', 'Chú Bảy', 'Cậu Út', 'Dì Mận', 'Bác Tám', 'Thím Ba'];
 let tables = [];
 const blank = (b, round = 0) => ({ b, round, phase: 'wait', until: 0, seats: [], turn: 0, last: null, pass: new Set(), rank: [], first: false });
@@ -14,11 +15,14 @@ const man = (s) => (s.tk ? players.get(s.tk) : null);
 const find = (p) => { for (const tb of tables) { const i = tb.seats.findIndex((s) => s.tk === p.token); if (i >= 0 && tb.phase !== 'result') return { tb, i, s: tb.seats[i] }; } return null; };
 const say = (tb, text, kind) => { for (const s of tb.seats) if (s.tk) toast(man(s), text, kind); };
 
+const full = (p) => (P.ensureDay(p).tl || 0) >= C.DAY_WIN; // thắng ròng hôm nay đã chạm trần
+const FULL_SAY = `🃏 Hôm nay bạn thắng tiến lên đủ ${fmt(C.DAY_WIN)} rồi, mai đánh tiếp nhé`;
 function join(p, m) {
   const tb = Number.isInteger(m.b) ? tables[m.b] : null; if (!tb || !playing() || !inZone(p, 'tienlen')) return;
   if (find(p)) return toast(p, 'Bạn đang ngồi một chiếu rồi');
   if (tb.phase !== 'wait') return toast(p, 'Chiếu này đang đánh, chờ ván sau nhé');
   if (tb.seats.length >= 4) return toast(p, 'Chiếu đủ người rồi');
+  if (full(p)) return toast(p, FULL_SAY);
   const bet = C.BETS[tb.b]; if (!pay(p, bet)) return toast(p, `💸 Chiếu này cần đặt ${fmt(bet)}`);
   tb.seats.push({ tk: p.token, name: p.name, hand: [], auto: false, miss: 0, go: false });
   const t = now(); if (tb.seats.length === 4) deal(tb, t); else if (tb.seats.length === 1) tb.until = t + C.WAIT; else say(tb, `🪑 ${p.name} ngồi vào chiếu`);
@@ -38,7 +42,7 @@ function again(p) { // bấm lúc xem kết quả: hết ván thì ngồi lại 
 }
 function reseat(tb, t) {
   const nt = tables[tb.b] = blank(tb.b, tb.round), bet = C.BETS[tb.b];
-  for (const s of tb.seats) { const p = s.again && man(s); if (!p || !p.ws || !inZone(p, 'tienlen') || find(p)) continue; if (!pay(p, bet)) { toast(p, `💸 Chiếu này cần đặt ${fmt(bet)}`); continue; } nt.seats.push({ tk: p.token, name: p.name, hand: [], auto: false, miss: 0, go: true }); }
+  for (const s of tb.seats) { const p = s.again && man(s); if (!p || !p.ws || !inZone(p, 'tienlen') || find(p)) continue; if (full(p)) { toast(p, FULL_SAY); continue; } if (!pay(p, bet)) { toast(p, `💸 Chiếu này cần đặt ${fmt(bet)}`); continue; } nt.seats.push({ tk: p.token, name: p.name, hand: [], auto: false, miss: 0, go: true }); }
   if (nt.seats.length) { nt.until = t + C.WAIT; if (nt.seats.length >= C.MIN[nt.b]) deal(nt, t); }
 }
 function back(p) { const x = find(p); if (x && x.s.auto && inZone(p, 'tienlen')) { x.s.auto = false; x.s.miss = 0; if (x.tb.turn === x.i) x.tb.until = now() + C.TURN; } }
@@ -84,6 +88,9 @@ function finish(tb, t) {
     const human = Math.min(Math.max(0, s.out), lost(s)), over = Math.max(0, human - guard.room(p));
     if (over) { s.out -= over; toast(p, `🧧 Hôm nay bạn đã nhận đủ tiền từ người khác, phần ${fmt(over)} không được cộng`); }
     guard.receive(p, human - over);
+    const d = P.ensureDay(p), cut = Math.max(0, (d.tl || 0) + s.out - C.DAY_WIN);
+    if (s.out > 0 && cut > 0) { s.out -= Math.min(cut, s.out); toast(p, FULL_SAY); }
+    d.tl = (d.tl || 0) + s.out;
     p.money += bet + s.out; toast(p, `🃏 Tiến lên: bạn về ${['NHẤT', 'nhì', 'ba', 'bét'][r]} → ${s.out > 0 ? '+' : ''}${fmt(s.out)}`, s.out > 0 ? 'win' : 'lose');
     if (r === 0 && bet >= 200000) toastAll(`🃏 ${p.name} về nhất chiếu tiến lên ${fmt(bet)}!`);
   });

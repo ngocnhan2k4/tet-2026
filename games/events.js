@@ -50,7 +50,7 @@ function start(kind, t = now()) {
     ev.score = new Map();
     toastAll(`⛄ ĐẠI CHIẾN NÉM TUYẾT! 3 phút, ném trúng nhiều nhất được ${fmt(S.NOEL_KING.reward)} và danh hiệu "${S.NOEL_KING.title}"!`, 'big');
   } else if (kind === 'nien') {
-    ev.max = ev.hp = 220 + 180 * Math.max(1, online().length); ev.dmg = new Map(); ev.leg = 0; ev.x = ROUTE[0].x; ev.y = ROUTE[0].y;
+    ev.n0 = Math.max(1, online().length); ev.max = ev.hp = 220 + 180 * ev.n0; ev.dmg = new Map(); ev.leg = 0; ev.x = ROUTE[0].x; ev.y = ROUTE[0].y;
     toastAll('👹 NIÊN THÚ TỚI PHÁ CHỢ! Lại gần rồi ném pháo đuổi nó đi!', 'big');
   } else if (kind === 'keoco') {
     ev.team = new Map(); ev.taps = new Map(); ev.pos = 0; ev.at = t; online().slice().sort(() => Math.random() - 0.5).forEach((p, i) => ev.team.set(p.token, i % 2));
@@ -87,9 +87,10 @@ function finish(t = now()) {
   } else if (ev.kind === 'nien') {
     const won = ev.hp <= 0, sum = [...ev.dmg.values()].reduce((a, c) => a + c, 0), n = ev.dmg.size;
     toastAll(won ? '🎉 Niên thú bỏ chạy! Cả chợ được thưởng!' : '👹 Niên thú phá xong rồi đi mất. Lần sau ném pháo mạnh tay hơn nhé!', 'big');
+    const paid = Math.min(n, ev.n0 + 2); // quỹ theo số người lúc Niên tới, gọi thêm nick phụ vào đập một cái cũng không phình quỹ
     for (const [tk, d] of ev.dmg) { // nửa quỹ chia đều, nửa chia theo công
       const p = core.players.get(tk); if (!p) continue;
-      const amt = won ? Math.round((100000 + 100000 * n * d / sum) / 1000) * 1000 : 30000;
+      const amt = won ? Math.round((100000 * paid / n + 100000 * paid * d / sum) / 1000) * 1000 : 30000;
       p.money += amt; toast(p, `👹 Thưởng đuổi Niên thú: +${fmt(amt)}`, 'win');
       if (won) P.track(p, 'nien');
     }
