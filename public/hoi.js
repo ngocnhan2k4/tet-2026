@@ -37,7 +37,7 @@ const Hoi = (() => {
       ${wear.length ? `<h4>👘 Đang mặc</h4><p>${wear.join(' · ')}</p>` : ''}${p.own.length ? '<h4>🏡 Nhà đất</h4>' + p.own.map((o) => `<div class="row"><span>${o.nm ? `<b>${esc(o.nm)}</b> · ` : ''}${V.LOTS[o.i].name}, ${o.lv ? V.HOUSES[o.lv].name.toLowerCase() + (o.up ? ' có lầu' : '') : 'đất trống'} ❤️ ${o.hb}</span><button class="btn sm green" data-msg='{"t":"v_go","lot":${o.i}}'>Ghé chơi</button></div>`).join('') : ''}
       ${p.dau && p.dau.length ? `<h4>📮 Dấu danh thắng ${p.dau.length}/${V.DANH.length}</h4><p>${V.DANH.filter((d) => p.dau.includes(d.id)).map((d) => `${d.i} ${d.n}`).join(' · ')}</p>` : ''}
       ${fish.length ? '<h4>🐟 Con cá to nhất</h4><p>' + fish.map(([id, g]) => `${V.item(id).i} ${V.item(id).n} ${V.kg(g)}`).join(' · ') + '</p>' : ''}
-      <h4>🏅 Thành tựu ${p.ach.length}</h4><p>${p.ach.filter((id) => S.ACHIEVEMENTS[id]).map((id) => S.ACHIEVEMENTS[id].name).join(' · ') || 'Chưa có'}</p></div><div class="vbtns">${BanBe.profBtn(p.id, p.bb)}${near ? B('♟️ Rủ đánh ô ăn quan', 'inv', 'green', `data-id="${p.id}"`) : ''}</div>`);
+      <h4>🏅 Thành tựu ${p.ach.length}</h4><p>${p.ach.filter((id) => S.ACHIEVEMENTS[id]).map((id) => S.ACHIEVEMENTS[id].name).join(' · ') || 'Chưa có'}</p></div><div class="vbtns">${BanBe.profBtn(p.id, p.bb)}${Thiep.profBtn(p.id, p.name, p.bb)}${near ? B('♟️ Rủ đánh ô ăn quan', 'inv', 'green', `data-id="${p.id}"`) : ''}</div>`);
   }
   function friend(id, s) { if (prof && prof.id === id) { prof.bb = s; if (modalKind === 'prof') profModal(); } }
   function openProf(id) { prof = null; openModal('prof'); sendMsg({ t: 'prof', id }); }

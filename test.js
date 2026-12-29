@@ -1771,6 +1771,15 @@ test('BN7', 'Bắn cá: Kình Ngư nhả ngọc và cá tiếp đạn hoàn vố
   BC.fish.clear(); const k = put('kinhngu'); const kill = (B.RTP - B.JACKPOT - .3) / 140; Math.random = () => kill + .1; m = a.money; fire(k); eq(a.money, m + K, 'rơi ngọc ×2'); ok(BC.fish.has(k.i), 'trùm vẫn còn'); Math.random = () => kill + .16; m = a.money; fire(k); eq(a.money, m - K); Math.random = () => kill - .0001; m = a.money; fire(k); eq(a.money, m + 139 * K); ok(!BC.fish.has(k.i)); Math.random = real; BC.open(); ok(H.bn_shot);
 });
 
+test('TH1', 'Thiệp Tết: gửi được cho người vắng, mỗi người một tấm một ngày, có mức trong ngày, lọc chữ, đọc và bỏ đúng tấm, lưu lại đúng', async () => {
+  const H = G.HANDLERS, C = S.THIEP, a = await acc('th_a'), b = await acc('th_b'), T = G.thiep, last = (p) => p.msgs.filter((m) => m.t === 'thiep' && m.ds).pop(); eq(C.MAU.length, 6); for (const s of C.LOI) ok(s.length <= C.LEN);
+  for (const m of [{}, { id: b.id }, { id: b.id, k: 9, s: 'chào' }, { id: b.id, k: '0', s: 'chào' }, { id: '__proto__', k: 0, s: 'chào' }, { id: a.id, k: 0, s: 'tự gửi' }, { id: b.id, k: 0, s: ' ' }, { id: b.id, k: 0, s: 5 }]) H.th_gui(a, m); eq(b.thiep.in.length, 0);
+  const ws = b.ws; b.ws = null; H.th_gui(a, { id: b.id, k: 3, s: '<b>Chúc</b> mừng ' + 'x'.repeat(400) }); H.th_gui(a, { id: b.id, k: 1, s: 'lần hai' }); b.ws = ws; eq(b.thiep.in.length, 1); const x = b.thiep.in[0]; ok(!/[<>]/.test(x.s) && x.s.length <= C.LEN); eq(x.k, 3); eq(T.me(b).th, 1); eq(a.stats.thieps, 1);
+  H.th_ds(b); eq(last(b).ds[0].n, a.name); H.th_doc(b, { at: 1 }); eq(T.me(b).th, 1); H.th_doc(b, { at: x.at }); eq(T.me(b).th, 0); eq(JSON.stringify(T.clean(JSON.parse(JSON.stringify(b.thiep)))), JSON.stringify(b.thiep)); eq(JSON.stringify(T.clean({ in: [5, null, { f: 'z', at: 'q' }], to: 7 })), '{"in":[],"day":"","to":[]}');
+  a.mute = Date.now() + 1e6; const c = await acc('th_c'); H.th_gui(a, { id: c.id, k: 0, s: 'chào' }); eq(c.thiep.in.length, 0, 'khoá chat thì không gửi được'); a.mute = 0; for (let i = 0; i < C.DAY + 3; i++) { const q = await acc('th_q' + i); H.th_gui(a, { id: q.id, k: 0, s: 'chào' }); } eq(a.thiep.to.length, C.DAY);
+  for (let i = 0; i < C.KEEP + 5; i++) { const q = await acc('th_k' + i); H.th_gui(q, { id: c.id, k: i % 6, s: 'chúc ' + i }); } eq(c.thiep.in.length, C.KEEP); eq(new Set(c.thiep.in.map((y) => y.at)).size, C.KEEP); H.th_xoa(c, { at: c.thiep.in[2].at }); H.th_xoa(c, { at: 5 }); eq(c.thiep.in.length, C.KEEP - 1);
+});
+
 // ---------- chạy & kết quả ----------
 (async () => {
   const [part, of] = (process.argv[2] || '0/1').split('/').map(Number); // node test.js 0/4 … 3/4: chia ra chạy song song cho nhanh
