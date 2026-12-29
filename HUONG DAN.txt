@@ -1,4 +1,4 @@
-CHỢ TẾT v7.79 - game 3D nhiều người, có tài khoản, lưu tiền ở MongoDB
+CHỢ TẾT v7.80 - game 3D nhiều người, có tài khoản, lưu tiền ở MongoDB
 Tiền trong game là tiền ảo để vui: không nạp, không rút. Cuối Tết chủ chợ trao Giải Phú Ông Chợ Tết cho 3 người giàu nhất.
 Mọi trò đều hên xui thật, không ai bịp được.
 
@@ -51,6 +51,7 @@ Mọi trò đều hên xui thật, không ai bịp được.
    Hạ cá tiếp đạn thì được 20 viên miễn phí, đứng dậy mà còn dư thì đổi lại ra tiền. Muốn đổi chỗ thì chạm vào ghế trống. Cá vua (có vương miện) hạ được thì ăn cả đàn cùng loại. Cua mũi khoan hạ được thì khoan xuyên bể theo hướng súng bạn. Hũ Thần Tài trên đỉnh bể lớn dần theo tiền đạn, viên nào trúng cá cũng có cơ may nổ hũ. Cá nóc bom nổ cả đám, sứa điện giật lan, rùa đồng hồ đóng băng cả bể; vài phút một lần sóng lớn cuốn sạch bể, đổi cảnh rồi thả đội hình cá (xếp chữ TẾT, vòng xoay, đám rước trùm).
    Sổ cá (trong nút 📖 Hệ số) ghi loài bạn đã hạ, đủ bộ được danh hiệu Vua Biển.
    Mở 🎪 Vui hội, tab Cá ngựa để đánh cờ cá ngựa 4 người (thiếu người thì máy ngồi thế), không mất tiền.
+   Cờ tướng (Vui hội, thẻ Cờ tướng): bày bàn chờ người vào hoặc đánh với máy 3 mức. Chạm quân của mình thì bàn chỉ chỗ đi được, đổi được chữ Việt hay chữ Hán. Không cược tiền, thắng máy mức vừa trở lên ván đầu mỗi ngày được 80k.
    Cờ caro 15 x 15 (Vui hội, thẻ Caro): mở bàn chờ người vào hoặc đánh với máy 3 mức, năm quân liền là thắng, không cược tiền.
    Ô chữ Tết (Vui hội, thẻ Ô chữ): mỗi ngày một từ, đoán sáu lần. Ô xanh đúng chỗ, ô vàng có chữ nhưng sai chỗ. Thưởng 150k nếu trúng ngay lần đầu.
    Thiệp Tết: mở hồ sơ một người (bấm tên) rồi bấm 💌 Gửi thiệp, người đang vắng lúc vào chợ sẽ thấy. Xem thiệp của mình ở 👥 Bạn bè, 💌 Hộp thiệp.

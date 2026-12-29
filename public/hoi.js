@@ -7,7 +7,7 @@ const Hoi = (() => {
 
   /* ---- cửa sổ chính ---- */
   function hoiModal() {
-    const tabs = [['vui', '🎆 Đèn, pháo, ảnh'], ['chu', '🧩 Ô chữ'], ['ga', '🐓 Gà chiến'], ['nieu', '🏺 Đập niêu'], ['ngua', '🐴 Cá ngựa'], ['caro', '❌⭕ Caro'], ['oaq', '♟️ Ô ăn quan'], ['ca', '🎣 Sổ cá'], ['dau', '📮 Sổ dấu']];
+    const tabs = [['vui', '🎆 Đèn, pháo, ảnh'], ['chu', '🧩 Ô chữ'], ['ga', '🐓 Gà chiến'], ['nieu', '🏺 Đập niêu'], ['ngua', '🐴 Cá ngựa'], ['cot', '♟️ Cờ tướng'], ['caro', '❌⭕ Caro'], ['oaq', '🌰 Ô ăn quan'], ['ca', '🎣 Sổ cá'], ['dau', '📮 Sổ dấu']];
     let h = `<h2>🎪 VUI HỘI</h2><div class="tabs mtabs">${tabs.map(([k, l]) => `<button class="tab ${tab === k ? 'on' : ''}" data-hoi="tab" data-k="${k}">${l}</button>`).join('')}</div><div class="mscroll">`;
     if (tab === 'vui') h += `<h4>🏮 Thả đèn trời <small>${sh(H.DEN)}</small></h4><p>Viết một điều ước, đèn bay lên cho cả chợ cùng thấy.</p><input id="hWish" type="text" maxlength="${H.WISH}" placeholder="VD: Năm mới cả nhà mạnh khoẻ" aria-label="Điều ước"><div class="vbtns">${B('🏮 Thả đèn', 'den', 'green')}</div>
       <h4>🎆 Bắn pháo hoa <small>${sh(H.PHAO)}</small></h4><p>Một dàn pháo bắn ngay chỗ bạn đứng, ai ở gần cũng xem được.</p><div class="vbtns">${B('🎆 Bắn pháo hoa', 'phao', 'green')}</div>
@@ -16,6 +16,7 @@ const Hoi = (() => {
       <h4>Đánh với máy</h4><div class="vbtns">${S.OAQ.BOTS.map((b, i) => B(`${b.name} · ${['dễ', 'vừa', 'khó'][i]}`, 'bot', i === 1 ? 'green' : '', `data-i="${i}"`)).join('')}</div><h4>Đánh với bạn</h4><p>Đứng gần ai thì trên tên người đó có nút ♟️ để rủ.</p>`;
     else if (tab === 'ngua') h += Ngua.tabHTML();
     else if (tab === 'caro') h += Caro.tabHTML();
+    else if (tab === 'cot') h += CoTuong.tabHTML();
     else if (tab === 'dau') {
       const tr = ME.vil.trip || {}, today = ME.vil.day; h += `<p>Tới bục vàng trước mỗi nơi để đóng dấu. Lần đầu được ${sh(V.TRIP.first)} mỗi nơi, đủ khu Danh lam thưởng ${sh(V.TRIP.all)}, đủ bờ Nam thưởng ${sh(V.TRIP.all2)}, đủ vùng cao thưởng ${sh(V.TRIP.all3)}. Những ngày sau ghé lại được ${sh(V.TRIP.again)}.</p>` +
         V.DANH.map((d, i) => (i === 0 ? '<h4>🏯 Khu Danh lam (phía đông)</h4>' : d.b !== V.DANH[i - 1].b ? (d.b === 3 ? '<h4>⛰️ Vùng cao (phía tây, qua đồng lúa)</h4>' : '<h4>🌉 Bờ Nam (qua cầu)</h4>') : '') + `<div class="quest ${tr[d.id] ? 'done' : ''}"><div><b>${tr[d.id] ? d.i : '⬜'} ${d.n}</b><small style="display:block">${d.o}${tr[d.id] ? '. ' + d.s : ''}</small></div><div class="qr"><b>${tr[d.id] === today ? 'hôm nay' : tr[d.id] ? 'đã ghé' : 'chưa tới'}</b></div></div>`).join('') + `<div class="vbtns"><button class="btn sm green" data-msg='{"t":"v_go","to":"danhlam"}'>🏯 Tới khu Danh lam</button><button class="btn sm green" data-msg='{"t":"v_go","to":"pho"}'>🌉 Qua bờ Nam</button></div>`;
