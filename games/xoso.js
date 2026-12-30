@@ -1,5 +1,5 @@
 'use strict';
-// XỔ SỐ KIẾN THIẾT kiểu miền Nam: vé 6 số, mỗi ngày xổ một lần lúc 16:15, cơ cấu giải như vé thật. Số liệu ở S.XOSO.
+// XỔ SỐ NGỌC NHÂN (trò trong game, tiền ảo, không liên quan xổ số ngoài đời): vé 6 số, mỗi ngày xổ một lần lúc 16:15, cơ cấu giải như vé thật. Số liệu ở S.XOSO.
 const core = require('../lib/core');
 const P = require('../lib/progress');
 const board = require('../lib/board');

@@ -82,6 +82,14 @@ function handOver(i, to) {
   for (const p of players.values()) if (p.inside === i) leave(p); // ai đang ở trong nhà thì ra sân, kể cả người đã thoát game
   mark(i);
 }
+// Xoá tài khoản: đất về làng, chỗ đang thuê thì trả. Đang dính đấu giá thì chưa xoá được
+const vuong = (p) => L.some((l) => l.auc && (l.auc.by === p.token || l.owner === p.token)) || D.list.some((a) => a.seller === p.token || a.by === p.token);
+function traDat(p) {
+  L.forEach((l, i) => {
+    if (l.owner === p.token) handOver(i, null);
+    else if (l.rent && l.rent.tenant === p.token) { clearPlots(i); takeEggs(l, p); if (V.LOTS[i].field) l.rent = null; else { l.rent.tenant = null; l.rent.until = 0; } mark(i); }
+  });
+}
 const loai = (i) => (V.LOTS[i].front ? 'mặt tiền' : V.LOTS[i].bien ? 'nhà biển' : 'thường'); // mỗi người một lô mỗi loại
 const canOwn = (p, i) => !lotsOf(p).some((k) => loai(k) === loai(i));
 const ownLimit = (i) => `Mỗi người chỉ giữ được một lô ${loai(i)}`;
@@ -675,7 +683,7 @@ core.locPhu = (p) => {
 core.houseOf = (p) => L.reduce((m, l) => (l.owner === p.token ? Math.max(m, l.lv) : m), 0);
 
 module.exports = {
-  goTo,
+  goTo, vuong, traDat,
   get lots() { return L; },
   N, D, NB, NAM, blank, reset, load, save, busy, welcome, push, slow, tick, blankPlayer, cleanPlayer, snap, eggs, minBid, value, farmer, give, take, dirty, cleanLot, lotPub, leave,
   open() { },

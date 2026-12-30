@@ -4,6 +4,9 @@ node_modules/
 .env
 .env.*
 !.env.example
+# ma moi vao trang, moi may mot ma
+.ma-vao
+.duong-quan-ly
 # file zip cu
 *.zip
 # he dieu hanh / editor

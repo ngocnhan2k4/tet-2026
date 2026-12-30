@@ -13,6 +13,8 @@ try { process.loadEnvFile(path.join(__dirname, '.env')); } catch { } // đọc .
 const core = require('./lib/core');
 const P = require('./lib/progress');
 const TG = require('./lib/telegram');
+const cua = require('./lib/cua');
+const quanly = require('./lib/quanly');
 const { MongoStore } = require('./lib/store');
 const { S, players, now, clamp, isNum, cleanText, fmt, short, online, send, toast, toastAll, netWorth, wearing, zoneOf, near } = core;
 
@@ -36,7 +38,6 @@ const events = require('./games/events');
 const noel = require('./games/noel');
 const board = require('./lib/board');
 const admin = require('./lib/admin');
-const giai = require('./lib/giai');
 const guard = require('./lib/guard');
 const xe = require('./games/xe');
 const hoi = require('./games/hoi');
@@ -77,6 +78,8 @@ const server = http.createServer((req, res) => {
   let p = '/';
   try { p = decodeURIComponent(req.url.split('?')[0]); } catch { }
   if (p === '/healthz') { res.writeHead(200, { 'Content-Type': 'text/plain' }); return res.end('ok'); } // Render health check
+  if (quanly.duong && (p === quanly.duong || p.startsWith(quanly.duong + '/'))) return quanly.trang(req, res, p, { readJson, login, logout, userFromSession, ip: clientIp(req) }).catch((e) => { console.error('[!] Lỗi trang quản lý:', e.message); if (!res.headersSent) sendJson(res, 500, { loi: 'Lỗi máy chủ' }); });
+  if (!cua.qua(req)) return cua.chan(req, res, p, { readJson, limited: () => rateLimited(clientIp(req)) });
   if (req.method === 'GET' && p === '/api/config') return sendJson(res, 200, clientConfig());
   if (req.method === 'POST' && p.startsWith('/api/')) return handleApi(req, res, p);
   if (p === '/') p = '/index.html';
@@ -132,10 +135,11 @@ function sendJson(res, code, obj) {
   res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
   res.end(JSON.stringify(obj));
 }
+// Thống kê gửi dữ liệu người chơi sang Google nên mặc định tắt, muốn bật phải đặt THONG_KE=1.
 // Cấu hình Firebase Analytics cho trình duyệt (đây là thông tin công khai theo thiết kế của Firebase)
 function clientConfig() {
   const e = process.env;
-  const fb = e.FIREBASE_API_KEY && e.FIREBASE_APP_ID && e.FIREBASE_MEASUREMENT_ID ? {
+  const fb = e.THONG_KE === '1' && e.FIREBASE_API_KEY && e.FIREBASE_APP_ID && e.FIREBASE_MEASUREMENT_ID ? {
     apiKey: e.FIREBASE_API_KEY, authDomain: e.FIREBASE_AUTH_DOMAIN || undefined, projectId: e.FIREBASE_PROJECT_ID || undefined,
     appId: e.FIREBASE_APP_ID, measurementId: e.FIREBASE_MEASUREMENT_ID, messagingSenderId: e.FIREBASE_MESSAGING_SENDER_ID || undefined,
   } : null;
@@ -149,7 +153,7 @@ function newPlayer(token) {
     x: S.SPAWN.x + core.rnd(-24, 24), y: S.SPAWN.y + core.rnd(-8, 8), dir: 'down', moving: false,
     look: { skin: 0, hair: 0, shirt: 0, pants: 0 },
     owned: [], equip: { hat: null, shirt: null, acc: null, chu: null },
-    money: S.START_MONEY, mute: 0, ban: 0, lastAct: 0, chat: '', chatUntil: 0, emote: -1, emoteUntil: 0, tutorial: false,
+    money: S.START_MONEY, mute: 0, ban: 0, duyet: false, dy: quanly.cleanDy(), lastAct: 0, chat: '', chatUntil: 0, emote: -1, emoteUntil: 0, tutorial: false,
     lastBeg: 0, lastItem: 0, lastChatQ: 0, ws: null,
     daily: P.blankDaily(), stats: P.blankStats(), ach: [], title: '', wtitles: [], bb: { f: [], x: [] }, ochu: null, thiep: { in: [], day: '', to: [] }, gc: null, hc: null, thu: null, cs: null, tt: null, season: { week: '', profit: 0, prev: null },
     ...village.blankPlayer(),
@@ -193,7 +197,7 @@ function safeName(p, raw) {
 }
 function playerFromDoc(d) {
   const p = newPlayer(d._id);
-  p.username = d.username; p.name = safeName(p, d.displayName); p.mute = num(d.mute); p.ban = num(d.ban); p.look = cleanLook(d.look);
+  p.username = d.username; p.name = safeName(p, d.displayName); p.mute = num(d.mute); p.ban = num(d.ban); p.duyet = d.duyet === true; p.dy = quanly.cleanDy(d.dy); p.look = cleanLook(d.look);
   p.money = isNum(d.money) ? Math.max(0, Math.round(d.money)) : S.START_MONEY;
   p.owned = Array.isArray(d.owned) ? [...new Set(d.owned.filter((id) => S.ITEMS[id]))] : [];
   for (const slot of S.SLOTS) { const id = d.equip && d.equip[slot]; p.equip[slot] = id && p.owned.includes(id) && S.ITEMS[id].slot === slot ? id : null; }
@@ -211,7 +215,7 @@ function playerFromDoc(d) {
 }
 const publicUser = (p) => ({ id: p.id, username: p.username, displayName: p.name, look: p.look });
 const pendingFor = (token) => GAMES.reduce((s, g) => s + g.pending(token), 0);
-core.pendingFor = (token) => pendingFor(token); // giải Tết cộng cả tiền đang đặt // tiền đang treo ở các ván chưa trả
+core.pendingFor = (token) => pendingFor(token); // tiền đang treo ở các ván chưa trả
 function openMarket() { core.state.phase = 'playing'; for (const g of GAMES) g.open(); }
 
 // ---------- tài khoản: đăng ký / đăng nhập / phiên ----------
@@ -269,7 +273,7 @@ async function signup(username, password, ip = 'local', ref = '') {
   const net = by && (by.ip ? netOf(by.ip) : by.net); if (net && net !== netOf(ip)) doc.moi = { by: by.id, days: 0, done: false };
   try { await store.createUser(doc); } catch (e) { giveBack(); if (e && e.code === 'dup') return { ok: false, error: 'Tên đăng nhập đã có người dùng' }; throw e; }
   const p = playerFromDoc(doc); p.synced = true; players.set(id, p); markSaved(p);
-  TG.notify(`🆕 Người chơi mới: <b>${TG.esc(username)}</b> · tổng ${[...players.values()].filter((x) => x.username).length} tài khoản`);
+  TG.notify(`🆕 Người chơi mới: <b>${TG.esc(username)}</b> · tổng ${[...players.values()].filter((x) => x.username).length} tài khoản. Vào trang quản lý để duyệt.`);
   return { ok: true, session: await newSession(id), user: publicUser(p) };
 }
 const DUMMY_SALT = crypto.randomBytes(16).toString('hex');
@@ -406,7 +410,7 @@ async function feedback(p, m) {
 function snapshot(p) {
   return {
     displayName: p.name, look: p.look, money: p.money + pendingFor(p.token), owned: p.owned, equip: p.equip, lastSeen: p.lastSeen || 0,
-    daily: p.daily, stats: p.stats, ach: p.ach, title: p.title, wtitles: p.wtitles, season: p.season, tutorial: p.tutorial, moi: p.moi, moiN: p.moiN, village: village.snap(p), vso: p.vso, net: p.net, bb: p.bb, ochu: p.ochu, thiep: p.thiep, gc: p.gc, hc: p.hc, thu: p.thu, cs: p.cs, tt: p.tt, mute: p.mute, ban: p.ban,
+    daily: p.daily, stats: p.stats, ach: p.ach, title: p.title, wtitles: p.wtitles, season: p.season, tutorial: p.tutorial, moi: p.moi, moiN: p.moiN, village: village.snap(p), vso: p.vso, net: p.net, bb: p.bb, ochu: p.ochu, thiep: p.thiep, gc: p.gc, hc: p.hc, thu: p.thu, cs: p.cs, tt: p.tt, mute: p.mute, ban: p.ban, duyet: !!p.duyet, dy: p.dy,
   };
 }
 function markSaved(p) { p._saved = JSON.stringify(snapshot(p)); }
@@ -462,7 +466,7 @@ const CHAT = {
     if (q.ws) { try { q.ws.send(JSON.stringify({ t: 'auth_fail' })); q.ws.close(4001, 'reset'); } catch { } }
     return pw;
   },
-  log: chatLog, changed() { misc.chat = true; },
+  log: chatLog, changed() { misc.chat = true; }, duoiHet() { quanly.duoiHet(null, null, 4003); },
   say(p, s) {
     const line = { i: p.id, n: p.name, s, at: now() }; if (admin.isAdmin(p)) line.a = 1; // a: quản lý thật, máy khách vẽ huy hiệu
     chatLog.push(line); if (chatLog.length > S.CHAT_KEEP) chatLog.shift(); misc.chat = true;
@@ -523,7 +527,7 @@ const HANDLERS = {}; for (const h of [CORE_HANDLERS, ...GAMES.map((g) => g.handl
 // Chống phá: mỗi kết nối tối đa 60 gói/giây (chơi bình thường chưa tới 30), mỗi IP tối đa 40 kết nối, 20 giây chưa đăng nhập thì ngắt
 const MSG_RATE = 60, MSG_BURST = 180, MSG_KICK = 600, IP_CONNS = 40, JOIN_MS = 20000;
 const conns = new Map(); // ip -> số kết nối đang mở
-const wss = new WebSocketServer({ server, maxPayload: 16 * 1024 });
+const wss = new WebSocketServer({ server, maxPayload: 16 * 1024, verifyClient: ({ req }) => cua.qua(req) });
 wss.on('connection', (ws, req) => {
   let me = null, joining = false, tok = MSG_BURST, tokAt = now(), dropped = 0;
   ws.alive = true; ws.on('pong', () => { ws.alive = true; });
@@ -546,6 +550,7 @@ wss.on('connection', (ws, req) => {
         if (ws.readyState !== 1) return;
         if (!p) { ws.send(JSON.stringify({ t: 'auth_fail' })); return; }
         if (p.ban > now() && !admin.isAdmin(p)) { ws.send(JSON.stringify(admin.banned(p))); ws.close(4001, 'banned'); return; }
+        const chan = quanly.xetVao(p, m); if (chan) { ws.send(JSON.stringify(chan)); if (chan.t === 'banned') ws.close(4001, 'chan'); return; }
         if (p.ws && p.ws !== ws) { // máy mới đá máy cũ
           try { p.ws.send(JSON.stringify({ t: 'kicked' })); p.ws.close(4001, 'kicked'); } catch { }
         }
@@ -568,6 +573,7 @@ wss.on('connection', (ws, req) => {
     if (['id', 'item', 'k', 'kind', 'to', 'who', 'slot', 'aid'].some((f) => m[f] !== null && typeof m[f] === 'object')) return; // mã gửi lên phải là chữ hoặc số
     const h = Object.prototype.hasOwnProperty.call(HANDLERS, m.t) ? HANDLERS[m.t] : null;
     if (m.t !== 'pos') me.lastAct = t;
+    const dongTro = quanly.tatRoi(m.t); if (dongTro) { if (t - (me.lastTat || 0) > 2000) { me.lastTat = t; toast(me, `🔒 Ngọc Nhân đang đóng trò ${dongTro}`, 'lose'); } return; }
     if (h) try { h(me, m); } catch (e) { // một lệnh lỗi không được kéo sập cả chợ
       console.error('[!] Lỗi lệnh', m.t, e);
       TG.notify(`⚠️ <b>Lỗi lệnh ${TG.esc(m.t)}</b> (${TG.where()})\n<code>${TG.esc((e && e.stack) || e).slice(0, 1200)}</code>`, { key: 'handler', everyMs: 60000 });
@@ -588,7 +594,6 @@ let lastTick = now(), lastPig = now(), lastSec = 0;
 let cacheTop = [], cacheWeek = [], cacheAt = 0, cacheRank = new Map();
 const timers = [];
 function gameTick(t, dt) {
-  giai.tick(t);
   if (!core.playing()) return;
   for (const g of GAMES) g.tick(t, dt);
   P.tickSeason();
@@ -661,6 +666,7 @@ server.on('error', (e) => {
   process.exit(1);
 });
 async function main() {
+  cua.mo(); quanly.mo();
   const uri = process.env.MONGODB_URI;
   if (!uri) {
     console.error('\n  [!] Thiếu MONGODB_URI.');
@@ -689,8 +695,8 @@ async function main() {
   for (const id of await st.seasonIds()) P.season.closed.add(id);
   P.season.last = await st.lastSeason();
   shop.loadMarket(await st.getMeta('market'));
-  await village.load(st);
-  board.load(await st.getMeta('board')); await loadChat(); await giai.load(st); banca.loadPot(await st.getMeta('jackpot')); xoso.load(await st.getMeta('xoso')); chocu.nap(await st.getMeta('chocu'), now());
+  await village.load(st); await quanly.nap(st);
+  board.load(await st.getMeta('board')); await loadChat(); banca.loadPot(await st.getMeta('jackpot')); xoso.load(await st.getMeta('xoso')); chocu.nap(await st.getMeta('chocu'), now());
   openMarket();
   startLoops();
   const shutdown = async (why) => {
@@ -720,8 +726,9 @@ async function main() {
     console.log('\n  🧧  CHỢ TẾT đã mở cửa!\n');
     console.log(`  💾 MongoDB: database "${process.env.MONGODB_DB || 'chotet'}", ${docs.length} tài khoản`);
     console.log(`  📨 Telegram: ${TG.enabled() ? 'bật' : 'tắt (chưa điền TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID)'}`);
-    console.log(`  📊 Firebase Analytics: ${clientConfig().firebase ? 'bật' : 'tắt (chưa điền FIREBASE_*)'}\n`);
+    console.log(`  📊 Firebase Analytics: ${clientConfig().firebase ? 'bật' : 'tắt'}\n`);
     TG.notify(`🟢 <b>Chợ Tết đã mở</b> (${TG.where()})\n${docs.length} tài khoản`);
+    console.log(cua.ma ? `  🔑 Phải có mã mời mới vào được, mã nằm trong tệp ${cua.FILE}\n` : '  🔓 Cửa mở, ai cũng vào được (MA_VAO=tat)\n');
     if (process.env.RENDER) { console.log(`  Đang chạy trên Render: ${process.env.RENDER_EXTERNAL_URL || '(xem link trên dashboard)'}\n`); return; }
     console.log(`  Máy này:     http://localhost:${PORT}`);
     const nets = os.networkInterfaces();
@@ -731,6 +738,7 @@ async function main() {
     console.log('\n  Tắt server: đóng cửa sổ này hoặc Ctrl+C\n');
   });
 }
+quanly.noi({ village, chat: CHAT, luuNguoi: () => syncDirty(), dungBanCa: () => { for (const p of online()) if (banca.seatOf(p) >= 0) HANDLERS.bn_leave(p, {}); }, async choGhi(id) { const q = writeQ.get(id); if (!q) return; for (q.next = null; q.busy;) { q.next = null; await new Promise((r) => setTimeout(r, 20)); } writeQ.delete(id); } });
 if (IS_MAIN) main();
 
 // ---------- xuất cho test.js ----------
@@ -742,7 +750,7 @@ module.exports = {
   ...pick(cards, ['tables', 'KINDS', 'xdTotal', 'xdEval', 'xdCompare', 'caoEval', 'caoCompare', 'tblNew', 'cdBet', 'cdUndo', 'cdDeal', 'cdHit', 'cdStand', 'cdShowdown', 'cdTick']),
   buy: shop.buy, sell: shop.sell, equip: shop.equip, beg: shop.beg, shop, thaydo, daga, loto, boc: bocGame, banca, rps, events, noel, village, changePassword, lixi: checkin,
   openMarket, pendingFor, topList, short, fmt, feedback, HANDLERS, tienlen, chatLog, board, admin, safeName, syncOnce, loadChat, broadcast, gameTick, guard, xe, hoi, oaq, ngua, caro, cotuong, banbe, ochu, thiep, gachien, dapnieu, cong, nemcon, nhaysap, dotrangan, hoca, gapthu, keoco, taxi, clientIp,
-  thuyen, choitrau, giai, clientError, useStore, signup, login, logout, userFromSession, playerFromDoc, snapshot, syncDirty, flushWrites, verifyPassword, server, startLoops, stopLoops, clientConfig,
+  thuyen, choitrau, cua, quanly, clientError, useStore, signup, login, logout, userFromSession, playerFromDoc, snapshot, syncDirty, flushWrites, verifyPassword, server, startLoops, stopLoops, clientConfig,
   get phase() { return core.state.phase; }, set phase(v) { core.state.phase = v; },
   get bc() { return baucua.bc; }, get race() { return race.race; },
 };

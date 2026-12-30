@@ -459,8 +459,8 @@ test('N2', 'Telegram: chưa điền token thì không gửi; cùng loại lỗi 
 test('N3', 'Cấu hình Firebase chỉ gửi xuống khi đủ biến môi trường', () => {
   const keep = { ...process.env };
   delete process.env.FIREBASE_API_KEY; eq(G.clientConfig().firebase, null);
-  Object.assign(process.env, { FIREBASE_API_KEY: 'k', FIREBASE_APP_ID: 'a', FIREBASE_MEASUREMENT_ID: 'G-1', FIREBASE_PROJECT_ID: 'p' });
-  const c = G.clientConfig().firebase; eq(c.apiKey, 'k'); eq(c.measurementId, 'G-1');
+  Object.assign(process.env, { THONG_KE: '', FIREBASE_API_KEY: 'k', FIREBASE_APP_ID: 'a', FIREBASE_MEASUREMENT_ID: 'G-1', FIREBASE_PROJECT_ID: 'p' });
+  eq(G.clientConfig().firebase, null, 'chưa bật THONG_KE thì không gửi gì sang Google'); process.env.THONG_KE = '1'; const c = G.clientConfig().firebase; delete process.env.THONG_KE; eq(c.apiKey, 'k'); eq(c.measurementId, 'G-1');
   for (const k of ['FIREBASE_API_KEY', 'FIREBASE_APP_ID', 'FIREBASE_MEASUREMENT_ID', 'FIREBASE_PROJECT_ID']) if (keep[k] === undefined) delete process.env[k]; else process.env[k] = keep[k];
 });
 
@@ -1351,16 +1351,10 @@ test('KH1', 'Kẽ hở: mua đồ rồi xin Ông Địa rồi trả lại thì b
   PG.ensureDay(a).beg = 0; a.lastBeg = 0; h.beg(a, {}); ok(a.money > 0);
   const f = require('fs').readFileSync('lib/store.js', 'utf8'); ok(/PLAYER_FIELDS = \[[^\]]*'moi', 'moiN'/.test(f));
 });
-test('KH2', 'Trước giải Tết: mỗi người nhận tối đa 500k một ngày từ người khác; qua hạn thì bỏ giới hạn', async () => {
+test('KH2', 'Mỗi người nhận tối đa 500k một ngày từ người khác', async () => {
   const GD = require('./lib/guard'), a = await acc('an_cho'), b = await acc('an_nhan'), cap = S.GUARD.CAP_IN; setNow('2027-01-05T10:00:00');
   eq(GD.room(b), cap); ok(GD.canGive(a, cap, b)); GD.gave(a, b, cap - 1000, 'tặng'); eq(GD.room(b), 1000); ok(!GD.canGive(a, 2000, b)); ok(GD.canGive(a, 1000, b)); eq(G.snapshot(b).daily.got, cap - 1000, 'lưu qua khởi động lại');
-  setNow('2027-01-06T10:00:00'); eq(GD.room(b), cap, 'sang ngày mới'); setNow('2027-02-11T10:00:00'); eq(GD.room(b), Infinity); ok(GD.canGive(a, 9e6, b));
-});
-test('GI1', 'Giải Tết: trước hạn không chốt, đúng hạn chốt top không gồm quản lý, đã chốt thì không ghi đè', async () => {
-  const Gi = G.giai, st = G.core.store, a = await acc('giai_a'), b = await acc('giai_b'), ad = await acc('admin'); await Gi.load(st); eq(Gi.result, null);
-  a.money = 9e9; b.money = 8e9; ad.money = 99e9; Gi.tick(Gi.AT - 1000); eq(Gi.result, null, 'chưa tới giờ'); Gi.tick(Gi.AT + 50); await new Promise((r) => setTimeout(r, 50));
-  const d = Gi.result; ok(d); eq(d.top[0].username, 'giai_a'); eq(d.top[1].username, 'giai_b'); ok(d.top.every((x) => x.username !== 'admin')); eq(d.hash, Gi.stamp(d)); ok(Array.isArray(d.top[0].so));
-  b.money = 90e9; Gi.tick(Gi.AT + 60000); eq(Gi.result.top[0].username, 'giai_a', 'không ghi đè'); await Gi.load(st); eq(Gi.result.top[0].username, 'giai_a', 'khởi động lại vẫn còn');
+  setNow('2027-01-06T10:00:00'); eq(GD.room(b), cap, 'sang ngày mới');
 });
 test('CT1', 'Chọi trâu: mở ở Đồng lúa, hò dồn chỉ tính một, phe thắng được thưởng, đứng xem thì không, mỗi ngày tối đa 3 lần', async () => {
   const T = G.choitrau, h = G.HANDLERS, a = await acc('ho_a'), b = await acc('ho_b'), c = await acc('ho_c', 'shop'), s = V.SPOT_GO.dong; T.open(); G.events.open();
@@ -2165,6 +2159,60 @@ test('BN37', 'Bắn cá: người đang đầu Bảng vàng tự phá kỷ lục
   BC.open(); setNow('2026-12-30T08:00:00'); BC.ngayTick(); BC.bang().ds.length = 0; const a = sitDown('A', { money: 1e9 }); a.username = 'dau_bang'; const kl = () => a.msgs.filter((m) => m.kl).map((m) => m.kl.x).join(); BC.ghiBang(a, 7, 60, 1); BC.ghiBang(a, 7, 120, 1); BC.ghiBang(a, 7, 90, 1); eq(kl(), '60,120'); BC.bang().ds.length = 0;
   const k = S.BANCA.FISH.findIndex((f) => f.sp === 'mau'), t = Date.now(); BC.fish.clear(); const f = BC.add(k, t - 8000, { d: 60000 }); BC.freeze(t); const t2 = t + S.BANCA.FREEZE + 500, m = S.bnMau(f, t2); BC.freeze(t2); eq(S.bnMau(f, t2), m, 'không nhảy màu');
   BC.open(); let cat = 0, tran = 0; const b = sitDown('B', { money: 1e9 }); let g = Date.now() + 1e7; const R0 = Math.random; for (let i = 0; i < 40; i++) { BC.tick(g); if (!BC.tran()) { BC.fish.clear(); BC.tranMo(g); tran++; } const id = BC.tran().i; for (let j = 0; j < 30; j++) { g += 1000; b.ws = b.ws || {}; BC.tick(g); if (!id.every((q) => BC.fish.has(q))) { cat++; break; } } BC.open(); sitDown('B' + i, { money: 1e9 }); g += 60000; } Math.random = R0; ok(tran > 10); eq(cat, 0, 'trận bị cắt ngang'); BC.open();
+});
+
+test('CV1', 'Cửa vào: chưa có mã thì không tải được tệp, API hay WebSocket; đúng mã thì vào; đổi mã là vé cũ hỏng; quản lý xem được mã', async () => {
+  const C = G.cua, ad = await acc('admin'), a = await acc('khach_moi'); eq(C.ma, null, 'chạy thử thì cửa mở'); C.dat('abcdefgh2345');
+  await new Promise((r) => G.server.listen(0, '127.0.0.1', r)); const g = 'http://127.0.0.1:' + G.server.address().port;
+  const vao = (ma, x) => fetch(g + '/vao', { method: 'POST', headers: { 'x-real-ip': x || '9.9.9.1', 'x-forwarded-proto': 'https' }, body: JSON.stringify({ ma }) });
+  const noi = (cookie) => new Promise((r) => { const w = new WebSocket(g.replace('http', 'ws'), { headers: cookie ? { cookie } : {} }); w.on('open', () => { w.terminate(); r(true); }); w.on('error', () => r(false)); });
+  try {
+    eq((await fetch(g + '/healthz')).status, 200); for (const p of ['/game.js', '/index.html', '/api/config', '/og.png', '/shared.js']) { const r = await fetch(g + p); eq(r.status, 401, p); eq(await r.text(), '401'); }
+    const t = await fetch(g + '/'); eq(t.status, 401); const html = await t.text(); ok(/noindex/.test(html) && !/Chợ|bầu cua|bắn cá/i.test(html), 'trang chắn không lộ gì về game'); eq((await fetch(g + '/api/signup', { method: 'POST', body: '{"username":"lot_vao","password":"matkhau1"}' })).status, 401); ok(!(await G.core.store.findUserByName('lot_vao'))); eq(await noi(), false);
+    eq((await vao('sai')).status, 403); eq((await vao(null)).status, 403); eq(await noi('vao=' + 'a'.repeat(64)), false);
+    const r = await vao(' ABCD-efgh-2345 '); eq(r.status, 200); const ck = r.headers.get('set-cookie'); ok(/HttpOnly/.test(ck) && /Secure/.test(ck) && !ck.includes('abcdefgh2345')); const cookie = ck.split(';')[0];
+    eq((await fetch(g + '/game.js', { headers: { cookie } })).status, 200); eq((await fetch(g + '/', { headers: { cookie } })).status, 200); eq(await noi(cookie), true);
+    G.admin.command(ad, '/ma', { log: [], say() { } }); ok(ad.msgs.some((m) => m.t === 'adm' && m.lines.join().includes('abcdefgh2345'))); ok(!a.msgs.some((m) => JSON.stringify(m).includes('abcdefgh2345')));
+    C.dat('zzzzzzzz2222'); eq((await fetch(g + '/game.js', { headers: { cookie } })).status, 401, 'đổi mã'); eq(await noi(cookie), false);
+    let chan = 0; for (let i = 0; i < 14; i++) if ((await vao('do' + i, '9.9.9.2')).status === 429) chan++; ok(chan >= 3, 'dò mã bị chặn');
+  } finally { C.dat(null); await new Promise((r) => { G.server.close(r); G.server.closeAllConnections(); }); }
+});
+test('CV2', 'Không còn giải tiền thật, mã nhận tiền hay tên xổ số nhà nước ở phần người chơi thấy', () => {
+  const fs = require('fs'); ok(!fs.existsSync('public/momo-qr.png')); eq(S.GIAI, undefined); eq(S.DONATE, undefined);
+  for (const f of [...fs.readdirSync('public').filter((q) => /\.(js|html|css)$/.test(q)).map((q) => 'public/' + q), 'HUONG DAN.txt']) { const s = fs.readFileSync(f, 'utf8'); ok(!/momo|kiến thiết|giàu nhất.{0,20}(thưởng|quà)|(thưởng|quà|trao).{0,30}giàu nhất/i.test(s), f); }
+});
+
+test('QL1', 'Trang quản lý: đường dẫn ẩn, không cần mã mời nhưng phải đăng nhập quản lý; người thường và nơi gửi lạ bị chặn', async () => {
+  const Q = G.quanly; await acc('admin'); const a = await acc('dan_thuong'); Q.dat({}, '/ql-thu'); G.cua.dat('abcdefgh2345'); await new Promise((r) => G.server.listen(0, '127.0.0.1', r)); const g = 'http://127.0.0.1:' + G.server.address().port;
+  const goi = (b, h = {}) => fetch(g + '/ql-thu/lam', { method: 'POST', headers: { 'x-real-ip': '8.8.4.1', ...h }, body: JSON.stringify(b) });
+  try {
+    const t = await fetch(g + '/ql-thu'); eq(t.status, 200); ok(/noindex/.test(await t.text())); eq((await fetch(g + '/ql-thu2')).status, 401); eq((await fetch(g + '/ql-thu/gi-do')).status, 404); eq((await goi({ viec: 'xem' })).status, 401);
+    eq((await goi({ viec: 'vao', u: 'admin', p: 'saibet' })).status, 403); eq((await goi({ viec: 'vao', u: 'dan_thuong', p: 'matkhau1' })).status, 403);
+    const dan = await G.login('dan_thuong', 'matkhau1', ip()); eq((await goi({ viec: 'duyet', id: a.id, on: true }, { cookie: 'ql=' + dan.session })).status, 401, 'phiên người thường'); eq(a.duyet, false);
+    const r = await goi({ viec: 'vao', u: 'admin', p: 'matkhau1' }), ck = r.headers.get('set-cookie'); eq(r.status, 200); ok(/HttpOnly/.test(ck) && /SameSite=Strict/.test(ck) && ck.includes('Path=/ql-thu')); const cookie = ck.split(';')[0];
+    eq((await goi({ viec: 'duyet', id: a.id, on: true }, { cookie, origin: 'https://ke-xau.vn' })).status, 403); const d = await (await goi({ viec: 'xem' }, { cookie })).json(); eq(d.ma, 'abcdefgh2345'); ok(d.ds.some((p) => p.u === 'dan_thuong' && !p.duyet)); ok(!/passHash|salt|session/.test(JSON.stringify(d)));
+    eq((await goi({ viec: 'duyet', id: a.id, on: true }, { cookie })).status, 200); eq(a.duyet, true); eq(G.playerFromDoc({ _id: 'x', username: 'x', ...G.snapshot(a) }).duyet, true, 'lưu qua khởi động lại');
+    await goi({ viec: 'ra' }, { cookie }); eq((await goi({ viec: 'xem' }, { cookie })).status, 401);
+  } finally { Q.dat({}, null); G.cua.dat(null); await new Promise((r) => { G.server.close(r); G.server.closeAllConnections(); }); }
+});
+test('QL2', 'Vào chợ: phải được duyệt, phải đồng ý lá thư mỗi ngày, đóng cửa thì chỉ quản lý vào được', async () => {
+  const Q = G.quanly, a = await acc('ban_be'), ad = await acc('admin'); setNow('2027-01-05T10:00:00'); eq(Q.xetVao(a, {}), null, 'chạy thử không chặn'); Q.dat({ duyet: true, thu: true });
+  try {
+    eq(Q.xetVao(a, { dy: 1 }).t, 'banned'); a.duyet = true; eq(Q.xetVao(a, {}).t, 'can_dy'); eq(Q.xetVao(a, { dy: 1 }), null); eq(a.dy.n, 1); eq(Q.xetVao(a, {}), null, 'cùng ngày khỏi hỏi lại'); eq(G.playerFromDoc({ _id: 'x', username: 'x', ...G.snapshot(a) }).dy.day, '2027-01-05');
+    setNow('2027-01-06T10:00:00'); eq(Q.xetVao(a, {}).t, 'can_dy', 'sang ngày hỏi lại'); eq(Q.xetVao(ad, { dy: 1 }), null, 'quản lý khỏi duyệt'); await Q.lam({ viec: 'dong', on: true }, ad); ok(/đóng/.test(Q.xetVao(a, { dy: 1 }).h)); eq(Q.xetVao(ad, {}), null); eq(ad.ws && ad.ws.readyState, 1); await Q.lam({ viec: 'dong', on: false }, ad);
+  } finally { Q.dat({}); }
+});
+test('QL3', 'Bật tắt trò: mã lệnh khai đúng, tắt thì chặn lệnh vào ván mới, cài đặt còn sau khi khởi động lại', async () => {
+  const Q = G.quanly, ad = await acc('admin'); for (const [k, [n, cs]] of Object.entries(Q.TRO)) for (const c of cs) ok(G.HANDLERS[c], k + ' ' + c);
+  eq(Q.tatRoi('tl_join'), ''); eq(await Q.lam({ viec: 'tro', k: 'tienlen', on: false }, ad), ''); ok(/Tiến lên/.test(Q.tatRoi('tl_join'))); eq(Q.tatRoi('tl_play'), '', 'ván đang dở đánh nốt được'); eq(Q.tatRoi('bc_bet'), ''); ok(await Q.lam({ viec: 'tro', k: '__proto__', on: false }, ad));
+  const p = sitDown('A', { money: 1e8 }); eq(await Q.lam({ viec: 'tro', k: 'banca', on: false }, ad), ''); eq(BC.seatOf(p), -1, 'mời khỏi bàn bắn cá'); await Q.nap(G.core.store); eq(Q.cfg.tat.sort().join(), 'banca,tienlen'); eq(Q.cfg.duyet, true, 'máy chủ thật luôn đòi duyệt');
+  await G.core.store.setMeta('quanly', { tat: [], dong: false }); Q.dat({});
+});
+test('QL4', 'Xoá tài khoản: gõ đúng tên, không xoá quản lý hay người đang dở việc; đất về làng, sạch chat, góp ý, phiên, bạn bè', async () => {
+  const Q = G.quanly, ad = await acc('admin'), a = await acc('nguoi_la'), b = await acc('ban_cu'), st = G.core.store, l = landlord(a); b.bb.f = [a.id]; await st.addFeedback({ userId: a.id, username: a.username, text: 'x' }); G.chatLog.push({ i: a.id, n: 'x', s: 'y', at: 1 });
+  const xoa = (p, t) => Q.lam({ viec: 'xoa', id: p.id, xacnhan: t }, ad); ok(await xoa(ad, 'admin')); ok(await xoa(a, 'sai')); ok(/đang ở trong chợ/.test(await xoa(a, 'nguoi_la'))); a.ws = null; a.lastSeen = Date.now(); ok(/vừa rời/.test(await xoa(a, 'nguoi_la'))); a.lastSeen = 1; ok(G.players.has(a.id));
+  const s = (await G.login('nguoi_la', 'matkhau1', ip())).session; eq(await xoa(a, 'nguoi_la'), ''); eq(G.players.has(a.id), false); eq(await st.findUserByName('nguoi_la'), null); eq(await G.userFromSession(s), null); eq(l.owner, null); eq(b.bb.f.length, 0); ok(!G.chatLog.some((c) => c.i === a.id)); ok(!(await st.listFeedback(50)).some((f) => f.userId === a.id));
+  G.syncDirty(); await G.flushWrites(); eq(await st.findUserByName('nguoi_la'), null, 'không sống lại'); G.village.slow(Date.now()); G.gameTick && G.gameTick(Date.now()); ok(!(await G.login('nguoi_la', 'matkhau1', ip())).ok);
 });
 
 // ---------- chạy & kết quả ----------

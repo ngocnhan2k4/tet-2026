@@ -1,5 +1,5 @@
 'use strict';
-/* VÉ SỐ KIẾN THIẾT: mua vé 6 số, xổ 16:15 mỗi ngày, dò vé trên bảng kết quả như tờ dò ngoài đời. Dùng chung biến với game.js. */
+/* XỔ SỐ NGỌC NHÂN: mua vé 6 số, xổ 16:15 mỗi ngày, dò vé trên bảng kết quả như tờ dò ngoài đời. Dùng chung biến với game.js. */
 const Xoso = (() => {
   const X = S.XOSO;
   let draws = [], at = 0, typed = '', probe = '', seller = null, pick = null;
@@ -39,7 +39,7 @@ const Xoso = (() => {
   }
   function render() {
     const l = vso().last;
-    let h = `<h3>🎟️ Xổ số kiến thiết Chợ Tết</h3><p class="center">${wait()}<br><span class="sub3">Vé 6 số, ${S.fmt(X.PRICE)} một tờ, tối đa ${X.MAX} tờ mỗi kỳ. Giải đặc biệt <b>2 tỷ</b>.</span></p>`;
+    let h = `<h3>🎟️ Xổ số Ngọc Nhân</h3><p class="center">${wait()}<br><span class="sub3">Vé 6 số, ${S.fmt(X.PRICE)} một tờ, tối đa ${X.MAX} tờ mỗi kỳ. Giải đặc biệt <b>2 tỷ</b>.</span></p>`;
     h += seller !== null && st.xoso ? sheafHtml() : `<div class="vsBuy"><input id="vsSo" inputmode="numeric" maxlength="6" placeholder="Số đẹp (bỏ trống: ngẫu nhiên)" value="${esc(typed)}"><div>${[1, 5, 10].map((n) => `<button class="btn" data-vs="buy" data-i="${n}">Mua ${n} tờ · ${S.short(n * X.PRICE)}</button>`).join('')}</div></div>`;
     h += `<h4>Vé đang chờ xổ (${vso().t.length})</h4>${ticketsHtml()}`;
     if (l) h += `<h4>Kỳ ${dm(l.day)} của bạn: ${l.win ? `<span class="pos">trúng ${S.fmt(l.win)}</span>` : `${l.n} tờ, chưa trúng`}</h4>` + l.hits.slice(0, 8).map(([d, so, n, a]) => `<p class="sub3">Số <b>${so}</b> · ${n} · ${money(a)}</p>`).join('');

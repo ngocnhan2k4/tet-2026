@@ -46,7 +46,8 @@
   <div class="box joinbox">
     <img class="logo" src="logo.png" alt="" width="84" height="84"><h1>🧧 CHỢ TẾT 🧧</h1>
     <p class="sub">Xuân Đinh Mùi 2027 · Chợ mở cả ngày · Bầu cua · Đua con giáp · Sòng bài · Đá gà · Lô tô · Bắn cá · Mua đất xây nhà · Vốn khởi đầu 1.000.000đ</p>
-    <p class="virtual">🎮 Tiền ảo để vui, không nạp, không rút. Mọi trò đều hên xui thật. Cuối Tết chủ chợ tặng quà cho 3 người giàu nhất.</p>
+    <p class="qua">🎁 Món quà Tết Ngọc Nhân dành tặng mọi người</p>
+    <p class="virtual">🎮 Tiền ảo để vui, không nạp, không rút. Mọi trò đều hên xui thật.</p>
     <div id="authStep">
       <div class="tabs"><button type="button" class="tab on" data-tab="login">Đăng nhập</button><button type="button" class="tab" data-tab="signup">Đăng ký</button></div>
       <form id="authForm" autocomplete="on" novalidate>
@@ -58,6 +59,7 @@
         <p id="authErr" class="err" role="alert"></p>
         <button id="authBtn" class="btn big" type="submit">ĐĂNG NHẬP ▶</button>
         <p class="hint" id="authHint">Chưa có tài khoản? Chọn tab Đăng ký.</p>
+        <p class="hint">Trang chỉ lưu tên đăng nhập, mật khẩu đã mã hoá, câu chat, góp ý và tiến trình chơi. Đừng ghi tên thật, số điện thoại. Muốn xoá tài khoản thì nhắn chủ chợ.</p>
       </form>
     </div>
     <div id="lookStep" class="hidden">
@@ -77,6 +79,15 @@
 </div>
 
 <!-- Bị đá vì tài khoản vào ở máy khác -->
+<div id="thu" class="overlay hidden" role="dialog" aria-labelledby="thuH">
+  <div class="box thu"><div class="hoa" aria-hidden="true"><i>🌸</i><i>🌼</i><i>🌸</i><i>🌼</i><i>🌸</i><i>🌼</i><i>🌸</i></div>
+    <p class="qua">🎁 Món quà Tết</p><h2 id="thuH">Ngọc Nhân dành tặng mọi người</h2>
+    <p>Khu chợ này Ngọc Nhân làm ra để bạn bè gặp nhau cho vui ngày Tết. Không thu tiền, không bán gì, chỉ mong mọi người cười nhiều.</p>
+    <p class="to">CHỈ ĐỂ GIẢI TRÍ<br>TOÀN BỘ LÀ TIỀN ẢO</p>
+    <ul><li>Tiền, phiếu và đồ trong game không có giá trị ngoài đời.</li><li><b>Cấm</b> nạp, rút, mua bán, cá độ hay đổi bất cứ thứ gì trong game ra tiền thật hoặc hiện vật. Ai làm sẽ bị khoá tài khoản.</li><li>Đừng gửi link hay mã mời cho người ngoài nhóm bạn.</li><li>Chơi quá 180 phút một ngày sẽ ảnh hưởng xấu đến sức khỏe.</li></ul>
+    <button id="thuBtn" class="btn big">TÔI HIỂU VÀ ĐỒNG Ý</button></div>
+</div>
+<div id="nghi" class="hidden" role="status"></div>
 <div id="kicked" class="overlay hidden">
   <div class="box" style="text-align:center;max-width:460px">
     <h2 id="kickedH">📱 Tài khoản đã vào ở nơi khác</h2>
@@ -117,11 +128,10 @@
     <button id="questBtn" title="Nhiệm vụ, lì xì, thành tựu">📜<span>Nhiệm vụ</span></button>
     <button id="mapBtn" title="Bản đồ làng, đi nhanh">🗺️<span>Làng</span></button>
     <button id="hoiBtn" title="Đèn trời, pháo hoa, chụp ảnh, ô ăn quan, sổ cá">🎪<span>Vui hội</span></button>
-    <button id="vsBtn" title="Xổ số kiến thiết">🎟️<span>Vé số</span></button>
+    <button id="vsBtn" title="Xổ số Ngọc Nhân">🎟️<span>Vé số</span></button>
     <button id="bagBtn" title="Túi đồ">🎒<span>Túi đồ</span></button>
     <button id="setBtn" title="Cài đặt">⚙<span>Cài đặt</span></button>
     <button id="fbBtn" title="Góp ý">📮<span>Góp ý</span></button>
-    <button id="coffeeBtn" class="hidden" title="Mời chủ chợ ly cà phê">☕<span>Mời cà phê</span></button>
     <button id="shareBtn" title="Bạn bè, link mời">👥<span>Bạn bè</span></button>
   </div>
   <div id="quiz" class="hidden" role="dialog" aria-label="Câu đố của Bà Tám"></div>

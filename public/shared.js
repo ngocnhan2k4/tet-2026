@@ -134,10 +134,6 @@
     REFUND: 3 * 60000, // mua lầm (đồ thường) trả lại trong 3 phút thì nhận đủ tiền
     RARE_PER_DAY: 3, // số món hiếm bày bán mỗi ngày
     RARE_STOCK: 3, // mỗi món hiếm chỉ có 3 cái cho cả server mỗi đợt
-    // giải thật do chủ chợ trao: hết tối mùng 5 máy chủ tự chốt top tài sản (lib/giai.js)
-    GIAI: { id: 'giai_tet_2027', name: 'Giải Phú Ông Chợ Tết', at: '2027-02-10T23:59:00+07:00', prizes: [300000, 200000, 100000], ranks: ['🥇 Phú Ông', '🥈 Bá Hộ', '🥉 Thương Gia'] },
-    // mời chủ chợ ly cà phê, góp vào quỹ giải; nút chỉ hiện khi có ảnh QR trong public/, số MoMo để trống thì không ghi
-    DONATE: { qr: 'momo-qr.png', name: 'TRAN NGOC NHAN', momo: '' },
     TET_SALE: { from: '2027-01-31', to: '2027-02-10' }, // 23 tháng Chạp → mùng 5 Tết (giờ VN)
     // ---- Noel ghé chợ (giờ VN) ----
     NOEL: { from: '2026-12-23', to: '2026-12-25', tree: { x: 18.5 * T, y: 17.5 * T }, range: 56 },
@@ -147,7 +143,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '8.21', list: ['🏝️ Mở biển đảo: từ bãi biển đi cầu gỗ ra Phú Quốc, Côn Đảo, Lý Sơn, Cô Tô, đóng đủ bốn dấu thưởng thêm 200k'] },
+    NEWS: { v: '8.22', list: ['🎁 Chợ Tết là món quà Ngọc Nhân tặng bạn bè: chỉ để giải trí, toàn bộ là tiền ảo, không có giải thưởng tiền thật', '🎟️ Vé số đổi tên thành Xổ số Ngọc Nhân'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -262,10 +258,10 @@
     // ---- v5: lô tô, bốc lì xì, oẳn tù tì, sự kiện chợ ----
     LOTO: { price: 50000, max: 3, balls: 45, rows: 3, cols: 5, minTickets: 8, back: 0.95 },
     // Trung bình trả lại bao nhiêu phần tiền cược (tính từ luật chơi hoặc mô phỏng), hiện ở bảng Tỉ lệ
-    FAIR: { bc: ['Bầu cua', 0.92], race: ['Đua con giáp', 0.91], daga: ['Đá gà', 0.93], xidach: ['Xì dách', 0.96], cao: ['Cào 3 lá', 0.99], loto: ['Lô tô', 0.95], boc: ['Cây lì xì', 0.925], banca: ['Bắn cá', 0.94], xoso: ['Vé số kiến thiết', 0.5] },
+    FAIR: { bc: ['Bầu cua', 0.92], race: ['Đua con giáp', 0.91], daga: ['Đá gà', 0.93], xidach: ['Xì dách', 0.96], cao: ['Cào 3 lá', 0.99], loto: ['Lô tô', 0.95], boc: ['Cây lì xì', 0.925], banca: ['Bắn cá', 0.94], xoso: ['Vé số Ngọc Nhân', 0.5] },
     // Tiến lên: 3 chiếu theo mức đặt; MIN = số người thật ít nhất; PAY = nhận lại bao nhiêu phần khi về nhất, nhì, ba, bét
     TIENLEN: { DAY_WIN: 1000 * K, BETS: [10000, 50000, 200000], MIN: [1, 1, 2], PAY: [1.95, 1.475, 0.5, 0], WAIT: 15000, TURN: 20000, RESULT: 12000 },
-    // ---- xổ số kiến thiết ---- [khoá, tên giải, số chữ số, số lượng, tiền một tờ trúng], đúng cơ cấu vé miền Nam
+    // ---- xổ số Ngọc Nhân ---- [khoá, tên giải, số chữ số, số lượng, tiền một tờ trúng], đúng cơ cấu vé miền Nam
     XOSO: {
       PRICE: 10000, MAX: 20, AT: (16 * 60 + 15) * 60000, PHU: 50e6, KK: 6e6, LOUD: 1e6,
       // người bán dạo: mỗi người cầm SHEAF tờ số riêng mỗi kỳ, một khách mua của họ tối đa PER tờ; đứng cách dưới NEAR ô thì mua được

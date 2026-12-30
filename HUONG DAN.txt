@@ -1,5 +1,5 @@
-CHỢ TẾT v8.21 - game 3D nhiều người, có tài khoản, lưu tiền ở MongoDB
-Tiền trong game là tiền ảo để vui: không nạp, không rút. Cuối Tết chủ chợ trao Giải Phú Ông Chợ Tết cho 3 người giàu nhất.
+CHỢ TẾT v8.22 - game 3D nhiều người, có tài khoản, lưu tiền ở MongoDB
+Tiền trong game là tiền ảo để vui: không nạp, không rút. Không có giải thưởng tiền thật.
 Mọi trò đều hên xui thật, không ai bịp được.
 
 === CHUẨN BỊ (một lần) ===
@@ -121,6 +121,9 @@ QUẢN LÝ CHỢ (tài khoản "admin", gõ ngay trong khung chat)
   /xem tên           tiền, tài sản, hoạt động      /so tên   sổ chuyển tiền
   /phat tên 500000 lý do   phạt tiền
   /datlai tên        cấp mật khẩu tạm cho người quên
+  /ma                xem mã mời; /ma moi đổi mã mới
+  Trang quản lý: đường dẫn ẩn nằm trong tệp .duong-quan-ly trên máy chủ (hoặc gõ /ma), đăng nhập bằng tài khoản quản lý.
+  Ở đó duyệt, khoá, xoá người chơi, bật tắt từng trò, đóng chợ, xem và đổi mã mời.
   Muốn thêm quản lý: đặt biến ADMIN_USERS, ví dụ: admin,nhantn
 
-XỔ SỐ KIẾN THIẾT (nút Vé số): vé 6 số giá 10k, tối đa 20 tờ mỗi kỳ, xổ 16:15 mỗi ngày (mua sau giờ đó là vé kỳ hôm sau). Cơ cấu giải như vé miền Nam, đặc biệt 2 tỷ; trúng thì tiền tự vào ví, kể cả khi đang vắng. Trung bình trả lại 50% tiền vé. Trong chợ còn Bé Na, Cô Út, Anh Tèo đi bán dạo: lại gần bấm 'Mua vé của...' để chọn tờ trong xấp của họ, mỗi người bán tối đa 5 tờ một ngày (vẫn tính trong 20 tờ).
+XỔ SỐ NGỌC NHÂN (nút Vé số): vé 6 số giá 10k, tối đa 20 tờ mỗi kỳ, xổ 16:15 mỗi ngày (mua sau giờ đó là vé kỳ hôm sau). Cơ cấu giải như vé miền Nam, đặc biệt 2 tỷ; trúng thì tiền tự vào ví, kể cả khi đang vắng. Trung bình trả lại 50% tiền vé. Trong chợ còn Bé Na, Cô Út, Anh Tèo đi bán dạo: lại gần bấm 'Mua vé của...' để chọn tờ trong xấp của họ, mỗi người bán tối đa 5 tờ một ngày (vẫn tính trong 20 tờ).

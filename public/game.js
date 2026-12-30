@@ -168,6 +168,11 @@ const conTxt = $('#conn').textContent;
 const kickTxt = ['#kickedH', '#kickedP', '#rejoinBtn'].map((q) => $(q).textContent);
 function sendMsg(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); }
 const banTrang = document.querySelector('meta[name=ban]'); let banDau = (banTrang && banTrang.content) || null; // bản của máy chủ lúc mở trang
+let dongY = 0; // vừa bấm đồng ý lá thư, gửi kèm một lần lúc vào chợ
+$('#thuBtn').addEventListener('click', () => { dongY = 1; $('#thu').classList.add('hidden'); kicked = false; connect(); });
+{ // nhắc nghỉ sau mỗi 30 phút ở trong chợ
+  let phut = 0; setInterval(() => { if (!joined || document.hidden) return; if (++phut % 30) return; const e = $('#nghi'); e.textContent = `⏰ Bạn đã chơi ${phut} phút. Chơi quá 180 phút một ngày sẽ ảnh hưởng xấu đến sức khỏe.`; e.classList.remove('hidden'); setTimeout(() => e.classList.add('hidden'), 12000); }, 60000);
+}
 function connect() {
   if (document.readyState === 'loading') { document.addEventListener('readystatechange', connect, { once: true }); return; } // chờ mọi file mã nạp xong rồi mới vào chợ
   if (ws) { ws.onopen = ws.onmessage = ws.onclose = null; try { ws.close(); } catch { } } // chỉ giữ một kết nối
@@ -175,7 +180,7 @@ function connect() {
   ws.onopen = () => {
     lastIn = Date.now();
     $('#conn').classList.add('hidden'); $('#conn').textContent = conTxt;
-    w.send(JSON.stringify({ t: 'join', session, name: myName, look }));
+    w.send(JSON.stringify({ t: 'join', session, name: myName, look, dy: dongY || undefined }));
   };
   lastIn = Date.now();
   ws.onmessage = (ev) => {
@@ -188,15 +193,16 @@ function connect() {
     }
     if (m.t === 'lenban') { $('#conn').textContent = '🔧 Chợ đang lên bản mới, vài giây là xong. Tiền bạc giữ nguyên, bạn vào lại đúng chỗ đang đứng.'; $('#conn').classList.remove('hidden'); return; }
     if (m.t === 'kicked') { kicked = true; $('#kickedH').textContent = kickTxt[0]; $('#kickedP').textContent = kickTxt[1]; $('#rejoinBtn').textContent = kickTxt[2]; $('#conn').classList.add('hidden'); $('#kicked').classList.remove('hidden'); return; }
+    if (m.t === 'can_dy') { kicked = true; try { ws.close(); } catch { } $('#conn').classList.add('hidden'); $('#thu').classList.remove('hidden'); $('#thu .box').scrollTop = 0; $('#thuBtn').focus({ preventScroll: true }); return; }
     if (m.t === 'banned') { // ban quản lý mời ra ngoài
-      kicked = true; $('#kickedH').textContent = '🚫 Bạn đang bị mời ra khỏi chợ'; $('#kickedP').textContent = m.text; $('#rejoinBtn').textContent = 'THỬ VÀO LẠI';
+      kicked = true; $('#kickedH').textContent = m.h || '🚫 Bạn đang bị mời ra khỏi chợ'; $('#kickedP').textContent = m.text; $('#rejoinBtn').textContent = 'THỬ VÀO LẠI';
       $('#conn').classList.add('hidden'); $('#join').classList.add('hidden'); $('#kicked').classList.remove('hidden'); return;
     }
     if (m.t === 'error') { addFeed(m.text); if (!joined) { $('#joinBtn').disabled = false; $('#joinBtn').textContent = 'VÀO CHỢ ▶'; } return; }
     if (m.t === 'welcome') {
       // chợ lên bản mới trong lúc trang đang mở: mã cũ không hiểu đồ mới, tải lại rồi tự vào chợ
       if (banDau && m.ver !== banDau) { sessionStorage.setItem('chotet_vaolai', '1'); location.reload(); return; }
-      banDau = m.ver;
+      banDau = m.ver; dongY = 0;
       window.gioLech = (m.now || Date.now()) - Date.now(); // giờ máy chủ, để thấy người bán dạo đúng chỗ
       myId = m.id; st = ME = null; // kết nối mới thì server gửi lại trọn bộ
       if (m.admin) { chatEl.maxLength = 200; chatEl.placeholder = 'Chat, hoặc gõ /lenh để quản lý'; }
@@ -252,6 +258,7 @@ function connect() {
   };
   ws.onclose = (ev) => {
     Banca.hide(false);
+    if (ev.code === 4003) return location.reload(); // chủ chợ vừa đổi mã mời
     if (kicked || ev.code === 4001) { kicked = true; return; } // bị đá hoặc hết phiên: không tự nối lại
     if (joined) $('#conn').classList.remove('hidden');
     else { $('#joinBtn').disabled = false; $('#joinBtn').textContent = 'VÀO CHỢ ▶'; addFeed('Không kết nối được server'); }
@@ -566,7 +573,7 @@ function onState() {
   const eqNames = ['hat', 'shirt', 'acc'].map((s) => ME.equip[s]).filter((id) => S.ITEMS[id]).map((id) => S.ITEMS[id].name);
   $('#me').innerHTML = `<div>🧑 <b>${esc(myName)}</b> <a href="#" data-act="logout" style="font-size:11px">Đăng xuất</a></div>
     <div class="money">🧧 ${fmt(ME.money)}</div>
-    <div style="font-size:12px;opacity:.85">Tài sản: ${fmt(mine ? mine.nw : ME.money)}${eqNames.length ? ' · Đang mặc: ' + esc(eqNames.join(', ')) : ''}</div>`;
+    <div style="font-size:12px;opacity:.85">Tài sản: ${fmt(mine ? mine.nw : ME.money)} (tiền ảo)${eqNames.length ? ' · Đang mặc: ' + esc(eqNames.join(', ')) : ''}</div>`;
   // bảng xếp hạng mọi lúc (cả người đang offline)
   const top = st.top || [];
   const wk = (st.week && st.week.top) || [];
@@ -1038,20 +1045,12 @@ let modalKind = null, modalKey = '', questTab = 'today', fbKind = 'idea', BOARD 
 function openModal(kind) {
   modalKind = kind; modalKey = '';
   $('#modal').classList.remove('hidden');
-  if (kind === 'xoso') Xoso.open(); else if (kind === 'ngua') Ngua.open(); else if (kind === 'caro') Caro.open(); else if (kind === 'cotuong') CoTuong.open(); else if (kind === 'ochu') OChu.open(); else if (kind === 'thiep') Thiep.open(); else if (kind === 'gachien') GaChien.open(); else if (kind === 'dapnieu') DapNieu.open(); else if (kind === 'cong') Cong.open(); else if (kind === 'chodo') ChoDo.open(); else if (kind === 'hoca') HoCa.open(); else if (kind === 'gapthu') GapThu.open(); else if (kind === 'nemcon') NemCon.open(); else if (kind === 'nhaysap') NhaySap.open(); else if (kind === 'keoco') KeoCo.open(); else if (kind === 'banbe') BanBe.open(); else if (kind === 'quest') renderQuestModal(); else if (kind === 'help') helpModal(); else if (kind === 'coffee') coffeeModal(); else if (kind === 'settings') renderSettings(); else if (kind === 'feedback') renderFeedback(); else if (!Hoi.modal(kind)) Vil.modal(kind);
+  if (kind === 'xoso') Xoso.open(); else if (kind === 'ngua') Ngua.open(); else if (kind === 'caro') Caro.open(); else if (kind === 'cotuong') CoTuong.open(); else if (kind === 'ochu') OChu.open(); else if (kind === 'thiep') Thiep.open(); else if (kind === 'gachien') GaChien.open(); else if (kind === 'dapnieu') DapNieu.open(); else if (kind === 'cong') Cong.open(); else if (kind === 'chodo') ChoDo.open(); else if (kind === 'hoca') HoCa.open(); else if (kind === 'gapthu') GapThu.open(); else if (kind === 'nemcon') NemCon.open(); else if (kind === 'nhaysap') NhaySap.open(); else if (kind === 'keoco') KeoCo.open(); else if (kind === 'banbe') BanBe.open(); else if (kind === 'quest') renderQuestModal(); else if (kind === 'help') helpModal(); else if (kind === 'settings') renderSettings(); else if (kind === 'feedback') renderFeedback(); else if (!Hoi.modal(kind)) Vil.modal(kind);
   Analytics.log('open_panel', { panel: kind });
 }
 function closeModal() { modalKind = null; $('#modal').classList.add('hidden'); $('#modalBody').innerHTML = ''; }
 $('#questBtn').addEventListener('click', () => openModal('quest'));
 $('#helpBtn').addEventListener('click', () => openModal('help'));
-const donateOn = !!S.DONATE.qr;
-$('#coffeeBtn').classList.toggle('hidden', !donateOn);
-$('#coffeeBtn').addEventListener('click', () => openModal('coffee'));
-function coffeeModal() {
-  $('#modalBody').innerHTML = `<h2>☕ Mời chủ chợ ly cà phê</h2><p>Quét bằng MoMo, tiền góp vào quỹ ${S.GIAI.name}.</p>
-    <p><img class="momoQr" src="${S.DONATE.qr}" alt="Mã QR MoMo"></p><p>Người nhận: <b>${S.DONATE.name}</b>${S.DONATE.momo ? ` · MoMo ${S.DONATE.momo}` : ''}</p>
-    <p><small>Hoàn toàn tự nguyện. Ủng hộ không được cộng tiền, đồ hay lợi thế nào trong game, và không ảnh hưởng xếp hạng.</small></p>`;
-}
 /* Bảng cách chơi: mở lại được bất cứ lúc nào, không như hướng dẫn từng bước chỉ hiện lần đầu */
 function helpModal() {
   const li = (t, d) => `<div class="quest"><div><b>${t}</b><small style="display:block">${d}</small></div></div>`;

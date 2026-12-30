@@ -39,7 +39,7 @@ module.exports = (vil) => { // vil: { time, has, give, take, itemName, tell }
     const over = m.amt - worth(a), wait = list.reduce((s, x) => s + (x !== a && x.by && x.seller === a.seller && guard.young(players.get(x.by) || p) ? Math.max(0, x.amt - worth(x)) : 0), 0);
     if (!guard.canGive(p, Math.max(0, over) + lead) || !guard.canGive(p, over, seller, wait)) return;
     const cheap = (young) => list.reduce((s, x) => s + (x !== a && x.by === p.token && (!young || guard.young(players.get(x.seller) || p)) ? Math.max(0, worth(x) - x.amt) : 0), 0); // phần mua rẻ đang chờ ở các phiên khác
-    if (over < 0 && -over + cheap(false) > guard.room(p)) return toast(p, `🧧 Để giải Tết công bằng, mỗi ngày chỉ được lời tối đa ${fmt(S.GUARD.CAP_IN)} từ người khác. Trả giá cao hơn thử nhé`);
+    if (over < 0 && -over + cheap(false) > guard.room(p)) return toast(p, `🧧 Để chợ công bằng, mỗi ngày chỉ được lời tối đa ${fmt(S.GUARD.CAP_IN)} từ người khác. Trả giá cao hơn thử nhé`);
     if (seller && !guard.canGive(seller, -over, p, cheap(true))) return toast(p, 'Người gửi là tài khoản mới, chưa bán rẻ hơn giá trị được');
     if (!pay(p, m.amt)) return toast(p, '💸 Không đủ tiền trả giá');
     refund(a, `📦 ${p.name} trả cao hơn bạn ${itemName(a.item, a.n)}`);
