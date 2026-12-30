@@ -34,7 +34,7 @@ const IS_MOBILE = /[?&]mobile=1/.test(location.search) ||
 document.body.classList.toggle('mobile', IS_MOBILE);
 if (IS_MOBILE) { const h = document.querySelector('#lookStep .hint'); if (h) h.textContent = 'Cầm ngang điện thoại · joystick góc trái để đi · vuốt màn hình để xoay góc nhìn · tới khu nào thì bảng chơi khu đó hiện ra'; }
 function resize() {
-  VW = innerWidth; VH = innerHeight; DPR = Math.min(devicePixelRatio || 1, 2);
+  VW = innerWidth; VH = innerHeight; DPR = Math.min(devicePixelRatio || 1, 2, Math.max(1, Math.sqrt(4e6 / (VW * VH))));
   cv.width = VW * DPR; cv.height = VH * DPR; if (W3) W3.resize(VW, VH);
   const portrait = innerHeight > innerWidth;
   document.body.classList.toggle('portrait', portrait);
@@ -56,7 +56,14 @@ const settings = Object.assign({ music: 0.45, sfx: 0.7, low: false, autoDone: fa
 const saveSettings = () => store.set('chotet_settings', JSON.stringify(settings));
 (function boot3D() {
   const fail = (e) => { console.error(e); $('#nogl').classList.remove('hidden'); };
-  const init = () => { try { window.World3D.init($('#world'), { mobile: IS_MOBILE, low: settings.low }); W3 = window.World3D; W3.setFollow(settings.follow); W3.resize(VW, VH); } catch (e) { fail(e); } };
+  $('#noglBtn').addEventListener('click', () => location.reload());
+  let hen = 0, lan = 0;
+  addEventListener('mat3d', () => { // card đồ hoạ quá tải, trình duyệt thu cảnh 3D lại: chuyển sang chế độ nhẹ rồi chờ nó trả về
+    lan++; settings.low = true; settings.autoDone = true; saveSettings(); addFeed('🔧 Card đồ hoạ quá tải, cảnh 3D đang được dựng lại...'); if (window.reportError) window.reportError(new Error("Mất cảnh 3D lần " + lan));
+    clearTimeout(hen); hen = setTimeout(() => { if (W3 && W3.mat) fail('mất cảnh 3D'); }, 6000);
+  });
+  addEventListener('co3d', () => { clearTimeout(hen); $('#nogl').classList.add('hidden'); if (W3) W3.setLow(true); addFeed('✅ Cảnh 3D đã trở lại, game chuyển sang chế độ nhẹ cho êm. Đổi lại trong ⚙ Cài đặt.'); });
+  const init = () => { try { window.World3D.init($('#world'), { mobile: IS_MOBILE, low: settings.low }); W3 = window.World3D; W3.setFollow(settings.follow); W3.resize(VW, VH); if (W3.cpu()) { settings.low = true; W3.setLow(true); setTimeout(() => addFeed('⚠️ Trình duyệt chưa dùng card đồ hoạ nên game sẽ giật. Vào Cài đặt trình duyệt → Hệ thống → bật "Dùng tăng tốc đồ hoạ khi có sẵn", rồi mở lại trình duyệt.', 'big'), 4000); } } catch (e) { fail(e); } };
   if (window.World3D) init(); else { addEventListener('world3d', init, { once: true }); addEventListener('load', () => { if (!window.World3D) fail('Không nạp được world3d.js'); }); }
 })();
 Sound.setVolume('music', settings.music); Sound.setVolume('sfx', settings.sfx);
@@ -432,6 +439,7 @@ function currentZone() {
 /* =================== KHUNG HÌNH =================== */
 let lastT = performance.now(), sideW = 0;
 function frame(t) {
+  if (t - lastT < 11.5) return requestAnimationFrame(frame); // màn 120, 144 Hz: vẽ 60 tới 85 hình là đủ mượt, máy khỏi nóng
   const dt = Math.min(0.1, (t - lastT) / 1000); lastT = t;
   if (joined) { updateMe(dt); netSend(t); }
   if (W3 && !window.BANCA_ON) render(t / 1000, dt); // đang ngồi bắn cá thì khỏi vẽ chợ cho nhẹ máy
@@ -455,9 +463,10 @@ function render(time, dt) {
 // Máy yếu: 6 giây đầu mà dưới 24 hình/giây thì tự chuyển sang chế độ nhẹ (chỉ tự làm một lần)
 let fpsN = 0, fpsT = 0;
 // Độ nét tự chỉnh: dưới 50 hình/giây thì giảm dần độ phân giải của cảnh 3D (chữ vẫn nét). Giảm mà không nhanh hơn thì trả về như cũ.
-const auto = { k: 1, old: 1, n: 0, t: 0, was: 0, off: false, wait: 3 };
+const auto = { k: 1, old: 1, n: 0, t: 0, was: 0, off: false, wait: 3, cham: 0 };
 function autoScale(dt) {
-  if (!joined || auto.off || document.hidden || !document.hasFocus() || dt >= .1) return;
+  if (!joined || auto.off || document.hidden || !document.hasFocus()) return;
+  if (dt >= .1) { if (++auto.cham < 5) return; } else auto.cham = 0; // một khung khựng thì bỏ qua, khựng liên tục là máy chậm thật
   if (auto.wait > 0) { auto.wait -= dt; return; } // vừa đổi hay vừa vào chợ thì chờ cho ổn định
   auto.n++; auto.t += dt; if (auto.t < 2.5) return;
   const fps = auto.n / auto.t; auto.n = auto.t = 0;
@@ -466,7 +475,11 @@ function autoScale(dt) {
   if (auto.k <= .62) { auto.off = true; return; }
   auto.was = fps; auto.old = auto.k; auto.k = Math.max(.62, auto.k * .85); auto.wait = 1; W3.setScale(auto.k);
 }
+let yeuN = 0, yeuT = 0;
 function autoLow(dt) {
+  if (joined && !settings.low && !settings.tay && auto.off && !document.hidden && document.hasFocus()) { // đã giảm nét mà vẫn dưới 35 hình/giây suốt 8 giây
+    yeuN++; yeuT += dt; if (yeuT >= 8) { const cham = yeuN / yeuT < 35; yeuN = yeuT = 0; if (cham) { settings.low = true; settings.autoDone = true; saveSettings(); W3.setLow(true); addFeed('🐢 Máy hơi chậm nên game tự bật chế độ nhẹ. Đổi lại trong ⚙ Cài đặt.'); return; } }
+  }
   if (!joined || settings.low || settings.autoDone || document.hidden || !document.hasFocus()) return;
   fpsN++; fpsT += dt; if (fpsT < 6) return;
   settings.autoDone = true;
@@ -1177,7 +1190,7 @@ function renderSettings() {
   $('#volSfx').addEventListener('input', (e) => { settings.sfx = e.target.value / 100; Sound.setVolume('sfx', settings.sfx); saveSettings(); upd(); });
   $('#volSfx').addEventListener('change', () => Sound.play('coin'));
   $('#camFollow').addEventListener('change', (e) => { settings.follow = { off: false, soft: true, lock: 'lock' }[e.target.value]; saveSettings(); if (W3) W3.setFollow(settings.follow); });
-  $('#lowFx').addEventListener('change', (e) => { settings.low = e.target.checked; settings.autoDone = true; saveSettings(); if (W3) W3.setLow(settings.low); });
+  $('#lowFx').addEventListener('change', (e) => { settings.low = e.target.checked; settings.autoDone = settings.tay = true; saveSettings(); if (W3) W3.setLow(settings.low); });
 }
 function renderFeedback() {
   const left = ME && ME.prog ? ME.prog.fbLeft : S.FEEDBACK_LIMIT;

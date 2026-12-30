@@ -25,7 +25,9 @@ const Banca = (() => {
   }
 
   /* ---------- khung hình ---------- */
-  function resize() { dpr = Math.min(devicePixelRatio || 1, settings.low ? 1.25 : 2); const b = stage.getBoundingClientRect(); k = Math.max(.1, Math.min((b.width - 20) / W, (b.height - 20) / H)); cv.style.width = W * k + 'px'; cv.style.height = H * k + 'px'; cv.width = Math.round(W * k * dpr); cv.height = Math.round(H * k * dpr); const c = cv.getBoundingClientRect(), v = document.body.style; v.setProperty('--bnTinY', Math.round(c.top + 56 * k + 4) + 'px'); v.setProperty('--bnTinX', Math.round(c.left + 14 * k) + 'px'); /* thông báo nằm ngay dưới biển Ải, không che */ }
+  let net = 1, doN = 0, doT = 0; // máy chậm thì vẽ bể bớt nét dần cho đều tay
+  function doNhip(dt) { if (document.hidden || !document.hasFocus() || net <= .6) return; doN++; doT += dt; if (doT < 3) return; const fps = doN / doT; doN = doT = 0; if (fps < 45) { net = Math.max(.6, net * .82); resize(); } }
+  function resize() { const b = stage.getBoundingClientRect(); k = Math.max(.1, Math.min((b.width - 20) / W, (b.height - 20) / H)); dpr = Math.min(devicePixelRatio || 1, settings.low ? 1.25 : 2, Math.sqrt(3e6 / (W * k * H * k))) * net; cv.style.width = W * k + 'px'; cv.style.height = H * k + 'px'; cv.width = Math.round(W * k * dpr); cv.height = Math.round(H * k * dpr); const c = cv.getBoundingClientRect(), v = document.body.style; v.setProperty('--bnTinY', Math.round(c.top + 56 * k + 4) + 'px'); v.setProperty('--bnTinX', Math.round(c.left + 14 * k) + 'px'); /* thông báo nằm ngay dưới biển Ải, không che */ }
   function paintBack() { back = document.createElement('canvas'); back.width = W * 1.5; back.height = H * 1.5; const x = back.getContext('2d'); x.scale(1.5, 1.5); BancaArt.back(x, W, H, scene); }
   const muzzle = (i, a, d = 62) => ({ x: sx(i) + Math.sin(a) * d, y: BASE - Math.cos(a) * d });
   const aimAt = (x, y) => (mine >= 0 ? clamp(Math.atan2(x - sx(mine), Math.max(1, BASE - y)), -1.45, 1.45) : 0);
@@ -125,7 +127,7 @@ const Banca = (() => {
   }
 
   function frame(ts) {
-    if (!on) return; raf = requestAnimationFrame(frame); const dt = Math.min(.05, (ts - last) / 1000 || 0); last = ts; const T = now(), t = ts / 1000, ice = frozen > T;
+    if (!on) return; raf = requestAnimationFrame(frame); if (ts - last >= 0 && ts - last < 11.5) return; doNhip(Math.min(.2, Math.max(0, ts - last) / 1000)); const dt = Math.min(.05, (ts - last) / 1000 || 0); last = ts; const T = now(), t = ts / 1000, ice = frozen > T;
     // cá đang ở trong bể
     const pos = [], at = new Map(); for (const f of fish.values()) { const p = S.fishPos(f, T); if (p.u > 1.02) { fish.delete(f.i); continue; } if (p.u < 0) continue; const q = [f, p, C.FISH[f.k]]; pos.push(q); at.set(f.i, q); }
     // khoá mục tiêu: súng tự xoay theo con đã chọn

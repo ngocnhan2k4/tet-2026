@@ -143,7 +143,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '8.23', list: ['🪙 Chợ đổi sang dùng xu, số xu của bạn giữ nguyên', '🎁 Ngọc Nhân tặng mỗi người 10 triệu xu, đã cộng vào ví ngày 30/12'] },
+    NEWS: { v: '8.24', list: ['🚀 Chợ chạy êm hơn: máy yếu, màn hình lớn và màn 144 Hz đều nhẹ hẳn', '🔧 Mất cảnh 3D thì game tự dựng lại, khỏi phải tải lại trang'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },

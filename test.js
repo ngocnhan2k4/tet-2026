@@ -2222,6 +2222,13 @@ test('XU1', 'Đơn vị trong game là xu, không còn ghi tiền Việt', () =>
     const x = /(?:\d|\})\s?(?:đ|₫|VND)(?![\p{L}])/u.exec(fs.readFileSync(f, 'utf8')); ok(!x, f + ': ' + (x && x[0]));
   }
 });
+test('NHE1', 'Cảnh 3D: giới hạn điểm ảnh theo màn hình, mất cảnh thì tự hồi, không chạy quá nhịp cần thiết', () => {
+  const fs = require('fs'), w = fs.readFileSync('public/world3d.js', 'utf8'), g = fs.readFileSync('public/game.js', 'utf8'), h = fs.readFileSync('public/index.html', 'utf8');
+  const f = (low, mobile) => new Function('low', 'mobile', w.match(/const netVua = [^\n]+/)[0] + '; return netVua;')(low, mobile), px = (F, a, b, d) => a * b * F(a, b, d) ** 2;
+  for (const [a, b, d] of [[1920, 1000, 1], [2560, 1300, 1.25], [3840, 2000, 1], [1707, 900, 1.5], [1280, 700, 2]]) { ok(px(f(false, false), a, b, d) <= 3.21e6, a + '@' + d); ok(px(f(true, false), a, b, d) <= 1.41e6); }
+  eq(f(false, false)(1920, 1000, 1), 1, 'màn thường vẫn nét đủ'); ok(f(false, true)(850, 390, 3) <= 1.5);
+  for (const x of ['webglcontextlost', 'webglcontextrestored', "Event('mat3d')", "Event('co3d')"]) ok(w.includes(x), x); ok(g.includes("addEventListener('mat3d'") && g.includes("addEventListener('co3d'") && h.includes('id="noglBtn"')); ok(/t - lastT < 11\.5/.test(g));
+});
 // ---------- chạy & kết quả ----------
 (async () => {
   const [part, of] = (process.argv[2] || '0/1').split('/').map(Number); // node test.js 0/4 … 3/4: chia ra chạy song song cho nhanh

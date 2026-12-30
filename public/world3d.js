@@ -601,7 +601,7 @@ function glide(e, x, z) {
 }
 function seen(c, x, z) { // ở xa quá thì khỏi vẽ, khỏi cử động; hơi xa thì khỏi đổ bóng (vẫn còn vệt tối dưới chân)
   const d = Math.hypot(x - camT.x, z - camT.z), sh = d < 13; if (c.userData.sh !== sh) { c.userData.sh = sh; c.traverse((o) => { if (o.isMesh && o.geometry !== BLOB_G) { if (o.userData.cs === undefined) o.userData.cs = o.castShadow; o.castShadow = sh && o.userData.cs; } }); }
-  return (c.visible = d < (low ? 30 : 42));
+  return (c.visible = d < (low ? 26 : 36));
 }
 function frame(f) { // f: { time, dt, me, players, myId, st, sky:{dark,a,c}, celebrate, joined, petals }
   if (!ready) return;
@@ -668,6 +668,7 @@ function frame(f) { // f: { time, dt, me, players, myId, st, sky:{dark,a,c}, cel
   // đèn điểm bám theo những lồng đèn gần nhất
   if (dark > .15 && !low) { const near = lanternPos.map((p) => [Math.hypot(p[0] - camT.x, p[2] - camT.z), p]).sort((a, b) => a[0] - b[0]), use = []; for (const [, p] of near) { if (use.length >= lights.length) break; if (use.every((q) => Math.hypot(q[0] - p[0], q[2] - p[2]) > 3)) use.push(p); } for (const L of lights) { if (!use.includes(L.to)) { L.l.intensity -= dt * 40; if (L.l.intensity <= 0) { L.l.intensity = 0; L.to = use.find((p) => !lights.some((q) => q.to === p)) || null; if (L.to) L.l.position.set(L.to[0], L.to[1] + .1, L.to[2] + .2); } } else L.l.intensity = Math.min(14 * dark, L.l.intensity + dt * 40); } } else for (const L of lights) L.l.intensity = 0;
   const hl = !low && dark > .15 ? (f.me.equip.acc === 'den_long' ? { x: mx, z: mz } : f.players.filter((p) => p.equip && p.equip.acc === 'den_long').map((p) => ({ x: p.x / T, z: p.y / T })).sort((a, b) => Math.hypot(a.x - mx, a.z - mz) - Math.hypot(b.x - mx, b.z - mz))[0]) : null; D.hand.intensity = hl ? 16 * dark : 0; if (hl) D.hand.position.set(hl.x + .3, 1.1, hl.z + .3);
+  if (mat3D) return; if (!low) renderer.shadowMap.needsUpdate = !(bongN = (bongN + 1) % 2); // bóng đổ vẽ lại cách một khung, mắt không nhận ra mà nhẹ hẳn
   renderer.render(scene, camera);
 }
 let diceKey = '', diceT = 0, raceWon = -1, lotoWon = -1, dgWon = -1;
@@ -748,18 +749,27 @@ function games(f) {
 }
 function charPos(id, h = .9) { const e = charCache.get(id); if (!e) return null; return new THREE.Vector3(e.c.position.x, h, e.c.position.z); }
 
+// Card đồ hoạ chỉ gánh nổi chừng này điểm ảnh: màn 4K hay màn nét vẽ đủ độ phân giải thì vừa giật vừa dễ mất cảnh 3D
+const netVua = (w, h, dpr) => Math.min(low ? 1 : Math.min(dpr, mobile ? 1.5 : 2), Math.sqrt((low ? 1.4e6 : mobile ? 1.6e6 : 3.2e6) / Math.max(1, w * h)));
+let mat3D = false, bongN = 0;
 const World3D = window.World3D = {
   jump(id) { const e = charCache.get(id); if (e) e.jump = performance.now(); },
   init(canvas, opt = {}) {
     mobile = !!opt.mobile;
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: !mobile, powerPreference: 'high-performance' }); renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12; renderer.shadowMap.type = THREE.PCFShadowMap;
+    { let loi = null; // máy khó tính thì xin cảnh 3D nhẹ dần; màn nét sẵn thì khỏi khử răng cưa, đỡ gấp mấy lần bộ nhớ
+      for (const o of [{ antialias: !mobile && !opt.low && (devicePixelRatio || 1) < 1.5, powerPreference: 'high-performance' }, { antialias: false, powerPreference: 'default' }, { antialias: false, powerPreference: 'low-power', precision: 'mediump' }]) { try { renderer = new THREE.WebGLRenderer({ canvas, ...o }); break; } catch (e) { loi = e; } }
+      if (!renderer) throw loi; }
+    canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); mat3D = true; window.dispatchEvent(new Event('mat3d')); });
+    canvas.addEventListener('webglcontextrestored', () => { mat3D = false; window.dispatchEvent(new Event('co3d')); });
+    renderer.shadowMap.autoUpdate = false; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12; renderer.shadowMap.type = THREE.PCFShadowMap;
     scene = new THREE.Scene(); scene.background = new THREE.Color('#a9dcf2'); scene.fog = new THREE.Fog('#a9dcf2', 32, FAR); camera = new THREE.PerspectiveCamera(42, 1, .5, FAR + 3); // xa hơn màn sương thì khỏi vẽ
     hemi = new THREE.HemisphereLight('#e8f4ff', '#b8a27a', 1.7); sun = new THREE.DirectionalLight('#fff1d6', 2.6); sun.castShadow = true; const s = sun.shadow; s.mapSize.set(mobile ? 1024 : 2048, mobile ? 1024 : 2048); Object.assign(s.camera, { left: -17, right: 17, top: 17, bottom: -17, near: 1, far: 45 }); s.bias = -.0006; s.normalBias = .03; scene.add(hemi, sun, sun.target);
     buildWorld(); buildActors(); buildParticles(); ready = true; this.setLow(!!opt.low);
+    try { renderer.compileAsync(scene, camera).catch(() => { }); } catch { } // dựng sẵn mọi kiểu vật liệu lúc còn ở màn đăng nhập, đi tới khu mới khỏi khựng
   },
-  setScale(k) { scale = k; if (renderer) { renderer.setPixelRatio((low ? 1 : Math.min(devicePixelRatio || 1, mobile ? 1.5 : 2)) * k); this.resize(W, H); } }, // độ nét của cảnh 3D, chữ và bảng không đổi
+  setScale(k) { scale = k; if (renderer) { this.resize(W, H); } }, // độ nét của cảnh 3D, chữ và bảng không đổi
   setLow(v) { low = v; if (!renderer) return; renderer.shadowMap.enabled = !v; sun.castShadow = !v; this.setScale(scale); scene.fog.near = v ? 22 : 32; scene.fog.far = v ? FAR_LOW : FAR; camera.far = scene.fog.far + 3; camera.updateProjectionMatrix(); scene.traverse((o) => { if (o.material) for (const m of [].concat(o.material)) m.needsUpdate = true; }); },
-  resize(w, h) { W = w; H = h; if (!renderer) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w / h < 1 ? 58 : 42; camera.updateProjectionMatrix(); },
+  resize(w, h) { W = w; H = h; if (!renderer) return; renderer.setPixelRatio(netVua(w, h, devicePixelRatio || 1) * scale); renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w / h < 1 ? 58 : 42; camera.updateProjectionMatrix(); },
   frame,
   board(a, b) { if (!ready || D.boardTxt === a) return; D.boardTxt = a; const x = D.boardCv.getContext('2d'); x.clearRect(0, 0, 1024, 176); x.textAlign = 'center'; x.fillStyle = '#ffcf9e'; x.font = '800 40px "Segoe UI",sans-serif'; x.fillText(b, 512, 48); x.fillStyle = '#ffd23f'; x.font = '900 96px "Segoe UI",sans-serif'; x.fillText(a, 512, 146, 1000); D.boardTex.needsUpdate = true; },
   // điểm trên bản đồ (px game, cao h đơn vị) → toạ độ màn hình
@@ -787,7 +797,8 @@ const World3D = window.World3D = {
   lanterns: () => lans.filter((l) => l.t < 16).map((l) => ({ x: l.m.position.x * T, y: l.m.position.z * T, h: l.h + 1.1, s: l.s, k: clamp((16 - l.t) / 3, 0, 1) })),
   fireworks(x, y) { for (let i = 0; i < 14; i++) shells.push({ in: .2 + i * .42 + R() * .2, x: x / T + (R() - .5) * 9, z: y / T + (R() - .5) * 7 }); },
   village: (m, now) => ready && Village.update(m, now),
-  gl: () => renderer.getContext(),
+  gl: () => renderer.getContext(), get mat() { return mat3D; },
+  cpu() { try { const g = renderer.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'); return !!x && /swiftshader|basic render|llvmpipe|software/i.test(g.getParameter(x.UNMASKED_RENDERER_WEBGL)); } catch { return false; } }, // trình duyệt đang vẽ bằng CPU vì không dùng được card
   stats: () => ({ calls: renderer.info.render.calls, tris: renderer.info.render.triangles }),
 };
 window.dispatchEvent(new Event('world3d'));
