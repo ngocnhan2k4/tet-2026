@@ -32,7 +32,7 @@ module.exports = [
   ['Tết thiếu nhi rước đèn, phá cỗ là Tết gì?', 'Tết Trung thu', 'Tết Đoan ngọ', 'Tết Hàn thực', 'Tết Nguyên đán'],
   ['Tranh dân gian Đông Hồ có nguồn gốc từ tỉnh nào?', 'Bắc Ninh', 'Cà Mau', 'Lâm Đồng', 'Kiên Giang'],
   ['Trong bầu cua, mỗi lần lắc mấy viên xúc xắc?', '3', '2', '4', '6'],
-  ['Trong bầu cua KHÔNG có mặt nào sau đây?', 'Vịt', 'Nai', 'Tôm', 'Gà'],
+  ['Bầu cua truyền thống KHÔNG có mặt nào sau đây?', 'Vịt', 'Nai', 'Tôm', 'Gà'],
   ['Trong ô ăn quan, bàn chơi có mấy ô quan?', '2', '4', '10', '12'],
   ['Trong ô ăn quan, mỗi bên có mấy ô dân?', '5', '4', '6', '7'],
   ['Múa lân thường đi kèm nhân vật bụng to nào?', 'Ông Địa', 'Ông Táo', 'Thánh Gióng', 'Chú Cuội'],

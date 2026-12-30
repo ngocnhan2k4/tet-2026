@@ -3,7 +3,7 @@
    Cách làm: mỗi loài được "tạc" một lần ra canvas phụ (gấp 2 độ nét) theo hệ đơn vị r = 100, mỗi khung hình chỉ ghép và
    uốn các mảnh đó (thân cắt lát uốn sóng, đuôi/thân rồng quấn theo xương sống, vây càng vẫy riêng). */
 const BancaArt = (() => {
-  const TAU = Math.PI * 2, PI = Math.PI, SS = 2;
+  const TAU = Math.PI * 2, PI = Math.PI; let SS = 2; // SS: số điểm ảnh thật cho một điểm logic, lấy theo cỡ màn đang chơi để con nào cũng nét
 
   /* ---------- đồ nghề ---------- */
   const P = (d) => new Path2D(d);
@@ -1715,8 +1715,23 @@ const BancaArt = (() => {
     ctx.restore();
   }
 
+  /* ánh sáng dưới nước: lưới nắng lay động phủ lên cá và đáy biển, bóng đổ mềm dưới bụng cá, bốn góc bể tối dần */
+  let cau = null, vig = null, bong = null;
+  function luoiNang() { // ô vuông 256 ghép liền mép: khoảng cách tới hai điểm gần nhất (kiểu tổ ong) → đường sáng mảnh
+    const N = 256, c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'), im = x.createImageData(N, N), rnd = seeded(77), ps = Array.from({ length: 26 }, () => [rnd() * N, rnd() * N]);
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { let a = 1e9, b = 1e9; const ux = i + Math.sin(j / N * TAU * 2) * 7, uy = j + Math.sin(i / N * TAU * 2) * 7; for (const p of ps) { let dx = Math.abs(p[0] - ux) % N, dy = Math.abs(p[1] - uy) % N; if (dx > N / 2) dx = N - dx; if (dy > N / 2) dy = N - dy; const d = dx * dx + dy * dy; if (d < a) { b = a; a = d; } else if (d < b) b = d; } const v = Math.max(0, 1 - (Math.sqrt(b) - Math.sqrt(a)) / 9), k = (j * N + i) * 4; im.data[k] = 205; im.data[k + 1] = 250; im.data[k + 2] = 255; im.data[k + 3] = v * v * 255; }
+    x.putImageData(im, 0, 0); return c;
+  }
+  function anhNang(ctx, W, H, t) {
+    if (!cau) cau = luoiNang(); ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (const [z, vx, vy, a, y0] of [[1.15, 9, 5, .085, 0], [1.7, -7, 6, .07, 0], [.8, 12, -3, .13, .8]]) { const p = ctx.createPattern(cau, 'repeat'); p.setTransform(new DOMMatrix([z, 0, 0, y0 ? z * .4 : z, t * vx % (256 * z), t * vy % (256 * z)])); ctx.globalAlpha = a; ctx.fillStyle = p; ctx.fillRect(0, H * y0, W, H * (1 - y0)); }
+    ctx.restore();
+  }
+  function bongDo(ctx, x, y, r, a = .2) { if (!bong) bong = sprite(-100, -100, 100, 100, .5, (c) => fill(c, E(0, 0, 100), rad(c, 0, 0, 0, 100, 'rgba(0,14,34,1)', [.5, 'rgba(0,14,34,.55)'], [1, 'rgba(0,14,34,0)']))); const A = ctx.globalAlpha; ctx.globalAlpha = A * a; ctx.drawImage(bong.c, x - r * 1.35, y - r * .5, r * 2.7, r); ctx.globalAlpha = A; }
+  function vienToi(ctx, W, H) { if (!vig) { vig = document.createElement('canvas'); vig.width = 480; vig.height = 270; const x = vig.getContext('2d'); x.scale(1, 270 / 480); x.fillStyle = rad(x, 240, 230, 150, 330, 'rgba(0,18,44,0)', [.6, 'rgba(0,18,44,.16)'], [1, 'rgba(0,10,30,.6)']); x.fillRect(0, 0, 480, 480); } ctx.drawImage(vig, 0, 0, W, H); }
+
   // trình duyệt có lúc xoá trắng các hình vẽ sẵn (card đồ hoạ khởi động lại, máy ngủ dậy): bỏ hết để vẽ lại
-  function reset() { rigs.clear(); guns.clear(); folks.clear(); flashS = null; amb = null; for (const k in glows) delete glows[k]; }
-  return { draw, back, ambient, cannon, hunter, reset, sceneName: (n) => (SCENES[n] || SCENES[0]).name, scene(n, name, paint) { SCENES[n] = { name, paint }; }, add(id, make) { MAKE[id] = make; }, has: (id) => !!MAKE[id],
+  function reset(ss) { if (ss) SS = ss; rigs.clear(); cau = vig = bong = null; guns.clear(); folks.clear(); flashS = null; amb = null; for (const k in glows) delete glows[k]; }
+  return { draw, back, ambient, anhNang, bongDo, vienToi, cannon, hunter, reset, sceneName: (n) => (SCENES[n] || SCENES[0]).name, scene(n, name, paint) { SCENES[n] = { name, paint }; }, add(id, make) { MAKE[id] = make; }, has: (id) => !!MAKE[id],
     kit: { P, E, sprite, put, at, lin, rad, fill, stroke, shape, inner, gloss, vol, fin, scales, eye, blink, wave, bend, bez, taper, glow, sparkle, paddle, TAU, PI, branch, rock, anemone, seeded } };
 })();

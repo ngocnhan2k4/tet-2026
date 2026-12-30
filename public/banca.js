@@ -26,9 +26,10 @@ const Banca = (() => {
 
   /* ---------- khung hình ---------- */
   let net = 1, doN = 0, doT = 0; // máy chậm thì vẽ bể bớt nét dần cho đều tay
-  function doNhip(dt) { if (document.hidden || !document.hasFocus() || net <= .6) return; doN++; doT += dt; if (doT < 3) return; const fps = doN / doT; doN = doT = 0; if (fps < 45) { net = Math.max(.6, net * .82); resize(); } }
-  function resize() { const b = stage.getBoundingClientRect(); k = Math.max(.1, Math.min((b.width - 20) / W, (b.height - 20) / H)); dpr = Math.min(devicePixelRatio || 1, settings.low ? 1.25 : 2, Math.sqrt(3e6 / (W * k * H * k))) * net; cv.style.width = W * k + 'px'; cv.style.height = H * k + 'px'; cv.width = Math.round(W * k * dpr); cv.height = Math.round(H * k * dpr); const c = cv.getBoundingClientRect(), v = document.body.style; v.setProperty('--bnTinY', Math.round(c.top + 56 * k + 4) + 'px'); v.setProperty('--bnTinX', Math.round(c.left + 14 * k) + 'px'); /* thông báo nằm ngay dưới biển Ải, không che */ }
-  function paintBack() { back = document.createElement('canvas'); back.width = W * 1.5; back.height = H * 1.5; const x = back.getContext('2d'); x.scale(1.5, 1.5); BancaArt.back(x, W, H, scene); }
+  function doNhip(dt) { if (document.hidden || !document.hasFocus() || net <= .75 || settings.net !== 'auto') return; doN++; doT += dt; if (doT < 3) return; const fps = doN / doT; doN = doT = 0; if (fps < 45) { net = Math.max(.75, net * .87); resize(); } }
+  function resize() { const b = stage.getBoundingClientRect(); k = Math.max(.1, Math.min((b.width - 20) / W, (b.height - 20) / H)); const q = settings.low ? 'nhe' : settings.net; dpr = Math.min(Math.max(devicePixelRatio || 1, { dep: 2, auto: 1.5 }[q] || 1), { nhe: 1.25, vua: 1.5 }[q] || 2.5, Math.sqrt({ nhe: 2e6, vua: 2.6e6, dep: 7e6 }[q] || 4.2e6) / Math.sqrt(W * k * H * k)) * (settings.net === 'auto' ? net : 1); cv.style.width = W * k + 'px'; cv.style.height = H * k + 'px'; cv.width = Math.round(W * k * dpr); cv.height = Math.round(H * k * dpr); g.imageSmoothingQuality = 'high'; if (back && Math.abs(k * dpr / backZ - 1) > .25) { clearTimeout(veLai); veLai = setTimeout(() => { if (on) repaint(); }, 400); } const c = cv.getBoundingClientRect(), v = document.body.style; v.setProperty('--bnTinY', Math.round(c.top + 56 * k + 4) + 'px'); v.setProperty('--bnTinX', Math.round(c.left + 14 * k) + 'px'); /* thông báo nằm ngay dưới biển Ải, không che */ }
+  let backZ = 1.5, veLai = 0;
+  function paintBack() { backZ = clamp(k * dpr, 1, 3); back = document.createElement('canvas'); back.width = Math.round(W * backZ); back.height = Math.round(H * backZ); const x = back.getContext('2d'); x.scale(backZ, backZ); BancaArt.back(x, W, H, scene); }
   const muzzle = (i, a, d = 62) => ({ x: sx(i) + Math.sin(a) * d, y: BASE - Math.cos(a) * d });
   const aimAt = (x, y) => (mine >= 0 ? clamp(Math.atan2(x - sx(mine), Math.max(1, BASE - y)), -1.45, 1.45) : 0);
 
@@ -153,7 +154,7 @@ const Banca = (() => {
     BancaArt.ambient(g, W, H, t, dt, !!settings.low, scene);
     if (surge) drawOld();
     // cá: con to vẽ sau cho nổi
-    pos.sort((a, b) => a[2].r - b[2].r);
+    pos.sort((a, b) => a[2].r - b[2].r); if (!settings.low) for (const [f, p, F] of pos) if (F.sp !== 'raid') BancaArt.bongDo(g, p.x + 5, Math.min(H - 14, p.y + F.r * (F.boss ? 1.25 : 1.15)), F.r * (f.vua ? 1.4 : 1));
     for (const [f, p, F] of pos) {
       f.hurt = Math.max(0, (f.hurt || 0) - dt * 5); if (F.nac) BancaArt.nac = f.n || 0; if (F.mau) { const m = S.bnMau(f, T), con = 1 - Math.max(0, T - (f.m0 || f.b)) / 2600 % 1, c = ['#7dff6a', '#ffb02e', '#ff6ad8', '#ffb02e'][m]; BancaArt.nac = m; if (!f.vua) { g.save(); g.beginPath(); g.arc(p.x, p.y, F.r * 1.28, -Math.PI / 2, -Math.PI / 2 + TAU * con); line('rgba(10,16,40,.55)', 7); line(c, 4); g.restore(); } } if (F.sp === 'doi') BancaArt.ham = f.an ? 1 : 0; else if (F.den) BancaArt.ham = f.nhai = Math.max(0, (f.nhai || 0) - dt * 2.4); const to = F.den ? 1 + .3 * (S.bnHe(f) - F.x) / (F.den - F.x) : 1, j = f.hurt ? rnd(-3, 3) * f.hurt : 0, at2 = ice ? (f.still || (f.still = t)) : t; if (!ice) f.still = 0;
       if (F.boss) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = .16 + Math.sin(t * 4) * .06; g.fillStyle = '#ffd75e'; g.beginPath(); g.arc(p.x, p.y, F.r * (1.25 + Math.sin(t * 3) * .08), 0, TAU); g.fill(); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
@@ -165,7 +166,7 @@ const Banca = (() => {
       if (F.sp === 'raid') continue;
       if (F.boss) tag(`${F.name} ×${F.nac ? S.bnHe(f) : payOf(F)}`, p.x, nameY(F, p.y), 17, '#ffe27a') /* né biển số hũ trên đỉnh bể */; else if (F.x >= 10) tag(F.sp ? `×${F.sp === 'quay' ? '?' : S.bnHe(f, T)} ${DAU[F.sp] || '❄'}` : '×' + (F.xs ? '?' : F.x), p.x, p.y - F.r * to * (F.sp === 'khoan' ? 2.1 : 1) - 12, F.x >= 50 || F.den || F.mau ? 16 : 13, F.x >= 50 || F.den || F.mau ? '#ffe27a' : '#fff');
     }
-    BancaArt.nac = BancaArt.ham = 0; dim(pos, dt, t);
+    BancaArt.nac = BancaArt.ham = 0; if (!settings.low) { BancaArt.anhNang(g, W, H, t); BancaArt.vienToi(g, W, H); } dim(pos, dt, t);
     if (surge) wash(dt, t);
     giaoDau(pos, t);
     if (lock !== null && at.get(lock)) reticle(at.get(lock)[1].x, at.get(lock)[1].y, at.get(lock)[2].r, t);
@@ -431,7 +432,7 @@ const Banca = (() => {
   const peek = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
   const alive = () => { peek.clearRect(0, 0, 1, 1); peek.drawImage(probe, 0, 0, 1, 1); return peek.getImageData(0, 0, 1, 1).data[0] > 128; };
   function repaint() {
-    BancaArt.reset(); BancaSung.reset(); paintBack();
+    BancaArt.reset(clamp(k * dpr * 1.1, 1.4, 3.2)); BancaSung.reset(); paintBack();
     probe = document.createElement('canvas'); probe.width = probe.height = 300; const x = probe.getContext('2d'); x.fillStyle = '#f00'; x.fillRect(0, 0, 300, 300);
     if (!alive()) probe = null; // trình duyệt không cho đọc điểm ảnh thì thôi canh
   }
@@ -439,7 +440,7 @@ const Banca = (() => {
   cv.addEventListener('contextrestored', () => { if (on) { repaint(); $('#bnInfo').innerHTML = ''; bar(); } });
 
   /* ---------- mở / đóng, điều khiển ---------- */
-  function show(i) { mine = i; if (on) return; dan = 0; nang = (ME && ME.prog && ME.prog.stats.caNo) || 0; ngoc = (ME && ME.prog && ME.prog.stats.caNgoc) || 0; vien = []; rong = null; repaint(); on = window.BANCA_ON = true; for (const q in keys) keys[q] = false; bullets = []; fx = []; coins = []; parts = []; stacks = []; down = auto = lockOn = false; lock = armed = banner = big = jp = mua = lh = null; won.length = 0; Sound.arcade(true); root.classList.remove('hidden'); document.body.classList.add('fishing'); info = false; barTxt = ''; bar(); resize(); last = performance.now(); raf = requestAnimationFrame(frame); Analytics.log('bet', { game: 'banca', amount: C.BETS[bi] }); }
+  function show(i) { mine = i; if (on) return; dan = 0; nang = (ME && ME.prog && ME.prog.stats.caNo) || 0; ngoc = (ME && ME.prog && ME.prog.stats.caNgoc) || 0; vien = []; rong = null; root.classList.remove('hidden'); document.body.classList.add('fishing'); back = null; resize(); repaint(); on = window.BANCA_ON = true; for (const q in keys) keys[q] = false; bullets = []; fx = []; coins = []; parts = []; stacks = []; down = auto = lockOn = false; lock = armed = banner = big = jp = mua = lh = null; won.length = 0; Sound.arcade(true); root.classList.remove('hidden'); document.body.classList.add('fishing'); info = false; barTxt = ''; bar(); resize(); last = performance.now(); raf = requestAnimationFrame(frame); Analytics.log('bet', { game: 'banca', amount: C.BETS[bi] }); }
   function hide(tell = true) { if (tell) sendMsg({ t: 'bn_leave' }); if (!on) return; on = window.BANCA_ON = false; Talk.refresh(); down = auto = false; mine = -1; Sound.arcade(false); cancelAnimationFrame(raf); root.classList.add('hidden'); $('#bnRuong').classList.add('hidden'); $('#bnKhoe').classList.add('hidden'); nv = null; document.body.classList.remove('fishing'); fish.clear(); }
   function skills(cd) { const f = day(), z = $('#bnLaser'), full = f >= 1; z.style.setProperty('--no', Math.round(f * 100) + '%'); if (z.classList.contains('sieu') !== full) { z.classList.toggle('sieu', full); z.querySelector('span').textContent = full ? 'Siêu Pháo' : 'Laser'; z.firstChild.textContent = full ? '🌟' : '⚡'; z.setAttribute('aria-label', full ? 'Siêu Pháo miễn phí' : 'Tia laser'); if (armed === 'laser' || armed === 'sieu') armed = null; if (full && on) { addFeed('🌟 Bình năng lượng đầy! Bấm Siêu Pháo để bắn một phát miễn phí'); Sound.play('ach', 200); } }
     for (const [id, key] of [['#bnLaser', 'laser'], ['#bnBom', 'bom'], ['#bnLoi', 'nguloi']]) { const b = $(id); b.querySelector('small').textContent = cd ? cd + 's' : S.short(C.BETS[bi] * C.SKILLS[key].cost); b.disabled = cd > 0; b.classList.toggle('on', armed === key || (armed === 'sieu' && key === 'laser')); b.setAttribute('aria-pressed', b.classList.contains('on')); }

@@ -26,10 +26,10 @@
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="logo.png">
 <link rel="apple-touch-icon" href="logo.png">
-<meta name="description" content="Đi chợ Tết 3D cùng bạn bè: bắn cá có nàng tiên cá và Hũ Thần Tài, bầu cua, đua con giáp, lô tô, xây nhà, mở quán. Tiền ảo để vui.">
+<meta name="description" content="Đi chợ Tết 3D cùng bạn bè: bắn cá có nàng tiên cá và Hũ Thần Tài, vẽ hình đoán chữ, ma sói, trốn tìm, đua xe, lô tô, xây nhà, mở quán. Tiền ảo để vui.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Chợ Tết · Đi chợ 3D cùng bạn bè">
-<meta property="og:description" content="Đi chợ Tết 3D cùng bạn bè: bắn cá có nàng tiên cá và Hũ Thần Tài, bầu cua, đua con giáp, lô tô, xây nhà, mở quán. Tiền ảo để vui.">
+<meta property="og:description" content="Đi chợ Tết 3D cùng bạn bè: bắn cá có nàng tiên cá và Hũ Thần Tài, vẽ hình đoán chữ, ma sói, trốn tìm, đua xe, lô tô, xây nhà, mở quán. Tiền ảo để vui.">
 <meta property="og:url" content="%ORIGIN%/">
 <meta property="og:image" content="%ORIGIN%/og.png">
 <meta property="og:image:width" content="1200">
@@ -45,7 +45,7 @@
 <div id="join" class="overlay">
   <div class="box joinbox">
     <img class="logo" src="logo.png" alt="" width="84" height="84"><h1>🧧 CHỢ TẾT 🧧</h1>
-    <p class="sub">Xuân Đinh Mùi 2027 · Chợ mở cả ngày · Bầu cua · Đua con giáp · Sòng bài · Đá gà · Lô tô · Bắn cá · Mua đất xây nhà · Vốn khởi đầu 1.000.000 xu</p>
+    <p class="sub">Xuân Đinh Mùi 2027 · Chợ mở cả ngày · Bầu cua · Vẽ hình đoán chữ · Ma sói · Trốn tìm · Đua xe · Đá gà · Lô tô · Bắn cá · Mua đất xây nhà · Vốn khởi đầu 1.000.000 xu</p>
     <p class="qua">🎁 Món quà Tết Ngọc Nhân dành tặng mọi người</p>
     <p class="virtual">🎮 Xu ảo để vui, không nạp, không rút. Mọi trò đều hên xui thật.</p>
     <div id="authStep">
@@ -106,7 +106,6 @@
   <div id="feed"></div>
   <div id="help">WASD đi · Space nhảy · Kéo chuột / Q E xoay nhìn · Lăn chuột phóng to · Enter chat · 1–6 biểu cảm</div>
   <div id="event" class="hidden"></div>
-  <div id="rps" class="hidden"></div>
   <div id="near" class="hidden"></div>
   <div id="oqask" class="hidden"></div>
   <div id="ngChip" class="hidden"></div>
@@ -128,7 +127,7 @@
     <button id="questBtn" title="Nhiệm vụ, lì xì, thành tựu">📜<span>Nhiệm vụ</span></button>
     <button id="mapBtn" title="Bản đồ làng, đi nhanh">🗺️<span>Làng</span></button>
     <button id="hoiBtn" title="Đèn trời, pháo hoa, chụp ảnh, ô ăn quan, sổ cá">🎪<span>Vui hội</span></button>
-    <button id="vsBtn" title="Xổ số Ngọc Nhân">🎟️<span>Vé số</span></button>
+    <button id="tdBtn" class="hidden" title="Tết dương lịch 2027">🎆<span>Năm mới</span></button>
     <button id="bagBtn" title="Túi đồ">🎒<span>Túi đồ</span></button>
     <button id="setBtn" title="Cài đặt">⚙<span>Cài đặt</span></button>
     <button id="fbBtn" title="Góp ý">📮<span>Góp ý</span></button>
@@ -170,8 +169,7 @@
 <script src="baucua-art.js"></script>
 <script src="con-art.js"></script>
 <script src="game.js"></script>
-<script src="tienlen.js"></script>
-<script src="tienlen-ui.js"></script>
+<script src="tro.js"></script>
 <script src="village-ui.js"></script>
 <script src="banca-art.js"></script>
 <script src="banca-bien.js"></script>
@@ -197,7 +195,7 @@
 <script src="oaq-rules.js"></script>
 <script src="ngua-rules.js"></script>
 <script src="hoi.js"></script>
-<script src="xoso.js"></script>
+<script src="tet-duong.js"></script>
 <script src="co-ngua.js"></script>
 <script src="caro-rules.js"></script>
 <script src="caro.js"></script>

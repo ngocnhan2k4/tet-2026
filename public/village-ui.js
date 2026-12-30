@@ -375,7 +375,7 @@ const Vil = (() => {
   }
   function onState() { window.NOI = my() && my().noi; // gọi mỗi lần có trạng thái mới
     quiz(); boat();
-    me.quay = !!my().quay; flush(); if (W3 && W3.mark) W3.mark(picked()); const el = $('#vact'), a = !(IS_MOBILE && mobOpen) && !modalKind && !(ME.rps) && action(), k = a ? a[0] + (a[2] || '') : '';
+    me.quay = !!my().quay; flush(); if (W3 && W3.mark) W3.mark(picked()); const el = $('#vact'), a = !(IS_MOBILE && mobOpen) && !modalKind && action(), k = a ? a[0] + (a[2] || '') : '';
     if (k !== actKey) { actKey = k; el.className = a ? a[2] || '' : 'hidden'; el.innerHTML = a ? a[0] + (IS_MOBILE || !a[1] ? '' : ' <kbd>Space</kbd>') : ''; }
     const bite = my().fish === 2; if (bite && !wasBite) { Sound.play('notify'); if (navigator.vibrate) navigator.vibrate(120); } wasBite = bite;
     const ready = myLots().concat(myFields()).some((i) => ripe(L[i])) || Object.values(my().jobs).some((j) => j.at <= now()); $('#mapBtn').classList.toggle('alert', ready);

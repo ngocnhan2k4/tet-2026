@@ -11,14 +11,15 @@ const { S, now, rnd, pick, online, toast, toastAll, near, perk, fmt, playing } =
 
 const BANK = require('./dovui');
 const KINDS = ['lixi', 'nien', 'congan', 'sale', 'keoco', 'dovui'];
-const BET_ZONES = ['baucua', 'race', 'xidach', 'cao', 'daga', 'loto'];
-const LEN = { lixi: 45000, nien: 80000, congan: 12000, sale: 120000, santa: 65000, snow: 180000, keoco: S.KEO.LEN, dovui: S.DOVUI.INTRO + S.DOVUI.N * (S.DOVUI.ASK + S.DOVUI.SHOW) + 500 };
+const BET_ZONES = ['baucua', 'daga', 'loto'];
+const LEN = { lixi: 45000, sao: 45000, nien: 80000, congan: 12000, sale: 120000, santa: 65000, snow: 180000, keoco: S.KEO.LEN, dovui: S.DOVUI.INTRO + S.DOVUI.N * (S.DOVUI.ASK + S.DOVUI.SHOW) + 500 };
 const ROUTE = [[3, 16], [41, 16], [15.9, 16], [15.9, 28], [41, 28], [3, 28], [15.9, 28], [15.9, 16]].map(([x, y]) => ({ x: x * S.TILE, y: y * S.TILE }));
 const G = { ev: null, next: 0, last: '', bag: [], war: false, party: false };
 const party = () => S.noelParty(core.time());
-const soon = () => (party() ? rnd(3, 4) : rnd(8, 12)) * 60000;
+const soon = () => (party() || demCuoi() ? rnd(3, 4) : rnd(8, 12)) * 60000;
 // Dịp Noel: thêm ông già Noel; giờ hẹn 20:30 tối 24 thì chỉ có sự kiện vui, không có công an
-const kinds = () => (party() ? ['santa', 'nien', 'lixi', 'keoco'] : S.noelOpen(core.time()) ? [...KINDS, 'santa'] : KINDS);
+const demCuoi = () => Math.abs(core.time() - S.TDL.at) < 15 * 60000; // quanh giao thừa dương lịch: toàn việc vui, dồn dập
+const kinds = () => (demCuoi() ? ['sao', 'keoco', 'dovui', 'nien'] : S.tdlOpen(core.time()) ? [...KINDS, 'sao', 'sao'] : party() ? ['santa', 'nien', 'lixi', 'keoco'] : S.noelOpen(core.time()) ? [...KINDS, 'santa'] : KINDS);
 const warTime = () => { const d = core.time() - S.NOEL_WAR; return d >= 0 && d < 5 * 60000; };
 
 // Ô đi tới được từ điểm xuất phát (để bao lì xì không rơi vào chỗ kẹt)
@@ -38,11 +39,11 @@ function start(kind, t = now()) {
   if (G.ev) finish(t);
   const ev = G.ev = { kind, until: t + LEN[kind] };
   G.last = kind;
-  if (kind === 'lixi') {
+  if (kind === 'lixi' || kind === 'sao') {
     const n = Math.min(90, 30 + online().length * 6);
-    ev.drops = Array.from({ length: n }, (_, id) => { const o = pick(OPEN); return { id, x: Math.round(o.x + rnd(-5, 5)), y: Math.round(o.y + rnd(-5, 5)), v: dropValue() }; });
+    ev.drops = Array.from({ length: n }, (_, id) => { const o = pick(OPEN); return { id, x: Math.round(o.x + rnd(-5, 5)), y: Math.round(o.y + rnd(-5, 5)), v: dropValue() * (kind === 'sao' ? 2 : 1) }; });
     ev.got = new Map();
-    toastAll('🧧 ÔNG ĐỊA RẢI LỘC! Lì xì rơi khắp chợ, chạy đi nhặt mau!', 'big');
+    toastAll(kind === 'sao' ? '🌠 MƯA SAO NĂM MỚI! Sao 2027 rơi khắp chợ, mỗi ngôi sao đáng gấp đôi bao lì xì!' : '🧧 ÔNG ĐỊA RẢI LỘC! Lì xì rơi khắp chợ, chạy đi nhặt mau!', 'big');
   } else if (kind === 'santa') {
     ev.drops = []; ev.got = new Map(); ev.id = 0; ev.nextDrop = t + 800; ev.leg = 0; ev.x = ROUTE[0].x; ev.y = ROUTE[0].y;
     toastAll('🎅 ÔNG GIÀ NOEL LẠC VÀO CHỢ TẾT! Vừa chạy vừa rơi quà, đuổi theo nhặt mau!', 'big');
@@ -72,9 +73,9 @@ const inBet = (p) => BET_ZONES.some((z) => core.inZone(p, z));
 function finish(t = now()) {
   const ev = G.ev; if (!ev) return;
   G.ev = null; G.next = t + soon();
-  if (ev.kind === 'lixi') {
+  if (ev.kind === 'lixi' || ev.kind === 'sao') {
     const best = [...ev.got].sort((a, b) => b[1] - a[1])[0], p = best && core.players.get(best[0]);
-    toastAll(p ? `🧧 Hết lộc rồi! Nhặt giỏi nhất: ${p.name} với ${fmt(best[1])}.` : '🧧 Hết giờ rải lộc, chẳng ai nhặt bao nào!');
+    toastAll(p ? `${ev.kind === 'sao' ? '🌠 Sao rơi hết rồi!' : '🧧 Hết lộc rồi!'} Nhặt giỏi nhất: ${p.name} với ${fmt(best[1])}.` : '🧧 Hết giờ rồi, chẳng ai nhặt được gì!');
   } else if (ev.kind === 'santa') {
     const best = [...ev.got].sort((a, b) => b[1] - a[1])[0], p = best && core.players.get(best[0]);
     toastAll(p ? `🎅 Ông già Noel về rồi! Nhặt giỏi nhất: ${p.name} với ${fmt(best[1])}.` : '🎅 Ông già Noel về rồi, chẳng ai nhặt hộp nào!');
@@ -172,10 +173,10 @@ function tick(t, dt = 0.05) {
       ev.drops.splice(i, 1);
       const amt = Math.round(d.v * (1 + (perk(p, 'kinh_ram') ? 0.2 : 0) + (P.luck(p) === 'daicat' ? 0.2 : 0)));
       p.money += amt; ev.got.set(p.token, (ev.got.get(p.token) || 0) + amt);
-      toast(p, `${ev.kind === 'santa' ? '🎁' : '🧧'} +${fmt(amt)}`, 'win'); P.track(p, 'pick');
-      if (d.v >= 200000) toastAll(`🎊 ${p.name} nhặt được ${ev.kind === 'santa' ? 'hộp quà' : 'bao lì xì'} TO ${fmt(amt)}!`, 'big');
+      toast(p, `${ev.kind === 'santa' ? '🎁' : ev.kind === 'sao' ? '🌠' : '🧧'} +${fmt(amt)}`, 'win'); P.track(p, 'pick');
+      if (d.v >= 200000) toastAll(`🎊 ${p.name} nhặt được ${ev.kind === 'santa' ? 'hộp quà' : ev.kind === 'sao' ? 'ngôi sao' : 'bao lì xì'} TO ${fmt(amt)}!`, 'big');
     }
-    if (!ev.drops.length && ev.kind === 'lixi') return finish(t);
+    if (!ev.drops.length && ev.kind !== 'santa') return finish(t);
   } else if (ev.kind === 'nien') {
     walk(ev, 38 * dt);
     if (ev.hp <= 0) return finish(t);

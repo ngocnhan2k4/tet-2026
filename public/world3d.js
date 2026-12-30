@@ -133,6 +133,7 @@ function makeChar(look = {}, eq = {}) {
       b.sph(s * .165, -.09, .255, .04, '#f08a86', { sy: .6, sz: .4, seg: 8 }); b.sph(s * .27, -.02, 0, .05, skin, { seg: 8 });
     }
     b.sph(0, -.115, .29, .035, '#a8382e', { sy: .45, sz: .4, seg: 8 });
+    if (eq.acc === 'kinh_2027') { for (const s of [-1, 1]) { b.tor(s * .115, -.055, .3, .075, .022, '#ffd23f'); b.sph(s * .115, -.055, .292, .062, '#2a2440', { sz: .25, seg: 12 }); b.box(s * .235, -.02, .16, .02, .03, .28, '#ffd23f'); b.cone(s * .19, .02, .3, .03, .09, '#ff5a7a', { seg: 5 }); } b.box(0, -.05, .31, .07, .025, .03, '#ffd23f'); }
     if (eq.acc === 'kinh_ram') { for (const s of [-1, 1]) b.box(s * .105, -.065, .3, .15, .1, .04, '#111318'); b.box(0, -.02, .31, .08, .025, .03, '#111318'); for (const s of [-1, 1]) b.box(s * .235, -.02, .16, .02, .03, .28, '#111318'); }
     hat(b, eq.hat);
   });
@@ -143,6 +144,7 @@ function makeChar(look = {}, eq = {}) {
 function hat(b, id) {
   const G2 = '#ffd23f';
   switch (id) {
+    case 'mu_2027': b.cone(0, .1, 0, .24, .58, '#7a3ff0', { seg: 20 }); for (let k = 0; k < 9; k++) { const u = k / 9, a = k * 2.4; b.sph(Math.cos(a) * .22 * (1 - u), .14 + u * .5, Math.sin(a) * .22 * (1 - u), .035, ['#ffd23f', '#3fe0d0', '#ff6fae'][k % 3], { seg: 8 }); } b.tor(0, .11, 0, .245, .04, '#ffd23f', { rx: Math.PI / 2 }); for (let k = 0; k < 6; k++) b.bar(0, .67, 0, Math.cos(k) * .13, .78 + (k % 2) * .05, Math.sin(k) * .13, .014, ['#ffd23f', '#ff6fae', '#3fe0d0'][k % 3]); break;
     case 'mu_noel': b.tor(0, .13, 0, .255, .055, '#ffffff', { rx: Math.PI / 2 }); b.sph(0, .16, -.02, .272, '#d3202c', { sy: .85 }); b.cone(0, .24, 0, .2, .24, '#d3202c', { seg: 16 }); b.bar(0, .43, 0, .2, .42, -.05, .06, '#d3202c'); b.bar(.18, .42, -.05, .32, .26, -.06, .045, '#d3202c'); b.sph(.33, .22, -.06, .075, '#ffffff', { seg: 10 }); break;
     case 'sung_tuan_loc': b.tor(0, .13, 0, .262, .025, '#7a4a2a', { rx: Math.PI / 2 }); for (const s of [-1, 1]) { b.bar(s * .13, .2, 0, s * .27, .52, -.02, .028, '#8a5a30'); b.bar(s * .19, .34, 0, s * .36, .4, .04, .022, '#8a5a30'); b.bar(s * .24, .45, 0, s * .17, .62, .02, .02, '#8a5a30'); b.sph(s * .3, .13, -.02, .07, '#a8743a', { sx: 1.3, sy: .7, seg: 8 }); } b.sph(0, -.05, .32, .05, '#ff2a2a', { seg: 10 }); break;
     case 'kinh_lan': b.tor(0, .03, 0, .262, .03, '#1b2a3a', { rx: Math.PI / 2 }); b.box(0, -.04, .27, .36, .15, .07, '#ff7a1a'); b.box(0, -.04, .3, .3, .1, .04, '#9fe6ff'); b.bar(.27, -.12, .1, .3, .42, .02, .03, '#ffcf1a'); b.sph(.3, .43, .02, .04, '#e01e2a', { seg: 8 }); break;
@@ -193,23 +195,6 @@ function animChar(ch, dt, { moving = false, face = null, emote = -1, stun = fals
 }
 
 /* ================= CON VẬT ================= */
-function makeRacer(i) { // quay mặt về +X
-  const R = S.RACERS[i], g = new THREE.Group(), c = R.c, d = R.d, legs = [];
-  const b = new Geo(), big = i === 1 || i === 2 ? 1.12 : i === 0 || i === 3 ? .88 : 1;
-  b.sph(0, .42, 0, .26, c, { sx: 1.45, sy: .95, sz: .9 }); b.sph(-.02, .33, 0, .22, i === 5 ? '#ffffff' : i === 2 ? '#fff0d8' : c, { sx: 1.4, sy: .8, sz: .86 });
-  b.sph(.42, .66, 0, .21, c); b.sph(.58, .6, 0, .1, i === 1 ? '#c9b8a8' : i === 2 ? '#fff0d8' : c, { sz: 1.1 });
-  for (const s of [-1, 1]) { b.sph(.565, .73, s * .1, .032, '#111', { seg: 8 }); b.sph(.585, .74, s * .1, .011, '#fff', { seg: 5 }); }
-  b.sph(.68, .62, 0, .03, i === 3 || i === 0 ? '#ff8fa6' : '#2a1a14', { seg: 6 });
-  if (i === 0) { for (const s of [-1, 1]) { b.sph(.36, .86, s * .15, .11, c, { sx: .5 }); b.sph(.385, .86, s * .15, .075, '#f0a8b0', { sx: .5 }); } for (let k = 0; k < 8; k++) b.sph(-.4 - k * .055, .42 + Math.sin(k * .7) * .06, 0, .025, '#e8a0a8', { seg: 6 }); }
-  if (i === 1) { for (const s of [-1, 1]) { b.bar(.36, .82, s * .12, .4, .92, s * .26, .035, '#efe6d2'); b.bar(.4, .92, s * .26, .48, 1.08, s * .27, .024, '#efe6d2'); b.sph(.33, .74, s * .22, .06, c, { sz: 1.5 }); } b.bar(-.36, .5, 0, -.44, .2, 0, .018, d); }
-  if (i === 2) { for (let k = 0; k < 5; k++) b.tor(-.28 + k * .13, .43, 0, .235, .022, d, { ry: Math.PI / 2 }); for (const s of [-1, 1]) b.sph(.36, .85, s * .13, .065, c); b.box(.43, .855, 0, .03, .02, .14, d); b.box(.38, .87, 0, .03, .02, .18, d); for (let k = 0; k < 7; k++) b.sph(-.38 - k * .035, .48 + k * .055, 0, .036, k % 2 ? d : c, { seg: 6 }); }
-  if (i === 3) { for (const s of [-1, 1]) { b.sph(.34, 1.02, s * .08, .065, c, { sy: 3.2, sx: .7 }); b.sph(.36, 1.02, s * .08, .036, '#ffb3c0', { sy: 3.8, sx: .7 }); } b.sph(-.38, .5, 0, .09, '#ffffff'); }
-  if (i === 4) { for (let k = 0; k < 9; k++) b.sph(-.3 - k * .07, .44 + Math.sin(k * .8) * .08, 0, .13 - k * .011, c, { seg: 8 }); for (let k = 0; k < 7; k++) b.cone(-.45 + k * .13, .6 + (k > 4 ? .12 : 0), 0, .045, .13, d, { seg: 5 }); for (const s of [-1, 1]) { b.bar(.38, .82, s * .09, .26, 1.05, s * .15, .02, '#ffd23f'); b.bar(.64, .6, s * .06, .82, .74, s * .2, .009, '#ffd23f'); } b.sph(.4, .5, 0, .12, '#ffd23f', { sy: .5 }); }
-  if (i === 5) { for (let k = 0; k < 22; k++) b.ico(-.32 + rnd(.6), .4 + rnd(.26), rnd(-.2, .2), .1, '#ffffff', { d: 1, jit: .02 }); for (const s of [-1, 1]) for (let k = 0; k < 7; k++) { const a = k * .55; b.sph(.34 - Math.sin(a) * .1, .84 - (1 - Math.cos(a)) * .06, s * (.13 + k * .018), .038 - k * .003, d, { seg: 6 }); } b.cone(.54, .4, 0, .04, .14, '#d8d8d8', { rx: Math.PI, seg: 6 }); }
-  const m = b.build(); g.add(m);
-  for (const [x, z] of [[.22, .13], [.22, -.13], [-.24, .13], [-.24, -.13]]) { const l = new Geo(); l.cyl(0, -.28, 0, .05, .045, .28, i === 5 ? '#4a4a4a' : i === 1 ? d : c, { seg: 8 }); l.sph(0, -.28, 0, .055, d, { sy: .5, seg: 8 }); const lm = l.build(); lm.position.set(x, .3, z); g.add(lm); legs.push(lm); }
-  g.scale.setScalar(big); g.userData = { legs, m }; return g;
-}
 function makeRooster(side) {
   const g = new THREE.Group(), b = new Geo(), body = side ? '#2f6f9a' : '#c0392b', wing = side ? '#1b3f5d' : '#8e2a1e', neck = side ? '#7fc4e8' : '#f39c12', tail = side ? ['#173a5a', '#2f9b8a', '#1d2430'] : ['#1d1a1a', '#2f7a3a', '#5a1a14'];
   b.sph(0, .42, 0, .22, body, { sx: 1.3, sy: 1, sz: .85 }); for (const s of [-1, 1]) b.sph(-.03, .45, s * .16, .15, wing, { sx: 1.3, sz: .4 });
@@ -258,14 +243,11 @@ function groundTexture() {
   const each = (ch, f) => { for (let j = 0; j < MH; j++) for (let i = 0; i < MW; i++) if (ch.includes(GRID[j][i])) f(i, j, i * Q, j * Q); };
   // đường lát đá: viền tối mềm rồi từng viên bo góc
   const PAVE = ',lTLQYB';
-  x.fillStyle = '#a98055'; each(',TLQYB', (i, j, px, py) => { x.beginPath(); x.roundRect(px - 3, py - 3, Q + 6, Q + 6, 8); x.fill(); });
-  each(',TLQYB', (i, j, px, py) => {
+  x.fillStyle = '#a98055'; each(',TLQYBZ', (i, j, px, py) => { x.beginPath(); x.roundRect(px - 3, py - 3, Q + 6, Q + 6, 8); x.fill(); });
+  each(',TLQYBZ', (i, j, px, py) => {
     x.fillStyle = '#b98f63'; x.fillRect(px, py, Q, Q);
     for (let a = 0; a < 2; a++) for (let b = -1; b < 2; b++) { const ox = ((j * 2 + a) % 2) * 8, X = px + b * 16 + ox; const l = clamp(X + 1, px - (i ? 0 : 0), px + Q), r = clamp(X + 15, px, px + Q); if (r - l < 3) continue; x.fillStyle = pickR(['#dcb98a', '#d6b082', '#e2c295', '#d0a878', '#dbb58c']); x.beginPath(); x.roundRect(l, py + a * 16 + 1, r - l, 14, 3); x.fill(); x.fillStyle = 'rgba(255,240,210,.25)'; x.fillRect(l + 2, py + a * 16 + 2, r - l - 4, 2); }
   });
-  each('=', (i, j, px, py) => { x.fillStyle = j % 2 ? '#c98f52' : '#d49c5e'; x.fillRect(px, py, Q, Q); for (let k = 0; k < 26; k++) { x.fillStyle = pickR(['rgba(120,75,35,.3)', 'rgba(245,205,150,.3)']); x.fillRect(px + rnd(Q), py + rnd(Q), rnd(1, 4), 1.5); } });
-  x.fillStyle = 'rgba(255,255,255,.65)'; for (let k = 1; k < 6; k++) x.fillRect(22 * Q, (4 + k) * Q - 1, 20 * Q, 2);
-  x.fillStyle = '#fff'; x.fillRect(S.TRACK.x0 / T * Q - 4, 4 * Q, 5, 6 * Q); for (let a = 0; a < 24; a++) for (let b = 0; b < 3; b++) { x.fillStyle = (a + b) % 2 ? '#1a1a1a' : '#fff'; x.fillRect((S.TRACK.x1 / T + .35) * Q + b * 8, 4 * Q + a * 8, 8, 8); }
   // thảm sòng bài
   x.fillStyle = '#8e1420'; x.fillRect(28 * Q, 17.5 * Q, 15 * Q, 9.5 * Q); x.strokeStyle = '#e0b040'; x.lineWidth = 5; x.strokeRect(28.4 * Q, 18.4 * Q, 14.2 * Q, 8.2 * Q); x.lineWidth = 1.5; x.strokeRect(28.65 * Q, 18.65 * Q, 13.7 * Q, 7.7 * Q);
   x.fillStyle = 'rgba(224,176,64,.5)'; for (let a = 0; a < 14; a++) for (let b = 0; b < 8; b++) { const px = (29 + a) * Q, py = (19 + b) * Q; x.save(); x.translate(px, py); x.rotate(Math.PI / 4); x.strokeStyle = 'rgba(224,176,64,.45)'; x.strokeRect(-5, -5, 10, 10); x.fillRect(-1.5, -1.5, 3, 3); x.restore(); }
@@ -290,7 +272,7 @@ const plane = (tex, w, h, x, y, z, flat = true) => { const m = new THREE.Mesh(ne
 const FAR = 85, FAR_LOW = 60; // tầm nhìn; máy yếu thì nhìn gần hơn cho nhẹ
 let renderer, scene, camera, sun, hemi, ground, water, stars, glowPts, lights = [], lanternPos = [], faders = [], D = {}, charCache = new Map(), W = 1, H = 1, ready = false;
 let rideK = -1, rideY = 0, rx = 0, rz = 0; // đang ngồi cabin nào của vòng quay
-let scale = 1, yaw = 0, pitch = .74, dist = 13.5, camT = new THREE.Vector3(), dark = 0, pitchTo = null, watchK = 0, watchX = 0, low = false, mobile = false, visW = 0, orbit = 0, follow = true, handAt = -9, turned = 0, stillAt = 0, faceNow = Math.PI, turnV = 0;
+let scale = 1, yaw = 0, pitch = .74, dist = 13.5, camT = new THREE.Vector3(), dark = 0, pitchTo = null, low = false, mobile = false, visW = 0, orbit = 0, follow = true, handAt = -9, turned = 0, stillAt = 0, faceNow = Math.PI, turnV = 0;
 const lantern = (g, gl, x, y, z, s = 1) => { gl.sph(x, y, z, .2 * s, '#ff3b2a', { sy: 1.05, seg: 12 }); g.cyl(x, y + .17 * s, z, .1 * s, .1 * s, .05 * s, '#ffd23f', { seg: 8 }); g.cyl(x, y - .23 * s, z, .1 * s, .1 * s, .05 * s, '#ffd23f', { seg: 8 }); g.cone(x, y - .45 * s, z, .05 * s, .24 * s, '#ffd23f', { seg: 6 }); lanternPos.push([x, y, z, s]); };
 function fader(mesh, x0, z0, x1, z1) { mesh.material = cutter(mesh.material.clone()); mesh.material.transparent = true; scene.add(mesh); faders.push({ mesh, x0, z0, x1, z1, k: 1 }); }
 
@@ -311,11 +293,7 @@ function buildWorld() {
     else if (ch === 'F' || ch === 'f') { const v = ch === 'f' && (i === 5 || i === 12) && j > 31 && j < 36; g.cyl(x, 0, z, .07, .08, .72, '#8a5a30', { seg: 7 }); g.sph(x, .74, z, .085, '#e63946', { seg: 7 }); for (const y of [.24, .5]) v ? g.box(x, y, z, .06, .08, 1, '#c08a4e') : g.box(x, y, z, 1, .08, .06, '#c08a4e'); }
     else if (ch === '.' && rnd() < .12) { for (let k = 0; k < 3; k++) g.cone(x + rnd(-.3, .3), 0, z + rnd(-.3, .3), .03, rnd(.15, .3), pickR(['#5da04a', '#7cc05c']), { seg: 4, rz: rnd(-.3, .3) }); }
   }
-  // cờ hội trường đua, cổng đích
-  for (let k = 0; k <= 5; k++) { const x = 22.3 + k * 3.9; g.cyl(x, 0, 3.2, .04, .05, 2.6, '#7a4a24', { seg: 6 }); for (let a = 0; a < 5; a++) { const s = 1 - a * .18; g.box(x + .45, 2.05 - .4 * s, 3.2, .8 * s, .8 * s, .02 + a * .012, ['#2a9d8f', '#ffd23f', '#e63946', '#f4f4f4', '#3a63c4'][a]); } }
-  for (const z of [3.7, 10.3]) { g.cyl(40.8, 0, z, .12, .14, 2.9, '#c1121f'); g.sph(40.8, 3, z, .18, '#ffd23f'); }
-  const F1 = new Geo(); F1.box(40.8, 2.45, 7, .14, .5, 6.6, '#c1121f'); F1.box(40.8, 2.9, 7, .2, .08, 6.8, '#ffd23f'); F1.box(40.8, 2.4, 7, .2, .08, 6.8, '#ffd23f'); fader(F1.build(), 36, 3, 41, 11);
-  for (let i = 0; i < 6; i++) { g.box(22.35, 0, 4.5 + i, .5, .3, .8, S.RACERS[i].c); }
+  quangTruong(g, gl);
   // bàn bầu cua
   g.box(10, 0, 8.5, 3.6, .55, 2.6, '#6b3a1f'); g.box(10, .5, 8.5, 4, .16, 3, '#8a4a24'); for (const a of [-1, 1]) for (const b of [-1, 1]) g.sph(10 + a * 1.95, .68, 8.5 + b * 1.45, .09, '#ffd23f', { seg: 8 });
   scene.add(plane(canvasTex(1152, 864, (x, w, h) => { // bàn giấy: viền đỏ, sáu ô giấy vàng, có tên từng con
@@ -328,11 +306,7 @@ function buildWorld() {
   for (let z = 18; z < 27; z += 1) { g.box(27.5, 0, z, .28, .95, 1, '#6a3a1c', { jit: .02 }); g.box(27.5, .95, z, .38, .1, 1.02, '#c9a227'); }
   for (const x of [33.9, 36.1]) { g.cyl(x, 0, 17.5, .13, .15, 2.6, '#c1121f'); g.sph(x, 2.7, 17.5, .16, '#ffd23f'); }
   const F2 = new Geo(); F2.roof(35, 2.55, 17.5, 3.6, 1.5, .8, '#1f7a4a'); fader(F2.build(), 32, 13, 38, 17.4);
-  for (const x of [31, 38]) {
-    g.cyl(x, 0, 21, .5, .7, .5, '#4a2a14'); for (const s of [-1, 1]) { g.cyl(x + s, .48, 21, 1, 1, .16, '#7a4420', { seg: 24 }); g.cyl(x + s, .62, 21, .9, .9, .04, '#1f7a42', { seg: 24 }); } g.box(x, .48, 21, 2, .16, 2, '#7a4420'); g.box(x, .62, 21, 2, .04, 1.8, '#1f7a42');
-    for (const s of [-1.5, -.5, .5, 1.5]) { g.cyl(x + s, 0, 22.7, .2, .2, .36, '#c1121f'); g.cyl(x + s, .36, 22.7, .23, .23, .07, '#ffd23f'); }
-    g.box(x + 1.45, .66, 20.75, .22, .12, .32, '#c1121f'); for (let k = 0; k < 4; k++) g.cyl(x - 1.5 + k * .16, .66, 20.6, .07, .07, .06 + (k % 3) * .05, ['#e63946', '#3a8fd8', '#3fbf5f', '#ffd23f'][k], { seg: 10 });
-  }
+  nhaChoi(g, gl);
   // shop
   const sp = new Geo(); sp.box(8.5, 0, 19.3, 8.6, 1.9, 2.2, '#f7e6c4'); sp.box(8.5, 0, 20.42, 8.7, .3, .1, '#b0683a'); for (const x of [4.3, 6.6, 10.4, 12.7]) { sp.cyl(x, 0, 20.75, .11, .13, 1.95, '#c1121f'); sp.sph(x, .1, 20.75, .19, '#8b8378', { sy: .6 }); }
   sp.box(8.5, 0, 20.44, 1.5, 1.45, .1, '#5a2f17'); sp.box(8.12, .06, 20.5, .66, 1.3, .06, '#a5552a'); sp.box(8.88, .06, 20.5, .66, 1.3, .06, '#a5552a'); for (const s of [-1, 1]) sp.sph(8.5 + s * .12, .7, 20.56, .05, '#ffd23f', { seg: 6 });
@@ -352,12 +326,7 @@ function buildWorld() {
   const chu = ['Phúc', 'Lộc', 'Thọ', 'An', 'Khang', 'Tài', 'Phát'];
   chu.forEach((w, i) => { const x = 18.65 + i * .95; const m = plane(canvasTex(96, 200, (c, W2, H2) => { c.fillStyle = '#c1121f'; c.fillRect(0, 0, W2, H2); c.strokeStyle = '#ffd23f'; c.lineWidth = 6; c.strokeRect(8, 8, W2 - 16, H2 - 16); c.fillStyle = '#ffd23f'; c.font = '900 34px Georgia, serif'; c.textAlign = 'center'; c.fillText(w, W2 / 2, 90); c.font = '26px serif'; c.fillText('✿', W2 / 2, 145); }), .75, 1.55, x, 1.28, 30.56, false); m.material.side = THREE.DoubleSide; scene.add(m);  m.material = cutter(m.material); });
   g.box(21.5, .42, 33.5, 2.9, .09, .85, '#7a4a24'); for (const s of [-1, 1]) for (const b of [-1, 1]) g.box(21.5 + s * 1.3, 0, 33.5 + b * .32, .1, .42, .1, '#5a3418'); g.box(21.2, .51, 33.5, 1, .012, .55, '#fff8e0'); g.box(22.3, .51, 33.45, .3, .06, .22, '#1c1c22'); g.cyl(20.4, .51, 33.4, .09, .08, .2, '#3a63c4'); for (const s of [-.05, .04]) g.cyl(20.4 + s, .6, 33.4, .012, .012, .35, '#a8743a', { seg: 4, rz: s * 4 });
-  // ba chiếu tiến lên trước sân khấu
-  for (const [x, c] of [[35, '#c1272d'], [37.7, '#1f7a4a'], [40.4, '#2f6f8f']]) {
-    g.box(x, .005, 36.3, 2.3, .03, 2.3, '#e2c48a'); g.box(x, .012, 36.3, 2.1, .03, 2.1, c); g.box(x, .02, 36.3, 1.75, .03, 1.75, '#ecd6a4'); g.box(x, .06, 36.3, .95, .16, .95, '#7a4420'); g.box(x, .22, 36.3, 1.05, .05, 1.05, '#94532a');
-    for (let k = 0; k < 5; k++) g.box(x - .22 + k * .11, .275 + k * .004, 36.3 + (k % 2) * .05, .15, .008, .22, '#fffaf0', { ry: .3 - k * .15 }); for (const [a, b] of [[-.36, -.36], [.36, .36]]) { g.box(x + a, .27, 36.3 + b, .16, .03, .22, '#c1121f'); }
-    for (const [a, b] of [[-.82, 0], [.82, 0], [0, .82]]) g.cyl(x + a, .05, 36.3 + b, .2, .22, .09, '#d62828', { seg: 12 });
-  }
+  bepTet(g);
   // sân khấu
   g.box(35.5, 0, 31.5, 11, .5, 3, '#9a5230'); g.box(35.5, .5, 31.5, 11.1, .05, 3.1, '#b8683e'); g.box(35.5, 0, 33.02, 11, .48, .05, '#b3122e'); for (let k = 0; k < 11; k++) g.sph(30.5 + k, .3, 33.05, .1, '#ffd23f', { sz: .3, seg: 8 });
   D.boardCv = document.createElement('canvas'); D.boardCv.width = 1024; D.boardCv.height = 176; D.boardTex = new THREE.CanvasTexture(D.boardCv); D.boardTex.colorSpace = THREE.SRGBColorSpace; const bp = new THREE.Mesh(new THREE.PlaneGeometry(7.3, 1.25), new THREE.MeshBasicMaterial({ map: D.boardTex, transparent: true, depthWrite: false })); bp.renderOrder = 2; bp.position.set(35.5, 2.075, 29.95); scene.add(bp); D.boardMesh = bp;
@@ -443,29 +412,55 @@ function tree(g, x, z, mai) {
   for (const [tx, ty, tz] of tips) { g.ico(tx, ty, tz, rnd(.3, .42), pickR(c), { jit: .03, sy: .85 }); for (let k = 0; k < 7; k++) g.ico(tx + rnd(-.42, .42), ty + rnd(-.25, .35), tz + rnd(-.42, .42), rnd(.09, .17), pickR(c), { d: 0 }); }
   for (let k = 0; k < 6; k++) g.cyl(x + rnd(-.8, .8), .006, z + rnd(-.8, .8), .05, .05, .01, pickR(c), { seg: 5 });
 }
+// Quảng trường: con số 2027, bảng đếm giờ và ba quầy trò chơi. Nhà chơi: giá vẽ và vòng lửa trại. Bếp Tết trước sân khấu.
+function so2027(x0, z, cao, gl) { // bốn chữ số khối tròn, mạ vàng, viền đỏ phía sau
+  const NET = { 2: 'abged', 0: 'abcdef', 7: 'abc' }, w = cao * .5, d = cao * .11, b = new Geo();
+  [2, 0, 2, 7].forEach((n, i) => { const x = x0 + i * cao * .96, P = { tl: [x, cao], tr: [x + w, cao], ml: [x, cao / 2], mr: [x + w, cao / 2], bl: [x, d], br: [x + w, d] }, D2 = { a: ['tl', 'tr'], b: ['tr', 'mr'], c: ['mr', 'br'], d: ['bl', 'br'], e: ['ml', 'bl'], f: ['tl', 'ml'], g: ['ml', 'mr'] };
+    for (const k of NET[n]) { const [p, q] = D2[k].map((t) => P[t]); b.bar(p[0], p[1] + .5, z, q[0], q[1] + .5, z, d, i % 2 ? '#ffcf33' : '#ffd95a'); b.bar(p[0] + .06, p[1] + .46, z - .16, q[0] + .06, q[1] + .46, z - .16, d * 1.12, '#c1121f'); for (let u = 0; u < 5; u++) gl.sph(p[0] + (q[0] - p[0]) * (u + .5) / 5, p[1] + .5 + (q[1] - p[1]) * (u + .5) / 5, z + d * .95, .085, '#fff3b8', { seg: 8 }); for (const t of [p, q]) { b.sph(t[0], t[1] + .5, z, d, i % 2 ? '#ffcf33' : '#ffd95a', { seg: 12 }); b.sph(t[0] + .06, t[1] + .46, z - .16, d * 1.12, '#c1121f', { seg: 10 }); } } });
+  return b;
+}
+function bong(g, x, z, h, cs) { cs.forEach((c, i) => { const a = i * 2.1, bx = x + Math.cos(a) * .28, bz = z + Math.sin(a) * .28, by = h + (i % 3) * .3; g.sph(bx, by, bz, .24, c, { sy: 1.18, seg: 14 }); g.bar(x, .5, z, bx, by - .27, bz, .008, '#f4ead6'); }); }
+function quangTruong(g, gl) {
+  g.box(32.5, 0, 3.5, 11, .34, 1.1, '#a31621'); g.box(32.5, .34, 3.5, 11.1, .08, 1.2, '#ffd23f');
+  const b = so2027(27.45, 3.5, 3, gl); scene.add(b.build()); // số lớn dựng riêng để máy quay không phải làm mờ
+  for (const x of [26.4, 38.6]) { bong(g, x, 3.9, 1.7, ['#ff5a7a', '#ffd23f', '#5ab8ff', '#7ae08a', '#c68aff']); gl.sph(x, .9, 3.9, .12, '#ffe9a0'); }
+  for (let k = 0; k <= 8; k++) { const x = 22 + k * 2.5; g.cyl(x, 0, 11.4, .04, .05, 2.4, '#7a4a24', { seg: 6 }); if (k < 8) for (let q = 0; q < 6; q++) { const u = (q + .5) / 6; g.cone(x + u * 2.5, 2.2 - Math.sin(u * Math.PI) * .35, 11.4, .12, .26, ['#e63946', '#ffd23f', '#2a9d8f', '#3a63c4'][(k + q) % 4], { rx: Math.PI, seg: 3 }); } }
+  // trốn tìm: chum, đụn rơm, chậu mai, thùng gỗ
+  for (const [x, z, c] of [[22.9, 5.2, '#8a5a3a'], [25.9, 5, '#6f4a30']]) { g.sph(x, .42, z, .44, c, { sy: 1.05 }); g.cyl(x, .8, z, .27, .33, .14, '#5a3a24'); }
+  g.sph(24.4, .3, 4.7, .85, '#e6c25a', { sy: .95 }); for (let k = 0; k < 14; k++) g.bar(24.4 + rnd(-.7, .7), rnd(.1, .9), 4.7 + rnd(.2, .7), 24.4 + rnd(-.9, .9), rnd(0, .8), 5.5, .012, '#caa03a');
+  g.box(23.4, 0, 8.9, .8, .7, .7, '#a8743a', { ry: .3 }); g.box(23.4, .32, 8.9, .84, .08, .74, '#7a4a24', { ry: .3 }); g.cyl(26, 0, 8.8, .3, .22, .4, '#c1512f'); g.bar(26, .4, 8.8, 26.1, 1.2, 8.8, .04, '#6b4a2e'); for (let k = 0; k < 16; k++) g.sph(26.1 + rnd(-.45, .45), 1.2 + rnd(-.3, .4), 8.8 + rnd(-.4, .4), .09, k % 4 ? '#ffd23f' : '#5ba54c', { seg: 6 });
+  // vượt chướng ngại vật: cổng bơm hơi, cầu khỉ, cối xay gỗ
+  for (let k = 0; k <= 10; k++) { const a = k / 10 * Math.PI; g.sph(32 + Math.cos(a) * 1.7, .3 + Math.sin(a) * 2, 5.2, .3, k % 2 ? '#ff5a3c' : '#fff3d6', { seg: 12 }); }
+  for (const x of [29.2, 30.4]) { g.cyl(x, 0, 8.9, .05, .06, .8, '#7a4a24', { seg: 6 }); g.bar(x - .3, .9, 8.9, x + .3, .3, 8.9, .04, '#7a4a24'); } g.bar(28.6, .62, 8.9, 31, .62, 8.9, .07, '#c08a4e');
+  g.cyl(34.4, 0, 8.8, .3, .36, .5, '#6b3a1f'); for (const r of [0, Math.PI / 2]) g.box(34.4, .62, 8.8, 2, .16, .2, '#e8a020', { ry: r + .4 }); g.sph(34.4, .82, 8.8, .16, '#c1121f');
+  // đua xe: vạch xuất phát và hai chiếc xe
+  for (let a = 0; a < 12; a++) for (let q = 0; q < 2; q++) g.box(37.2 + a * .4, .004, 7 + q * .4, .4, .012, .4, (a + q) % 2 ? '#1a1a1a' : '#ffffff');
+  for (const [x, c, c2] of [[38.3, '#e23a2e', '#ffd23f'], [40.6, '#2f7fd6', '#ffffff']]) { g.box(x, .2, 5.3, .8, .26, 1.5, c); g.box(x, .44, 5.55, .62, .28, .6, c); g.box(x, .47, 5.2, .5, .18, .1, '#bfe6ff'); g.box(x, .22, 4.55, .9, .1, .16, c2); g.box(x, .62, 6, .9, .06, .2, c2); g.sph(x, .84, 5.5, .19, c2, { seg: 12 }); for (const sx of [-1, 1]) for (const sz of [-.5, .5]) g.cyl(x + sx * .44, .2, 5.3 + sz, .2, .2, .16, '#1c1c22', { rz: Math.PI / 2, seg: 14 }); }
+  for (const x of [37, 42]) { g.cyl(x, 0, 8.6, .06, .07, 2, '#3a3a44', { seg: 8 }); } lantern(g, gl, 37, 2, 8.6, .7); lantern(g, gl, 42, 2, 8.6, .7);
+}
+function nhaChoi(g, gl) {
+  // giá vẽ của Thầy Bút Chì
+  g.box(31, 0, 21, 4, .1, 2, '#7a4420'); g.box(31, .1, 20.7, 2.3, 1.5, .08, '#7a4a24'); g.box(31, .18, 20.76, 2.1, 1.32, .05, '#fffdf4'); g.sph(30.5, 1.1, 20.8, .2, '#ffd23f', { sz: .15 }); g.cone(31.3, .5, 20.8, .4, .6, '#e63946', { sz: .1, seg: 4 }); g.box(31.3, .25, 20.8, .5, .28, .03, '#5ab0e8'); g.bar(30.1, .4, 20.8, 30.7, .55, 20.8, .03, '#3fa04a');
+  for (let k = 0; k < 6; k++) g.cyl(29.5 + k * .16, .1, 21.6, .05, .05, .34, ['#e63946', '#ffd23f', '#3fa04a', '#3a63c4', '#8a4ad0', '#ff8a2e'][k], { seg: 8 });
+  for (const s of [-1.5, -.5, .5, 1.5]) { g.cyl(31 + s, 0, 23, .2, .2, .36, '#c1121f'); g.cyl(31 + s, .36, 23, .23, .23, .07, '#ffd23f'); }
+  // bếp lửa kể chuyện ma sói
+  g.cyl(38, 0, 21, 1, 1.1, .12, '#5a5048'); for (let k = 0; k < 9; k++) { const a = k * .698; g.sph(38 + Math.cos(a) * .85, .16, 21 + Math.sin(a) * .85, .2, pickR(['#8a8378', '#766f64']), { seg: 7 }); }
+  for (let k = 0; k < 4; k++) { const a = k * .785; g.bar(38 - Math.cos(a) * .55, .16, 21 - Math.sin(a) * .55, 38 + Math.cos(a) * .55, .3, 21 + Math.sin(a) * .55, .09, '#5a3418'); } for (const [x, z, h, r, c] of [[0, 0, 1, .34, '#ff7a1a'], [.2, .1, .7, .22, '#ffb02a'], [-.2, .05, .75, .22, '#ff9320'], [0, .05, .6, .18, '#fff0a0']]) gl.cone(38 + x, .25, 21 + z, r, h, c, { seg: 8 });
+  lanternPos.push([38, .9, 21]);
+  for (const [x, z] of [[36.3, 22.4], [38, 23.1], [39.7, 22.4]]) g.cyl(x, .2, z, .2, .2, .9, '#7a4a24', { rz: Math.PI / 2, seg: 10 });
+}
+function bepTet(g) { // bếp củi, nồi bánh chưng, bàn thớt
+  g.box(35.2, 0, 36.2, 2.2, .6, .9, '#8a5a3a'); g.box(35.2, .6, 36.2, 2.3, .06, 1, '#c9b79a'); for (const x of [34.7, 35.7]) { g.cyl(x, .66, 36.2, .34, .3, .4, '#3a3a42'); g.tor(x, 1.06, 36.2, .33, .03, '#777784', { rx: Math.PI / 2 }); g.box(x, .16, 36.66, .5, .3, .04, '#ff7a1a'); }
+  g.box(38, 0, 36.2, 2, .62, .9, '#a8743a'); g.box(38, .62, 36.2, 2.1, .06, 1, '#e0b878'); for (const [x, c] of [[37.3, '#3f9b45'], [37.65, '#4caf50'], [38.6, '#e63946']]) g.box(x, .68, 36.2, .28, .2, .28, c); g.box(38.1, .69, 36.35, .5, .03, .12, '#d8dde6'); g.box(38.4, .69, 36.35, .2, .05, .08, '#5a3418');
+}
 function canopy(g, gl, x, z) { for (const a of [-1, 1]) for (const b of [-1, 1]) { g.cyl(x + a * 3.6, 0, z + b * 3.1, .08, .1, 2.6, '#c1121f'); g.sph(x + a * 3.6, 2.66, z + b * 3.1, .13, '#ffd23f'); lantern(g, gl, x + a * 3.6, 2.2, z + b * 3.1 + .3, .8); } for (const b of [-1, 1]) for (let k = 0; k < 12; k++) g.cone(x - 3.3 + k * .6, 2.2, z + b * 3.1, .16, .3, ['#e63946', '#ffd23f', '#2a9d8f'][k % 3], { rx: Math.PI, seg: 3 }); for (const b of [-1, 1]) g.bar(x - 3.6, 2.5, z + b * 3.1, x + 3.6, 2.5, z + b * 3.1, .015, '#5a3420'); }
 function stall(g, gl, x, z, col, fruit) { g.box(x, 0, z, 1.7, .6, .8, '#a8743a'); g.box(x, .6, z, 1.85, .07, .95, '#c08a4e'); for (const a of [-1, 1]) for (const b of [-1, 1]) g.cyl(x + a * .85, 0, z + b * .42, .035, .035, b < 0 ? 1.9 : 1.6, '#6b4226', { seg: 6 }); for (let k = 0; k < 8; k++) g.box(x - .88 + k * .25, 1.72, z, .25, .05, 1.25, k % 2 ? '#fff3d6' : col, { rx: .28 }); for (let a = 0; a < 3; a++) for (let k = 0; k < 6; k++) g.sph(x - .56 + a * .56 + rnd(-.13, .13), .76 + (k > 3 ? .13 : 0), z + rnd(-.22, .22), .1, fruit[a], { seg: 8 }); }
 
 /* ---- vật động ---- */
 const WALKERS = [], LINES = ['Mứt gừng đây bà con!', 'Năm mới vui vẻ nha!', 'Mai vàng nở đẹp quá!', 'Ai bánh chưng hông?', 'Con nhà ai xinh thế!', 'Bao giờ cưới đó con?', 'Lộc xuân đầy nhà!', 'Chợ năm nay đông ghê!'];
 const PATHS = [[[2, 15.6], [42, 15.6]], [[41, 16.5], [3, 16.5]], [[2, 27.6], [42, 27.6]], [[42, 28.5], [2, 28.5]], [[2, 39.6], [42, 39.6]], [[15.7, 18], [15.7, 27]], [[41, 40.5], [3, 40.5]], [[-27, 54.6], [20, 54.6]], [[70, 55.4], [24, 55.4]], [[-1.2, 3], [-1.2, 62]], [[45.2, 60], [45.2, 3]], [[106, 33.4], [156, 33.4]], [[133.5, 53], [133.5, 35]], [[21, 81], [21, 103]], [[23.4, 103], [23.4, 82]], [[45.2, 62], [45.2, 103]], [[4, 122.6], [98, 122.6]], [[60, 126.2], [-30, 126.2]], [[122, 115.2], [130, 115.2]]];
-const BAN_VE = [];
-function buildBanVe() { // ba người bán vé số dạo: đội nón lá, tay cầm xấp vé
-  S.XOSO.NGUOI.forEach((ng, i) => {
-    const c = makeChar({ skin: i % 3, hair: [3, 2, 0][i], shirt: [0, 1, 2][i], pants: i }, { hat: 'non_la', shirt: 'ao_ba_ba' });
-    const xap = new THREE.Group();
-    for (let n = -2; n <= 2; n++) { const to = new THREE.Mesh(new THREE.BoxGeometry(.13, .2, .012), new THREE.MeshLambertMaterial({ color: n % 2 ? '#ffd23a' : '#ff7a59' })); to.position.set(n * .05, -.34 - Math.abs(n) * .012, .1 + n * .004); to.rotation.z = -n * .22; xap.add(to); }
-    c.userData.armR.add(xap); scene.add(c); BAN_VE.push(c);
-  });
-}
-function banVeTick(dt) {
-  const t = Date.now() + (window.gioLech || 0);
-  BAN_VE.forEach((c, i) => { const a = S.vsAt(i, t); c.position.set(a.x, 0, a.y); if (!seen(c, a.x, a.y)) return; animChar(c, dt, { moving: true, face: Math.atan2(a.dx, a.dy) }); c.userData.armR.rotation.set(-1.25, 0, 0); });
-}
 function buildActors() {
-  buildBanVe();
   const put = (o, x, y, z, ry = 0) => { o.position.set(x, y, z); o.rotation.y = ry; if (o.userData) o.userData.ry = ry; scene.add(o); return o; };
-  D.racers = S.RACERS.map((_, i) => put(makeRacer(i), 23, 0, 4.5 + i)); D.racerX = S.RACERS.map(() => 0);
   D.cocks = [0, 1].map((s) => put(makeRooster(s), 9 + (s ? .9 : -.9), 0, 34, s ? Math.PI : 0));
   D.lion = put(makeLion(), 35.5, .55, 31.5); D.dia = put(makeOngDia(), 22, .7, 19.4);
   D.npc = [put(makeChar({ skin: 1, hair: 0, shirt: 5, pants: 3 }, { shirt: 'vest', acc: 'kinh_ram' }), 31, 0, 19.55), put(makeChar({ skin: 0, hair: 4, shirt: 0, pants: 0 }, { shirt: 'ao_dai_vang', acc: 'quat' }), 38, 0, 19.55),
@@ -483,8 +478,6 @@ function buildActors() {
   // lồng cầu lô tô
   const cg = new THREE.Group(), cb = new Geo(); for (let k = 0; k < 6; k++) cb.tor(0, 0, 0, .55, .014, '#ffd23f', { ry: k * Math.PI / 6 }); cb.tor(0, 0, 0, .55, .02, '#c1121f', { rx: Math.PI / 2 }); for (let k = 0; k < 22; k++) cb.sph(rnd(-.3, .3), rnd(-.35, .05), rnd(-.3, .3), .085, pickR(['#e63946', '#3a8fd8', '#3fbf5f', '#ffd23f', '#fff']), { seg: 8 }); cg.add(cb.build()); cg.position.set(9.2, 1.35, 42.5); scene.add(cg); D.cage = cg;
   const st2 = new Geo(); for (const s of [-1, 1]) st2.bar(9.2 + s * .3, .42, 42.5, 9.2 + s * .62, 1.35, 42.5, .04, '#7a4a24'); scene.add(st2.build());
-  // lá bài trên bàn
-  D.cardBack = new THREE.MeshLambertMaterial({ color: '#c1121f' }); D.cardFace = {}; D.cards = Array.from({ length: 90 }, () => { const m = new THREE.Mesh(new THREE.BoxGeometry(.26, .012, .36), D.cardBack); m.visible = false; scene.add(m); return m; });
   // bao lì xì rơi
   const eg = new Geo(); eg.box(0, 0, 0, .34, .5, .04, '#e01e2a'); eg.box(0, .2, 0, .14, .14, .05, '#ffd23f'); eg.box(0, .44, 0, .34, .04, .05, '#ffd23f'); const em = eg.build(); em.geometry.computeBoundingSphere(); D.drops = new THREE.InstancedMesh(em.geometry, MAT, 100); D.drops.count = 0; D.drops.castShadow = true; D.drops.frustumCulled = false; scene.add(D.drops);
   D.dropGlow = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ map: glowTex('255,220,90'), size: 1.6, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); D.dropGlow.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(300), 3)); D.dropGlow.frustumCulled = false; scene.add(D.dropGlow);
@@ -493,8 +486,6 @@ function buildActors() {
   D.hand = new THREE.PointLight('#ffb060', 0, 8, 1.6); scene.add(D.hand); // đèn lồng kéo quân cầm tay
   for (let i = 0; i < (mobile ? 3 : 5); i++) { const l = new THREE.PointLight('#ff9a4a', 0, 9, 1.6); l.position.set(0, -9, 0); scene.add(l); lights.push({ l, to: null }); }
 }
-function cardMat(c) { return D.cardFace[c] || (D.cardFace[c] = new THREE.MeshLambertMaterial({ map: canvasTex(52, 72, (x) => { x.fillStyle = '#fffdf5'; x.fillRect(0, 0, 52, 72); const su = Math.floor(c / 13); x.fillStyle = su >= 2 ? '#d62828' : '#151515'; x.textAlign = 'center'; x.font = '900 32px "Segoe UI",sans-serif'; x.fillText(['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'][c % 13], 26, 33); x.font = '30px "Segoe UI",sans-serif'; x.fillText(['♠', '♣', '♦', '♥'][su], 26, 64); }) })); }
-
 /* ---- hạt: pháo, pháo giấy, pháo hoa, cánh hoa ---- */
 const PN = 2400, pPos = new Float32Array(PN * 3), pCol = new Float32Array(PN * 3), pV = new Float32Array(PN * 3), pL = new Float32Array(PN), pC = new Float32Array(PN * 3), pG = new Float32Array(PN); let pI = 0, pts;
 function spark(x, y, z, vx, vy, vz, color, life = 1, grav = 6) { const i = pI = (pI + 1) % PN; pPos.set([x, y, z], i * 3); pV.set([vx, vy, vz], i * 3); COL.set(color); pC.set([COL.r, COL.g, COL.b], i * 3); pL[i] = life; pG[i] = grav; }
@@ -627,7 +618,7 @@ function frame(f) { // f: { time, dt, me, players, myId, st, sky:{dark,a,c}, cel
   }
   for (const [id, e] of charCache) if (!e.seen) { drop(e.c); dropXe(e); charCache.delete(id); }
   vehicles(f, dt, time); petsTick(f, dt, time); lansTick(dt, time);
-  banVeTick(dt);
+ 
   // ---- khách chợ ----
   for (const w of WALKERS) { const [a, b] = w.p, l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (w.wait > 0) w.wait -= dt; else { w.u += w.to * w.v * dt / l; if (w.u > 1 || w.u < 0) { w.u = clamp(w.u, 0, 1); w.to *= -1; w.wait = 2; } } w.c.position.set(lerp(a[0], b[0], w.u), 0, lerp(a[1], b[1], w.u)); if (seen(w.c, w.c.position.x, w.c.position.z)) animChar(w.c, dt, { moving: w.wait <= 0, face: Math.atan2((b[0] - a[0]) * w.to, (b[1] - a[1]) * w.to), emote: w.wait > 0 ? 0 : -1 }); w.next -= dt; w.sayT -= dt; if (w.next < 0) { w.next = 14 + R() * 20; w.say = LINES[Math.floor(R() * LINES.length)]; w.sayT = 4; w.wait = 2.4; } }
   D.npc.forEach((c, i) => { if (!seen(c, c.position.x, c.position.z)) return; const y = i === 4 ? .42 : i === 9 ? .12 : 0; animChar(c, dt, { emote: i === 4 && st && st.loto && st.loto.phase === 'call' ? 0 : (i === 2 || i === 9) && (time + i) % 9 < 2 ? 0 : -1, face: 0 }); c.position.y += y; }); if (D.npc[3]) D.npc[3].userData.armR.rotation.x = -1.1 + Math.sin(time * 3) * .25;
@@ -642,10 +633,8 @@ function frame(f) { // f: { time, dt, me, players, myId, st, sky:{dark,a,c}, cel
   for (let i = rockets.length - 1; i >= 0; i--) { const r = rockets[i]; r.y += dt * 13; spark(r.x, r.y, r.z, 0, -1, 0, r.c, .4, 0); if (r.y > r.ty) { burst(r.x, r.y, r.z, 110, 9, [r.c, r.c, '#ffffff'], 1.5, 3); if (f.onPop) f.onPop(); rockets.splice(i, 1); } }
   const wp = water.geometry.attributes.position; if (!low) { for (let i = 0; i < wp.count; i++) wp.setZ(i, Math.sin(wp.getX(i) * 2 + time * 1.6) * .02 + Math.cos(wp.getY(i) * 3 + time) * .015); wp.needsUpdate = true; }
   // ---- máy quay ----
-  const rc = st && st.race, watch = f.joined && rc && rc.phase !== 'bet' && mx > 21 && mz > 10 && mz < 15.5 && f.me && !f.me.moving && time - stillAt > 1.2; // đứng yên ở khán đài thì máy quay mới chạy theo đoàn đua, đang đi ngang thì vẫn theo người
-  watchK = lerp(watchK, watch ? 1 : 0, Math.min(1, dt * 2)); if (watch) { const lead = Math.max(...D.racers.map((o) => o.position.x)); watchX = lerp(watchX, clamp(lead - 2 - mx, -9, 9), Math.min(1, dt * 3)); }
   if (f.joined && f.me.quay && !inside) { if (rideK < 0) rideK = Nam.seat(); const c = Nam.cabin(rideK); rx = c.x; rz = c.z; rideY = lerp(rideY, c.y - .8, ease(5, dt)); } else { rideK = -1; rx = mx; rz = mz; rideY = lerp(rideY, 0, ease(5, dt)); }
-  if (f.joined) { orbit = 0; V.set(rx + watchX * watchK, 0, rz - 2.2 * watchK); if (camT.distanceTo(V) > 12) camT.copy(V); camT.lerp(V, ease(7, dt)); } else { orbit += dt * .05; camT.set(22 + Math.sin(orbit) * 9, 0, 20 + Math.cos(orbit * .8) * 8); }
+  if (f.joined) { orbit = 0; V.set(rx, 0, rz); if (camT.distanceTo(V) > 12) camT.copy(V); camT.lerp(V, ease(7, dt)); } else { orbit += dt * .05; camT.set(22 + Math.sin(orbit) * 9, 0, 20 + Math.cos(orbit * .8) * 8); }
   if (f.celebrate && !D.celeb) { D.celeb = true; pitchTo = .22; } // giao thừa: máy quay tự ngước lên xem pháo hoa
   if (pitchTo !== null) { pitch = lerp(pitch, pitchTo, Math.min(1, dt * 1.5)); if (Math.abs(pitch - pitchTo) < .01) pitchTo = null; }
   // bám sau lưng: chỉ xoay nhẹ (tối đa khoảng 26 độ/giây) khi đi chéo tới trước. Đi ngang hoặc lùi thì không xoay, nếu không giữ A/D là quay vòng tròn; vừa tự xoay tay thì chờ 1,5 giây
@@ -655,7 +644,7 @@ function frame(f) { // f: { time, dt, me, players, myId, st, sky:{dark,a,c}, cel
     turnV = lerp(turnV, go ? (lock ? (f.me.side || 0) * 1.8 : (f.me.turn || 0) * .9) : 0, ease(4, dt)); yaw += turnV * dt;
     if (lock && !watch && (f.me.ride || time - stillAt > .5) && time - handAt > 1.5) { const d = faceNow + Math.PI - yaw; yaw += Math.atan2(Math.sin(d), Math.cos(d)) * ease(3, dt); }
   }
-  const Y = f.joined ? yaw : orbit * .6, P2 = f.joined ? pitch : .6, d2 = f.joined ? (inside ? Math.min(dist, 11) : dist) * (1 + watchK * .12) : 17;
+  const Y = f.joined ? yaw : orbit * .6, P2 = f.joined ? pitch : .6, d2 = f.joined ? (inside ? Math.min(dist, 11) : dist) : 17;
   camera.position.set(camT.x + Math.sin(Y) * Math.cos(P2) * d2, rideY + Math.sin(P2) * d2, camT.z + Math.cos(Y) * Math.cos(P2) * d2); camera.lookAt(camT.x, rideY + .7 + Math.max(0, .5 - P2) * 9, camT.z); // góc càng thấp càng nhìn lên trời
   visW = lerp(visW, f.sideW || 0, Math.min(1, dt * 10)); if (Math.abs(visW) > 1) camera.setViewOffset(W, H, visW / 2, 0, W, H); else camera.clearViewOffset(); camera.updateMatrixWorld();
   CUT.cutOn.value = f.joined ? 1 : 0; CUT.cutA.value.copy(camera.position); CUT.cutB.value.set(rx, rideY + .85, rz);
@@ -671,7 +660,7 @@ function frame(f) { // f: { time, dt, me, players, myId, st, sky:{dark,a,c}, cel
   if (mat3D) return; if (!low) renderer.shadowMap.needsUpdate = !(bongN = (bongN + 1) % 2); // bóng đổ vẽ lại cách một khung, mắt không nhận ra mà nhẹ hẳn
   renderer.render(scene, camera);
 }
-let diceKey = '', diceT = 0, raceWon = -1, lotoWon = -1, dgWon = -1;
+let diceKey = '', diceT = 0, lotoWon = -1, dgWon = -1;
 // Hai trâu chọi ngoài Đồng lúa: lúc rảnh đứng gầm ghè, vào trận thì húc nhau, lấn theo tiếng hò
 let bulls = null, bullPos = 0;
 function bullsTick(st, dt, time) {
@@ -727,14 +716,6 @@ function games(f) {
     const k = res ? bc.round + '' : ''; if (k && k !== diceKey) { diceT = 0; bc.dice.forEach((v, i) => { D.dice[i].material = [0, 1, 2, 3, 4, 5].map((q) => D.faceT[q === 2 ? v : (v + q + 1) % 6]); }); burst(10, 1, 8.5, 24, 2.4, ['#ffd23f', '#fff3d6'], .6); } diceKey = k; diceT += dt;
     D.dice.forEach((m, i) => { m.visible = !!res; const h = Math.max(0, .5 - diceT) * 2; m.position.y = .89 + Math.abs(Math.sin(h * 6)) * h; m.rotation.set(h * 7, h * 5 + (i - 1) * .2, h * 4); });
   }
-  const r = st.race; if (r) { const span = (S.TRACK.x1 - S.TRACK.x0) / T; r.racers.forEach((x, i) => {
-    const o = D.racers[i], u = o.userData; D.racerX[i] = Math.abs(D.racerX[i] - x.pos) > .5 ? x.pos : lerp(D.racerX[i], x.pos, Math.min(1, dt * 10)); o.position.x = 23 + D.racerX[i] * span - .6;
-    const run = r.phase === 'run' && x.st !== 'stun', sp = x.st === 'boost' ? 22 : 13, s = Math.sin(time * sp + i); u.legs.forEach((l, k) => { l.rotation.z = run ? Math.sin(time * sp + i + (k === 0 || k === 3 ? 0 : Math.PI)) * .8 : 0; }); o.position.y = run ? Math.abs(s) * .1 : 0; o.rotation.set(x.st === 'drunk' ? Math.sin(time * 6) * .25 : 0, x.st === 'back' ? Math.PI : x.st === 'drunk' ? Math.sin(time * 5) * .5 : 0, x.st === 'stun' ? Math.sin(time * 25) * .06 : 0);
-    if (run && R() < dt * (x.st === 'boost' ? 40 : 7)) spark(o.position.x - .4, .1, o.position.z, -1 - R(), .6, R() - .5, x.st === 'boost' ? '#ffd23f' : '#8a6238', .4, 1); if (x.st === 'stun' && R() < dt * 8) spark(o.position.x + .3 + Math.cos(time * 8) * .3, 1.2, o.position.z + Math.sin(time * 8) * .3, 0, 0, 0, '#ffe27a', .4, 0); if (r.phase === 'result' && r.winner === i) { o.position.y = Math.abs(Math.sin(time * 7)) * .4; }
-  }); if (r.phase === 'result' && raceWon !== r.round) { raceWon = r.round; const o = D.racers[r.winner]; if (o) burst(o.position.x, 1.5, o.position.z, 90, 6, FWC, 1.3, 5); } }
-  // bài
-  let ci = 0; const card = (x, y, z, c, ry = 0) => { const m = D.cards[ci++]; if (!m) return; m.visible = true; const mat = c === null || c === undefined ? D.cardBack : cardMat(c); if (m.userData.c !== mat) { m.userData.c = mat; m.material = c === null || c === undefined ? D.cardBack : [D.cardFace.e || (D.cardFace.e = new THREE.MeshLambertMaterial({ color: '#fff8ea' })), D.cardFace.e, mat, D.cardBack, D.cardFace.e, D.cardFace.e]; } m.position.set(x, y, z); m.rotation.y = ry; };
-  for (const [k, x] of [['xidach', 31], ['cao', 38]]) { const tb = st.cards && st.cards[k]; if (!tb || tb.phase === 'bet') continue; const n = tb.dealer.cards ? tb.dealer.cards.length : tb.dealer.n; for (let i = 0; i < n; i++) card(x + (i - (n - 1) / 2) * .32, .675 + i * .002, 20.45, tb.dealer.cards && tb.dealer.cards[i]); const m = tb.seats.length, per = Math.min(.95, 3.4 / m); tb.seats.forEach((s, a) => { for (let i = 0; i < s.n; i++) card(x + (a - (m - 1) / 2) * per + (i - (s.n - 1) / 2) * Math.min(.17, per / s.n), .675 + i * .006, 21.45, s.cards && s.cards[i]); }); } for (; ci < D.cards.length; ci++) D.cards[ci].visible = false;
   // gà
   const d = st.daga; if (d) D.cocks.forEach((o, s) => { const fgt = d.phase === 'fight', h = d.hit, atk = fgt && h && h.by === s, hurt = fgt && h && h.by !== s && !h.miss, dir = s ? -1 : 1, lose = d.phase === 'result' && d.winner !== s; const gap = fgt ? .62 : 1; let tx = 9 - dir * gap + (atk ? dir * .45 : hurt ? -dir * .25 : 0); o.position.x = lerp(o.position.x, tx, Math.min(1, dt * 14)); o.position.y = atk ? Math.abs(Math.sin(time * 11)) * .5 : fgt ? Math.abs(Math.sin(time * 8 + s)) * .06 : d.phase === 'result' && !lose ? Math.abs(Math.sin(time * 6)) * .3 : 0; o.rotation.set(lose ? 1.4 : 0, s ? Math.PI : 0, atk ? .35 : Math.sin(time * 2 + s) * .04); if (hurt && R() < dt * 40) spark(o.position.x, .6, 34, (R() - .5) * 3, 1.5 + R() * 2, (R() - .5) * 3, s ? '#7fc4e8' : '#f39c12', .8, 4); });
   if (d && d.phase === 'result' && dgWon !== d.round) { dgWon = d.round; burst(9, 1.3, 34, 60, 4, FWC, 1, 5); }
@@ -750,12 +731,13 @@ function games(f) {
 function charPos(id, h = .9) { const e = charCache.get(id); if (!e) return null; return new THREE.Vector3(e.c.position.x, h, e.c.position.z); }
 
 // Card đồ hoạ chỉ gánh nổi chừng này điểm ảnh: màn 4K hay màn nét vẽ đủ độ phân giải thì vừa giật vừa dễ mất cảnh 3D
-const netVua = (w, h, dpr) => Math.min(low ? 1 : Math.min(dpr, mobile ? 1.5 : 2), Math.sqrt((low ? 1.4e6 : mobile ? 1.6e6 : 3.2e6) / Math.max(1, w * h)));
+let muc = 'auto'; // mức hình người chơi chọn: đẹp thì vẽ dư điểm ảnh rồi thu lại cho mịn, vừa thì đúng bằng màn
+const netVua = (w, h, dpr) => Math.min(low ? 1 : muc === 'dep' ? Math.min(Math.max(dpr, 1.5), 2.5) : Math.min(dpr, mobile ? 1.6 : muc === 'vua' ? 1.25 : 2), Math.sqrt((low ? 1.4e6 : muc === 'dep' ? 7e6 : mobile ? 1.9e6 : muc === 'vua' ? 2.2e6 : 4e6) / Math.max(1, w * h)));
 let mat3D = false, bongN = 0;
 const World3D = window.World3D = {
   jump(id) { const e = charCache.get(id); if (e) e.jump = performance.now(); },
   init(canvas, opt = {}) {
-    mobile = !!opt.mobile;
+    mobile = !!opt.mobile; muc = opt.net || 'auto';
     { let loi = null; // máy khó tính thì xin cảnh 3D nhẹ dần; màn nét sẵn thì khỏi khử răng cưa, đỡ gấp mấy lần bộ nhớ
       for (const o of [{ antialias: !mobile && !opt.low && (devicePixelRatio || 1) < 1.5, powerPreference: 'high-performance' }, { antialias: false, powerPreference: 'default' }, { antialias: false, powerPreference: 'low-power', precision: 'mediump' }]) { try { renderer = new THREE.WebGLRenderer({ canvas, ...o }); break; } catch (e) { loi = e; } }
       if (!renderer) throw loi; }
@@ -767,6 +749,7 @@ const World3D = window.World3D = {
     buildWorld(); buildActors(); buildParticles(); ready = true; this.setLow(!!opt.low);
     try { renderer.compileAsync(scene, camera).catch(() => { }); } catch { } // dựng sẵn mọi kiểu vật liệu lúc còn ở màn đăng nhập, đi tới khu mới khỏi khựng
   },
+  setNet(m) { muc = m; },
   setScale(k) { scale = k; if (renderer) { this.resize(W, H); } }, // độ nét của cảnh 3D, chữ và bảng không đổi
   setLow(v) { low = v; if (!renderer) return; renderer.shadowMap.enabled = !v; sun.castShadow = !v; this.setScale(scale); scene.fog.near = v ? 22 : 32; scene.fog.far = v ? FAR_LOW : FAR; camera.far = scene.fog.far + 3; camera.updateProjectionMatrix(); scene.traverse((o) => { if (o.material) for (const m of [].concat(o.material)) m.needsUpdate = true; }); },
   resize(w, h) { W = w; H = h; if (!renderer) return; renderer.setPixelRatio(netVua(w, h, devicePixelRatio || 1) * scale); renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w / h < 1 ? 58 : 42; camera.updateProjectionMatrix(); },
@@ -780,7 +763,7 @@ const World3D = window.World3D = {
   mark(p) { if (!ready) return; if (!D.ring) { D.ring = new THREE.Mesh(new THREE.TorusGeometry(.7, .05, 6, 32), new THREE.MeshBasicMaterial({ color: '#ffd23f', transparent: true, opacity: .95, depthTest: false })); D.ring.rotation.x = -Math.PI / 2; D.ring.renderOrder = 5; scene.add(D.ring); } D.ring.visible = !!p; if (p) D.ring.position.set(p.x, .06, p.y); },
   posOf(id) { const e = charCache.get(id); return e ? { x: e.c.position.x * T, y: e.c.position.z * T } : null; },
   walkers: () => WALKERS.filter((w) => w.sayT > 0).map((w) => ({ x: w.c.position.x * T, y: w.c.position.z * T, say: w.say })),
-  racerPos: (i) => ({ x: D.racers[i].position.x * T, y: D.racers[i].position.z * T }), cockPos: (i) => ({ x: D.cocks[i].position.x * T, y: 34 * T }),
+  cockPos: (i) => ({ x: D.cocks[i].position.x * T, y: 34 * T }),
   rotate(dx, dy) { pitchTo = null; handAt = performance.now() / 1000; turned -= dx * .006; yaw -= dx * .006; pitch = clamp(pitch + dy * .004, .16, 1.35); }, zoom(k) { dist = clamp(dist * k, 6.5, 22); }, get yaw() { return yaw; }, get turned() { return turned; }, // turned: chỉ tính phần người chơi tự xoay
   setFollow(v) { follow = v; this.resetView(); },
   resetView() { yaw = follow && ready ? faceNow + Math.PI : 0; pitch = follow ? .46 : .74; dist = follow ? (mobile ? 8.5 : 9.5) : mobile ? 11.5 : 13.5; },

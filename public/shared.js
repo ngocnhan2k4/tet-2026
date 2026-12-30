@@ -13,9 +13,6 @@
     MAX_BET: 2000000, // trần cược mỗi ván, mọi khu như nhau
     BIG_WIN: 1000000, // lãi từ mức này thì cả chợ thấy
     PERK: 0.05, // tác dụng đồ mặc ở các khu cược: cộng 5%, không bao giờ biến ván cược thành có lời
-    ITEM_COST: 10000, // pháo / lì xì trong đua
-    ITEM_PER_RACE: 3, ITEM_PER_RACER: 4, ITEM_STOP: 0.75, // có con chạy quá 75% đường thì thôi ném, để tác dụng kịp bù trừ hết
-    // mỗi người 3 món mỗi lượt, mỗi con dính tối đa 4 lần
     BEG_AMOUNT: 150000,
     BEG_LIMIT: 200000,
     BEG_COOLDOWN: 60000,
@@ -25,45 +22,37 @@
     PIG_IDLE: 5 * 60000, // đứng yên không làm gì quá 5 phút thì heo ngủ, không ra tiền
     ZONES: {
       baucua: tz(5, 4, 11, 10, 'BẦU CUA'),
-      race: tz(21, 2, 22, 13, 'TRƯỜNG ĐUA CON GIÁP'),
+      trontim: tz(21, 2, 7, 13, 'TRỐN TÌM'),
+      vuot: tz(28, 2, 8, 13, 'VƯỢT CHƯỚNG NGẠI VẬT'),
+      duaxe: tz(36, 2, 7, 13, 'ĐUA XE'),
       shop: tz(3, 17, 12, 9, 'SHOP ĐỒ TẾT'),
       ongdia: tz(18, 17, 8, 7, 'ÔNG ĐỊA PHÁT LỘC'),
-      xidach: tz(28, 18, 7, 9, 'XÌ DÁCH'),
-      cao: tz(35, 18, 8, 9, 'CÀO 3 LÁ'),
+      vehinh: tz(28, 18, 7, 9, 'VẼ HÌNH ĐOÁN CHỮ'),
+      masoi: tz(35, 18, 8, 9, 'MA SÓI LÀNG TẾT'),
       daga: tz(3, 29, 12, 10, 'ĐÁ GÀ'),
       thaydo: tz(17, 29, 9, 10, 'THẦY ĐỒ'),
-      tienlen: tz(33, 34, 9, 5, 'TIẾN LÊN'), // nằm trong khu sân khấu nên phải đứng trước countdown
+      beptet: tz(33, 34, 9, 5, 'BẾP TẾT'), // nằm trong khu sân khấu nên phải đứng trước countdown
       countdown: tz(28, 29, 15, 10, 'SÂN KHẤU GIAO THỪA'),
       loto: tz(3, 41, 14, 10, 'LÔ TÔ'),
       boc: tz(19, 41, 11, 10, 'CÂY LÌ XÌ'),
       banca: tz(38, 46, 4, 4, 'SẠP BẮN CÁ ÔNG CƯỜNG'),
     },
-    DEALERS: { xidach: 'Chú Ba Sòng', cao: 'Cô Tư Cào' },
-    TRACK: { x0: 23 * T, x1: 40 * T, y0: 4 * T },
     RING: { x: 9 * T, y: 34 * T }, // tâm sới gà
     TET_AT: '2027-02-06T00:00:00+07:00', // giao thừa Đinh Mùi
     FACES: [
-      { id: 'nai', name: 'Nai' },
-      { id: 'bau', name: 'Bầu' },
-      { id: 'ga', name: 'Gà' },
+      { id: 'rong', name: 'Rồng' },
+      { id: 'tau', name: 'Tàu thuỷ' },
+      { id: 'tang', name: 'Xe tăng' },
       { id: 'ca', name: 'Cá' },
-      { id: 'cua', name: 'Cua' },
-      { id: 'tom', name: 'Tôm' },
-    ],
-    RACERS: [
-      { id: 'ty', name: 'Tý', c: '#9da0ad', d: '#5f6270' },
-      { id: 'suu', name: 'Sửu', c: '#55525e', d: '#2c2a33' },
-      { id: 'dan', name: 'Dần', c: '#ee8b22', d: '#1b1b1b' },
-      { id: 'mao', name: 'Mão', c: '#f1d7a4', d: '#b88b4a' },
-      { id: 'thin', name: 'Thìn', c: '#3fbf5f', d: '#e23b3b' },
-      { id: 'mui', name: 'Mùi', c: '#f4f4f4', d: '#8a8a8a' },
+      { id: 'bau', name: 'Bầu' },
+      { id: 'maybay', name: 'Máy bay' },
     ],
     // slot: hat / shirt / acc / chu (chữ thư pháp treo trên đầu)
     // rare: đồ hiếm bán theo đợt mỗi ngày · tet: chỉ bán dịp Tết · chu: mua ở Thầy đồ
     ITEMS: {
       non_la: { name: 'Nón lá', slot: 'hat', price: 60000, perk: '' },
       sung_de: { name: 'Sừng dê Đinh Mùi', slot: 'hat', price: 120000, perk: '' },
-      khan_dong: { name: 'Khăn đóng', slot: 'hat', price: 250000, perk: 'Lãi trường đua +5%' },
+      khan_dong: { name: 'Khăn đóng', slot: 'hat', price: 250000, perk: 'Thưởng các trò ở quảng trường +5%' },
       mu_than_tai: { name: 'Mũ Thần Tài', slot: 'hat', price: 500000, perk: 'Lãi bầu cua +5%' },
       ao_ba_ba: { name: 'Áo bà ba', slot: 'shirt', price: 60000, perk: '' },
       ao_dai_do: { name: 'Áo dài đỏ', slot: 'shirt', price: 200000, perk: 'Ông Địa lì xì x2' },
@@ -98,6 +87,8 @@
       canh_dao: { name: 'Cành đào Tết', slot: 'acc', price: 2000 * K, perk: '', tet: true },
       day_phao: { name: 'Dây pháo đỏ', slot: 'acc', price: 3000 * K, perk: '', tet: true },
       // đồ Noel: chỉ bán trong dịp Noel, chỉ để khoe
+      mu_2027: { name: 'Mũ tiệc 2027', slot: 'hat', price: 0, perk: '', qua: true },
+      kinh_2027: { name: 'Kính năm mới', slot: 'acc', price: 0, perk: '', qua: true },
       mu_noel: { name: 'Mũ Noel', slot: 'hat', price: 200 * K, perk: '', noel: true },
       sung_tuan_loc: { name: 'Sừng tuần lộc', slot: 'hat', price: 300 * K, perk: '', noel: true },
       ao_len_do: { name: 'Áo len đỏ', slot: 'shirt', price: 500 * K, perk: '', noel: true },
@@ -143,21 +134,19 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '8.24', list: ['🚀 Chợ chạy êm hơn: máy yếu, màn hình lớn và màn 144 Hz đều nhẹ hẳn', '🔧 Mất cảnh 3D thì game tự dựng lại, khỏi phải tải lại trang'] },
+    NEWS: { v: '8.25', list: ['🎆 Đón năm 2027: quà mỗi ngày, cây điều ước, 0 giờ 1/1 có mặt được mừng tuổi 2.027.000 xu', '🎲 Bầu cua sáu hình mới: rồng, tàu thuỷ, xe tăng, cá, bầu, máy bay', '🖼️ Hình nét hơn, nhất là bắn cá. Chỉnh trong Cài đặt, mục Hình ảnh', '🎟️ Đã bỏ oẳn tù tì, xổ số, đua con giáp, tiến lên, xì dách, cào. Vé số chưa dò đã hoàn đủ xu vào thư', '🏗️ Sắp mở: vẽ hình đoán chữ, ma sói, trốn tìm, đua xe, bếp Tết, vượt chướng ngại vật'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
       bc_win: { txt: 'Thắng {n} ván bầu cua', goal: 3, reward: 100 * K },
-      race_win: { txt: 'Trúng {n} lượt đua con giáp', goal: 1, reward: 100 * K },
-      race_item: { txt: 'Ném pháo hoặc lì xì ở trường đua {n} lần', goal: 3, reward: 70 * K },
-      cd_play: { txt: 'Chơi {n} ván bài (xì dách / cào)', goal: 3, reward: 50 * K },
-      cd_win: { txt: 'Thắng {n} ván bài', goal: 2, reward: 100 * K },
-      daga_play: { txt: 'Cược {n} trận đá gà', goal: 3, reward: 50 * K },
-      daga_win: { txt: 'Thắng {n} trận đá gà', goal: 2, reward: 100 * K },
+      fish: { txt: 'Câu {n} con cá', goal: 5, reward: 70 * K },
+      chop: { txt: 'Vào rừng kiếm củi {n} lần', goal: 4, reward: 70 * K },
+      craft: { txt: 'Làm {n} món ở bếp hay xưởng', goal: 3, reward: 80 * K },
+      nem_con: { txt: 'Ném {n} quả còn qua vòng ở bản nhà sàn', goal: 3, reward: 80 * K },
+      ochu_win: { txt: 'Giải ô chữ Tết hôm nay', goal: 1, reward: 100 * K },
       loto_play: { txt: 'Chơi {n} ván lô tô', goal: 2, reward: 70 * K },
       ban_ca: { txt: 'Bắn hạ {n} con cá ở sạp ông Cường', goal: 10, reward: 70 * K },
       boc: { txt: 'Bốc {n} bao ở Cây lì xì', goal: 3, reward: 70 * K },
-      rps_play: { txt: 'Oẳn tù tì {n} ván với người khác', goal: 2, reward: 100 * K },
       pick: { txt: 'Nhặt {n} bao khi Ông Địa rải lộc', goal: 5, reward: 100 * K },
       big_win: { txt: 'Ăn một ván lãi từ 300k', goal: 1, reward: 150 * K },
       que: { txt: 'Xin quẻ đầu năm ở Thầy đồ', goal: 1, reward: 50 * K },
@@ -187,7 +176,7 @@
       an_dam: { name: 'Ăn đậm', desc: 'Một ván lãi từ 1 triệu' },
       chay_tui: { name: 'Cháy túi', desc: 'Hết sạch xu' },
       con_no: { name: 'Con nợ Ông Địa', desc: 'Xin Ông Địa lì xì 10 lần' },
-      ke_bua: { name: 'Vua kéo búa bao', desc: 'Thắng 10 ván oẳn tù tì' },
+      ke_bua: { name: 'Vua kéo búa bao', desc: 'Kỷ niệm thời chợ còn oẳn tù tì', old: true },
       trum_loto: { name: 'Trùm lô tô', desc: 'Kinh lô tô 5 lần' },
       tay_nhanh: { name: 'Nhanh tay lẹ mắt', desc: 'Nhặt 50 bao lì xì rơi' },
       diet_nien: { name: 'Dũng sĩ đuổi Niên', desc: 'Góp sức đuổi Niên thú 5 lần' },
@@ -201,8 +190,8 @@
       than_to: { name: 'Thần tố', desc: 'Kỷ niệm thời chợ còn bịp', old: true },
       to_nham: { name: 'Tố nhầm chuyên nghiệp', desc: 'Kỷ niệm thời chợ còn bịp', old: true },
       vua_bau_cua: { name: 'Vua bầu cua', desc: 'Thắng 30 ván bầu cua' },
-      than_dua: { name: 'Thần đua', desc: 'Trúng 15 lượt đua' },
-      than_bai: { name: 'Thần bài', desc: 'Thắng 20 ván bài' },
+      than_dua: { name: 'Thần đua', desc: 'Kỷ niệm thời chợ còn đua con giáp', old: true },
+      than_bai: { name: 'Thần bài', desc: 'Kỷ niệm thời chợ còn sòng bài', old: true },
       chien_than_ga: { name: 'Chiến thần gà', desc: 'Thắng 15 trận đá gà' },
       chuyen_can: { name: 'Chuyên cần', desc: 'Điểm danh 7 ngày liền' },
       tin_que: { name: 'Tín đồ tâm linh', desc: 'Xin quẻ 7 lần' },
@@ -258,18 +247,7 @@
     // ---- v5: lô tô, bốc lì xì, oẳn tù tì, sự kiện chợ ----
     LOTO: { price: 50000, max: 3, balls: 45, rows: 3, cols: 5, minTickets: 8, back: 0.95 },
     // Trung bình trả lại bao nhiêu phần tiền cược (tính từ luật chơi hoặc mô phỏng), hiện ở bảng Tỉ lệ
-    FAIR: { bc: ['Bầu cua', 0.92], race: ['Đua con giáp', 0.91], daga: ['Đá gà', 0.93], xidach: ['Xì dách', 0.96], cao: ['Cào 3 lá', 0.99], loto: ['Lô tô', 0.95], boc: ['Cây lì xì', 0.925], banca: ['Bắn cá', 0.94], xoso: ['Vé số Ngọc Nhân', 0.5] },
-    // Tiến lên: 3 chiếu theo mức đặt; MIN = số người thật ít nhất; PAY = nhận lại bao nhiêu phần khi về nhất, nhì, ba, bét
-    TIENLEN: { DAY_WIN: 1000 * K, BETS: [10000, 50000, 200000], MIN: [1, 1, 2], PAY: [1.95, 1.475, 0.5, 0], WAIT: 15000, TURN: 20000, RESULT: 12000 },
-    // ---- xổ số Ngọc Nhân ---- [khoá, tên giải, số chữ số, số lượng, tiền một tờ trúng], đúng cơ cấu vé miền Nam
-    XOSO: {
-      PRICE: 10000, MAX: 20, AT: (16 * 60 + 15) * 60000, PHU: 50e6, KK: 6e6, LOUD: 1e6,
-      // người bán dạo: mỗi người cầm SHEAF tờ số riêng mỗi kỳ, một khách mua của họ tối đa PER tờ; đứng cách dưới NEAR ô thì mua được
-      SHEAF: 10, PER: 5, NEAR: 3.5,
-      NGUOI: [{ ten: 'Bé Na', path: [[4, 28], [40, 28]], ph: 0 }, { ten: 'Cô Út', path: [[40, 16], [5, 16]], ph: 21 }, { ten: 'Anh Tèo', path: [[5, 40], [38, 40]], ph: 43 }],
-      GIAI: [['g8', 'Giải tám', 2, 1, 100e3], ['g7', 'Giải bảy', 3, 1, 200e3], ['g6', 'Giải sáu', 4, 3, 400e3], ['g5', 'Giải năm', 4, 1, 1e6], ['g4', 'Giải tư', 5, 7, 3e6],
-        ['g3', 'Giải ba', 5, 2, 10e6], ['g2', 'Giải nhì', 5, 1, 15e6], ['g1', 'Giải nhất', 5, 1, 30e6], ['db', 'Đặc biệt', 6, 1, 2e9]],
-    },
+    FAIR: { bc: ['Bầu cua', 0.92], daga: ['Đá gà', 0.93], loto: ['Lô tô', 0.95], boc: ['Cây lì xì', 0.925], banca: ['Bắn cá', 0.94] },
     BOC_COST: 50000,
     BOC: [[0, 0.367], [25 * K, 0.3], [50 * K, 0.17], [100 * K, 0.11], [250 * K, 0.045], [1000 * K, 0.008]], // [tiền trong bao, xác suất]
     // ---- sạp bắn cá ông Cường ---- x: hệ số ăn (xs: rút ngẫu nhiên, trung bình bằng x) · r: bán kính trúng · d: số giây bơi qua bể · w: độ hay gặp · y: tầng nước
@@ -414,12 +392,12 @@
         { g: 'trong', n: 'Súng Trống Đồng', ve: 80000 }, { g: 'phuong', n: 'Súng Phượng Hoàng', ve: 120000 }, { g: 'nguasat', n: 'Súng Ngựa Sắt', ve: 200000 },
       ],
     },
-    RPS: ['✌️', '✊', '🖐️'], RPS_NAME: ['Kéo', 'Búa', 'Bao'], RPS_RANGE: 72,
+    RPS_RANGE: 72,
     PRANK_RANGE: 100, // ném pháo trêu người khác
     EMOTES: ['👋', '🙏', '💃', '😂', '😭', '❤️'],
-    QUICK_CHAT: ['Chúc mừng năm mới!', 'Năm mới phát tài!', 'Lì xì đi nào 🧧', 'Oẳn tù tì không?', 'Tất tay luôn!', 'Hên quá trời ơi!', 'Xui dễ sợ 😭', 'Bao giờ cưới?'],
+    QUICK_CHAT: ['Chúc mừng năm mới!', 'Năm mới phát tài!', 'Lì xì đi nào 🧧', 'Vẽ hình không?', 'Tất tay luôn!', 'Hên quá trời ơi!', 'Xui dễ sợ 😭', 'Bao giờ cưới?'],
     SALE_OFF: 0.2,
-    EVENT_NAMES: { lixi: '🧧 Ông Địa rải lộc', nien: '👹 Niên thú tới', congan: '👮 Công an kiểm tra', sale: '🏷️ Phiên chợ giảm giá', santa: '🎅 Ông già Noel rải quà', snow: '⛄ Đại chiến ném tuyết', keoco: '💪 Kéo co', dovui: '❓ Đố vui Tết' },
+    EVENT_NAMES: { lixi: '🧧 Ông Địa rải lộc', nien: '👹 Niên thú tới', congan: '👮 Công an kiểm tra', sale: '🏷️ Phiên chợ giảm giá', santa: '🎅 Ông già Noel rải quà', snow: '⛄ Đại chiến ném tuyết', keoco: '💪 Kéo co', dovui: '❓ Đố vui Tết', sao: '🌠 Mưa sao năm mới' },
     MOI: { days: 3, inviter: 300000, friend: 200000, max: 10 }, // rủ bạn: bạn mới điểm danh đủ số ngày này thì cả hai được quà; mỗi người nhận tối đa `max` lần
     NIEN_RANGE: 120,
     // chống gian (lib/guard.js): tài khoản dưới 1 ngày hoặc chơi chưa đủ 20 lượt thì chỉ chuyển cho người khác tối đa 200k mỗi ngày
@@ -486,31 +464,6 @@
   S.biHang = (v) => S.BI_HANG.filter((h) => ((v || 0) & h) === h).length;
   S.bnBao = ([x, b, d], u) => { const q = (u - b) / d; return q < 0 || q > 1 ? null : { x: x + Math.sin(q * 9 + x) * 26, y: -40 + q * (S.BANCA.H + 80), a: Math.sin(q * 11 + x) * .35 }; }; // bao lì xì đang ở đâu sau u ms
   S.bnVang = (t) => { const d = new Date(t + VN); return S.BANCA.VANG.H.includes(d.getUTCHours()) ? 3600e3 - t % 3600e3 : 0; }; // đang Giờ vàng bắn cá thì trả về còn bao nhiêu ms
-  S.xsoDay = (t) => S.vnDay(t + 86400e3 - S.XOSO.AT);
-  S.xsoDrawn = (t) => S.vnDay(t - S.XOSO.AT);
-  S.xsoAt = (day) => Date.parse(day + 'T00:00:00Z') - VN + S.XOSO.AT;
-  // chỗ đứng (tính theo ô) của người bán dạo thứ i lúc t: đi tới đi lui trên đoạn đường của mình, máy chủ và máy khách tính như nhau
-  S.vsAt = (i, t) => {
-    const { path: [a, b], ph } = S.XOSO.NGUOI[i], len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    const d = (((t / 1000) * 0.7 + ph) % (2 * len) + 2 * len) % (2 * len), back = d > len, u = (back ? 2 * len - d : d) / len;
-    return { x: a[0] + (b[0] - a[0]) * u, y: a[1] + (b[1] - a[1]) * u, dx: (b[0] - a[0]) * (back ? -1 : 1), dy: (b[1] - a[1]) * (back ? -1 : 1) };
-  };
-  // xấp vé của người bán i cho kỳ day
-  S.vsSheaf = (day, i) => Array.from({ length: S.XOSO.SHEAF }, (_, n) => {
-    let h = 2166136261; for (const c of `${day}|${i}|${n}`) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
-    h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13;
-    return String((h >>> 0) % 1e6).padStart(6, '0');
-  });
-  // một tờ vé số so với kết quả: các giải trúng [tên, tiền] (trúng nhiều giải thì lãnh hết)
-  S.xsoDo = (so, kq) => {
-    const out = [], db = kq.db[0];
-    for (const [k, name, , , amt] of S.XOSO.GIAI) for (const v of kq[k]) if (so.endsWith(v)) out.push([name, amt]);
-    if (so !== db) {
-      if (so.slice(1) === db.slice(1)) out.push(['Phụ đặc biệt', S.XOSO.PHU]);
-      else if (so[0] === db[0] && [1, 2, 3, 4, 5].filter((i) => so[i] !== db[i]).length === 1) out.push(['Khuyến khích', S.XOSO.KK]);
-    }
-    return out;
-  };
   S.vnWeek = (t) => { // ngày thứ Hai của tuần (VN)
     const d = new Date(t + VN), dow = (d.getUTCDay() + 6) % 7;
     return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() - dow)).toISOString().slice(0, 10);
@@ -519,6 +472,18 @@
   S.weekLabel = (wk) => { const [, m, d] = wk.split('-'); return `tuần ${+d}/${+m}`; };
   S.questText = (id) => { const q = S.QUESTS[id]; return q ? q.txt.replace('{n}', q.goal) : id; };
   S.tetSaleOpen = (t) => { const d = S.vnDay(t); return d >= S.TET_SALE.from && d <= S.TET_SALE.to; };
+  // Tết dương lịch 2027: đồng hồ đếm ngược ở quảng trường, quà mỗi ngày, cây điều ước. QUA: quà ngày thường, GIAO: ai có mặt lúc 0 giờ
+  S.TDL = { from: '2026-12-30', to: '2027-01-04', at: Date.parse('2026-12-31T17:00:00Z'), CHO: 200000, QUA: 500000, GIAO: 2027000, UOC: 60, TITLE: '🎆 Đón năm 2027' };
+  S.tdlOpen = (t) => { const d = S.vnDay(t); return d >= S.TDL.from && d <= S.TDL.to; };
+  // các trò mới ở quảng trường và nhà chơi: khoá = khu trên bản đồ
+  S.TRO = {
+    vehinh: { i: '🎨', n: 'Vẽ hình đoán chữ', d: 'Một người vẽ, cả phòng gõ đáp án. Đoán càng nhanh càng nhiều điểm.' },
+    masoi: { i: '🐺', n: 'Ma sói làng Tết', d: 'Đêm xuống sói đi săn, sáng ra cả làng bàn nhau tìm sói. Thiếu người thì dân làng máy vào chơi cùng.' },
+    trontim: { i: '🙈', n: 'Trốn tìm hoá đồ vật', d: 'Biến thành chậu mai, cái lu, quả dưa rồi trốn giữa sân. Người tìm có ít lượt đập nên phải nhìn cho kỹ.' },
+    duaxe: { i: '🏎️', n: 'Đua xe quanh làng', d: 'Ba vòng quanh làng, có bứt tốc, vỏ chuối và đường tắt.' },
+    beptet: { i: '🍲', n: 'Bếp Tết hỗn loạn', d: 'Hai tới bốn người chung một bếp: thái, nấu, bày món cho kịp khách. Để lửa quá tay là cháy bếp.' },
+    vuot: { i: '🏃', n: 'Vượt chướng ngại vật', d: 'Nhảy cầu khỉ, né cối xay, tránh pháo lăn. Ai về đích trước thì thắng.' },
+  };
   S.noelOpen = (t) => { const d = S.vnDay(t); return d >= S.NOEL.from && d <= S.NOEL.to; };
   S.noelParty = (t) => t >= S.NOEL_PARTY.from && t < S.NOEL_PARTY.to;
   // vị trí một con cá trong bể lúc t (server và mọi máy tính ra như nhau)
@@ -539,8 +504,8 @@
   fill(6, 5, 9, 8, ',');             // sân bầu cua
   fill(8, 7, 4, 3, 'T');             // bàn
   fill(22, 11, 20, 4, ',');          // khán đài
-  fill(22, 3, 20, 1, 'F'); fill(22, 10, 20, 1, 'F');
-  fill(22, 4, 20, 6, '=');           // đường đua
+  fill(22, 3, 20, 8, ',');           // quảng trường
+  fill(27, 3, 11, 1, 'Z');           // con số 2027
   fill(7, 17, 3, 4, ',');            // lối vào shop
   fill(3, 21, 11, 4, ',');           // sân shop
   fill(4, 18, 9, 3, 'S');            // shop
@@ -583,7 +548,7 @@
   fill(42, 43, 1, 2, 'G');           // máy gắp thú cạnh sạp bắn cá
   [[4, 42], [14, 42], [19, 42], [29, 42], [4, 50], [14, 50], [19, 50], [29, 50], [31, 42], [42, 42]].forEach(([x, y]) => { grid[y][x] = 'l'; });
   [[2, 43, 'm'], [2, 48, 'd'], [18, 44, 'm'], [10, 51, 'd'], [30, 46, 'm'], [31, 51, 'd'], [42, 50, 'm'], [2, 37, 'd'], [24, 51, 'd']].forEach(([x, y, ch]) => { grid[y][x] = ch; });
-  const SOLID = new Set(['#', 'T', 'F', '=', 'S', 'A', 'w', 'm', 'd', 'l', 'K', 'X', 'C', 'f', 'B', 'H', 'P', 'N', 'Q', 'L', 'Y', 'G']);
+  const SOLID = new Set(['#', 'T', 'F', '=', 'S', 'A', 'w', 'm', 'd', 'l', 'K', 'X', 'C', 'f', 'B', 'H', 'P', 'N', 'Q', 'L', 'Y', 'G', 'Z']);
   S.GRID = grid;
   S.solidAt = (px, py) => { const x = Math.floor(px / T), y = Math.floor(py / T); return x < 0 || y < 0 || x >= MW || y >= MH || SOLID.has(grid[y][x]); };
   if (typeof module !== 'undefined' && module.exports) module.exports = S;

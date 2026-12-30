@@ -20,7 +20,7 @@ function eq(actual, expected, what = '') {
 }
 function ok(cond, what) { if (!cond) throw new Error(what); }
 function reset() {
-  G.players.clear(); G.phase = 'playing'; G.tables.xidach = null; G.tables.cao = null; mem = new MemoryStore(); G.useStore(mem);
+  G.players.clear(); G.phase = 'playing'; mem = new MemoryStore(); G.useStore(mem);
   G.core.clock.now = () => Date.now(); G.P.season.closed.clear(); G.P.season.week = ''; G.P.season.last = null; G.shop.market.day = ''; G.village.reset(); G.oaq.open();
   delete process.env.TELEGRAM_BOT_TOKEN; delete process.env.TELEGRAM_CHAT_ID;
 }
@@ -43,44 +43,10 @@ function mkP(name, zone) {
 }
 function at(p, z) { const r = S.ZONES[z]; p.x = r.x + r.w / 2; p.y = r.y + r.h / 2; }
 function fixRandom(...vals) { let i = 0; Math.random = () => vals[i++ % vals.length]; }
-// lá bài: r = 1 (A) … 13 (K), s = chất 0..3
-const C = (r, s = 0) => s * 13 + r - 1;
-const xd = (...rs) => G.xdEval(rs.map((r, i) => C(r, i % 4)));
-const cao = (...rs) => G.caoEval(rs.map((r, i) => C(r, i % 4)));
-function seatTable(kind, list) { // list: [[player, bet, hand ranks]]
-  G.tblNew(kind);
-  const tb = G.tables[kind];
-  for (const [p, bet, hand] of list) {
-    G.cdBet(p, { kind, amount: bet });
-    tb.seats.get(p.token).hand = hand.map((r, i) => C(r, i % 4));
-  }
-  tb.phase = 'play';
-  return tb;
-}
 
 // ---------- A. Luật xì dách ----------
-test('A1', 'A-A là xì bàn', () => eq(xd(1, 1).label, 'Xì bàn'));
-test('A2', 'A + K là xì dách, A + 10 cũng là xì dách', () => { eq(xd(1, 13).label, 'Xì dách'); eq(xd(10, 1).label, 'Xì dách'); });
-test('A3', 'A + 5 = 16 (A tính 11 khi 2 lá)', () => eq(xd(1, 5).t, 16));
-test('A4', 'A + 5 + 5 = 20 (A tính 10 khi từ 3 lá)', () => eq(xd(1, 5, 5).t, 20));
-test('A5', 'Quá 21 là quắc', () => eq(xd(10, 9, 5).rank, 0));
-test('A6', '5 lá không quá 21 là ngũ linh', () => eq(xd(2, 3, 2, 4, 5).label, 'Ngũ linh (16)'));
-test('A7', 'Dưới 16 là non', () => eq(xd(10, 5).rank, 1));
-test('A8', 'Xì bàn thắng xì dách', () => ok(G.xdCompare(xd(1, 1), xd(1, 13)) > 0, 'xì bàn phải thắng'));
-test('A9', 'Thắng bằng xì dách ăn x2', () => eq(G.xdCompare(xd(1, 13), xd(10, 9)), 2));
-test('A10', 'Thua nhà cái có xì dách thì thua x2', () => eq(G.xdCompare(xd(10, 8), xd(1, 12)), -2));
-test('A11', 'Hai bên cùng quắc thì hoà', () => eq(G.xdCompare(xd(10, 9, 5), xd(10, 8, 7)), 0));
-test('A12', 'Cùng ngũ linh thì ít điểm hơn thắng', () => eq(G.xdCompare(xd(2, 3, 2, 4, 5), xd(2, 3, 4, 4, 5)), 2));
-test('A13', '19 thắng 18 ăn x1; bằng 19 trở lên thì hoà, bằng 18 trở xuống thì nhà cái ăn', () => { eq(G.xdCompare(xd(10, 7), xd(9, 8)), -1); eq(G.xdCompare(xd(10, 9), xd(10, 8)), 1); eq(G.xdCompare(xd(10, 9), xd(9, 10)), 0); eq(G.xdCompare(xd(10, 8), xd(9, 9)), -1); });
-test('A14', 'Người chơi quắc, nhà cái không quắc thì thua x1', () => eq(G.xdCompare(xd(10, 9, 5), xd(10, 8)), -1));
 
 // ---------- B. Luật cào ----------
-test('B1', 'J-Q-K là ba tiên', () => eq(cao(11, 12, 13).label, 'Ba tiên'));
-test('B2', '4 + 5 + 10 = 9 nút (10 tính 0)', () => eq(cao(4, 5, 10).t, 9));
-test('B3', '7 + 8 + 5 = bù (0 nút)', () => eq(cao(7, 8, 5).t, 0));
-test('B4', 'Ba tiên thắng 9 nút, ăn x3', () => eq(G.caoCompare(cao(11, 12, 13), cao(4, 5, 10)), 3));
-test('B5', 'Nhà cái ba tiên thì người chơi thua x3 (ăn sao thua vậy)', () => eq(G.caoCompare(cao(4, 5, 10), cao(11, 12, 13)), -3));
-test('B6', 'Bằng nút thì hoà, riêng cùng bù (0 nút) thì nhà cái ăn', () => { eq(G.caoCompare(cao(4, 5, 10), cao(9, 10, 10)), 0); eq(G.caoCompare(cao(7, 8, 5), cao(4, 6, 10)), -1); });
 
 // ---------- C. Bầu cua ----------
 function bcRound(dice) { G.bcNew(); return G.bc; }
@@ -103,81 +69,18 @@ test('C4', 'Đứng ngoài khu thì không cược được', () => {
 test('C5', 'Không đủ tiền thì không cược được', () => {
   const a = mkP('A', 'baucua'); a.money = 40 * K; bcRound(); G.bcBet(a, { face: 0, amount: 50 * K }); eq(a.money, 40 * K);
 });
-test('C6', 'Trần cược 2tr mỗi ván cho bầu cua, đua, đá gà', () => {
+test('C6', 'Trần cược 2tr mỗi ván cho bầu cua, đá gà', () => {
   const a = mkP('A', 'baucua'); a.money = 9000 * K; bcRound(); for (let k = 0; k < 6; k++) G.bcBet(a, { face: k, amount: 500 * K }); eq(a.money, 7000 * K, 'bầu cua');
-  at(a, 'race'); G.raceNew(); for (let k = 0; k < 6; k++) G.raceBet(a, { racer: k, amount: 500 * K }); eq(a.money, 5000 * K, 'đua');
-  at(a, 'daga'); G.daga.dgNew(); for (let k = 0; k < 6; k++) G.daga.dgBet(a, { side: 0, amount: 500 * K }); eq(a.money, 3000 * K, 'đá gà');
+  at(a, 'daga'); G.daga.dgNew(); for (let k = 0; k < 6; k++) G.daga.dgBet(a, { side: 0, amount: 500 * K }); eq(a.money, 5000 * K, 'đá gà');
 });
 test('C7', 'Không còn đường bịp: mọi lệnh bịp / tố / nhìn trộm đã gỡ, state không có dấu vết', () => {
   for (const h of ['bc_cheat', 'bc_accuse', 'cd_swap', 'cd_peek', 'cd_accuse', 'dg_dope', 'dg_accuse']) eq(G.HANDLERS[h], undefined, h);
-  const p = mkP('A', 'cao'); G.openMarket(); G.broadcast(Date.now());
+  const p = mkP('A', 'daga'); G.openMarket(); G.broadcast(Date.now());
   ok(!/cheat|rigged|sleeve|peek|accus|dope/.test(JSON.stringify(p.msgs.find((m) => m.t === 'state'))), 'state sạch');
 });
 
 // ---------- D. Đua ----------
-test('D1', 'Thắng trả tiền cược x tỉ lệ', () => {
-  const a = mkP('A', 'race'); G.raceNew(); G.race.racers[0].odds = 3;
-  G.raceBet(a, { racer: 0, amount: 100 * K }); G.race.winner = 0; G.racePayout(); eq(a.money, 1200 * K);
-});
-test('D2', 'Khăn đóng: lãi đua +5%', () => {
-  const a = mkP('A', 'race'); a.owned = ['khan_dong']; a.equip.hat = 'khan_dong'; G.raceNew(); G.race.racers[0].odds = 3;
-  G.raceBet(a, { racer: 0, amount: 100 * K }); G.race.winner = 0; G.racePayout(); eq(a.money, 1210 * K);
-});
-test('D3', 'Pháo / lì xì: 10k, có hồi chiêu, mỗi người 3 món mỗi lượt; vọt và khựng bù nhau; gần đích thì thôi ném', () => {
-  const a = mkP('A', 'race'); G.raceNew(); G.race.phase = 'run'; G.race.start = Date.now();
-  fixRandom(0.9); G.raceItem(a, { kind: 'phao', racer: 1 }); eq(a.money, 990 * K, 'lần 1'); eq(G.race.racers[1].st, '', 'chạy thật không đổi'); eq(require('./games/race').pub(Date.now() + 1).racers[1].st, 'stun', 'xui'); eq(require('./games/race').pub(Date.now() + 1200).racers[1].st, 'boost', 'rồi chạy bù');
-  G.raceItem(a, { kind: 'phao', racer: 1 }); eq(a.money, 990 * K, 'hồi chiêu');
-  fixRandom(0.1); a.lastItem = 0; G.raceItem(a, { kind: 'lixi', racer: 2 }); eq(require('./games/race').pub(Date.now() + 1).racers[2].st, 'boost', 'hên');
-  for (let k = 3; k < 6; k++) { a.lastItem = 0; G.raceItem(a, { kind: 'phao', racer: k }); } eq(a.money, 970 * K, 'tối đa 3 món');
-  const b = mkP('B', 'race'); G.race.racers[0].pos = 0.8; G.raceItem(b, { kind: 'phao', racer: 0 }); eq(b.money, 1000 * K, 'sắp tới đích');
-});
-test('D4', 'Cuộc đua luôn có người thắng (kể cả khi kẹt quá 45 giây)', () => {
-  G.raceNew(); G.race.phase = 'run'; G.race.start = Date.now() - 50000;
-  G.race.racers.forEach((r) => { r.base = 0; });
-  G.raceTick(Date.now(), 0.05); ok(G.race.winner >= 0, 'phải có winner');
-});
-
 // ---------- E. Sòng bài ----------
-test('E1', 'Cược sòng bài tối đa 2.000 mỗi ván', () => {
-  const a = mkP('A', 'xidach'); a.money = 5000 * K; G.tblNew('xidach');
-  for (let k = 0; k < 5; k++) G.cdBet(a, { kind: 'xidach', amount: 500 * K });
-  eq(G.tables.xidach.seats.get(a.token).bet, 2000 * K, 'cược'); eq(a.money, 3000 * K, 'tiền');
-});
-test('E2', 'Xì dách thắng thường +1 lần cược', () => {
-  const a = mkP('A', 'xidach'); const tb = seatTable('xidach', [[a, 100 * K, [10, 9]]]); tb.dealer = [C(10), C(8)];
-  G.cdShowdown(tb, Date.now()); eq(a.money, 1100 * K);
-});
-test('E3', 'Ngũ linh thắng nhà cái 20 điểm: +2 lần cược', () => {
-  const a = mkP('A', 'xidach'); const tb = seatTable('xidach', [[a, 100 * K, [2, 3, 2, 4, 5]]]); tb.dealer = [C(10), C(10, 1)];
-  G.cdShowdown(tb, Date.now()); eq(a.money, 1200 * K);
-});
-test('E4', 'Thua nhà cái xì dách: mất 2 lần cược, không bị âm tiền', () => {
-  const a = mkP('A', 'xidach'); const tb = seatTable('xidach', [[a, 100 * K, [10, 8]]]); tb.dealer = [C(1), C(13)];
-  G.cdShowdown(tb, Date.now()); eq(a.money, 800 * K, 'thua x2');
-  const b = mkP('B', 'xidach'); const tb2 = seatTable('xidach', [[b, 500 * K, [10, 8]]]); b.money = 100 * K; tb2.dealer = [C(1), C(13)];
-  G.cdShowdown(tb2, Date.now()); eq(b.money, 0 * K, 'không âm');
-});
-test('E5', 'Cả hai cùng quắc: hoà, nhận lại tiền cược', () => {
-  const a = mkP('A', 'xidach'); const tb = seatTable('xidach', [[a, 100 * K, [10, 9, 5]]]); tb.dealer = [C(10), C(6), C(9, 1)];
-  G.cdShowdown(tb, Date.now()); eq(a.money, 1000 * K);
-});
-test('E6', 'Lật bài: người dưới 16 điểm được rút tự động', () => {
-  const a = mkP('A', 'xidach'); const tb = seatTable('xidach', [[a, 100 * K, [2, 3]]]); tb.dealer = [C(10), C(9)];
-  G.cdShowdown(tb, Date.now()); const s = tb.seats.get(a.token);
-  ok(G.xdTotal(s.hand) >= 16 || s.hand.length === 5, 'phải rút tới ≥16 hoặc đủ 5 lá');
-});
-test('E7', 'Dưới 16 điểm không được dằn', () => {
-  const a = mkP('A', 'xidach'); seatTable('xidach', [[a, 100 * K, [10, 4]]]);
-  G.cdStand(a, { kind: 'xidach' }); eq(G.tables.xidach.seats.get(a.token).done, false);
-});
-test('E8', 'Cào ba tiên: +3 lần cược', () => {
-  const a = mkP('A', 'cao'); const tb = seatTable('cao', [[a, 100 * K, [11, 12, 13]]]); tb.dealer = [C(4), C(5), C(10)];
-  G.cdShowdown(tb, Date.now()); eq(a.money, 1300 * K);
-});
-test('E13', 'Chưa ai cược thì bàn chờ, không chia bài', () => {
-  G.tblNew('cao'); const tb = G.tables.cao; G.cdTick(tb, tb.until + 1); eq(tb.phase, 'bet');
-});
-
 // ---------- F. Shop & Ông Địa ----------
 test('F1', 'Mua đồ: trừ tiền, mặc luôn, tài sản tính nửa giá', () => {
   const a = mkP('A', 'shop'); G.buy(a, 'mu_than_tai');
@@ -218,11 +121,11 @@ test('G3', 'Ghi ngay mỗi lần đổi: mua đồ thì DB cập nhật liền; 
 });
 test('G4', 'Tiền ghi vào DB luôn cộng cả tiền đang cược (server sập giữa ván = hoàn cược)', async () => {
   const r = await G.signup('dang_cuoc', 'matkhau1', ip()); const p = G.players.get(r.user.id); p.tt = S.TANTHU.VIEC.map((q) => q[1]); at(p, 'baucua'); G.openMarket();
-  G.bcBet(p, { face: 2, amount: 100 * K }); at(p, 'cao'); G.cdBet(p, { kind: 'cao', amount: 50 * K });
+  G.bcBet(p, { face: 2, amount: 100 * K }); at(p, 'daga'); G.daga.dgNew(); G.daga.dgBet(p, { side: 0, amount: 50 * K });
   eq(p.money, 850 * K, 'tiền trên RAM'); G.syncDirty(); await G.flushWrites();
   eq(mem.users.get(p.id).money, 1000 * K, 'tiền trong DB khi đang treo cược');
   G.bc.dice = [2, 2, 0]; G.bcPayout(); G.syncDirty(); await G.flushWrites();
-  eq(mem.users.get(p.id).money, (850 + 300 + 50) * K, 'sau khi bầu cua trả tiền, bàn cào vẫn treo');
+  eq(mem.users.get(p.id).money, (850 + 300 + 50) * K, 'sau khi bầu cua trả tiền, sới gà vẫn treo');
 });
 test('G5', 'Đổi liên tục khi đang ghi dở: ghi gộp, bản mới nhất thắng, đúng thứ tự', async () => {
   const r = await G.signup('ghi_gop', 'matkhau1', ip()); const p = G.players.get(r.user.id);
@@ -325,11 +228,11 @@ test('J3', 'Nhiệm vụ ngày: 3 cái khác nhau, xong thì tự cộng thưở
   const p = await acc('nhiemvu'); setNow('2026-12-19T10:00:00');
   const d = G.P.ensureDay(p); eq(d.quests.length, 3); eq(new Set(d.quests.map((q) => q.id)).size, 3, 'khác nhau');
   eq(JSON.stringify(G.P.genQuests(p.id, '2026-12-19')), JSON.stringify(G.P.genQuests(p.id, '2026-12-19')), 'cùng người cùng ngày ra cùng nhiệm vụ');
-  d.quests = [{ id: 'bc_win', n: 0, done: false }, { id: 'cd_play', n: 0, done: false }, { id: 'loto_play', n: 0, done: false }];
+  d.quests = [{ id: 'bc_win', n: 0, done: false }, { id: 'bc_play', n: 0, done: false }, { id: 'loto_play', n: 0, done: false }];
   const m0 = p.money;
   for (let k = 0; k < 4; k++) G.P.round(p, 'bc', 50 * K);
   eq(d.quests[0].done, true); eq(d.quests[0].n, 3); eq(p.money - m0, 100 * K, 'thưởng 100k đúng 1 lần');
-  G.P.round(p, 'cd', -10 * K); eq(d.quests[1].n, 1, 'thua vẫn tính ván chơi');
+  G.P.round(p, 'bc', -10 * K); eq(d.quests[1].n, 5, 'thua vẫn tính ván chơi');
   setNow('2026-12-20T00:00:01'); const d2 = G.P.ensureDay(p); ok(d2.quests.every((q) => q.n === 0 && !q.done), 'ngày mới làm lại từ đầu');
 });
 test('J4', 'Thành tựu: đạt điều kiện thì mở khoá, cả chợ thấy; chỉ chọn được danh hiệu đã mở', async () => {
@@ -343,7 +246,7 @@ test('J4', 'Thành tựu: đạt điều kiện thì mở khoá, cả chợ th�
 test('J5', 'BXH tuần chỉ tính lãi cược; chốt tuần thưởng top 3 (3tr/2tr/1tr) + danh hiệu, chốt 1 lần', async () => {
   setNow('2026-12-16T10:00:00');
   const a = await acc('tuan_a', 'ongdia'), b = await acc('tuan_b'), c = await acc('tuan_c'), d = await acc('tuan_d');
-  G.P.round(a, 'bc', 500 * K); G.P.round(b, 'race', 300 * K); G.P.round(c, 'cd', 100 * K); G.P.round(d, 'daga', -50 * K);
+  G.P.round(a, 'bc', 500 * K); G.P.round(b, 'bc', 300 * K); G.P.round(c, 'daga', 100 * K); G.P.round(d, 'daga', -50 * K);
   a.money = 50 * K; G.beg(a); G.P.claimLixi(a); eq(a.season.profit, 500 * K, 'xin Ông Địa, lì xì không tính vào lãi');
   eq(G.P.weekTop().map((x) => x.name).join(), 'tuan_a,tuan_b,tuan_c,tuan_d');
   const ma = a.money, mb = b.money, mc = c.money, md = d.money;
@@ -488,7 +391,7 @@ test('O3', 'WebSocket: điểm danh, chọn danh hiệu, xin quẻ, cược đá
   const st = p.msgs.find((m) => m.t === 'state'); ok(st, 'có state');
   ok(st.s.daga && st.s.daga.cocks.length === 2 && st.s.shop.rare.length === 3 && st.s.week, 'phần chung');
   ok(st.me.prog && st.me.prog.quests.length === 3 && st.me.dgBets, 'phần riêng');
-  ok(st.s.loto && 'ev' in st.s && 'rps' in st.me && st.me.rank === 1, 'phần v5');
+  ok(st.s.loto && 'ev' in st.s && st.me.rank === 1, 'phần v5');
 });
 
 // ---------- Q. Lô tô, bốc lì xì, oẳn tù tì, sự kiện (v5) ----------
@@ -506,20 +409,6 @@ test('Q3', 'Bốc lì xì: trả 50k, nhận đúng tiền trong bao đã chọn
   const a = mkP('A', 'boc'); G.boc.boc(a, { i: 4 }); eq(a.money, 950 * K + a.boc.vals[4]); eq(a.boc.vals.length, 9);
   const m = a.money; G.boc.boc(a, { i: 1 }); eq(a.money, m, 'hồi chiêu'); eq(Math.round(S.BOC.reduce((s, x) => s + x[1], 0) * 1000), 1000, 'tổng xác suất');
 });
-test('Q4', 'Oẳn tù tì: búa > kéo > bao > búa; thắng ăn đúng tiền cược, tổng tiền không đổi', () => {
-  ok(G.rps.beats(1, 0) && G.rps.beats(0, 2) && G.rps.beats(2, 1) && !G.rps.beats(0, 1), 'luật');
-  const a = mkP('A', 'boc'), b = mkP('B', 'boc'); G.rps.open(); G.rps.invite(a, { to: b.id, amount: 100 * K }); eq(a.money, 1000 * K, 'chưa nhận lời chưa trừ');
-  G.rps.answer(b, { ok: true }); eq(a.money + b.money, 1800 * K); eq(G.pendingFor(a.token), 100 * K, 'tiền treo');
-  G.rps.pickHand(a, { v: 1 }); eq(G.GAMES.find((g) => g.duels).me(b).rps.foePick, null, 'chưa lộ tay đối thủ'); G.rps.pickHand(b, { v: 0 });
-  eq(a.money, 1100 * K); eq(b.money, 900 * K); eq(G.pendingFor(a.token), 0); eq(a.season.profit, 0, 'không tính BXH tuần');
-});
-test('Q5', 'Oẳn tù tì: đứng xa hoặc thiếu tiền thì không thách được; hoà 3 lần thì trả tiền', () => {
-  const a = mkP('A', 'boc'), b = mkP('B', 'shop'); G.rps.open(); G.rps.invite(a, { to: b.id, amount: 100 * K }); eq(G.rps.duels.size, 0, 'xa');
-  at(b, 'boc'); b.money = 50 * K; G.rps.invite(a, { to: b.id, amount: 100 * K }); eq(G.rps.duels.size, 0, 'thiếu tiền');
-  b.money = 1000 * K; G.rps.invite(a, { to: b.id, amount: 100 * K }); G.rps.answer(b, { ok: true }); let t = Date.now();
-  for (let k = 0; k < 3; k++) { G.rps.pickHand(a, { v: 0 }); G.rps.pickHand(b, { v: 0 }); G.rps.tick(t += 10000); }
-  eq(a.money, 1000 * K); eq(b.money, 1000 * K); eq(G.rps.duels.size, 0, 'xong trận');
-});
 test('Q6', 'Rải lộc: bao rơi chỗ đi tới được, đi ngang là nhặt, không nhặt được từ xa', () => {
   const a = mkP('A', 'ongdia'); G.events.start('lixi'); const ev = G.events.state.ev; ok(ev.drops.every((d) => !S.solidAt(d.x, d.y)), 'không rơi vào tường');
   ev.drops = [{ id: 0, x: a.x, y: a.y, v: 20000 }, { id: 1, x: a.x + 200, y: a.y, v: 20000 }]; G.events.tick(Date.now(), 0.05);
@@ -531,7 +420,7 @@ test('Q7', 'Niên thú: phải lại gần, đuổi được thì ai góp công 
   eq(a.money, 1200 * K); eq(b.money, 1000 * K); eq(G.events.state.ev, null); eq(a.stats.niens, 1);
 });
 test('Q8', 'Công an: còn đứng ở khu cược bị phạt 50k, chạy kịp được 50k, người ngoài không sao', () => {
-  const a = mkP('A', 'cao'), b = mkP('B', 'baucua'), c = mkP('C', 'shop'); G.events.start('congan'); at(b, 'ongdia'); G.events.finish();
+  const a = mkP('A', 'daga'), b = mkP('B', 'baucua'), c = mkP('C', 'shop'); G.events.start('congan'); at(b, 'ongdia'); G.events.finish();
   eq(a.money, 950 * K); eq(b.money, 1050 * K); eq(c.money, 1000 * K);
 });
 test('Q9', 'Giảm giá: đồ thường −20%, đồ hiếm giữ giá, hết giờ về giá cũ; mua đi bán lại không lời', () => {
@@ -637,14 +526,13 @@ test('Y11', 'Bắn cá: đứng dậy ngồi lại không nạp lại vũ khí; 
   for (let i = 0; i < 20; i++) { BC.shot(a, { b: i, a: 0, bet: K }, t + 200); if (i % 3 === 0) { BC.leave(a); BC.sit(a); } } ok(a.money >= m - 6 * K, 'không xả đạn bằng cách ngồi lại ' + (m - a.money));
   const was = BC.savePot().pot; ok(!BC.potDirty()); BC.loadPot({ pot: was + 5000 }); eq(BC.pot(), was + 5000); BC.loadPot({ pot: 'x' }); BC.loadPot(null); eq(BC.pot(), was + 5000); BC.loadPot({ pot: S.BANCA.JP_SEED }); BC.open();
 });
-test('Y12', 'Lách tiền: lộc tặng quà có hạn cả phía nhận, Niên thú không phình quỹ vì nick vào muộn, tiến lên thắng tới trần thì nghỉ, mã gửi mảng bị bỏ, xin lộc tính cả tiền đang đặt', async () => {
+test('Y12', 'Lách tiền: lộc tặng quà có hạn cả phía nhận, Niên thú không phình quỹ vì nick vào muộn, mã gửi mảng bị bỏ, xin lộc tính cả tiền đang đặt', async () => {
   G.events.open(); const a = mkP('A'); G.events.start('nien'); const ev = G.events.state.ev; eq(ev.n0, 1);
   const alts = [...Array(8)].map((_, i) => mkP('p' + i)); for (const p of [a, ...alts]) { p.x = ev.x; p.y = ev.y; }
   ev.dmg.set(a.token, 372); for (const p of alts) ev.dmg.set(p.token, 1); ev.hp = 0; const m0 = [a, ...alts].reduce((s, p) => s + p.money, 0); G.events.tick(Date.now(), 0.05);
   const made = [a, ...alts].reduce((s, p) => s + p.money, 0) - m0; ok(made <= 620 * K, 'quỹ theo 1 người lúc bắt đầu: ' + made);
-  const b = mkP('B', 'tienlen'); require('./lib/progress').ensureDay(b).tl = S.TIENLEN.DAY_WIN; const m1 = b.money; G.HANDLERS.tl_join(b, { b: 0 }); eq(b.money, m1, 'chạm trần thì không vào ván mới');
-  // xin lộc: tiền đang ngồi chiếu vẫn là tiền của mình
-  G.tienlen.open(); const c = mkP('C', 'ongdia', { money: 0 }); at(c, 'tienlen'); c.money = 200 * K; G.HANDLERS.tl_join(c, { b: 2 }); at(c, 'ongdia'); const m2 = c.money; eq(m2, 0, 'đã ngồi vào chiếu'); c.lastBeg = 0; G.HANDLERS.beg(c, {}); eq(c.money, m2, 'còn 200k đang đặt thì không được xin');
+  // xin lộc: tiền đang đặt vẫn là tiền của mình
+  const c = mkP('C', 'daga'); c.money = 200 * K; G.daga.dgNew(); for (let i = 0; i < 2; i++) G.daga.dgBet(c, { side: 0, amount: 100 * K }); at(c, 'ongdia'); eq(c.money, 0, 'đã đặt hết'); c.lastBeg = 0; G.HANDLERS.beg(c, {}); eq(c.money, 0, 'còn 200k đang đặt thì không được xin');
   // lộc tặng quà: nhiều nick cùng tặng một người thì người nhận chỉ được lộc vài lần
   const main = await acc('nhan_qua', 'shop'), mm = main.money; for (let i = 0; i < 8; i++) { const g = await acc('nick_qua' + i, 'shop'); g.x = main.x; g.y = main.y; g.bag = g.bag || {}; const id = 'rau'; g.bag[id] = 1; G.HANDLERS.v_gift(g, { to: main.id, id }); }
   eq(main.money - mm, 100 * K, 'chỉ 5 lần lộc');
@@ -706,20 +594,7 @@ test('BB1', 'Bạn bè: phải hai bên đồng ý, xin lúc vắng vẫn thấy
   const q = G.playerFromDoc({ _id: a.id, username: a.username, ...JSON.parse(JSON.stringify(G.snapshot(a))) }); eq(JSON.stringify(q.bb), JSON.stringify(a.bb)); eq(JSON.stringify(G.banbe.clean({ f: [1, 'x', 'x', null], x: 'hỏng' })), '{"f":["x"],"x":[]}');
   b.ws = null; H.bb_den(a, { id: b.id }); H.bb_bo(a, { id: b.id }); ok(!a.bb.f.includes(b.id) && !b.bb.f.includes(a.id)); b.ws = ws;
 });
-test('BG1', 'Đua con giáp: cả nhóm ném pháo cũng không đổi con nào thắng, hình lệch rồi về đúng chỗ, chưa ai tới đích thì hình cũng chưa tới', () => {
-  const R = require('./games/race'), real = Math.random; const run = (nem) => {
-    let seed = 7; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }; const ps = nem ? Array.from({ length: 7 }, (_, i) => mkP('n' + i, 'race')) : []; Math.random = rnd; R.raceNew(); const r = G.race; let t = Date.now(), n = 0; r.phase = 'run'; r.start = t; const now = Date.now;
-    try { while (r.phase === 'run') { t += 50; Date.now = () => t; R.raceTick(t, 0.05); if (r.phase !== 'run') break; const keep = Math.random; Math.random = real; for (let i = 1; i < 6; i++) for (const p of ps) { const b = p.money; R.raceItem(p, { racer: i, kind: 'phao' }); if (p.money < b) { n++; break; } } for (const [i, x] of R.pub(t).racers.entries()) { ok(x.pos < 1 && x.pos >= 0); ok(Math.abs(x.pos - r.racers[i].pos) < 0.12); if (!r.racers[i].tr) eq(x.pos, +r.racers[i].pos.toFixed(4)); } Math.random = keep; } } finally { Date.now = now; Math.random = real; }
-    return [r.winner, n, r.racers.map((x) => x.pos.toFixed(6)).join()];
-  }; const a = run(false), b = run(true); eq(a[1], 0); ok(b[1] >= 10, 'ném ' + b[1]); eq(b[0], a[0]); eq(b[2], a[2]);
-});
-test('BG2', 'Tài khoản mới cố tình thua tiến lên thì người thắng không nhận quá hạn; chơi tiến lên, bốc lì xì cũng tính là đã quen chợ; bốc trúng lớn tính nhiệm vụ', async () => {
-  const D = S.GUARD, big = await acc('gom_chinh', 'tienlen'); big.born = 1; big.stats.games = 99; big.money = 1e8; const m0 = big.money, bet = S.TIENLEN.BETS[2]; let lost = 0;
-  for (let k = 0; k < 4; k++) {
-    G.tienlen.open(); const ps = [big]; for (let i = 0; i < 3; i++) { const q = await acc('gom_' + k + i, 'tienlen'); q.money = 1e6; q.born = Date.now(); ps.push(q); } ps.forEach((p) => { at(p, 'tienlen'); th.tl_join(p, { b: 2 }); }); const tb = TX.tables()[2]; eq(tb.phase, 'play');
-    const s = (p) => tb.seats.findIndex((x) => x.tk === p.token), last = s(ps[2]); tb.rank = [s(big), s(ps[1])]; for (const i of tb.rank) tb.seats[i].hand = []; tb.turn = last; tb.first = false; tb.last = null; tb.pass.clear(); tb.seats[last].hand = tb.seats[last].hand.slice(0, 1); G.HANDLERS.tl_play(ps[2], { c: [...tb.seats[last].hand] }); eq(tb.phase, 'result'); eq(ps[3].stats.games, 1); lost += 1e6 - ps[3].money; ok((ps[3].vday.out || 0) <= D.NEW_OUT);
-  }
-  eq(lost, bet * 4); ok(big.money - m0 <= D.NEW_IN, 'nhận ' + (big.money - m0)); eq(big.vday.inn, D.NEW_IN);
+test('BG2', 'Bốc lì xì cũng tính là đã quen chợ; bốc trúng lớn tính nhiệm vụ', async () => {
   const p = await acc('boc_lon', 'boc'); p.money = 1e6; const g0 = p.stats.games; PG.ensureDay(p).quests = []; const real = Math.random; Math.random = () => 0.9999999; try { G.boc.boc(p, { i: 1 }); } finally { Math.random = real; } eq(p.stats.games, g0 + 1); ok(p.stats.bestWin >= 300000);
 });
 test('BG3', 'Chọi trâu không tính người rớt mạng; cờ hai người bỏ cuộc sớm không ăn nhiệm vụ; ngồi bắn cá không bắn mà bể đầy thì nhường ghế', async () => {
@@ -742,11 +617,13 @@ test('CR2', 'Cờ caro: mở bàn chờ, vào bàn, đánh đúng lượt, thắ
     H.cr_mo(a); t += S.CARO.WAIT + 1; CR.tick(t); eq(CR.pub().length, 0, 'chờ lâu thì thôi');
   } finally { Date.now = real; }
 });
-test('LS1', 'Mọi thứ của người chơi đều được ghi xuống kho: vé số, quà đã nhận còn nguyên sau khi khởi động lại', async () => {
+test('LS1', 'Mọi thứ của người chơi đều được ghi xuống kho: quà đã nhận còn nguyên sau khi khởi động lại; vé số cũ được hoàn đủ xu đúng một lần', async () => {
   const f = require('fs').readFileSync('lib/store.js', 'utf8'), list = JSON.parse('[' + /PLAYER_FIELDS = \[([^\]]*)\]/.exec(f)[1].replace(/'/g, '"') + ']');
   const p = await acc('luu_du', 'shop'); for (const k of Object.keys(G.snapshot(p))) ok(list.includes(k), 'kho quên ghi: ' + k);
-  p.money = 1e6; G.HANDLERS.vs_mua(p, { n: 5 }); eq(p.vso.t.length, 5); p.vday.giftIn = 4; const snap = JSON.parse(JSON.stringify(G.snapshot(p))), doc = { _id: p.id, username: p.username }; for (const k of list) if (k in snap) doc[k] = snap[k];
-  const q = G.playerFromDoc(doc); eq(JSON.stringify(q.vso.t), JSON.stringify(p.vso.t), 'vé còn nguyên'); eq(q.vday.giftIn, 4);
+  p.money = 1e6; p.vday.giftIn = 4; const snap = JSON.parse(JSON.stringify(G.snapshot(p))), doc = { _id: p.id, username: p.username }; for (const k of list) if (k in snap) doc[k] = snap[k];
+  let q = G.playerFromDoc(doc); eq(q.vday.giftIn, 4); eq(q.money, 1e6); ok(!q.hoanVe);
+  doc.vso = { t: [['2026-12-30', '123456'], ['2026-12-31', '000001', 2], ['x', 'hỏng']], last: null }; q = G.playerFromDoc(doc); eq(q.money, 1e6 + 20000, 'hoàn 2 vé'); ok(q.mail.some((x) => /hoàn lại/.test(x)));
+  const s2 = JSON.parse(JSON.stringify(G.snapshot(q))); eq(s2.vso, null); q = G.playerFromDoc({ _id: p.id, username: p.username, ...s2 }); eq(q.money, 1e6 + 20000, 'không hoàn lần hai');
 });
 test('LS2', 'Người đã thoát game lúc ở trong nhà không bị kẹt khi nhà đó bị trả; đi nhanh thì mất khách taxi; tiền treo đấu giá đất tính vào tài sản khi xin Ông Địa', async () => {
   const a = await acc('ls_chu', 'shop'), b = await acc('ls_khach', 'shop'); b.inside = 5; b.ws = null; const V2 = G.village; V2.lots[5].owner = a.token; V2.lots[5].lv = 1; G.HANDLERS.v_sell(a, { lot: 5 }); eq(V2.lots[5].owner, null); eq(b.inside, null, 'ra sân');
@@ -784,35 +661,6 @@ test('Y14', 'Bắn cá: chọn được ghế trống, ghế có người thì k
   BC.open(); const a = sitDown('A'), b = sitDown('B'), at = (p) => BC.seats().findIndex((s) => s && s.p === p);
   eq(at(a), 0); eq(at(b), 1); G.HANDLERS.bn_sit(a, { i: 4 }); eq(at(a), 4); ok(!BC.seats()[0], 'ghế cũ trống'); G.HANDLERS.bn_sit(a, { i: 1 }); eq(at(a), 4, 'không giành ghế người khác'); G.HANDLERS.bn_sit(a, { i: 99 }); eq(at(a), 4);
   BC.shot(a, { b: 7, a: 0, bet: K }, Date.now()); G.HANDLERS.bn_sit(a, { i: 2 }); ok(BC.seats()[2].live.has(7), 'đạn đi theo'); BC.leave(a); G.HANDLERS.bn_sit(a, { i: 5 }); eq(at(a), 5, 'vào thẳng ghế đã chọn'); BC.open();
-});
-test('X1', 'Vé số: đúng cơ cấu giải miền Nam, trung bình trả lại 50% tiền vé', () => {
-  const X = S.XOSO, total = X.GIAI.reduce((s, [, , d, n, a]) => s + n * a / 10 ** d, 0) + 9 * X.PHU / 1e6 + 45 * X.KK / 1e6; eq(Math.round(total), X.PRICE / 2);
-  const kq = { g8: ['99'], g7: ['888'], g6: ['7777', '1111', '2222'], g5: ['3333'], g4: ['44444'], g3: ['55555'], g2: ['66666'], g1: ['00000'], db: ['123499'] };
-  eq(S.xsoDo('123499', kq).map((x) => x[0]).join(), 'Giải tám,Đặc biệt'); ok(S.xsoDo('923499', kq).some((x) => x[0] === 'Phụ đặc biệt')); ok(S.xsoDo('123490', kq).some((x) => x[0] === 'Khuyến khích')); ok(!S.xsoDo('923490', kq).length);
-});
-test('X2', 'Vé số: mua trừ tiền, giới hạn mỗi kỳ, sau 16:15 là kỳ hôm sau, tới giờ thì xổ một lần và trả thưởng cả người đang vắng', async () => {
-  const XS = require('./games/xoso'), core = require('./lib/core'), real = core.time; const t0 = Date.parse('2026-12-29T02:00:00Z'); let T = t0; core.time = () => T;
-  try {
-    eq(S.xsoDay(t0), '2026-12-29'); eq(S.xsoDay(Date.parse('2026-12-29T09:15:00Z')), '2026-12-30'); eq(S.xsoAt('2026-12-29'), Date.parse('2026-12-29T09:15:00Z'));
-    XS.reset(); XS.tick(); eq(XS.draws()[0].day, '2026-12-28'); const p = await acc('veso'); p.money = 1e6;
-    XS.buy(p, { so: '12345', n: 1 }); eq(p.money, 1e6, 'số thiếu chữ số'); XS.buy(p, { so: '000123', n: 5 }); eq(p.money, 950000); XS.buy(p, { n: 50 }); eq(p.vso.t.length, S.XOSO.MAX); eq(p.money, 1e6 - S.XOSO.MAX * 10000);
-    XS.tick(); eq(p.vso.t.length, 20, 'chưa tới giờ'); const ws = p.ws; p.ws = null; T = S.xsoAt('2026-12-29') + 1000; const before = p.money; XS.tick(); eq(p.vso.t.length, 0);
-    const kq = XS.draws()[0].kq; eq(XS.draws()[0].day, '2026-12-29'); eq(p.money - before, p.vso.last.win); ok(p.vso.last.n === 20 && !p.vso.last.told);
-    XS.tick(); eq(XS.draws()[0].kq, kq, 'không xổ lại'); eq(p.money - before, p.vso.last.win); p.ws = ws; XS.tick(); ok(p.vso.last.told);
-    const d = XS.save(); XS.reset(); XS.load(d); eq(XS.draws().length, 2);
-  } finally { core.time = real; XS.reset(); }
-});
-test('X3', 'Vé số dạo: phải đứng gần, mua đúng số trong xấp, mỗi số một tờ, mỗi người bán tối đa 5 tờ, người bán đi đúng đoạn đường', async () => {
-  const XS = require('./games/xoso'), core = require('./lib/core'), real = core.time; const T0 = Date.parse('2026-12-29T02:00:00Z'); core.time = () => T0;
-  try {
-    for (let i = 0; i < 3; i++) { const [a, b] = S.XOSO.NGUOI[i].path; for (let k = 0; k < 200; k += 7) { const q = S.vsAt(i, T0 + k * 1000); ok(q.x >= Math.min(a[0], b[0]) && q.x <= Math.max(a[0], b[0]) && q.y === a[1]); ok(!S.solidAt(q.x * S.TILE, q.y * S.TILE), `người bán ${i} đi xuyên vật cản ở ${q.x},${q.y}`); } }
-    const sheaf = S.vsSheaf('2026-12-29', 0); eq(sheaf.length, 10); ok(sheaf.every((x) => /^\d{6}$/.test(x)) && new Set(sheaf).size === 10);
-    XS.reset(); const p = await acc('veso2'); p.money = 1e6; const q = S.vsAt(0, T0);
-    p.x = 0; p.y = 0; XS.buy(p, { nb: 0, so: sheaf[0] }); eq(p.money, 1e6, 'đứng xa');
-    p.x = q.x * S.TILE; p.y = q.y * S.TILE; XS.buy(p, { nb: 0, so: 'abc' }); XS.buy(p, { nb: 9, so: sheaf[0] }); eq(p.money, 1e6);
-    XS.buy(p, { nb: 0, so: sheaf[0] }); XS.buy(p, { nb: 0, so: sheaf[0] }); eq(p.money, 990000, 'một số một tờ');
-    for (const so of sheaf) XS.buy(p, { nb: 0, so }); eq(p.vso.t.length, 5); eq(p.money, 950000);
-  } finally { core.time = real; XS.reset(); }
 });
 test('Y5', 'Bắn cá: có nhiệm vụ, thành tựu và tính BXH tuần; sạp đi bộ tới được; cá tính ra cùng chỗ ở mọi máy', async () => {
   BC.open(); const a = await acc('sanca', 'banca'); BC.sit(a); a.stats.bancas = 199; const f = target(1); BC.shot(a, { b: 1, a: 0, bet: 50 * K }); fixRandom(0); BC.hit(a, { b: 1, f: f.i }); ok(a.ach.includes('sat_ca'), 'thành tựu'); eq(a.season.profit, 100 * K); BC.open();
@@ -860,16 +708,12 @@ test('R1', 'Bầu cua (tính chính xác 216 trường hợp): đeo đủ đồ 
   e /= 216 * 100 * K; ok(e < 0 && e > -0.05, `lãi kỳ vọng ${(e * 100).toFixed(2)}%`);
 });
 test('R2', 'Bốc lì xì trả lại 90–95%', () => { const e = S.BOC.reduce((s, [v, w]) => s + v * w, 0) / S.BOC_COST; ok(e > 0.9 && e < 0.95, 'trả lại ' + e); });
-test('R3', 'Đua: tổng 1/tỉ lệ luôn trên 1 (cược hết 6 con không thể lời chắc)', () => { for (let k = 0; k < 15; k++) { G.raceNew(); const s = G.race.racers.reduce((x, r) => x + 1 / r.odds, 0); ok(s > 1.03 && s < 1.25, 'tổng ' + s); } });
 
 // ---------- H. Mở rộng số người ----------
-test('H1', '12 người cùng cược bầu cua và ngồi 1 bàn xì dách vẫn tính đúng', () => {
+test('H1', '12 người cùng cược bầu cua vẫn tính đúng', () => {
   const ps = Array.from({ length: 12 }, (_, i) => mkP('P' + i, 'baucua'));
   bcRound(); ps.forEach((p) => G.bcBet(p, { face: 2, amount: 100 * K })); G.bc.dice = [2, 0, 0]; G.bcPayout();
   ps.forEach((p) => eq(p.money, 1100 * K, p.name));
-  ps.forEach((p) => at(p, 'xidach'));
-  const tb = seatTable('xidach', ps.map((p) => [p, 100 * K, [10, 9]])); tb.dealer = [C(10), C(8)]; // nhà cái 18 luôn dằn
-  G.cdShowdown(tb, Date.now()); ps.forEach((p) => eq(p.money, 1200 * K, p.name + ' bàn bài')); // 1100 − 100 cược + 200 trả
 });
 test('H2', 'Tiền không bao giờ âm sau 300 ván ngẫu nhiên (cả đá gà)', () => {
   const ps = Array.from({ length: 8 }, (_, i) => mkP('R' + i));
@@ -878,17 +722,13 @@ test('H2', 'Tiền không bao giờ âm sau 300 ván ngẫu nhiên (cả đá g�
   for (let k = 0; k < 300; k++) {
     t += 1000;
     for (const p of ps) {
-      const z = ['baucua', 'race', 'xidach', 'cao', 'daga'][Math.floor(Math.random() * 5)]; at(p, z);
+      const z = ['baucua', 'daga'][Math.floor(Math.random() * 2)]; at(p, z);
       const amt = S.CHIPS[Math.floor(Math.random() * 4)];
       G.bcBet(p, { face: Math.floor(Math.random() * 6), amount: amt });
-      G.raceBet(p, { racer: Math.floor(Math.random() * 6), amount: amt });
-      G.cdBet(p, { kind: z === 'cao' ? 'cao' : 'xidach', amount: amt });
-      G.cdHit(p, { kind: 'xidach' }); at(p, 'loto'); G.loto.ltBuy(p); at(p, 'boc'); p.lastBoc = 0; G.boc.boc(p, { i: 3 }); at(p, z);
-      p.lastItem = 0; G.raceItem(p, { kind: 'phao', racer: 0 });
+      at(p, 'loto'); G.loto.ltBuy(p); at(p, 'boc'); p.lastBoc = 0; G.boc.boc(p, { i: 3 }); at(p, z);
       G.daga.dgBet(p, { side: Math.floor(Math.random() * 2), amount: amt });
-      G.rps.invite(p, { to: ps[(ps.indexOf(p) + 1) % 8].id, amount: amt }); G.rps.answer(p, { ok: true }); G.rps.pickHand(p, { v: k % 3 });
     }
-    G.bcTick(t + 20000); G.raceTick(t, 1); G.cdTick(G.tables.xidach, t + 20000); G.cdTick(G.tables.cao, t + 20000); G.daga.dgTick(t + 25000); G.loto.ltTick(t + 25000 * (k + 1)); G.rps.tick(t + 1e7); if (k % 20 === 0) G.events.start(G.events.KINDS[(k / 20) % 4], t); G.events.tick(t, 1);
+    G.bcTick(t + 20000); G.daga.dgTick(t + 25000); G.loto.ltTick(t + 25000 * (k + 1)); if (k % 20 === 0) G.events.start(G.events.KINDS[(k / 20) % 4], t); G.events.tick(t, 1);
     for (const p of ps) ok(p.money >= 0 && Number.isFinite(p.money), `${p.name} tiền = ${p.money}`);
   }
 });
@@ -951,7 +791,7 @@ test('V7', 'Vào nhà, xông đất một lần mỗi ngày, bày và cất đ�
 test('V8', 'Câu cá: giật sớm hay muộn đều trượt, đúng lúc thì được', async () => {
   const a = await acc('cau_a', 'ben'); a.money = 10 * K; fixRandom(0.1);
   vh.v_cast(a); eq(a.money, 9 * K); vh.v_pull(a); eq(Object.keys(a.bag).length, 0); vh.v_cast(a); a.fish.at = Date.now() - 9000; a.fish.end = Date.now() - 5000; vh.v_pull(a); eq(Object.keys(a.bag).length, 0);
-  vh.v_cast(a); a.fish.at = Date.now() - 10; vh.v_pull(a); eq(a.bag.ca_ro, 1); eq(a.fish, null); vh.v_pull(a); eq(a.bag.ca_ro, 1); at(a, 'race'); vh.v_cast(a); eq(a.fish, null);
+  vh.v_cast(a); a.fish.at = Date.now() - 10; vh.v_pull(a); eq(a.bag.ca_ro, 1); eq(a.fish, null); vh.v_pull(a); eq(a.bag.ca_ro, 1); at(a, 'duaxe'); vh.v_cast(a); eq(a.fish, null);
 });
 test('V9', 'Làm nghề: trừ nguyên liệu, mỗi xưởng một mẻ, chín mới lấy', async () => {
   const a = await acc('nghe_a', 'xuong'); a.bag = { nep: 4, la: 4 }; const t0 = setNow('2027-02-01T10:00:00');
@@ -1052,13 +892,12 @@ test('QL2', 'Không ai giả danh quản lý bằng tên; bị đuổi thì khô
 test('QL3', 'Bảng tỉ lệ cộng đúng tiền cược và tiền trả; lưu rồi nạp lại còn nguyên cùng lịch sử chat', async () => {
   G.board.load(null); const p = await acc('bang_1', 'boc'); G.P.ensureDay(p).quests = []; p.money = 1000 * K; for (let i = 0; i < 5; i++) { p.lastBoc = 0; G.boc.boc(p, { i: 1 }); } const g = G.board.data.g; eq(g.boc.n, 5); eq(g.boc.bet, 5 * S.BOC_COST); eq(p.money, 1000 * K - g.boc.bet + g.boc.ret); eq(g.boc.h.length, 5);
   at(p, 'baucua'); G.openMarket(); const m0 = p.money; G.bcBet(p, { face: 1, amount: 10 * K }); G.bc.dice = [1, 1, 2]; G.bcPayout(); eq(g.bc.bet, 10 * K); eq(p.money - m0, g.bc.ret - g.bc.bet); ok(/ – /.test(g.bc.h[0]));
-  const tb = seatTable('cao', [[Object.assign(p, { x: S.ZONES.cao.x + 8, y: S.ZONES.cao.y + 8 }), 10 * K, [9, 10, 13]]]); const m1 = p.money; tb.dealer = [C(13), C(12), C(11)]; G.cdShowdown(tb, Date.now()); eq(p.money - m1, g.cao.ret, 'thua phải đền thêm vẫn cộng đúng');
   G.chatLog.length = 0; G.HANDLERS.chat(p, { text: 'còn nhớ không' }); ok(await G.flushWrites()); G.chatLog.length = 0; await G.loadChat(); await G.loadChat(); eq(G.chatLog.length, 1); eq(G.chatLog[0].s, 'còn nhớ không');
   const n = g.boc.ret; G.board.load(await mem.getMeta('board')); eq(G.board.data.g.boc.ret, n); for (const bad of [null, 5, {}, { g: { bc: 7 } }, { g: { bc: { n: 'x', h: 3 } } }]) G.board.load(bad); eq(G.board.data.g.bc.n, 0);
 });
 test('QL6', 'Bảng tỉ lệ: server cũ ghi thêm lúc deploy thì server mới cộng dồn, không mất lượt nào', () => {
-  const b = G.board, old = { since: 5, g: { bc: { n: 10, bet: 1000, ret: 900, h: ['cũ'] } } }; b.load(old); b.add('bc', 100, 0); b.add('race', 50, 75); b.rebase({ since: 5, g: { bc: { n: 13, bet: 1600, ret: 1300, h: ['cũ hơn'] } } });
-  const g = b.data.g; eq(g.bc.n, 14); eq(g.bc.bet, 1700); eq(g.bc.ret, 1300); eq(g.race.n, 1); eq(b.data.since, 5); eq(old.g.bc.n, 10); b.load(null); b.add('bc', 10, 5); b.rebase(null); eq(b.data.g.bc.n, 1); ok(b.data.since > 0); ok(b.dirty); b.load(null);
+  const b = G.board, old = { since: 5, g: { bc: { n: 10, bet: 1000, ret: 900, h: ['cũ'] } } }; b.load(old); b.add('bc', 100, 0); b.add('daga', 50, 75); b.rebase({ since: 5, g: { bc: { n: 13, bet: 1600, ret: 1300, h: ['cũ hơn'] } } });
+  const g = b.data.g; eq(g.bc.n, 14); eq(g.bc.bet, 1700); eq(g.bc.ret, 1300); eq(g.daga.n, 1); eq(b.data.since, 5); eq(old.g.bc.n, 10); b.load(null); b.add('bc', 10, 5); b.rebase(null); eq(b.data.g.bc.n, 1); ok(b.data.since > 0); ok(b.dirty); b.load(null);
 });
 test('QL4', 'Heo đất chỉ ra tiền khi đang chơi; đứng yên quá 5 phút thì ngủ, nhắc một lần, đi lại là dậy', async () => {
   const p = await acc('heo_1', 'shop'); p.owned = ['heo_dat']; p.equip.acc = 'heo_dat'; G.openMarket(); let t = Date.now() + 20000; p.lastAct = t; G.events.state.next = Infinity; /* đừng để Ông Địa rải lộc trúng lúc đang đếm tiền */ const m0 = p.money; G.gameTick(t, 0); eq(p.money - m0, S.PIG_INCOME);
@@ -1076,12 +915,6 @@ test('GY1', 'Góp ý: lối ra mọi cổng thông suốt, không cây hay cột
   for (let y = 41; y < 56; y++) for (const x of [15, 16, 17]) ok(free(x, y), `cổng dưới ${x},${y}`);
   for (const [gx, gy] of V.GATES) for (let d = -3; d <= 3; d++) for (const y of [gy, gy + 1]) ok(free(gx + d, y), `cổng ${gx + d},${y}`);
 });
-test('GY2', 'Góp ý: ném pháo ở đường đua mà không được thì luôn báo lý do, không mất tiền', () => {
-  const a = mkP('A', 'race'); G.raceNew(); G.race.until = 0; G.raceTick(Date.now(), 0.05); eq(G.race.phase, 'run'); const said1 = () => a.msgs.filter((m) => m.t === 'toast').length;
-  a.lastItem = 0; G.raceItem(a, { kind: 'phao', racer: 1 }); const m0 = a.money, n0 = said1(); eq(m0, 990 * K);
-  G.raceItem(a, { kind: 'phao', racer: 2 }); eq(said1(), n0 + 1, 'ném nhanh quá'); a.lastItem = 0; G.raceItem(a, { kind: 'lixi', racer: 1 }); eq(said1(), n0 + 2, 'con đang bận'); eq(a.money, m0);
-});
-
 test('CN1', 'Cô Năm hàng xén: trừ đúng tiền, chỉ bán ở chợ quê, hàng hời mỗi ngày một cái và lưu lại được', async () => {
   const p = await acc('co_nam_1', 'choque'); p.bag = {}; p.money = 10000 * K; vh.v_hx(p, { id: 'nep', n: 5 }); eq(p.bag.nep, 5); eq(p.money, 10000 * K - 5 * V.hxPrice('nep')); vh.v_hx(p, { id: 'nep', n: 999 }); eq(p.bag.nep, 5 + V.HX_MAX);
   const m0 = p.money; for (const m of [{ id: 'nep', n: 0 }, { id: 'nep', n: -3 }, { id: 'nep', n: 1.5 }, { id: 'nep' }, { id: 'ca_vang', n: 1 }, { id: '__proto__', n: 1 }, { id: 'constructor', n: 1 }, { id: { a: 1 }, n: 1 }, {}]) vh.v_hx(p, m); eq(p.money, m0);
@@ -1231,50 +1064,8 @@ test('NH2', 'Nhảy: người đứng gần thấy, người ở xa không nhậ
   for (let i = 0; i < 5; i++) G.HANDLERS.jump(a, {}); eq(n(b), 1); eq(n(c), 0); eq(n(a), 0); eq(a.x, x);
 });
 
-const TL = require('./public/tienlen'), TX = G.tienlen, th = TX.handlers;
-const kd = (s) => s.split(' ').map((x) => ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'].indexOf(x.slice(0, -1)) + 13 * 'bcrh'.indexOf(x.slice(-1))); // '3b 10h' → mã lá: bích, chuồn, rô, cơ (h)
-test('TL1', 'Tiến lên: nhận đúng bộ bài; heo không nằm trong sảnh', () => {
-  const t = (s) => { const x = TL.type(kd(s)); return x && x.t; }; eq(t('3b'), 'rac'); eq(t('3b 3h'), 'doi'); eq(t('3b 4b'), null); eq(t('5b 5c 5h'), 'sam'); eq(t('9b 9c 9r 9h'), 'tuquy'); eq(t('3b 4h 5c'), 'sanh'); eq(t('Qb Kh Ac'), 'sanh'); eq(t('Kb Ah 2c'), null); eq(t('Ab 2b 3b'), null); eq(t('3b 3c 4b 4c 5b 5c'), 'thong'); eq(t('3b 3c 4b 4c'), null); eq(t('Kb Kc Ab Ac 2b 2c'), null); eq(t('3b 3c 4b 4c 6b 6c'), null); eq(TL.type([]), null);
-});
-test('TL2', 'Tiến lên: đè và chặt đúng luật', () => {
-  const b = (x, y) => TL.beats(TL.type(kd(x)), TL.type(kd(y))); ok(b('3h', '3b')); ok(!b('3b', '3h')); ok(b('2b', 'Ah')); ok(b('4b 4c', '3r 3h')); ok(!b('4b 4c', '3b')); ok(b('4b 5b 6h', '4c 5c 6r')); ok(!b('4b 5b 6b 7b', '3b 4c 5c'), 'khác số lá');
-  const t3 = '3b 3c 4b 4c 5b 5c', t4 = t3 + ' 6b 6c', q = '9b 9c 9r 9h'; ok(b(t3, '2h')); ok(!b(t3, '2r 2h')); ok(!b(t3, 'Ah')); ok(b(q, '2h')); ok(b(q, '2r 2h')); ok(b(q, t3)); ok(!b(q, t4)); ok(b(t4, q)); ok(b(t4, '2r 2h')); ok(b(t4, t3)); ok(!b(q, 'Kh'));
-});
-test('TL3', 'Tiến lên: NPC đánh 200 ván không sai luật, không kẹt, đủ 4 thứ hạng', () => {
-  for (let k = 0; k < 200; k++) { const tb = TX.blank(0); TX.deal(tb, 0); eq(new Set(tb.seats.flatMap((s) => s.hand)).size, 52); let n = 0; while (tb.phase === 'play' && n++ < 500) eq(TX.act(tb, tb.turn, TX.botMove(tb, tb.turn), 0), ''); eq(tb.phase, 'result'); eq([...tb.rank].sort().join(), '0,1,2,3'); }
-});
-const tlDeal = (...ps) => { G.openMarket(); ps.forEach((p) => { at(p, 'tienlen'); p.money = 1000 * K; th.tl_join(p, { b: 0 }); }); const tb = TX.tables()[0]; ps.forEach((p) => th.tl_go(p, {})); return tb; };
-test('TL4', 'Tiến lên: đặt tiền, trả thưởng đúng hạng, làng thu 5% tiền lời; đang đánh mà server tắt thì được trả lại', async () => {
-  const a = await acc('tl_a'), b = await acc('tl_b'), bet = S.TIENLEN.BETS[0], tb = tlDeal(a, b); eq(tb.phase, 'play'); eq(tb.seats.filter((s) => !s.tk).length, 2); eq(a.money, 1000 * K - bet); eq(G.pendingFor(a.token), bet); th.tl_join(a, { b: 1 }); eq(a.money, 1000 * K - bet, 'không ngồi hai chiếu');
-  let n = 0; while (tb.phase === 'play' && n++ < 500) TX.act(tb, tb.turn, TX.botMove(tb, tb.turn), 0); for (const p of [a, b]) { const r = tb.rank.indexOf(tb.seats.findIndex((s) => s.tk === p.token)); eq(p.money, 1000 * K - bet + [19500, 14750, 5000, 0][r]); eq(G.pendingFor(p.token), 0); }
-  ok(S.TIENLEN.PAY.reduce((x, y) => x + y) < 4, 'làng không lỗ'); eq(a.season.profit, 0, 'không tính BXH tuần');
-});
-test('TL5', 'Tiến lên: không thấy bài người khác, không đánh lá không có, sai lượt hay dữ liệu bậy đều bị chặn', async () => {
-  const a = await acc('tl_c'), b = await acc('tl_d'), tb = tlDeal(a, b), ia = tb.seats.findIndex((s) => s.tk === a.token), me = TX.me(a).tl[0]; eq(me.hand.length, 13); ok(me.s.every((s) => s.h === null)); ok(!JSON.stringify(TX.me(b).tl).includes(JSON.stringify(me.hand)), 'b không thấy bài a');
-  const far = await acc('tl_xa', 'shop'); eq(TX.me(far).tl, null); th.tl_join(far, { b: 1 }); eq(TX.tables()[1].seats.length, 0, 'đứng xa'); tb.turn = ia; tb.first = false; tb.last = null; const other = tb.seats[(ia + 1) % 4].hand[0], h = tb.seats[ia].hand;
-  for (const c of [[other], [h[0], h[0]], [99], ['x'], 5, {}, [], [-1], [1.5], null, undefined]) { th.tl_play(a, { c }); eq(tb.seats[ia].hand.length, 13, JSON.stringify(c)); eq(tb.turn, ia); }
-  th.tl_play(b, { c: [tb.seats.find((s) => s.tk === b.token).hand[0]] }); eq(tb.turn, ia, 'chưa tới lượt b'); th.tl_play(a, { c: [h[0]] }); eq(tb.seats[ia].hand.length, 12); for (const x of [{ b: -1 }, { b: 9 }, { b: '0' }, {}]) th.tl_join(far, x);
-});
-test('TL6', 'Tiến lên: rời chiếu lúc chờ thì trả tiền, lúc đang đánh thì máy đánh giúp; hết giờ hai lần cũng vậy và giành lại được', async () => {
-  const a = await acc('tl_e', 'tienlen'); G.openMarket(); a.money = 1000 * K; th.tl_join(a, { b: 0 }); a.x = 0; G.gameTick(Date.now(), 0); eq(a.money, 1000 * K); eq(TX.tables()[0].seats.length, 0); at(a, 'tienlen'); th.tl_join(a, { b: 0 }); th.tl_leave(a); eq(a.money, 1000 * K);
-  th.tl_join(a, { b: 2 }); th.tl_go(a); eq(TX.tables()[2].phase, 'wait', 'chiếu lớn cần 2 người'); let t = Date.now(); for (let i = 0; i < 5; i++) TX.tickTable(TX.tables()[2], t += 20000); eq(TX.tables()[2].phase, 'wait'); th.tl_leave(a);
-  const tb = tlDeal(a), i = tb.seats.findIndex((s) => s.tk === a.token), s = tb.seats[i]; tb.first = false; for (let k = 0; k < 2; k++) { tb.turn = i; tb.last = null; TX.tickTable(tb, t += 60000); } eq(s.auto, true); eq(s.hand.length, 11); th.tl_back(a); eq(s.auto, false); a.ws = null; TX.tickTable(tb, t); eq(s.auto, true);
-  let n = 0; while (tb.phase === 'play' && n++ < 600) TX.tickTable(tb, t += 60000); eq(tb.phase, 'result', 'rớt mạng vẫn đánh hết ván'); TX.tickTable(tb, t += 60000); eq(TX.tables()[0].phase, 'wait');
-});
-test('TL7', 'Tiến lên: bấm "Ván nữa" thì hết ván ngồi lại ngay và đặt tiền đúng một lần; đi mất hay hết tiền thì thôi', async () => {
-  const a = await acc('tl_n1'), b = await acc('tl_n2'), bet = S.TIENLEN.BETS[0]; let tb = tlDeal(a, b), n = 0; const end = () => { tb = TX.tables()[0]; n = 0; while (tb.phase === 'play' && n++ < 500) TX.act(tb, tb.turn, TX.botMove(tb, tb.turn), 0); eq(tb.phase, 'result'); };
-  end(); th.tl_again(a); const m = a.money, mb = b.money; TX.tickTable(tb, tb.until + 1); const t2 = TX.tables()[0]; eq(t2.phase, 'play'); eq(t2.seats.filter((s) => s.tk).length, 1); eq(a.money, m - bet); eq(b.money, mb); eq(G.pendingFor(a.token), bet);
-  end(); th.tl_again(a); th.tl_again(a); TX.tickTable(tb, tb.until + 1); eq(TX.tables()[0].seats.length, 0, 'bấm hai lần là thôi'); th.tl_join(a, { b: 0 }); th.tl_go(a); end(); th.tl_again(a); a.money = 0; TX.tickTable(tb, tb.until + 1); eq(a.money, 0); eq(TX.tables()[0].seats.length, 0); th.tl_again(b);
-});
-
 // ---------- CG. Chống gian, công bằng (v6.9) ----------
 const newbie = async (n, z) => { const p = await acc(n, z); p.born = Date.now(); return p; };
-test('CG1', 'Cược tất tay không lời hơn: thiếu cọc thì x2/x3 chỉ ăn thêm tới mức cọc; cọc tính vào tiền treo và trả lại', () => {
-  const a = mkP('A', 'cao'); a.money = 100 * K; let tb = seatTable('cao', [[a, 100 * K, [11, 12, 13]]]); tb.dealer = [C(4), C(5), C(10)]; G.cdShowdown(tb, 0); eq(a.money, 200 * K, 'không cọc: ăn x1');
-  const b = mkP('B', 'cao'); b.money = 150 * K; tb = seatTable('cao', [[b, 100 * K, [11, 12, 13]]]); tb.dealer = [C(4), C(5), C(10)]; G.cdShowdown(tb, 0); eq(b.money, 300 * K, 'cọc 50k: ăn thêm 50k');
-  const c = mkP('C', 'cao'); G.tblNew('cao'); tb = G.tables.cao; G.cdBet(c, { kind: 'cao', amount: 100 * K }); G.cdDeal(tb, 0); eq(c.money, 700 * K, 'giữ cọc 200k'); eq(G.pendingFor(c.token), 300 * K, 'server tắt giữa ván vẫn hoàn đủ');
-  tb.seats.get(c.token).hand = [C(4), C(5), C(10)]; tb.dealer = [C(4, 1), C(5, 1), C(10, 1)]; G.cdShowdown(tb, 0); eq(c.money, 1000 * K, 'hoà'); eq(G.pendingFor(c.token), 0);
-});
 test('CG2', 'Tài khoản mới chỉ chuyển cho người khác tối đa 200k mỗi ngày: tặng đồ, mua sạp giá cao', async () => {
   const n = await newbie('moi_a', 'choque'), o = await acc('cu_b', 'choque'); 
   n.bag = { dao: 1, rau: 2 }; vh.v_gift(n, { to: o.id, id: 'dao' }); eq(n.bag.dao, 1, 'chậu đào 600k'); vh.v_gift(n, { to: o.id, id: 'rau' }); eq(o.bag.rau, 1);
@@ -1289,13 +1080,6 @@ test('CG10', 'Một người nhận từ các tài khoản mới tối đa 300k 
   let m = o.money; for (const x of n) { lose(x, 100 * K); lose(x, 100 * K); } eq(o.money - m, 300 * K, 'dồn từ 4 tài khoản'); eq(o.vday.inn, 300 * K);
   n[3].bag = { rau: 1 }; vh.v_gift(n[3], { to: o.id, id: 'rau' }); eq(n[3].bag.rau, 1, 'tặng đồ'); m = o.money; lose(old, 500 * K); eq(o.money - m, 0, 'quá giới hạn ngày'); lose(old, 200 * K); eq(o.money - m, 200 * K, 'bạn cũ'); eq(o.vday.inn, 300 * K);
   const q = G.playerFromDoc({ _id: 'x', username: 'x', village: G.village.snap({ ...o }) }); eq(q.vday.inn, 300 * K, 'lưu lại'); o.vday = { day: '2020-01-01', inn: 300 * K }; o.daily.got = 0; m = o.money; lose(n[3], 100 * K); eq(o.money - m, 100 * K, 'sang ngày mới');
-});
-test('CG11', 'Oẳn tù tì có tài khoản mới thì chơi cho vui, không ai mất hay được tiền; hai người chơi cũ vẫn cược như thường', async () => {
-  const n = await newbie('phu_vui', 'choque'), o = await acc('cu_vui', 'choque'), c = await acc('cu_vui2', 'choque');
-  const duel = (x, y) => { G.rps.open(); x.daily.quests = []; y.daily.quests = []; /* thưởng nhiệm vụ làm lệch tiền */ x.lastInvite = 0; G.rps.invite(x, { to: y.id, amount: 100 * K }); eq(G.rps.duels.size, 2); const amt = G.rps.duels.get(x.token).amt; G.rps.answer(y, { ok: true }); eq(G.pendingFor(x.token), amt); G.rps.pickHand(x, { v: 0 }); G.rps.pickHand(y, { v: 1 }); return amt; };
-  const a = n.money, b = o.money; eq(duel(n, o), 0); eq(duel(o, n), 0, 'người cũ thách cũng vậy'); eq(n.money, a); eq(o.money, b); ok(!o.vday.inn, 'không tính vào hạn mức'); eq(o.stats.rpsWins, 1, 'vẫn tính trận thắng');
-  eq(duel(o, c), 100 * K); eq(o.money, b - 100 * K, 'bạn cũ'); n.money = 0; eq(duel(n, o), 0, 'hết tiền vẫn chơi vui được');
-  n.born = Date.now() - 2 * 864e5; n.stats.games = 20; n.money = 1000 * K; eq(duel(n, o), 100 * K, 'hết mới thì cược được');
 });
 test('CG3', 'Ông Địa: 5 lần đầu mỗi ngày phát đủ, sau đó 50k mỗi 3 phút; heo đất tối đa 1tr mỗi ngày', async () => {
   const a = await acc('an_xin', 'ongdia'); for (let i = 0; i < 5; i++) { a.money = 0; a.lastBeg = 0; G.beg(a); eq(a.money, 150 * K); } a.money = 0; a.lastBeg = Date.now() - 61000; G.beg(a); eq(a.money, 0, 'chờ 3 phút'); a.lastBeg = 0; G.beg(a); eq(a.money, 50 * K);
@@ -1328,7 +1112,7 @@ const xeAt = async (n, id) => { const p = await acc(n); Object.assign(p, S.V ? {
 test('XE1', 'Lái xe: phải có xe; vào khu vui chơi vẫn giữ xe, lái và chơi được; xe chỉ nhanh đúng mức', async () => {
   const a = await xeAt('lai_a'); ok(!Object.values(S.ZONES).some((r) => a.x >= r.x && a.x < r.x + r.w && a.y >= r.y && a.y < r.y + r.h)); G.HANDLERS.xe(a, {}); ok(!a.drive, 'chưa có xe');
   a.owned.push('xe_may'); a.equip.xe = 'xe_may'; G.HANDLERS.xe(a, {}); ok(a.drive); a.walk = 0; a.walkAt = Date.now() - 100; const x = a.x; G.HANDLERS.pos(a, { x: x + 17, y: a.y, dir: 'right' }); eq(a.x, x + 17, 'nhanh hơn đi bộ'); a.walk = 0; a.walkAt = Date.now() - 100; G.HANDLERS.pos(a, { x: x + 60, y: a.y, dir: 'right' }); eq(a.x, x + 17, 'không nhanh quá');
-  for (const z of ['shop', 'baucua', 'banca', 'race', 'nhalang']) { at(a, z); G.xe.tick(); ok(a.drive, 'không mất xe ở ' + z); } at(a, 'shop'); a.money = 1000 * K; G.buy(a, 'non_la'); ok(a.owned.includes('non_la'), 'ngồi xe vẫn mua được'); G.HANDLERS.xe(a, {}); ok(!a.drive); G.HANDLERS.xe(a, {}); ok(a.drive, 'nổ máy ngay trong khu');
+  for (const z of ['shop', 'baucua', 'banca', 'duaxe', 'nhalang']) { at(a, z); G.xe.tick(); ok(a.drive, 'không mất xe ở ' + z); } at(a, 'shop'); a.money = 1000 * K; G.buy(a, 'non_la'); ok(a.owned.includes('non_la'), 'ngồi xe vẫn mua được'); G.HANDLERS.xe(a, {}); ok(!a.drive); G.HANDLERS.xe(a, {}); ok(a.drive, 'nổ máy ngay trong khu');
 });
 test('XE2', 'Chở bạn: đủ ghế thì thôi, người ngồi đi theo xe, dừng xe thì xuống, tháo xe hay rớt mạng cũng vậy', async () => {
   const a = await xeAt('lai_b', 'xe_may'), b = await xeAt('khach_b'), c = await xeAt('khach_c'); G.HANDLERS.xe_ride(b, { id: a.id }); ok(!b.ride, 'xe chưa nổ máy'); G.HANDLERS.xe(a, {}); G.HANDLERS.xe_ride(b, { id: a.id }); G.HANDLERS.xe_ride(c, { id: a.id }); ok(b.ride === a); ok(!c.ride, 'hết chỗ');
@@ -1639,7 +1423,7 @@ test('NG15', 'Nhắc việc nhà: mẻ xong, chuồng tới giờ, quán hết h
 test('FZ1', 'Dữ liệu rác gửi vào mọi lệnh: không lệnh nào ném lỗi, tiền và túi đồ không hỏng', async () => {
   let seed = 12345; const R = (n) => { seed = (seed + 0x6d2b79f5) | 0; let x = Math.imul(seed ^ (seed >>> 15), 1 | seed); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return Math.floor(((x ^ (x >>> 14)) >>> 0) / 4294967296 * n); }, pick = (a) => a[R(a.length)];
   let now = setNow('2027-03-01T10:00:00');
-  const spots = ['choque', 'nhalang', 'xuong', 'shop', 'banca', 'daga', 'loto', 'baucua', 'race', 'xidach', 'cao', 'tienlen', 'boc', 'thaydo', 'ongdia', 'rung', 'bensong'].filter((z) => S.ZONES[z]);
+  const spots = ['choque', 'nhalang', 'xuong', 'shop', 'banca', 'daga', 'loto', 'baucua', 'vehinh', 'masoi', 'trontim', 'duaxe', 'beptet', 'vuot', 'boc', 'thaydo', 'ongdia', 'rung', 'bensong'].filter((z) => S.ZONES[z]);
   const ps = [await nhaCo('rac_chu', 3, 1e9)]; for (let k = 0; k < 3; k++) { const p = await acc('rac_' + k, pick(spots)); p.money = 1e9; ps.push(p); }
   const fill = () => { for (const p of ps) { for (const id of ['banh', 'nem', 'rau', 'trung', 'go', 'la', 'mai', 'nep', 'ca_chep', 'giay', 'mut']) p.bag[id] = 50; } };
   const ids = ['banh', 'nem', 'rau', 'mai', 'go', 'bep', 'lo', 'nghe', 'moc', 'vit', 'heo', 'ca', 'ong', 'ghe', 'xemay', 'xedap', 'oto', 'phao', 'heodat'];
@@ -1654,7 +1438,7 @@ test('FZ1', 'Dữ liệu rác gửi vào mọi lệnh: không lệnh nào ném l
     for (let k = R(5); k >= 0; k--) m[pick(keys)] = junk();
     if (R(4)) {
       const lot = pick([LO, LO, LO + 1, R(S.V.LOTS.length)]), aid = (G.village.D.list[R(G.village.D.list.length || 1)] || {}).id, oid = (G.village.N.orders[R(6)] || {}).id;
-      Object.assign(m, { id: pick(ids), n: 1 + R(5), lot, i: R(6), c: pick(['rau', 'nep', 'mai', 'gung']), k: pick([0, 1, 'mau', 'cong']), v: R(4), to: pick(['home', 'choque', ps[R(4)].token]), who: pick(ps).token, aid, oid, st: pick(['bep', 'lo', 'nghe', 'moc', 'xemay', 'x']), price: pick([0, 1000, 50000, 1000000, 5000000]), amt: pick([1000, 50000, 200000, 1000000]), amount: pick([10000, 50000]), ok: R(2), name: 'nhà', face: R(6), racer: R(6), side: R(2), bet: pick([1000, 10000]), b: R(3), kind: pick(['xidach', 'cao', 'lixi', 'phao', 'idea']), one: R(2), ans: pick(['1,2', [0, 1, 2, 3], 'x']), slot: 'hat' });
+      Object.assign(m, { id: pick(ids), n: 1 + R(5), lot, i: R(6), c: pick(['rau', 'nep', 'mai', 'gung']), k: pick([0, 1, 'mau', 'cong']), v: R(4), to: pick(['home', 'choque', ps[R(4)].token]), who: pick(ps).token, aid, oid, st: pick(['bep', 'lo', 'nghe', 'moc', 'xemay', 'x']), price: pick([0, 1000, 50000, 1000000, 5000000]), amt: pick([1000, 50000, 200000, 1000000]), amount: pick([10000, 50000]), ok: R(2), name: 'nhà', face: R(6), racer: R(6), side: R(2), bet: pick([1000, 10000]), b: R(3), kind: pick(['lixi', 'idea']), one: R(2), ans: pick(['1,2', [0, 1, 2, 3], 'x']), slot: 'hat' });
       if (R(4) === 0) m[pick(keys)] = junk();
     }
     const was = JSON.stringify([p.money, p.bag, p.pens, p.quan, p.jobs, p.home, p.stall, G.village.D.list.length]);
@@ -1854,7 +1638,7 @@ test('BN10', 'Săn Thuồng Luồng: thanh máu chung, tiền rơi đúng phần
 });
 
 test('BN11', 'Bảy viên ngọc: nhặt viên còn thiếu, đủ bảy viên thì quay phiếu một lần rồi gom lại, lưu qua khởi động', async () => {
-  const B = S.BANCA, N = B.NGOC; ok(Math.abs(N.QUAY.reduce((a, [, w]) => a + w, 0) - 1) < 1e-9); BC.open(); const a = await acc('ngoc_a', 'banca'); a.money = 1e9; a.stats.caCap = 9; PG.ensureDay(a).quests = []; BC.sit(a); const t = Date.now(); let id = 1;
+  const B = S.BANCA, N = B.NGOC; ok(Math.abs(N.QUAY.reduce((a, [, w]) => a + w, 0) - 1) < 1e-9); setNow('2026-12-30T10:00:00'); BC.open(); const a = await acc('ngoc_a', 'banca'); a.money = 1e9; a.stats.caCap = 9; PG.ensureDay(a).quests = []; BC.sit(a); const t = Date.now(); let id = 1;
   const ha = (r) => { const f = BC.add(0, t, { d: 10000, a: 0, dir: 1 }); f.b = t - 5000; a.bn = null; BC.shot(a, { b: id, a: 0, bet: K }, t); const q = Math.random; fixRandom(r); BC.hit(a, { b: id++, f: f.i }, t); Math.random = q; };
   ha(.2); eq(a.stats.caNgoc, 0, 'không hên thì chưa có'); const m = () => a.msgs.filter((x) => x.t === 'bn' && x.ngoc !== undefined);
   for (let i = 0; i < 6; i++) { ha(0); eq(m().length, i + 1); ok(!m().pop().rong); } eq(new Set(m().map((x) => x.vien)).size, 6, 'không trùng viên'); eq(G.playerFromDoc({ _id: 'x', username: 'ngoc_x', ...JSON.parse(JSON.stringify(G.snapshot(a))) }).stats.caNgoc, a.stats.caNgoc);
@@ -2151,7 +1935,7 @@ test('BN36', 'Bắn cá: trống đồng vang thì cả bể nhân đôi phiếu
 
 test('WEB2', 'Mã 3D chỉ dùng thứ có trong thư viện three.js bản gọn, đảo nào cũng đi bộ tới được từ bãi biển', () => {
   const fs = require('fs'), co = new Set([...fs.readFileSync('public/vendor/three.min.js', 'utf8').matchAll(/ as ([A-Za-z0-9]+)[,}]/g)].map((m) => m[1])); ok(co.size > 25); let n = 0;
-  for (const f of fs.readdirSync('public').filter((q) => q.endsWith('3d.js'))) for (const m of fs.readFileSync('public/' + f, 'utf8').matchAll(/\bTHREE\.([A-Z][A-Za-z0-9]*)/g)) { ok(co.has(m[1]), f + ' dùng THREE.' + m[1]); n++; } ok(n > 200);
+  for (const f of fs.readdirSync('public').filter((q) => q.endsWith('3d.js'))) for (const m of fs.readFileSync('public/' + f, 'utf8').matchAll(/\bTHREE\.([A-Z][A-Za-z0-9]*)/g)) { ok(co.has(m[1]), f + ' dùng THREE.' + m[1]); n++; } ok(n > 150);
   eq(V.DAO.length, 4); for (const d of V.DAO) ok(V.reach(Math.floor(d.x), Math.floor(d.y + 4)), 'tới đảo ' + d.x); ok(V.DAO.every((d) => d.y + d.ry < V.Y1 - 2 && d.x - d.rx > V.X0 && d.x + d.rx < V.X1));
 });
 
@@ -2205,8 +1989,8 @@ test('QL2', 'Vào chợ: phải được duyệt, phải đồng ý lá thư m�
 });
 test('QL3', 'Bật tắt trò: mã lệnh khai đúng, tắt thì chặn lệnh vào ván mới, cài đặt còn sau khi khởi động lại', async () => {
   const Q = G.quanly, ad = await acc('admin'); for (const [k, [n, cs]] of Object.entries(Q.TRO)) for (const c of cs) ok(G.HANDLERS[c], k + ' ' + c);
-  eq(Q.tatRoi('tl_join'), ''); eq(await Q.lam({ viec: 'tro', k: 'tienlen', on: false }, ad), ''); ok(/Tiến lên/.test(Q.tatRoi('tl_join'))); eq(Q.tatRoi('tl_play'), '', 'ván đang dở đánh nốt được'); eq(Q.tatRoi('bc_bet'), ''); ok(await Q.lam({ viec: 'tro', k: '__proto__', on: false }, ad));
-  const p = sitDown('A', { money: 1e8 }); eq(await Q.lam({ viec: 'tro', k: 'banca', on: false }, ad), ''); eq(BC.seatOf(p), -1, 'mời khỏi bàn bắn cá'); await Q.nap(G.core.store); eq(Q.cfg.tat.sort().join(), 'banca,tienlen'); eq(Q.cfg.duyet, true, 'máy chủ thật luôn đòi duyệt');
+  eq(Q.tatRoi('dg_bet'), ''); eq(await Q.lam({ viec: 'tro', k: 'daga', on: false }, ad), ''); ok(/Đá gà/.test(Q.tatRoi('dg_bet'))); eq(Q.tatRoi('bc_bet'), ''); ok(await Q.lam({ viec: 'tro', k: '__proto__', on: false }, ad));
+  const p = sitDown('A', { money: 1e8 }); eq(await Q.lam({ viec: 'tro', k: 'banca', on: false }, ad), ''); eq(BC.seatOf(p), -1, 'mời khỏi bàn bắn cá'); await Q.nap(G.core.store); eq(Q.cfg.tat.sort().join(), 'banca,daga'); eq(Q.cfg.duyet, true, 'máy chủ thật luôn đòi duyệt');
   await G.core.store.setMeta('quanly', { tat: [], dong: false }); Q.dat({});
 });
 test('QL4', 'Xoá tài khoản: gõ đúng tên, không xoá quản lý hay người đang dở việc; đất về làng, sạch chat, góp ý, phiên, bạn bè', async () => {
@@ -2224,10 +2008,25 @@ test('XU1', 'Đơn vị trong game là xu, không còn ghi tiền Việt', () =>
 });
 test('NHE1', 'Cảnh 3D: giới hạn điểm ảnh theo màn hình, mất cảnh thì tự hồi, không chạy quá nhịp cần thiết', () => {
   const fs = require('fs'), w = fs.readFileSync('public/world3d.js', 'utf8'), g = fs.readFileSync('public/game.js', 'utf8'), h = fs.readFileSync('public/index.html', 'utf8');
-  const f = (low, mobile) => new Function('low', 'mobile', w.match(/const netVua = [^\n]+/)[0] + '; return netVua;')(low, mobile), px = (F, a, b, d) => a * b * F(a, b, d) ** 2;
-  for (const [a, b, d] of [[1920, 1000, 1], [2560, 1300, 1.25], [3840, 2000, 1], [1707, 900, 1.5], [1280, 700, 2]]) { ok(px(f(false, false), a, b, d) <= 3.21e6, a + '@' + d); ok(px(f(true, false), a, b, d) <= 1.41e6); }
-  eq(f(false, false)(1920, 1000, 1), 1, 'màn thường vẫn nét đủ'); ok(f(false, true)(850, 390, 3) <= 1.5);
+  const f = (low, mobile, muc = 'auto') => new Function('low', 'mobile', 'muc', w.match(/const netVua = [^\n]+/)[0] + '; return netVua;')(low, mobile, muc), px = (F, a, b, d) => a * b * F(a, b, d) ** 2;
+  for (const [a, b, d] of [[1920, 1000, 1], [2560, 1300, 1.25], [3840, 2000, 1], [1707, 900, 1.5], [1280, 700, 2]]) { ok(px(f(false, false), a, b, d) <= 4.01e6, a + '@' + d); ok(px(f(false, false, 'dep'), a, b, d) <= 7.01e6); ok(px(f(false, false, 'vua'), a, b, d) <= 2.21e6); ok(px(f(true, false), a, b, d) <= 1.41e6); }
+  eq(f(false, false)(1920, 1000, 1), 1, 'màn thường vẫn nét đủ'); ok(f(false, true)(850, 390, 3) <= 1.6);
   for (const x of ['webglcontextlost', 'webglcontextrestored', "Event('mat3d')", "Event('co3d')"]) ok(w.includes(x), x); ok(g.includes("addEventListener('mat3d'") && g.includes("addEventListener('co3d'") && h.includes('id="noglBtn"')); ok(/t - lastT < 11\.5/.test(g));
+});
+test('BO1', 'Oẳn tù tì, xổ số, đua con giáp, tiến lên, xì dách, cào đã gỡ sạch: không còn lệnh, không còn nhiệm vụ đòi chơi; bầu cua có đủ sáu hình mới', () => {
+  for (const h of Object.keys(G.HANDLERS)) ok(!/^(rps_|vs_|race_|tl_|cd_)/.test(h), 'còn lệnh ' + h);
+  for (const k of ['race', 'xidach', 'cao', 'tienlen']) ok(!S.ZONES[k], k); for (const [id, q] of Object.entries(S.QUESTS)) ok(!/con giáp|xì dách|oẳn|trường đua/i.test(q.txt), id);
+  eq(S.FACES.map((f) => f.id).join(), 'rong,tau,tang,ca,bau,maybay'); const art = require('fs').readFileSync('public/baucua-art.js', 'utf8'); for (const f of S.FACES) ok(new RegExp('^    ' + f.id + '\\(k', 'm').test(art), 'thiếu hình ' + f.id);
+  for (const z of Object.keys(S.TRO)) ok(S.ZONES[z], z);
+});
+test('TD1', 'Tết dương lịch: quà mỗi ngày một lần, từ 1/1 có mũ; 0 giờ ai có mặt được mừng tuổi đúng một lần; điều ước mỗi người một tờ, còn sau khi khởi động lại; hết 4/1 thì đóng', async () => {
+  const T = G.tetduong, C = S.TDL, a = await acc('td_a', 'shop'), b = await acc('td_b', 'shop'); T.nap(null); G.openMarket(); setNow('2026-12-31T20:00:00');
+  const m = a.money; T.qua(a); eq(a.money - m, C.CHO); T.qua(a); eq(a.money - m, C.CHO, 'một lần một ngày'); ok(!a.owned.includes('mu_2027'));
+  T.treo(a, { s: 'Cả nhà <b>khoẻ</b>' }); eq(T.pub().u.length, 1); ok(!/[<>]/.test(T.pub().u[0][1])); ok(a.owned.includes('kinh_2027')); a.lastUoc = 0; T.treo(a, { s: 'Đậu đại học' }); eq(T.pub().u.length, 1); eq(T.pub().u[0][1], 'Đậu đại học');
+  for (const bad of [null, 5, {}, '', 'x', []]) { b.lastUoc = 0; T.treo(b, { s: bad }); } eq(T.pub().u.length, 1);
+  const luu = JSON.parse(JSON.stringify(T.chup())); T.nap(luu); eq(T.pub().u.length, 1); T.xoaCua(a.id); eq(T.pub().u.length, 0);
+  let t = setNow('2026-12-31T23:59:58'), m2 = a.money; T.tick(t); eq(a.money, m2); b.ws = null; t = setNow('2027-01-01T00:00:01'); T.tick(t); T.tick(t + 1000); eq(a.money - m2, C.GIAO); ok(a.wtitles.includes(C.TITLE)); ok(!b.wtitles.includes(C.TITLE), 'vắng thì không có');
+  T.qua(a); eq(a.money - m2, C.GIAO + C.QUA); ok(a.owned.includes('mu_2027')); ok(G.events.kinds().includes('sao')); setNow('2027-01-05T00:00:01'); eq(T.pub(), null); const m3 = a.money; T.qua(a); eq(a.money, m3);
 });
 // ---------- chạy & kết quả ----------
 (async () => {
