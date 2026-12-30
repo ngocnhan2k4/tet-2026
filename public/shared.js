@@ -134,7 +134,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '8.26', list: ['👑 Bắn cá có thêm tám trùm: Sứa Nữ Hoàng, Rồng Băng, Khủng Long Biển, Tàu Ngầm Hải Tặc, Cá Mập Máy, Dê Vàng Đinh Mùi, Cá Quỷ Núi Lửa, Cá Voi Pháo Hoa', '🐬 Cá bơi sống động hơn: vọt lên, lộn vòng, quay đầu. Trùm lượn qua lại giữa bể, và ra thường xuyên hơn', '🎆 Đón năm 2027: quà mỗi ngày, cây điều ước, 0 giờ 1/1 có mặt được mừng tuổi 2.027.000 xu', '🎲 Bầu cua sáu hình mới: rồng, tàu thuỷ, xe tăng, cá, bầu, máy bay', '🏗️ Sắp mở: vẽ hình đoán chữ, ma sói, trốn tìm, đua xe, bếp Tết, vượt chướng ngại vật'] },
+    NEWS: { v: '8.27', list: ['🎨 Mở cửa: Vẽ hình đoán chữ. Rủ bạn vào vẽ cho nhau đoán, chơi một mình thì Ông Đồ máy vẽ cho bạn đoán', '🐺 Mở cửa: Ma sói làng Tết, 5 tới 10 người, thiếu người có dân làng máy. Bấm 🎪 Vui hội → 🎮 Trò mới', '👑 Bắn cá có thêm tám trùm, cá bơi sống động hơn: vọt lên, lộn vòng, quay đầu', '🎆 Đón năm 2027: quà mỗi ngày, cây điều ước, 0 giờ 1/1 có mặt được mừng tuổi 2.027.000 xu', '🏗️ Sắp mở: trốn tìm, đua xe, bếp Tết, vượt chướng ngại vật'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -492,6 +492,9 @@
     beptet: { i: '🍲', n: 'Bếp Tết hỗn loạn', d: 'Hai tới bốn người chung một bếp: thái, nấu, bày món cho kịp khách. Để lửa quá tay là cháy bếp.' },
     vuot: { i: '🏃', n: 'Vượt chướng ngại vật', d: 'Nhảy cầu khỉ, né cối xay, tránh pháo lăn. Ai về đích trước thì thắng.' },
   };
+  S.PHONG = { MAX: 40, LUOT: 3, THUONG: [60 * K, 40 * K, 20 * K], NGHI: 60000, // số phòng nhiều nhất; mỗi trò mỗi ngày thưởng 3 ván đầu: nhất, nhì, có chơi
+    MAU: ['#1d1d24', '#ffffff', '#e02b3a', '#ff8a1e', '#ffd02e', '#4fc04a', '#1f7a35', '#8ed8ff', '#2a6fe0', '#8d4fd8', '#ff86b8', '#7a4a26', '#9aa3ad', '#ffd7b0', '#1fb5a8', '#c79a5e'],
+    MAY: ['Bác Ba Phi', 'Cô Tấm', 'Chú Cuội', 'Chị Hằng', 'Thằng Bờm', 'Cụ Rùa', 'Bà Tám', 'Anh Khoai', 'Tí Sún', 'Mẹ Đốp', 'Cô Út', 'Cậu Tèo', 'Ông Năm', 'Dì Sáu'] };
   S.noelOpen = (t) => { const d = S.vnDay(t); return d >= S.NOEL.from && d <= S.NOEL.to; };
   S.noelParty = (t) => t >= S.NOEL_PARTY.from && t < S.NOEL_PARTY.to;
   // vị trí một con cá trong bể lúc t (server và mọi máy tính ra như nhau)

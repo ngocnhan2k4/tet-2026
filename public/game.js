@@ -231,6 +231,8 @@ function connect() {
       onState();
     } else if (m.t === 'tp') { me.x = m.x; me.y = m.y; // server kéo về chỗ cũ
     } else if (m.t === 'vil') { Vil.onMsg(m);
+    } else if (m.t === 'ph') { Phong.nhan(m);
+    } else if (m.t === 'pv') { Phong.su(m);
     } else if (m.t === 'ochu') { OChu.onMsg(m);
     } else if (m.t === 'gc') { GaChien.onMsg(m);
     } else if (m.t === 'kc') { KeoCo.onMsg(m);
@@ -395,7 +397,7 @@ function updateMe(dt) {
     const o = (W3 && W3.basePos(me.ride)) || st.players.find((p) => p.id === me.ride); if (o) { me.x = o.x; me.y = o.y; } const a = W3 && W3.faceOf(me.ride); if (a !== null && a !== undefined) me.face = a;
     me.moving = false; me.turn = me.side = 0; if (W3 && keys.KeyQ) W3.rotate(300 * dt, 0); if (W3 && keys.KeyE) W3.rotate(-300 * dt, 0); return;
   }
-  if (document.activeElement !== chatEl && !modalKind) {
+  if (document.activeElement !== chatEl && !modalKind && !window.PHONG_ON) {
     if (keys.KeyA || keys.ArrowLeft) vx -= 1;
     if (keys.KeyD || keys.ArrowRight) vx += 1;
     if (keys.KeyW || keys.ArrowUp) vy -= 1;
@@ -442,7 +444,7 @@ function frame(t) {
   if (t - lastT < 11.5) return requestAnimationFrame(frame); // màn 120, 144 Hz: vẽ 60 tới 85 hình là đủ mượt, máy khỏi nóng
   const dt = Math.min(0.1, (t - lastT) / 1000); lastT = t;
   if (joined) { updateMe(dt); netSend(t); }
-  if (W3 && !window.BANCA_ON) render(t / 1000, dt); // đang ngồi bắn cá thì khỏi vẽ chợ cho nhẹ máy
+  if (W3 && !window.BANCA_ON && !window.PHONG_ON) render(t / 1000, dt); // đang ngồi bắn cá thì khỏi vẽ chợ cho nhẹ máy
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
@@ -597,7 +599,7 @@ function onState() {
   }
   $('#questBtn').classList.toggle('alert', !!(ME.prog && !ME.prog.claimed));
   renderTopbar(); renderNoel();
-  Vil.onState(); TetDuong.onState(); Tro.onState(); renderSide(); renderSocial(); Hoi.onState(); Ngua.onState(); Caro.onState(); CoTuong.onState(); OChu.onState(); BanBe.onState(); Thiep.onState(); renderTut();
+  Vil.onState(); TetDuong.onState(); Phong.onState(); Tro.onState(); renderSide(); renderSocial(); Hoi.onState(); Ngua.onState(); Caro.onState(); CoTuong.onState(); OChu.onState(); BanBe.onState(); Thiep.onState(); renderTut();
   sideW = $('#side').classList.contains('hidden') ? 0 : $('#side').offsetWidth;
   if (modalKind === 'quest') renderQuestModal();
   if (sure) paintSure();

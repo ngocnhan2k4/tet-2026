@@ -2,12 +2,12 @@
 /* VUI HỘI: đèn trời, pháo hoa, chụp ảnh, ô ăn quan, sổ cá, hồ sơ người chơi. Dùng chung biến với game.js (st, ME, me, sendMsg, $…). */
 const Hoi = (() => {
   const V = S.V, H = S.HOI, R = OAQ, B = (label, act, cls = '', data = '', dis = false) => `<button class="btn ${cls}" data-hoi="${act}" ${data} ${dis ? 'disabled' : ''}>${label}</button>`;
-  let tab = 'vui', wish = '', kl = null, prof = null, shot = null, want = false;
+  let tab = 'tro', wish = '', kl = null, prof = null, shot = null, want = false;
   const paint = (h) => { if (h === modalKey) return; const y = ($('#modalBody .mscroll') || {}).scrollTop || 0; modalKey = h; $('#modalBody').innerHTML = h; const s = $('#modalBody .mscroll'); if (s) s.scrollTop = y; };
 
   /* ---- cửa sổ chính ---- */
   function hoiModal() {
-    const tabs = [['vui', '🎆 Đèn, pháo, ảnh'], ['chu', '🧩 Ô chữ'], ['ga', '🐓 Gà chiến'], ['nieu', '🏺 Đập niêu'], ['ngua', '🐴 Cá ngựa'], ['cot', '♟️ Cờ tướng'], ['caro', '❌⭕ Caro'], ['oaq', '🌰 Ô ăn quan'], ['gapthu', '🧸 Gắp thú'], ['hoca', '🐠 Hồ cá'], ['ca', '🎣 Sổ cá'], ['dau', '📮 Sổ dấu']];
+    const tabs = [['tro', '🎮 Trò mới'], ['vui', '🎆 Đèn, pháo, ảnh'], ['chu', '🧩 Ô chữ'], ['ga', '🐓 Gà chiến'], ['nieu', '🏺 Đập niêu'], ['ngua', '🐴 Cá ngựa'], ['cot', '♟️ Cờ tướng'], ['caro', '❌⭕ Caro'], ['oaq', '🌰 Ô ăn quan'], ['gapthu', '🧸 Gắp thú'], ['hoca', '🐠 Hồ cá'], ['ca', '🎣 Sổ cá'], ['dau', '📮 Sổ dấu']];
     let h = `<h2>🎪 VUI HỘI</h2><div class="tabs mtabs hoiTabs">${tabs.map(([k, l]) => `<button class="tab ${tab === k ? 'on' : ''}" data-hoi="tab" data-k="${k}">${l}</button>`).join('')}</div><div class="mscroll">`;
     if (tab === 'vui') h += `<h4>🏮 Thả đèn trời <small>${sh(H.DEN)}</small></h4><p>Viết một điều ước, đèn bay lên cho cả chợ cùng thấy.</p><input id="hWish" type="text" maxlength="${H.WISH}" placeholder="VD: Năm mới cả nhà mạnh khoẻ" aria-label="Điều ước"><div class="vbtns">${B('🏮 Thả đèn', 'den', 'green')}</div>
       <h4>🎆 Bắn pháo hoa <small>${sh(H.PHAO)}</small></h4><p>Một dàn pháo bắn ngay chỗ bạn đứng, ai ở gần cũng xem được.</p><div class="vbtns">${B('🎆 Bắn pháo hoa', 'phao', 'green')}</div>
@@ -16,6 +16,7 @@ const Hoi = (() => {
       <h4>Đánh với máy</h4><div class="vbtns">${S.OAQ.BOTS.map((b, i) => B(`${b.name} · ${['dễ', 'vừa', 'khó'][i]}`, 'bot', i === 1 ? 'green' : '', `data-i="${i}"`)).join('')}</div><h4>Đánh với bạn</h4><p>Đứng gần ai thì trên tên người đó có nút ♟️ để rủ.</p>`;
     else if (tab === 'gapthu') h += `<p>Máy gắp thú như ngoài siêu thị: đưa càng tới ngay trên con thú, chờ bớt đung đưa rồi bấm gắp. Mỗi ngày một lượt miễn phí, chơi thêm ${S.GAP.GIA} phiếu bắn cá một lượt. Có ${S.GAP.THU.length} loại thú bông để sưu tầm.</p><div class="vbtns">${GapThu.nut()}</div>`;
     else if (tab === 'hoca') h += `<p>Hạ được loài nào ở sạp bắn cá thì dùng phiếu quà rước loài đó về nuôi. Chọn cảnh hồ, cho ăn mỗi ngày, khách tới xem thả tim cho bạn.</p><div class="vbtns">${HoCa.nut('', '🐠 Mở hồ cá của tôi')}<button class="btn" data-msg='{"t":"v_go","to":"banca"}'>🐟 Ra sạp bắn cá</button></div>`;
+    else if (tab === 'tro') h += Phong.tabHTML();
     else if (tab === 'ngua') h += Ngua.tabHTML();
     else if (tab === 'caro') h += Caro.tabHTML();
     else if (tab === 'cot') h += CoTuong.tabHTML();

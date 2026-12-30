@@ -1,0 +1,45 @@
+'use strict';
+/* VẼ HÌNH ĐOÁN CHỮ (games/phong-vehinh.js): khung giấy 800 x 500, nét vẽ gửi theo từng đoạn ngắn nên cả phòng thấy tay người vẽ đang chạy. */
+(() => {
+  const W = 800, H = 500, MAU = S.PHONG.MAU; let g = null, r = null, cv, x, net = [], mau = 0, co = 8, dangVe = false, cho = [], moi = true, guiAt = 0, luot = -1, but = null, hang = [];
+  const HTML = `<div class="vh"><div class="vhTren"><div id="vhChu"></div><small id="vhNoi"></small></div><div class="vhGiay"><canvas id="vhCv" width="1600" height="1000"></canvas><div id="vhPhu"></div></div><div id="vhBut" class="hidden"></div><div class="vhBen"><div id="vhDiem"></div><div id="vhLog" aria-live="polite"></div><form id="vhForm" autocomplete="off"><input id="vhGo" maxlength="60" placeholder="Gõ đáp án..." enterkeyhint="send"><button class="btn green">GỬI</button></form></div></div>`;
+  function giay() { x.setTransform(2, 0, 0, 2, 0, 0); x.fillStyle = '#fffdf6'; x.fillRect(0, 0, W, H); }
+  function doan(c, w, p, tu) { // nét mềm: nối các điểm bằng đường cong đi qua trung điểm
+    x.strokeStyle = MAU[c]; x.fillStyle = MAU[c]; x.lineWidth = w; x.lineCap = x.lineJoin = 'round'; if (p.length === 2) { x.beginPath(); x.arc(p[0], p[1], w / 2, 0, 7); x.fill(); return; }
+    const i0 = Math.max(0, tu - 4); x.beginPath(); if (i0 === 0) x.moveTo(p[0], p[1]); else x.moveTo((p[i0] + p[i0 + 2]) / 2, (p[i0 + 1] + p[i0 + 3]) / 2);
+    for (let i = i0 + 2; i + 3 < p.length; i += 2) x.quadraticCurveTo(p[i], p[i + 1], (p[i] + p[i + 2]) / 2, (p[i + 1] + p[i + 3]) / 2); x.lineTo(p[p.length - 2], p[p.length - 1]); x.stroke();
+  }
+  function veLai() { giay(); for (const [c, w, p] of net) doan(c, w, p, 0); }
+  function them(c, w, p, n) { if (n || !net.length) { net.push([c, w, p.slice()]); doan(c, w, net.at(-1)[2], 0); } else { const q = net.at(-1)[2], tu = q.length; q.push(...p); doan(net.at(-1)[0], net.at(-1)[1], q, tu); } but = [p[p.length - 2], p[p.length - 1], performance.now()]; }
+  function day() { if (!cho.length) return; Phong.lenh('net', { c: mau, w: co, p: cho, n: moi ? 1 : 0 }); moi = false; cho = []; guiAt = performance.now(); }
+  const toi = () => g && g.b === 've' && g.ve === r.me;
+  function cham(e, bat) { const b = cv.getBoundingClientRect(), px = Math.round((e.clientX - b.left) / b.width * W), py = Math.round((e.clientY - b.top) / b.height * H), p = [Math.max(0, Math.min(W, px)), Math.max(0, Math.min(H, py))]; if (bat) { moi = true; cho = []; } else { const q = net.length ? net.at(-1)[2] : null; if (q && Math.hypot(q[q.length - 2] - p[0], q[q.length - 1] - p[1]) < 3) return; } them(mau, co, p, bat); cho.push(...p); if (cho.length >= 60 || performance.now() - guiAt > 70) day(); }
+  function hopBut() { $('#vhBut').innerHTML = `<div class="vhMau">${MAU.map((m, i) => `<button data-vhm="${i}" class="${i === mau ? 'on' : ''}" style="background:${m}" aria-label="Màu ${i + 1}"></button>`).join('')}</div><div class="vhCo">${[4, 8, 16, 32].map((c) => `<button data-vhc="${c}" class="${c === co ? 'on' : ''}" aria-label="Cỡ bút ${c}"><i style="width:${Math.max(5, c * .8)}px;height:${Math.max(5, c * .8)}px"></i></button>`).join('')}<button data-vht="tay" class="${mau === 1 ? 'on' : ''}">🧽 Tẩy</button><button data-vht="lui">↩ Lùi</button><button data-vht="xoa">🗑 Xoá</button></div>`; }
+  function ghi(html, k = '') { const l = $('#vhLog'); if (!l) return; const d = document.createElement('p'); d.className = k; d.innerHTML = html; l.append(d); while (l.children.length > 60) l.firstChild.remove(); l.scrollTop = l.scrollHeight; }
+  const tenVe = (i) => (i < 0 ? 'Ông Đồ máy' : Phong.ten(i));
+  function dung(el) {
+    el.innerHTML = HTML; cv = $('#vhCv'); x = cv.getContext('2d'); net = []; luot = -1; giay(); hopBut();
+    cv.addEventListener('pointerdown', (e) => { if (!toi()) return; e.preventDefault(); cv.setPointerCapture(e.pointerId); dangVe = true; cham(e, true); }); cv.addEventListener('pointermove', (e) => { if (!dangVe || !toi()) return; const ds = e.getCoalescedEvents ? e.getCoalescedEvents() : []; for (const q of ds.length ? ds : [e]) cham(q, false); }); for (const k of ['pointerup', 'pointercancel']) cv.addEventListener(k, () => { if (dangVe) { dangVe = false; day(); } });
+    $('#vhBut').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.vhm) mau = +b.dataset.vhm; else if (b.dataset.vhc) co = +b.dataset.vhc; else if (b.dataset.vht === 'tay') { mau = mau === 1 ? 0 : 1; if (mau === 1) co = 32; else co = 8; } else if (b.dataset.vht === 'xoa') { net = []; veLai(); Phong.lenh('xoa'); } else if (b.dataset.vht === 'lui') { net.pop(); veLai(); Phong.lenh('lui'); } hopBut(); });
+    $('#vhPhu').addEventListener('click', (e) => { const b = e.target.closest('[data-vhw]'); if (b) { Sound.play('pop'); Phong.lenh('chon', { w: g.w[+b.dataset.vhw] }); } });
+    $('#vhForm').addEventListener('submit', (e) => { e.preventDefault(); const i = $('#vhGo'), s = i.value.trim(); if (s) { Phong.chat(s); i.value = ''; } i.focus(); });
+  }
+  function ve(gg, rr) {
+    const doi = gg.luot !== luot, b0 = g && g.b; g = gg; r = rr; if (doi) { luot = g.luot; net = []; dangVe = false; giay(); } const m = g.ve === r.me, biet = g.tr.some((q) => q[0] === r.me);
+    $('#vhChu').innerHTML = g.o ? g.o.split(' ').map((w) => `<span>${[...w].map((c) => `<i class="${c === '_' ? 'an' : ''}">${c === '_' ? '' : esc(c)}</i>`).join('')}</span>`).join('') : '';
+    $('#vhNoi').textContent = `Lượt ${Math.min(g.luot + 1, g.tong)}/${g.tong} · ${m ? 'Bạn vẽ' : tenVe(g.ve) + (g.b === 'chon' ? ' đang chọn từ' : ' vẽ')}${g.o && g.b === 've' && !m && !biet ? ' · ' + g.o.split(' ').map((w) => [...w].length).join(' + ') + ' chữ cái' : ''}`;
+    $('#vhBut').classList.toggle('hidden', !(m && g.b === 've')); $('#vhForm').classList.toggle('hidden', m && g.b === 've'); $('#vhGo').placeholder = biet ? 'Nói chuyện với người đã đoán ra...' : g.b === 've' ? 'Gõ đáp án, không dấu cũng được...' : 'Nhắn cả phòng...'; cv.classList.toggle('ve', m && g.b === 've');
+    const o = $('#vhPhu'), h = g.b === 'chon' ? (m ? `<div><b>Chọn một từ để vẽ</b><div class="vhW">${g.w.map((w, i) => `<button class="btn" data-vhw="${i}">${esc(w)}</button>`).join('')}</div></div>` : `<div><b>${esc(tenVe(g.ve))} đang chọn từ...</b></div>`) : g.b === 'lo' ? `<div class="lo"><small>Đáp án là</small><b>${esc(g.tu)}</b><span>${g.tr.length ? g.tr.map(([i, v]) => `${esc(Phong.ten(i))} +${v}`).join(' · ') : 'Chưa ai đoán ra'}</span></div>` : ''; if (o.innerHTML !== h) { o.innerHTML = h; o.classList.toggle('co', !!h); }
+    $('#vhDiem').innerHTML = [...r.ng].sort((a, b) => b[3] - a[3]).map((n) => `<div class="${n[0] === g.ve ? 've' : g.tr.some((q) => q[0] === n[0]) ? 'dung' : ''}">${Phong.matCua(n)}<b>${esc(n[1])}</b><span>${n[3]}</span></div>`).join('');
+    if (doi && g.b !== 'lo') ghi(`🎨 ${m ? 'Tới lượt bạn vẽ' : esc(tenVe(g.ve)) + ' cầm bút'}`, 'he'); if (b0 !== 've' && g.b === 've' && !m && !IS_MOBILE) $('#vhGo').focus(); if (b0 === 've' && g.b === 'lo') { Sound.play(g.tr.length ? 'ach' : 'lose'); ghi(`Đáp án: <b>${esc(g.tu)}</b>`, 'he'); }
+  }
+  function su(m) {
+    if (m.a === 'net') them(m.c, m.w, m.p, m.n); else if (m.a === 'net0') { net = m.net.map(([c, w, p]) => [c, w, p.slice()]); veLai(); } else if (m.a === 'chat') ghi(`<b>${esc(Phong.ten(m.i))}</b> ${esc(m.s)}`, m.kenh ? 'biet' : '');
+    else if (m.a === 'dung') { ghi(`✅ <b>${esc(Phong.ten(m.i))}</b> đoán ra rồi! +${m.v}`, 'dung'); Sound.play(m.i === r.me ? 'coin' : 'pop'); if (m.i === r.me) for (let i = 0; i < 40; i++) hang.push({ x: W / 2, y: H / 2, vx: (Math.random() - .5) * 900, vy: -Math.random() * 700, c: MAU[2 + i % 9], t: 1.2 }); } else if (m.a === 'nhac') { ghi('💡 ' + esc(m.s), 'nhac'); Sound.play('click'); }
+  }
+  function khung(dt) { // cây bút chạy theo nét của người vẽ, hoa giấy khi đoán trúng: vẽ trên lớp phủ
+    if (cho.length && performance.now() - guiAt > 70) day(); let o = $('#vhLop'); if (!o) { const q = $('.vhGiay'); if (!q) return; o = document.createElement('canvas'); o.id = 'vhLop'; o.width = W; o.height = H; q.append(o); } const c = o.getContext('2d'); if (!o.ban && !hang.length && !(but && performance.now() - but[2] < 700)) return; c.clearRect(0, 0, W, H); o.ban = false;
+    if (but && performance.now() - but[2] < 700 && !toi()) { o.ban = true; c.font = '34px serif'; c.fillText('✏️', but[0] - 2, but[1] + 2); } hang = hang.filter((h) => (h.t -= dt) > 0); for (const h of hang) { o.ban = true; h.vy += 1100 * dt; h.x += h.vx * dt; h.y += h.vy * dt; c.fillStyle = h.c; c.save(); c.translate(h.x, h.y); c.rotate(h.t * 9); c.fillRect(-6, -3, 12, 6); c.restore(); }
+  }
+  Phong.reg('vehinh', { dung, ve, su, khung, dong() { dangVe = false; net = []; hang = []; g = null; }, luat: ['Tới lượt ai thì người đó chọn một trong ba từ rồi vẽ trong 80 giây. Không viết chữ vào tranh nhé.', 'Những người còn lại gõ đáp án, không dấu cũng tính đúng. Đoán càng sớm càng nhiều điểm.', 'Mỗi người đoán ra thì người vẽ được 25 điểm, nên vẽ sao cho dễ hiểu.', 'Chơi một mình vẫn được: Ông Đồ máy vẽ năm bức cho bạn đoán.'] });
+})();
