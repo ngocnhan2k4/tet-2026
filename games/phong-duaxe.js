@@ -6,7 +6,7 @@ const T = { k: 'duaxe', min: 1, max: 6, du: 5, may: true, giuGhe: true };
 const X = () => T.X, MON = ['toc', 'chuoi', 'khien', 'phao'], CHO = 4500, ghe = (r, i) => r.ng.find((n) => n.i === i);
 T.batDau = (r, t) => {
   r.ng = X().tron(r.ng); r.d = { dau: t + CHO, hop: D.HOP.map(() => 0), chuoi: [], cs: 1, ve: [], hetAt: 0 }; r.het = 0;
-  r.ng.forEach((n, i) => { const p = D.o(-4 - Math.floor(i / 2) * 4.5 - (i % 2) * 2, i % 2 ? 2.4 : -2.4); Ch.dat(n, p[0], 0, p[1], p[2]); Object.assign(n, { s: -4 - Math.floor(i / 2) * 4.5 - (i % 2) * 2, k: 0, mon: '', khien: 0, truot: 0, toc: 0, xong: 0, may: { lan: i % 2 ? 2.4 : -2.4, dich: 0, v: 0, gioi: .86 + Math.random() * .1, dung: 0 } }); n.k = ((Math.round(n.s) % D.N) + D.N) % D.N; });
+  r.ng.forEach((n, i) => { const p = D.o(-4 - Math.floor(i / 2) * 4.5 - (i % 2) * 2, i % 2 ? 2.4 : -2.4); Ch.dat(n, p[0], 0, p[1], p[2]); Object.assign(n, { s: -4 - Math.floor(i / 2) * 4.5 - (i % 2) * 2, k: 0, mon: '', khien: 0, truot: 0, toc: 0, xong: 0, may: { lan: i % 2 ? 2.4 : -2.4, dich: 0, v: 0, gioi: .76 + Math.random() * .19, dung: 0 } }); n.k = ((Math.round(n.s) % D.N) + D.N) % D.N; });
 };
 const hang = (r) => [...r.ng].sort((a, b) => (a.xong || 1e15) - (b.xong || 1e15) || b.s - a.s);
 function truot(r, n, t, vi) { if (t < n.truot + 1500 || n.xong) return; if (n.khien > t) { n.khien = 0; X().bao(r, { a: 'do', i: n.i }); return; } n.truot = t; n.toc = 0; X().bao(r, { a: 'truot', i: n.i, vi }); }
@@ -23,8 +23,11 @@ function tien(r, n, k, t, tat) { const d = D.tienDo(n.k, k, tat); if (d === null
 T.lenh = (r, n, m, t) => {
   if (m.a === 'vt') { if (t < r.d.dau || n.xong) { if (n.xong) Ch.nhan(X(), r, n, m, t, D.TOC_NHANH * 1.3); return; } if (!Ch.nhan(X(), r, n, m, t, D.TOC_NHANH * 1.25)) return; const [x, , z] = n.p, g = D.gan(x, z, n.k); tien(r, n, g[0], t, D.trongLoi(x, z, 5)); nhat(r, n, t); } else if (m.a === 'dung' && t >= r.d.dau) dung(r, n, t);
 };
-function lai(r, n, t, dt) { // xe máy: bám đường, đổi làn né chuối và nhắm hộp, chạy trễ thì ráng thêm chút
-  const b = n.may, dau = hang(r)[0]; if (t < n.truot + 1300) { b.v = Math.max(3, b.v - 40 * dt); } else { const cong = Math.abs(goc(D.o(n.s + 14)[2] - D.o(n.s)[2])), v = D.TOC * b.gioi * (1 - Math.min(.24, cong * .2)) * (dau.s - n.s > 60 ? 1.07 : dau === n && n.s > 40 ? .97 : 1) * (t < n.toc ? 1.4 : 1); b.v += Math.max(-30 * dt, Math.min(13 * dt, v - b.v)); }
+function vuaSuc(r, n) { // xe máy bỏ xa người chơi đi đầu thì chậm lại, tụt xa thì ráng thêm: ai mới chơi cũng còn đường đuổi. Trò không cược, luật có ghi
+  const s = r.ng.filter((q) => q.tk && !q.xong).map((q) => q.s); if (!s.length) return 1; const l = n.s - Math.max(...s); return l > 12 ? Math.max(.72, 1 - (l - 12) * .005) : l < -50 ? 1.07 : 1;
+}
+function lai(r, n, t, dt) { // xe máy: bám đường, đổi làn né chuối và nhắm hộp
+  const b = n.may; if (t < n.truot + 1300) { b.v = Math.max(3, b.v - 40 * dt); } else { const cong = Math.abs(goc(D.o(n.s + 14)[2] - D.o(n.s)[2])), v = D.TOC * b.gioi * (1 - Math.min(.24, cong * .2)) * vuaSuc(r, n) * (t < n.toc ? 1.4 : 1); b.v += Math.max(-30 * dt, Math.min(13 * dt, v - b.v)); }
   if (t > (b.doi || 0)) { b.doi = t + 700 + Math.random() * 1500; b.dich = (Math.random() - .5) * 7; const h = D.HOP.findIndex((q, i) => { const g = D.gan(q[0], q[1], n.k); const d = D.tienDo(n.k, g[0]); return !n.mon && t >= r.d.hop[i] && d > 4 && d < 26; }); if (h >= 0) b.dich = D.gan(...D.HOP[h])[1]; }
   for (const c of r.d.chuoi) { const g = D.gan(c.x, c.z, n.k), d = D.tienDo(n.k, g[0]); if (d !== null && d > 0 && d < 12 && Math.abs(g[1] - b.lan) < 1.6 && !(c.lo && c.lo[n.i])) { if (Math.random() < .3) (c.lo = c.lo || {})[n.i] = 1; else b.dich = g[1] > 0 ? g[1] - 3 : g[1] + 3; } }
   b.lan += Math.max(-3.4 * dt, Math.min(3.4 * dt, b.dich - b.lan)); const s = n.s + b.v * dt, p = D.o(s, b.lan); n.p = [p[0], 0, p[1], p[2]]; n.st = (t < n.toc ? 1 : 0) | (t < n.truot + 1300 ? 2 : 0) | (n.khien > t ? 4 : 0); const k = ((Math.floor(s) % D.N) + D.N) % D.N; if (k !== n.k) tien(r, n, k, t); n.s = s; if (!n.xong) { nhat(r, n, t); if (n.mon && t > b.dung) dung(r, n, t); }

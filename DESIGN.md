@@ -559,6 +559,7 @@ Bản mới nhất là v7.28.0 (26/12/2026): khu Danh lam, địa chỉ https://
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 30/12/2026 | v8.30.1 | Đua xe dễ thở hơn cho người mới (góp ý của ntpt_): sức bạn máy chênh nhau nhiều hơn, bỏ xa người chơi thì chậm lại. Trốn tìm đứng sát tường thì nhìn từ trên xuống |
 | 30/12/2026 | v8.30.0 | Bản đồ nhỏ ở góc màn hình (góp ý của quocbao), bật tắt trong Cài đặt. Mũi tên giá ở Chợ quê tính cả phần giảm vì bán nhiều, có ghi còn bao nhiêu phần trăm (góp ý của ledinhhuy). Đứng lọt trong vật cản thì bước ra được |
 | 30/12/2026 | v8.29.0 | Bếp Tết hỗn loạn (`games/phong-beptet.js`, `public/bep-tet.js`) và Vượt chướng ngại vật (`games/phong-vuot.js`, `public/vuot.js`), đủ sáu trò mới. Máy quay ở Trốn tìm không chui vào tường, Ma sói gọn lại trên điện thoại |
 | 30/12/2026 | v8.28.0 | Hai trò 3D mới: Đua xe quanh làng (`games/phong-duaxe.js`, `public/dua-xe.js`) và Trốn tìm hoá đồ vật (`games/phong-trontim.js`, `public/tron-tim.js`). Bản đồ dùng chung `public/tro-luat.js`, sân khấu 3D chung `public/tro3d.js` vẽ bằng bộ vẽ của chợ (lúc chơi thì chợ nghỉ vẽ) |
