@@ -134,7 +134,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '8.29', list: ['🍲 Mở cửa: Bếp Tết hỗn loạn. Một đến bốn người chung một bếp, thái, nấu, múc, giao cho kịp khách. Coi chừng cháy bếp', '🏃 Mở cửa: Vượt chướng ngại vật. Nhảy cối xay, né pháo lăn, chạy qua sàn sụt trên ao làng', '🏎️ Đua xe quanh làng, 🙈 Trốn tìm hoá đồ vật, 🎨 Vẽ hình đoán chữ và 🐺 Ma sói cũng đã mở', '🎮 Cả sáu trò vào bằng 🎪 Vui hội → 🎮 Trò mới. Không cược xu', '👑 Bắn cá có thêm tám trùm, cá bơi sống động hơn'] },
+    NEWS: { v: '8.30', list: ['🗺️ Có bản đồ nhỏ ở góc màn hình, bấm vào để mở bản đồ làng và đi nhanh. Tắt được trong ⚙ Cài đặt', '📈 Chợ quê ghi rõ giá đang còn bao nhiêu phần trăm khi bạn đã bán nhiều trong ngày', '🎮 Sáu trò chơi chung: đua xe, trốn tìm, bếp Tết, vượt chướng ngại, vẽ hình, ma sói. Vào bằng 🎪 Vui hội → 🎮 Trò mới'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },

@@ -418,8 +418,9 @@ function updateMe(dt) {
     const l = Math.hypot(vx, vy), sp = 80 * (self.xe && S.XE[self.xe] ? S.XE[self.xe].v : 1) * dt * mag;
     const nx = me.x + (vx / l) * sp, ny = me.y + (vy / l) * sp;
     const free = (x, y) => !S.solidAt(x - 4, y - 3) && !S.solidAt(x + 4, y - 3) && !S.solidAt(x - 4, y) && !S.solidAt(x + 4, y);
-    if (free(nx, me.y)) me.x = nx;
-    if (free(me.x, ny)) me.y = ny;
+    const ket = !free(me.x, me.y); // lỡ đứng lọt trong vật cản (bản đồ vừa đổi) thì cho bước ra
+    if (ket || free(nx, me.y)) me.x = nx;
+    if (ket || free(me.x, ny)) me.y = ny;
     if (Math.abs(vx) > Math.abs(vy)) me.dir = vx < 0 ? 'left' : 'right'; else me.dir = vy < 0 ? 'up' : 'down';
     me.face = Math.atan2(vx, vy);
   }
@@ -445,6 +446,7 @@ function frame(t) {
   const dt = Math.min(0.1, (t - lastT) / 1000); lastT = t;
   if (joined) { updateMe(dt); netSend(t); }
   if (W3 && !window.BANCA_ON && !window.PHONG_ON) render(t / 1000, dt); // đang ngồi bắn cá thì khỏi vẽ chợ cho nhẹ máy
+  if (joined && st) Vil.banDoNho();
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
@@ -1060,6 +1062,7 @@ function renderSettings() {
     <label for="volMusic">🎵 Nhạc nền <span id="vmV"></span></label><input type="range" id="volMusic" min="0" max="100" value="${Math.round(settings.music * 100)}">
     <label for="volSfx">🔔 Hiệu ứng âm thanh <span id="vsV"></span></label><input type="range" id="volSfx" min="0" max="100" value="${Math.round(settings.sfx * 100)}">
     <label for="camFollow">🎥 Góc nhìn</label><select id="camFollow">${[['off', 'Đứng yên, tự xoay'], ['soft', 'Theo nhẹ khi đi chéo'], ['lock', 'Luôn ở sau lưng']].map(([k, n]) => `<option value="${k}" ${k === (settings.follow === 'lock' ? 'lock' : settings.follow ? 'soft' : 'off') ? 'selected' : ''}>${n}</option>`).join('')}</select>
+    <label for="miniBat">🗺️ Bản đồ nhỏ</label><select id="miniBat"><option value="1">Hiện</option><option value="0" ${settings.mini === false ? 'selected' : ''}>Ẩn</option></select>
     <label for="hinhNet">🖼️ Hình ảnh</label><select id="hinhNet">${[['auto', 'Tự chỉnh theo máy' + (settings.net === 'auto' && settings.low ? ' (đang chạy mức nhẹ)' : '')], ['dep', 'Đẹp nhất, cho máy mạnh'], ['vua', 'Vừa'], ['nhe', 'Nhẹ: tắt bóng đổ, hoa rơi, đèn đêm']].map(([k, n]) => `<option value="${k}" ${k === settings.net ? 'selected' : ''}>${n}</option>`).join('')}</select>
     <details class="pwbox"><summary>🔑 Đổi mật khẩu</summary><form id="pwForm"><input type="text" autocomplete="username" value="${esc(user ? user.username : '')}" hidden>
       <label for="pwOld">Mật khẩu hiện tại</label><input id="pwOld" type="password" maxlength="100" autocomplete="current-password">
@@ -1082,6 +1085,7 @@ function renderSettings() {
   $('#volSfx').addEventListener('input', (e) => { settings.sfx = e.target.value / 100; Sound.setVolume('sfx', settings.sfx); saveSettings(); upd(); });
   $('#volSfx').addEventListener('change', () => Sound.play('coin'));
   $('#camFollow').addEventListener('change', (e) => { settings.follow = { off: false, soft: true, lock: 'lock' }[e.target.value]; saveSettings(); if (W3) W3.setFollow(settings.follow); });
+  $('#miniBat').addEventListener('change', (e) => { settings.mini = e.target.value === '1'; saveSettings(); });
   $('#hinhNet').addEventListener('change', (e) => { settings.net = e.target.value; settings.low = settings.net === 'nhe'; settings.autoDone = false; Object.assign(auto, { k: 1, old: 1, n: 0, t: 0, was: 0, off: false, wait: 3 }); saveSettings(); if (W3) { W3.setNet(settings.net); W3.setLow(settings.low); W3.setScale(1); } });
 }
 function renderFeedback() {
