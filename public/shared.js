@@ -134,7 +134,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '8.30', list: ['🏎️ Đua xe dễ thở hơn: bạn máy chạy vừa sức, bỏ xa bạn thì chậm lại cho bạn đuổi'] },
+    NEWS: { v: '8.30', list: ['🏆 Bảng xếp hạng góc phải có nút ▴ để thu gọn còn một dòng'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },

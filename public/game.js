@@ -383,7 +383,7 @@ const joy = { active: false, id: null, cx: 0, cy: 0, x: 0, y: 0 };
   zone.addEventListener('pointerup', end); zone.addEventListener('pointercancel', end);
   $('#chatBtn').addEventListener('click', () => Talk.toggle());
   $('#boardBtn').addEventListener('click', () => $('#board').classList.toggle('open'));
-  $('#board').addEventListener('click', () => $('#board').classList.remove('open'));
+  $('#board').addEventListener('click', (e) => { if (!e.target.closest('#bxhThu')) return $('#board').classList.remove('open'); settings.bxh = settings.bxh === false; saveSettings(); thuBxh(); });
   // chặn kéo trang / zoom ngoài các vùng cuộn được
   document.addEventListener('touchmove', (e) => { if (IS_MOBILE && !e.target.closest('#side, #board, #talk, #bnInfo, .overlay, input')) e.preventDefault(); }, { passive: false });
   document.addEventListener('gesturestart', (e) => e.preventDefault());
@@ -424,6 +424,9 @@ function updateMe(dt) {
     if (Math.abs(vx) > Math.abs(vy)) me.dir = vx < 0 ? 'left' : 'right'; else me.dir = vy < 0 ? 'up' : 'down';
     me.face = Math.atan2(vx, vy);
   }
+}
+function thuBxh() { // bảng xếp hạng trên máy tính: thu lại còn một dòng, nhớ lựa chọn
+  const b = $('#bxhThu'), thu = settings.bxh === false; $('#board').classList.toggle('bxhgon', thu); if (!b) return; b.textContent = thu ? '▾' : '▴'; b.title = thu ? 'Mở bảng xếp hạng' : 'Thu gọn'; b.setAttribute('aria-label', b.title); b.setAttribute('aria-expanded', String(!thu));
 }
 let lastSend = 0, lastSent = '';
 function netSend(t) {
@@ -593,11 +596,12 @@ function onState() {
   const bkey = JSON.stringify([top, wk, st.players.map((p) => p.id + p.name), myId, ME.rank]);
   if (bkey !== boardKey) {
     boardKey = bkey;
-    $('#board').innerHTML = `<b style="color:#ffd75e">🏆 BXH tài sản</b> <span style="font-size:11px;opacity:.8">· ${st.players.length} đang trong chợ</span><div class="nwnote">Tài sản = tiền + nửa giá đồ, xe, nhà đất, hàng hoá</div><div class="onl">${st.players.map((p) => `<span data-hoi="prof" data-id="${p.id}" title="Xem hồ sơ"><i class="dot"></i> ${esc(p.name)}</span>`).join('')}</div>` + top.map((p, i) =>
+    $('#board').innerHTML = `<button id="bxhThu"></button><b style="color:#ffd75e">🏆 BXH tài sản</b> <span style="font-size:11px;opacity:.8">· ${st.players.length} đang chơi</span><div class="nwnote">Tài sản = tiền + nửa giá đồ, xe, nhà đất, hàng hoá</div><div class="onl">${st.players.map((p) => `<span data-hoi="prof" data-id="${p.id}" title="Xem hồ sơ"><i class="dot"></i> ${esc(p.name)}</span>`).join('')}</div>` + top.map((p, i) =>
       `<div class="row ${p.id === myId ? 'you' : ''} ${p.on ? '' : 'off'}" data-hoi="prof" data-id="${p.id}" title="Xem hồ sơ"><span>${i === 0 ? '👑' : i + 1 + '.'} ${esc(p.name)}${p.on ? ' <i class="dot"></i>' : ''}</span><span>${fmt(p.nw)}</span></div>`).join('') +
       (ME.rank && !top.some((p) => p.id === myId) ? `<div class="row you"><span>${ME.rank}. ${esc(myName)} (bạn)</span><span>${fmt(mine ? mine.nw : ME.money)}</span></div>` : '') +
       `<div class="wkhead">🔥 Lãi ${esc(S.weekLabel(st.week.key))}</div>` + (wk.length ? wk.slice(0, 3).map((p, i) =>
         `<div class="row ${p.id === myId ? 'you' : ''}"><span>${['🥇', '🥈', '🥉'][i]} ${esc(p.name)}</span><span class="${p.profit >= 0 ? 'pos' : 'neg'}">${p.profit >= 0 ? '+' : ''}${sh(p.profit)}</span></div>`).join('') : '<div class="row off"><span>Chưa ai có lãi tuần này</span></div>');
+    thuBxh();
   }
   $('#questBtn').classList.toggle('alert', !!(ME.prog && !ME.prog.claimed));
   renderTopbar(); renderNoel();
