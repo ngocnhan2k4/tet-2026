@@ -559,6 +559,7 @@ Bản mới nhất là v7.28.0 (26/12/2026): khu Danh lam, địa chỉ https://
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 30/12/2026 | v8.28.0 | Hai trò 3D mới: Đua xe quanh làng (`games/phong-duaxe.js`, `public/dua-xe.js`) và Trốn tìm hoá đồ vật (`games/phong-trontim.js`, `public/tron-tim.js`). Bản đồ dùng chung `public/tro-luat.js`, sân khấu 3D chung `public/tro3d.js` vẽ bằng bộ vẽ của chợ (lúc chơi thì chợ nghỉ vẽ) |
 | 30/12/2026 | v8.27.0 | Hai trò mới ở quảng trường: Vẽ hình đoán chữ (`games/phong-vehinh.js`, `public/ve-hinh.js`) và Ma sói làng Tết (`games/phong-masoi.js`, `public/ma-soi.js`). Khung phòng chơi chung `games/phong.js`, `public/phong.js`: lập phòng, bạn máy, rủ cả chợ, chat, thưởng 3 ván đầu mỗi ngày, Khăn đóng thêm 5%. Vui hội có thẻ Trò mới |
 | 30/12/2026 | v8.26.0 | Bắn cá: thêm tám trùm (`public/banca-vua.js`: Sứa Nữ Hoàng, Rồng Băng, Khủng Long Biển, Tàu Ngầm Hải Tặc, Cá Mập Máy, Dê Vàng Đinh Mùi, Cá Quỷ Núi Lửa, Cá Voi Pháo Hoa), trùm ra dày hơn (25 tới 39 giây). Cá có kiểu bơi riêng `f.di`: vọt rồi lướt, lộn vòng, quay đầu, trùm lượn giữa bể; quẫy nhanh chậm theo tốc độ, quay đầu thì lật mình. `/healthz` báo số người đang chơi |
 | 30/12/2026 | v8.25.1 | Vá gấp: bản 8.25.0 sót một biến máy quay đường đua nên bước đi là cảnh 3D dừng; công cụ dò tên biến nay soát cả tệp 3D. Hạ mức hình tự chỉnh cho nhẹ lại, lưới nắng bắn cá chỉ vẽ ở mức Đẹp nhất |

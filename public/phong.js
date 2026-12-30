@@ -28,7 +28,8 @@ const Phong = (() => {
   function nhan(m) {
     xin = 0; if (!m.r) return dong(); const cu = r, M = TRO[m.r.k]; if (!M) return; if (cu && cu.k !== m.r.k && dang === 'choi' && TRO[cu.k].dong) TRO[cu.k].dong(); r = m.r; hetAt = performance.now() + r.con; mo(); box.dataset.k = r.k; $('#phTen').textContent = `${S.TRO[r.k].i} ${S.TRO[r.k].n}`;
     if (r.ph === 'cho') { if (dang === 'choi' && M.dong) M.dong(); return cho(); } if (!r.g) return;
-    if (dang !== 'choi' && !(dang === 'het' && r.ph === 'het')) { if (r.ph === 'choi') Sound.play('notify'); man.innerHTML = ''; dang = 'choi'; M.dung(man, r); } M.ve(r.g, r); if (r.ph === 'het') { if (dang !== 'het' && M.dong) M.dong(); ketQua(); }
+    if (r.ph === 'het') { if (dang === 'choi') { M.ve(r.g, r); if (M.dong) M.dong(); } else if (dang !== 'het') man.innerHTML = ''; return ketQua(); }
+    if (dang !== 'choi') { if (M.ba && !Tro3D.san()) { sendMsg({ t: 'ph_ra' }); dong(); return alert('Máy bạn chưa vẽ được cảnh 3D nên chưa chơi được trò này.'); } Sound.play('notify'); man.innerHTML = ''; dang = 'choi'; M.dung(man, r); } M.ve(r.g, r);
   }
   function su(m) { if (!r) return; const M = TRO[r.k]; if (m.a === 'vao') { Sound.play('pop'); return bao(`${m.s} vào phòng`); } if (m.a === 'loi') return bao('Ván vừa rồi bị lỗi, chơi lại nhé'); if (m.a === 'chat' && dang !== 'choi') return bao(`${ten(m.i)}: ${m.s}`); if (M.su && dang === 'choi') M.su(m); }
   function bao(s, k = '') { const d = document.createElement('div'); d.textContent = s; d.className = k; noi.append(d); while (noi.children.length > 3) noi.firstChild.remove(); setTimeout(() => d.remove(), 3200); }

@@ -134,7 +134,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '8.27', list: ['🎨 Mở cửa: Vẽ hình đoán chữ. Rủ bạn vào vẽ cho nhau đoán, chơi một mình thì Ông Đồ máy vẽ cho bạn đoán', '🐺 Mở cửa: Ma sói làng Tết, 5 tới 10 người, thiếu người có dân làng máy. Bấm 🎪 Vui hội → 🎮 Trò mới', '👑 Bắn cá có thêm tám trùm, cá bơi sống động hơn: vọt lên, lộn vòng, quay đầu', '🎆 Đón năm 2027: quà mỗi ngày, cây điều ước, 0 giờ 1/1 có mặt được mừng tuổi 2.027.000 xu', '🏗️ Sắp mở: trốn tìm, đua xe, bếp Tết, vượt chướng ngại vật'] },
+    NEWS: { v: '8.28', list: ['🏎️ Mở cửa: Đua xe quanh làng. Ba vòng, rê bánh bứt tốc, vỏ chuối, pháo dí, có đường tắt xuyên vườn chuối', '🙈 Mở cửa: Trốn tìm hoá đồ vật. Biến thành chậu mai, cái lu, con heo đất rồi trốn giữa sân đình', '🎨 Vẽ hình đoán chữ và 🐺 Ma sói làng Tết đã mở. Vào bằng 🎪 Vui hội → 🎮 Trò mới', '👑 Bắn cá có thêm tám trùm, cá bơi sống động hơn', '🏗️ Sắp mở: bếp Tết, vượt chướng ngại vật'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },

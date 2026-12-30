@@ -735,6 +735,11 @@ let muc = 'auto'; // mức hình người chơi chọn: đẹp thì vẽ dư đi
 const netVua = (w, h, dpr) => Math.min(low ? 1 : muc === 'dep' ? Math.min(Math.max(dpr, 1.5), 2.5) : Math.min(dpr, mobile ? 1.5 : 1.25), Math.sqrt((low ? 1.4e6 : muc === 'dep' ? 7e6 : mobile ? 1.6e6 : 2.2e6) / Math.max(1, w * h)));
 let mat3D = false, bongN = 0;
 const World3D = window.World3D = {
+  kit: { THREE, Geo, MAT, GLOW, makeChar, animChar }, // đồ nghề cho các trò có cảnh 3D riêng (tro3d.js)
+  ve(sc, cam) { // vẽ cảnh riêng của một trò bằng chung một bộ vẽ với chợ
+    if (mat3D || !renderer) return; CUT.cutOn.value = 0; if (cam.aspect !== W / H) { cam.aspect = W / H; cam.updateProjectionMatrix(); } if (!low) renderer.shadowMap.needsUpdate = !(bongN = (bongN + 1) % 2); renderer.render(sc, cam);
+  },
+  get nhe() { return low; }, get mobile() { return mobile; }, get w() { return W; }, get h() { return H; },
   jump(id) { const e = charCache.get(id); if (e) e.jump = performance.now(); },
   init(canvas, opt = {}) {
     mobile = !!opt.mobile; muc = opt.net || 'auto';

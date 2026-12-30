@@ -15,7 +15,7 @@ const X = { // đồ nghề cho từng trò
   coMat, that, nguoi, toast, fmt,
   bao(r, m, loc) { const s = JSON.stringify(Object.assign({ t: 'pv' }, m)); for (const n of r.ng) if (n.tk && (!loc || loc(n))) send(nguoi(n), s); },
   gui(r, chi) { // gửi mặt bàn: mỗi người thấy một kiểu, vì có trò giấu vai
-    const T = TRO[r.k], t = now(), ng = r.ng.map((n) => [n.i, n.ten, n.tk ? 0 : 1, n.diem, n.tk && !coMat(n) ? 0 : 1, n.look]);
+    const T = TRO[r.k], t = now(), ng = r.ng.map((n) => [n.i, n.ten, n.tk ? 0 : 1, n.diem, n.tk && !coMat(n) ? 0 : 1, n.look, n.eq]);
     for (const n of r.ng) if (n.tk && (!chi || chi === n)) send(nguoi(n), { t: 'ph', r: { id: r.id, k: r.k, ph: r.ph, chu: r.chu, me: n.i, ng, con: r.het ? Math.max(0, r.het - t) : 0, kq: r.ph === 'het' ? r.kq : undefined, g: r.ph === 'cho' ? null : T.xem(r, n) } });
   },
   thuong(r, n, muc) { // muc: 0 nhất, 1 nhì, 2 có chơi. Mỗi trò mỗi ngày thưởng vài ván đầu
@@ -30,10 +30,10 @@ const X = { // đồ nghề cho từng trò
   tron(a) { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; },
 };
 const them = (T) => { TRO[T.k] = T; T.X = X; };
-for (const T of [require('./phong-vehinh'), require('./phong-masoi')]) them(T);
+for (const T of [require('./phong-vehinh'), require('./phong-masoi'), require('./phong-trontim'), require('./phong-duaxe')]) them(T);
 
 function bo(r) { phong.delete(r.id); for (const n of r.ng) if (n.tk && of.get(n.tk) === r) of.delete(n.tk); }
-function ngoi(r, p) { const n = { i: r.dem++, tk: p.token, ten: p.name, look: p.look, diem: 0, mat: 0 }; r.ng.push(n); of.set(p.token, r); return n; }
+function ngoi(r, p) { const n = { i: r.dem++, tk: p.token, ten: p.name, look: p.look, eq: p.equip, diem: 0, mat: 0 }; r.ng.push(n); of.set(p.token, r); return n; }
 function themMay(r) {
   const T = TRO[r.k]; if (!T.may || r.ng.length >= T.max) return false; const co = new Set(r.ng.map((n) => n.ten)), ten = X.ngau(C.MAY.filter((x) => !co.has(x))), look = {};
   for (const k of Object.keys(S.LOOKS)) look[k] = Math.floor(Math.random() * S.LOOKS[k].length); r.ng.push({ i: r.dem++, tk: null, ten, look, diem: 0, mat: 0 }); return true;
@@ -49,7 +49,7 @@ function vao(k, p, m) {
 function xem(p) { const [r, n] = cua(p); if (!r) return send(p, { t: 'ph', r: null }); X.gui(r, n); if (r.ph === 'choi' && TRO[r.k].vao) TRO[r.k].vao(r, n); }
 function roiGhe(r, n) {
   if (n.tk && of.get(n.tk) === r) of.delete(n.tk); const p = n.tk && players.get(n.tk);
-  if (r.ph === 'choi' && TRO[r.k].giuGhe) { n.tk = null; n.ten += ' (máy)'; TRO[r.k].roi(r, n); } else { r.ng.splice(r.ng.indexOf(n), 1); if (r.ph === 'choi') TRO[r.k].roi(r, n); }
+  if (r.ph === 'choi' && TRO[r.k].giuGhe) { n.tk = null; n.ten += ' (máy)'; TRO[r.k].roi(r, n, now()); } else { r.ng.splice(r.ng.indexOf(n), 1); if (r.ph === 'choi') TRO[r.k].roi(r, n); }
   if (p && p.ws) send(p, { t: 'ph', r: null }); const con = that(r); if (!con.length) return bo(r); if (!con.some((x) => x.i === r.chu)) r.chu = con[0].i; X.gui(r);
 }
 function ra(p) { const [r, n] = cua(p); if (r) roiGhe(r, n); else send(p, { t: 'ph', r: null }); }
@@ -74,7 +74,7 @@ for (const k of Object.keys(TRO)) handlers['vao_' + k] = (p, m) => vao(k, p, m);
 
 let last = 0;
 function tick(t, dt) {
-  const cham = t - last >= 500; if (cham) last = t;
+  const cham = Math.abs(t - last) >= 500; if (cham) last = t; dt = dt > 0 ? Math.min(.1, dt) : .05;
   for (const r of phong.values()) {
     if (cham) for (const n of [...r.ng]) if (n.tk) {
       if (coMat(n)) { if (n.mat) { n.mat = 0; X.gui(r); } } else if (!n.mat) { n.mat = t; X.gui(r); } else if (t - n.mat > (r.ph === 'choi' ? 45000 : 8000)) roiGhe(r, n);
