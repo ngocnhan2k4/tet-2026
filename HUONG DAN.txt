@@ -123,6 +123,7 @@ QUẢN LÝ CHỢ (tài khoản "admin", gõ ngay trong khung chat)
   /datlai tên        cấp mật khẩu tạm cho người quên
   /ma                xem mã mời; /ma moi đổi mã mới
   Trang quản lý: đường dẫn ẩn nằm trong tệp .duong-quan-ly trên máy chủ (hoặc gõ /ma), đăng nhập bằng tài khoản quản lý.
+  Muốn tự đặt đường dẫn: ghi tên mới vào tệp đó (chữ thường, số, gạch ngang, từ 12 ký tự) rồi khởi động lại game.
   Ở đó duyệt, khoá, xoá người chơi, bật tắt từng trò, đóng chợ, xem và đổi mã mời.
   Muốn thêm quản lý: đặt biến ADMIN_USERS, ví dụ: admin,nhantn
 

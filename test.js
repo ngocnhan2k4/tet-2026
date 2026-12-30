@@ -2192,6 +2192,7 @@ test('QL1', 'Trang quản lý: đường dẫn ẩn, không cần mã mời như
     const r = await goi({ viec: 'vao', u: 'admin', p: 'matkhau1' }), ck = r.headers.get('set-cookie'); eq(r.status, 200); ok(/HttpOnly/.test(ck) && /SameSite=Strict/.test(ck) && ck.includes('Path=/ql-thu')); const cookie = ck.split(';')[0];
     eq((await goi({ viec: 'duyet', id: a.id, on: true }, { cookie, origin: 'https://ke-xau.vn' })).status, 403); const d = await (await goi({ viec: 'xem' }, { cookie })).json(); eq(d.ma, 'abcdefgh2345'); ok(d.ds.some((p) => p.u === 'dan_thuong' && !p.duyet)); ok(!/passHash|salt|session/.test(JSON.stringify(d)));
     eq((await goi({ viec: 'duyet', id: a.id, on: true }, { cookie })).status, 200); eq(a.duyet, true); eq(G.playerFromDoc({ _id: 'x', username: 'x', ...G.snapshot(a) }).duyet, true, 'lưu qua khởi động lại');
+    ok(Q.hopLe('ql-0123456789abcdef') && Q.hopLe('ten-tu-dat-2027') && !Q.hopLe('') && !Q.hopLe('ngan') && !Q.hopLe('../../etc/passwd') && !Q.hopLe('api/login-abcdef'), 'tên đường dẫn');
     await goi({ viec: 'ra' }, { cookie }); eq((await goi({ viec: 'xem' }, { cookie })).status, 401);
   } finally { Q.dat({}, null); G.cua.dat(null); await new Promise((r) => { G.server.close(r); G.server.closeAllConnections(); }); }
 });
