@@ -19,7 +19,7 @@ function dung(r, n, t) {
   else if (m === 'chuoi') { const a = n.p[3], c = { k: r.d.cs++, x: +(n.p[0] - Math.sin(a) * 2.4).toFixed(2), z: +(n.p[2] - Math.cos(a) * 2.4).toFixed(2), ai: n.i, t }; r.d.chuoi.push(c); if (r.d.chuoi.length > 24) r.d.chuoi.shift(); X().bao(r, { a: 'chuoi', c: [c.k, c.x, c.z] }); }
   else if (m === 'phao') { const h = hang(r), q = h.slice(0, h.indexOf(n)).reverse().find((x) => !x.xong); if (q) r.d.ve.push({ at: t + 1300, i: q.i }); X().bao(r, { a: 'phao', i: n.i, to: q ? q.i : -1 }); return; } X().bao(r, { a: 'dung', i: n.i, mon: m });
 }
-function tien(r, n, k, t, tat) { const d = D.tienDo(n.k, k, tat); if (d === null) return; n.k = k; n.s += d; if (n.s >= D.N * D.VONG && !n.xong) { n.xong = t; const h = hang(r).indexOf(n) + 1; X().bao(r, { a: 've', i: n.i, h, ms: t - r.d.dau }); if (!r.d.hetAt) { r.d.hetAt = t + 40000; r.het = r.d.hetAt; X().gui(r); } } }
+function tien(r, n, k, t, tat) { const d = D.tienDo(n.k, k, tat); if (d === null) return; n.k = k; n.s += d; if (n.s >= D.N * D.VONG && !n.xong) { n.xong = t; const h = hang(r).indexOf(n) + 1; X().bao(r, { a: 've', i: n.i, h, ms: t - r.d.dau }); if (!r.d.hetAt && n.tk) { r.d.hetAt = t + 40000; r.het = r.d.hetAt; X().gui(r); } } }
 T.lenh = (r, n, m, t) => {
   if (m.a === 'vt') { if (t < r.d.dau || n.xong) { if (n.xong) Ch.nhan(X(), r, n, m, t, D.TOC_NHANH * 1.3); return; } if (!Ch.nhan(X(), r, n, m, t, D.TOC_NHANH * 1.25)) return; const [x, , z] = n.p, g = D.gan(x, z, n.k); tien(r, n, g[0], t, D.trongLoi(x, z, 5)); nhat(r, n, t); } else if (m.a === 'dung' && t >= r.d.dau) dung(r, n, t);
 };

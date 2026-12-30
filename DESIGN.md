@@ -559,6 +559,7 @@ Bản mới nhất là v7.28.0 (26/12/2026): khu Danh lam, địa chỉ https://
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 30/12/2026 | v8.30.4 | Vượt chướng ngại vật và Đua xe: bạn máy về đích không còn cắt giờ của người chơi, bạn máy chạy vừa sức |
 | 30/12/2026 | v8.30.3 | Bảng xếp hạng góc phải thu gọn được còn một dòng, máy nhớ lựa chọn (góp ý của ntpt_) |
 | 30/12/2026 | v8.30.2 | Bếp Tết: câu nhắc nằm góc dưới, không che phiếu món khách gọi |
 | 30/12/2026 | v8.30.1 | Đua xe dễ thở hơn cho người mới (góp ý của ntpt_): sức bạn máy chênh nhau nhiều hơn, bỏ xa người chơi thì chậm lại. Trốn tìm đứng sát tường thì nhìn từ trên xuống |
