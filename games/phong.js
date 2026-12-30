@@ -30,7 +30,7 @@ const X = { // đồ nghề cho từng trò
   tron(a) { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; },
 };
 const them = (T) => { TRO[T.k] = T; T.X = X; };
-for (const T of [require('./phong-vehinh'), require('./phong-masoi'), require('./phong-trontim'), require('./phong-duaxe')]) them(T);
+for (const T of [require('./phong-vehinh'), require('./phong-masoi'), require('./phong-trontim'), require('./phong-duaxe'), require('./phong-beptet'), require('./phong-vuot')]) them(T);
 
 function bo(r) { phong.delete(r.id); for (const n of r.ng) if (n.tk && of.get(n.tk) === r) of.delete(n.tk); }
 function ngoi(r, p) { const n = { i: r.dem++, tk: p.token, ten: p.name, look: p.look, eq: p.equip, diem: 0, mat: 0 }; r.ng.push(n); of.set(p.token, r); return n; }

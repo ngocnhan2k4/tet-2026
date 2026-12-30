@@ -962,7 +962,8 @@ function helpModal() {
   $('#modalBody').innerHTML = '<h2>❓ CÁCH CHƠI</h2><div class="mscroll">' + li('🕹️ Đi lại', keys) +
     li('🧧 Làm đầu tiên', 'Bấm 📜 Nhiệm vụ để điểm danh nhận lì xì và xem 3 việc hôm nay. Xu trong game là xu ảo, không nạp, không rút.') +
     li('💰 Kiếm tiền chắc ăn', 'Câu cá, kiếm củi, hái sen, rồi mua đất trồng cây, nuôi con, chế biến, bán ở sạp. Xem hết ở 📜 → 💰 Kiếm tiền.') +
-    li('🎲 Khu chơi', 'Lại gần bảng tên đỏ để mở bầu cua, đá gà, lô tô, bắn cá, vẽ hình, ma sói, trốn tìm, đua xe. Hên xui thật, chơi lâu thường lỗ, xem 📜 → 📊 Tỉ lệ.') +
+    li('🎲 Khu chơi', 'Lại gần bảng tên đỏ để mở bầu cua, đá gà, lô tô, bắn cá. Hên xui thật, chơi lâu thường lỗ, xem 📜 → 📊 Tỉ lệ.') +
+    li('🎮 Trò chơi chung', 'Vẽ hình đoán chữ, ma sói, trốn tìm, đua xe, bếp Tết, vượt chướng ngại vật. Vào bằng 🎪 Vui hội → 🎮 Trò mới hoặc lại gần bảng tên. Không cược xu, ' + S.PHONG.LUOT + ' ván đầu mỗi ngày có thưởng.') +
     li('🗺️ Làng', 'Bấm 🗺️ Làng để xem bản đồ và đi nhanh tới nhà, ruộng, bến sông, rừng, đền, núi.') +
     li('🐃 Chọi trâu', 'Ra Đồng lúa mở hội, chọn Trâu Đỏ hoặc Xanh rồi bấm HÒ. Không cược tiền, phe thắng có thưởng.') +
     li('🚣 Đua thuyền', 'Ra Bến sông bấm Mở đua thuyền, rủ người khác lên, rồi bấm CHÈO thật nhanh. Không cược tiền, thắng có thưởng.') +

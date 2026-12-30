@@ -28,5 +28,31 @@
     x = clamp(x, -H.W / 2 + r, H.W / 2 - r); z = clamp(z, -H.H / 2 + r, H.H / 2 - r); for (const [a, b, w, d] of H.NHA) { const px = w / 2 + r - Math.abs(x - a), pz = d / 2 + r - Math.abs(z - b); if (px > 0 && pz > 0) { if (px < pz) x += (x < a ? -px : px); else z += (z < b ? -pz : pz); } }
     for (const q of ds) { const R = r + q.r, dx = x - q.x, dz = z - q.z, l = Math.hypot(dx, dz); if (l < R) { const k = l < 1e-4 ? 0 : (R - l) / l; x += dx * k || R; z += dz * k; } } return [x, z];
   };
+  /* ---- vượt chướng ngại vật: đường thẳng theo trục z, các sàn và vật cản chạy theo giờ của ván ---- */
+  const V = L.VUOT = { CHAY: 7, NHAY: 8.2, NANG: 21, DAI: 168, MOC: [0, 24, 50, 76, 102, 125.3, 152], GIO: 180000 };
+  V.SAN = [ // [x, z, rộng, dài, cao, kiểu]: kiểu 0 đứng yên, 1 trượt ngang, 2 lún xuống khi tới giờ
+    [0, 4, 14, 24, 0, 0], [0, 28, 10, 8, 0, 0], [-2.4, 19, 1.1, 10, 0, 0], [2.6, 19, 1.1, 10, 0, 0], [0, 40, 12, 16, 0, 0], [0, 53, 10, 10, 0, 0],
+    [0, 60.5, 3, 3, .3, 1], [0, 65.5, 3, 3, .6, 1], [0, 70.5, 3, 3, .3, 1], [0, 79, 12, 13, 0, 0], [0, 93, 8, 15, 0, 0], [0, 105, 12, 9, 0, 0],
+    ...[0, 1, 2, 3].flatMap((i) => [-3.4, 0, 3.4].map((x) => [x, 111.6 + i * 3.9, 2.8, 2.8, 0, 2])), [0, 131, 11, 12, 0, 0], [0, 145, 7, 16, 0, 0], [0, 160, 13, 16, 0, 0]];
+  V.san = (i, t) => { const s = V.SAN[i]; if (s[5] === 1) return [s[0] + Math.sin(t / 1000 * 1.15 + s[1]) * 3.2, s[1], s[2], s[3], s[4]]; if (s[5] === 2) { const u = ((t / 1000 + i * 1.7) % 6) / 6, y = u < .62 ? 0 : u < .7 ? -(u - .62) * 2 : u < .92 ? -9 : -9 * (1 - (u - .92) / .08); return [s[0], s[1], s[2], s[3], s[4] + y]; } return s; };
+  // vật cản: quay (cối xay quét ngang), lan (pháo lăn), bua (búa lắc), gio (quạt thổi)
+  V.CAN = [{ k: 'quay', x: 0, z: 36.5, r: 5.4, v: 1.15 }, { k: 'quay', x: 0, z: 44, r: 5.4, v: -1.4 }, { k: 'bua', z: 80, x: 0, v: 1.5, b: 5, p: 0 }, { k: 'bua', z: 83.5, x: 0, v: 1.5, b: 5, p: 1.6 }, { k: 'lan', z0: 100, z1: 86.5, x: -2.4, v: 6.5, p: 0 }, { k: 'lan', z0: 100, z1: 86.5, x: 0, v: 6.5, p: .33 }, { k: 'lan', z0: 100, z1: 86.5, x: 2.4, v: 6.5, p: .66 }, { k: 'quay', x: 0, z: 132.2, r: 5, v: 1.7 }, { k: 'bua', z: 140, x: 0, v: 1.9, b: 3.4, p: 0 }, { k: 'bua', z: 144, x: 0, v: 1.9, b: 3.4, p: 2.1 }, { k: 'bua', z: 148, x: 0, v: 1.9, b: 3.4, p: 4.2 }];
+  V.can = (c, t) => { const s = t / 1000; if (c.k === 'quay') return { a: s * c.v }; if (c.k === 'bua') { const g = Math.sin(s * c.v + c.p) * 1.15; return { g, x: c.x + Math.sin(g) * 5.2, y: 6.2 - Math.cos(g) * 5.2 }; } const d = c.z0 - c.z1, u = ((s * c.v / d + c.p) % 1 + 1) % 1; return { x: c.x, z: c.z0 - d * u, u }; };
+  V.va = (x, y, z, t) => { // bị vật cản nào hất: trả về hướng văng [vx, vy, vz]
+    for (const c of V.CAN) { if (Math.abs(z - (c.z || (c.z0 + c.z1) / 2)) > 9) continue; const q = V.can(c, t); if (c.k === 'quay') { const dx = x - c.x, dz = z - c.z, l = Math.hypot(dx, dz); if (l > c.r + .4 || y > .95 || y < -.8) continue; for (const h of [0, Math.PI]) { const a = q.a + h, doc = dx * Math.cos(a) + dz * Math.sin(a), ng = -dx * Math.sin(a) + dz * Math.cos(a); if (doc > .5 && Math.abs(ng) < .55) { const s = Math.sign(c.v); return [-Math.sin(a) * s * 8, 5, Math.cos(a) * s * 8]; } } } else if (c.k === 'bua') { if (Math.abs(z - c.z) < 1.15 && Math.hypot(x - q.x, y + .8 - q.y) < 1.45) return [Math.cos(t / 1000 * c.v + c.p) > 0 ? 10 : -10, 5, -2]; } else if (Math.abs(x - c.x) < 1.35 && Math.abs(z - q.z) < .95 && y < .95 && y > -1) return [(x - c.x) * 3, 5.5, -8]; } return null;
+  };
+  V.nenO = (x, z, y, t) => { let h = -99, k = -1; for (let i = 0; i < V.SAN.length; i++) { const s = V.san(i, t); if (Math.abs(x - s[0]) <= s[2] / 2 + .2 && Math.abs(z - s[1]) <= s[3] / 2 + .2 && s[4] <= y + .45 && s[4] > h) { h = s[4]; k = i; } } return [h, k]; }; // mặt sàn ngay dưới chân
+  V.moc = (z) => { let m = 0; V.MOC.forEach((q, i) => { if (z >= q) m = i; }); return m; };
+  /* ---- bếp Tết: sàn bếp chia ô, mỗi quầy một việc ---- */
+  const B = L.BEP = { W: 13, H: 8, V: 5.2, GIO: 180000, THAI: 2200, NAU: 9000, CHAY: 9000,
+    // N nếp, T thịt, R rau, C cá, L lá dong, X thớt, O nồi, F chảo, D chồng đĩa, G quầy giao, S thùng rác, E bình chữa cháy, Q quầy trống
+    MAP: ['QNLTQQQRCQDQQ', 'Q...........Q', 'O...........G', 'O..QXXQQSQ..G', 'F...........G', 'F...........E', 'Q...........Q', 'QQXXQQQQQQQQQ'],
+    KHO: { N: 'nep', T: 'thit', R: 'rau', C: 'ca', L: 'la' }, TEN: { nep: 'Gạo nếp', thit: 'Thịt', rau: 'Rau', ca: 'Cá', la: 'Lá dong', thit2: 'Thịt thái', rau2: 'Rau thái', ca2: 'Cá thái' },
+    MON: { chung: { n: 'Bánh chưng', i: '🟩', o: 'noi', c: ['la', 'nep', 'thit2'], d: 40 }, canh: { n: 'Canh chua cá', i: '🍲', o: 'noi', c: ['ca2', 'rau2'], d: 30 }, cha: { n: 'Chả giò', i: '🥟', o: 'chao', c: ['rau2', 'thit2'], d: 30 }, kho: { n: 'Cá kho', i: '🥘', o: 'chao', c: ['ca2'], d: 20 }, goi: { n: 'Gỏi rau thịt', i: '🥗', o: '', c: ['rau2', 'thit2'], d: 24 } } };
+  B.o = (x, z) => (x < 0 || z < 0 || x >= B.W || z >= B.H ? '#' : B.MAP[Math.floor(z)][Math.floor(x)]); B.dac = (x, z) => B.o(x, z) !== '.'; B.CAT = { thit: 'thit2', rau: 'rau2', ca: 'ca2' };
+  B.truoc = (x, z, a) => { const tx = Math.floor(x + Math.sin(a) * .85), tz = Math.floor(z + Math.cos(a) * .85); if (B.o(tx, tz) !== '#' && B.dac(tx, tz)) return tz * B.W + tx; let b = -1, m = 1.25; for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const u = Math.floor(x) + i, v = Math.floor(z) + j; if (B.o(u, v) === '#' || !B.dac(u, v)) continue; const l = Math.hypot(u + .5 - x, v + .5 - z); if (l < m) { m = l; b = v * B.W + u; } } return b; }; // ô quầy trước mặt, không có thì ô gần nhất trong tầm tay
+  B.monTu = (c, o) => { const k = [...c].sort().join(); return Object.keys(B.MON).find((m) => B.MON[m].o === o && [...B.MON[m].c].sort().join() === k) || ''; };
+  B.SAO = (n) => [70, 150, 260].map((x) => Math.round(x * (.55 + n * .45)));
+  B.day = (x, z) => { const r = .34; for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) if (B.dac(x + dx * r, z + dz * r)) { if (dx) x = dx > 0 ? Math.floor(x + r) - r - .001 : Math.floor(x - r) + 1 + r + .001; else z = dz > 0 ? Math.floor(z + r) - r - .001 : Math.floor(z - r) + 1 + r + .001; } return [x, z]; };
   return L;
 });

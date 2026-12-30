@@ -2080,6 +2080,24 @@ test('PC5', 'Trốn tìm: đổi đồ, đập trúng, đập nhầm mất lư�
     h.vao_trontim(ds[0], {}); h.ph_bd(ds[0], {}); const v = F.cua(ds[0])[0]; for (let j = 0; j < 9000 && v.ph === 'choi'; j++) { F.tick(t += 50, .05); for (const u of v.ng) if (u.p) ok(Math.abs(u.p[0]) <= H.W / 2 && Math.abs(u.p[2]) <= H.H / 2, 'ra khỏi sân'); } eq(v.ph, 'het'); h.ph_ra(ds[0], {});
   } finally { Date.now = now0; }
 });
+test('PC6', 'Vượt chướng ngại: không nhảy cóc mốc, rơi thì về mốc, tới đích có hạng, bạn máy tới nơi, đường đi được thật', async () => {
+  const F = G.phongchoi, h = F.handlers, { VUOT: V } = require('./public/tro-luat'); F.phong.clear(); const a = await acc('vu_a', 'vuot'), now0 = Date.now; let t = now0(); Date.now = () => t; try {
+    h.vao_vuot(a, {}); h.ph_bd(a, {}); const [r, A] = F.cua(a), z0 = A.p[2]; eq(r.ng.length, 6); const vt = (z, x = 0, y = 0) => h.ph_l(a, { a: 'vt', p: [x, y, z, 0], s: 1 }); vt(1); eq(A.p[2], z0, 'chưa tới giờ'); t += 4600; vt(150); eq(A.p[2], z0, 'nhảy cóc'); eq(phe(a, 'keo').length, 1); for (const p of [null, [], ['x', 0, 0, 0], [0, 0, Infinity, 0]]) h.ph_l(a, { a: 'vt', p }); h.ph_l(a, { a: 'vt', v: 1 }); eq(A.p[2], z0);
+    const chay = (d) => { for (let z = A.p[2] + .7; z < d; z += .7) { t += 100; vt(z); } }; chay(52); eq(A.moc, 2); h.ph_l(a, { a: 'vt', v: 1, p: [0, 0, 140, 0] }); eq(A.p[2], V.MOC[2] + 1, 'rơi thì về đúng mốc của mình'); eq(A.xong, 0); chay(V.DAI - 6); ok(A.xong > 0); eq(phe(a, 've')[0].h, 1); t += 3000; F.tick(t, .05); eq(r.ph, 'het'); eq(r.kq.ds[0][0], A.i); eq(a.daily.tro.vuot, 1); h.ph_ra(a, {});
+    h.vao_vuot(a, {}); h.ph_bd(a, {}); const q = F.cua(a)[0]; for (let j = 0; j < 4200 && q.ph === 'choi'; j++) F.tick(t += 50, .05); eq(q.ph, 'het'); ok(q.ng.filter((n) => !n.tk).every((n) => n.xong), 'bạn máy phải tới đích'); eq(a.daily.tro.vuot, 1, 'đứng im thì không thưởng'); h.ph_ra(a, {});
+    for (let i = 1; i < V.MOC.length; i++) for (let u = 0; u < 9000; u += 450) { ok(V.nenO(0, V.MOC[i] + 1, 0, u)[0] === 0, 'mốc phải nằm trên sàn'); eq(V.va(0, 0, V.MOC[i] + 1, u), null, 'về mốc mà bị hất ngay ' + i); }
+  } finally { Date.now = now0; }
+});
+test('PC7', 'Bếp Tết: thái, nấu, múc, giao đúng món có điểm, bỏ sai không được, để lâu thì cháy, bình dập được lửa', async () => {
+  const F = G.phongchoi, h = F.handlers, { BEP: B } = require('./public/tro-luat'); F.phong.clear(); const a = await acc('bt_a', 'beptet'), now0 = Date.now; let t = now0(); Date.now = () => t; try {
+    h.vao_beptet(a, {}); h.ph_bd(a, {}); const [r, A] = F.cua(a), d = r.d, L = (o) => { t += 200; h.ph_l(a, o); }, toi = (c, thu = 0) => { let n = 0; for (let z = 0; z < B.H; z++) for (let x = 0; x < B.W; x++) if (B.MAP[z][x] === c && n++ === thu) for (const [i, j, g] of [[0, 1, Math.PI], [0, -1, 0], [1, 0, -Math.PI / 2], [-1, 0, Math.PI / 2]]) if (B.o(x + i + .5, z + j + .5) === '.') { A.p = [x + i + .5, 0, z + j + .5, g]; eq(B.truoc(...[A.p[0], A.p[2], A.p[3]]), z * B.W + x, 'đứng trước ' + c); return z * B.W + x; } throw new Error('không tới được ' + c); }, lam = (c, i) => { const k = toi(c, i); L({ a: 'lam' }); return k; }, cho = (ms) => { for (let u = 0; u < ms; u += 50) F.tick(t += 50, .05); };
+    eq(B.MAP.length, B.H); ok(B.MAP.every((m) => m.length === B.W)); for (const m of Object.values(B.MON)) for (const c of m.c) ok(Object.values(B.KHO).includes(c) || Object.values(B.CAT).includes(c)); for (const c of 'NTRCLXOFDGSE') toi(c);
+    const thai = (c) => { lam(c); lam('X'); L({ a: 'thai' }); cho(B.THAI + 100); lam('X'); }; lam('C'); eq(A.tay.id, 'ca'); lam('O'); ok(A.tay, 'cá sống chưa thái'); lam('S'); eq(A.tay, null); thai('C'); eq(A.tay.id, 'ca2'); const k = lam('O'); eq(A.tay, null); eq(d.q[k].do.at, 0, 'chưa đủ món'); thai('T'); lam('O'); ok(A.tay, 'canh chua không có thịt'); lam('S'); thai('R'); lam('O'); ok(d.q[k].do.at > 0); lam('D'); eq(A.tay.k, 'dia'); lam('O'); eq(A.tay.mon, '', 'chưa chín'); cho(B.NAU + 100); lam('O'); eq(A.tay.mon, 'canh'); eq(d.q[k].do.c.length, 0);
+    d.don.length = 0; lam('G'); ok(A.tay, 'khách không gọi'); d.don.push({ id: 99, m: 'canh', het: t + 60000, dai: 60000 }); lam('G'); eq(A.tay, null); ok(d.diem >= 45, 'điểm ' + d.diem); eq(d.giao, 1);
+    thai('C'); const f = lam('F'); ok(d.q[f].do.at > 0); cho(B.NAU + B.CHAY + 200); ok(d.q[f].lua, 'phải cháy'); lam('D'); lam('F'); eq(A.tay.mon, ''); lam('S'); lam('Q', 1); eq(A.tay, null); lam('E'); eq(A.tay.k, 'binh'); toi('F'); for (let i = 0; i < 6; i++) L({ a: 'thai' }); eq(d.q[f].lua, 0); eq(d.q[f].do.c.length, 0); for (const x of [{ a: 'lam', k: 1 }, { a: 'thai', i: '__proto__' }, { a: 'xyz' }, { a: 'vt', p: [1e9, 0, 0, 0] }]) L(x);
+    cho(B.GIO); eq(r.ph, 'het'); eq(a.daily.tro.beptet, 1); h.ph_ra(a, {}); eq(F.phong.size, 0);
+  } finally { Date.now = now0; }
+});
 // ---------- chạy & kết quả ----------
 (async () => {
   const [part, of] = (process.argv[2] || '0/1').split('/').map(Number); // node test.js 0/4 … 3/4: chia ra chạy song song cho nhanh
