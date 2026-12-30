@@ -105,7 +105,7 @@ function finish(t = now()) {
     const caught = [];
     for (const p of online()) {
       if (inBet(p)) { const f = Math.min(p.money, 50000); p.money -= f; caught.push(p.name); toast(p, `👮 Bị phạt ${fmt(f)} vì tụ tập!`, 'lose'); }
-      else if (ev.inside.has(p.token)) { p.money += 50000; toast(p, '🏃 Chạy kịp! Bà con thưởng 50.000đ', 'win'); }
+      else if (ev.inside.has(p.token)) { p.money += 50000; toast(p, '🏃 Chạy kịp! Bà con thưởng 50.000 xu', 'win'); }
     }
     toastAll(caught.length ? `👮 Công an tóm được: ${caught.join(', ')}. Còn lại giải tán!` : '👮 Công an tới nơi thì chẳng còn ai. Chạy nhanh thật!', 'big');
   }

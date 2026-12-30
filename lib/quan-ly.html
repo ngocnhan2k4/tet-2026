@@ -36,7 +36,7 @@ function ve() {
   $('ds').replaceChildren(...D.ds.filter((p) => !q || (p.u + ' ' + p.n).toLowerCase().includes(q)).sort((a, b) => b.on - a.on || b.vao - a.vao).map((p) => {
     const h = document.createElement('div'), t = document.createElement('div'), s = document.createElement('small'), n = document.createElement('div'), ten = document.createElement('b'); h.className = 'nguoi'; n.className = 'hang';
     ten.textContent = (p.on ? '🟢 ' : '') + p.n + (p.n === p.u ? '' : ` (${p.u})`);
-    s.textContent = (p.ql ? 'Quản lý · ' : p.duyet ? 'Đã duyệt · ' : 'Chưa duyệt · ') + (p.ban ? `bị khoá tới ${gio(p.ban)} · ` : '') + `${p.tien.toLocaleString('vi-VN')}đ ảo · vào lần cuối ${gio(p.vao)} · đồng ý cảnh báo ${p.dy.n ? `${p.dy.n} lần, gần nhất ${gio(p.dy.at)}` : 'chưa'}`;
+    s.textContent = (p.ql ? 'Quản lý · ' : p.duyet ? 'Đã duyệt · ' : 'Chưa duyệt · ') + (p.ban ? `bị khoá tới ${gio(p.ban)} · ` : '') + `${p.tien.toLocaleString('vi-VN')} xu · vào lần cuối ${gio(p.vao)} · đồng ý cảnh báo ${p.dy.n ? `${p.dy.n} lần, gần nhất ${gio(p.dy.at)}` : 'chưa'}`;
     t.append(ten, s); h.append(t, n); if (p.ql) return h;
     n.append(nut(p.duyet ? 'Bỏ duyệt' : 'Duyệt', p.duyet ? '' : 'xanh', () => goi({ viec: 'duyet', id: p.id, on: !p.duyet })));
     if (p.on) n.append(nut('Đuổi', '', () => goi({ viec: 'duoi', id: p.id })));

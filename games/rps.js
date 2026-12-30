@@ -1,7 +1,7 @@
 'use strict';
 // OẲN TÙ TÌ: thách đấu người đứng gần, cược tay đôi. Nhà cái không ăn đồng nào.
 // Không tính vào BXH tuần (tránh hai tài khoản tự dồn tiền cho nhau để leo hạng).
-// Có tài khoản mới trong trận thì chơi cho vui, cược 0đ (chặn lập tài khoản phụ rồi thua cố ý).
+// Có tài khoản mới trong trận thì chơi cho vui, cược 0 xu (chặn lập tài khoản phụ rồi thua cố ý).
 const core = require('../lib/core');
 const P = require('../lib/progress');
 const guard = require('../lib/guard');

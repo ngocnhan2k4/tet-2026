@@ -1,5 +1,5 @@
-CHỢ TẾT v8.22 - game 3D nhiều người, có tài khoản, lưu tiền ở MongoDB
-Tiền trong game là tiền ảo để vui: không nạp, không rút. Không có giải thưởng tiền thật.
+CHỢ TẾT v8.23 - game 3D nhiều người, có tài khoản, lưu tiền ở MongoDB
+Tiền trong game là xu ảo để vui: không nạp, không rút. Không có giải thưởng tiền thật.
 Mọi trò đều hên xui thật, không ai bịp được.
 
 === CHUẨN BỊ (một lần) ===
@@ -22,7 +22,7 @@ Mọi trò đều hên xui thật, không ai bịp được.
 2. Cửa sổ đen hiện địa chỉ, ví dụ: Ae vào: http://192.168.1.5:3979
    Lần đầu Windows hỏi tường lửa: tích "Private networks" rồi bấm Allow.
 3. Mọi người mở link → Đăng ký tài khoản (tên 3–20 ký tự: chữ thường không dấu, số, dấu _; mật khẩu ≥ 6 ký tự)
-   → chọn tên hiển thị và ngoại hình → Vào chợ. Ai mới được 1.000.000đ.
+   → chọn tên hiển thị và ngoại hình → Vào chợ. Ai mới được 1.000.000 xu.
 4. Trình duyệt nhớ đăng nhập 30 ngày. Vào cùng tài khoản ở máy khác thì máy cũ bị ngắt.
    Quên mật khẩu là không lấy lại được, phải tạo tài khoản mới.
 5. Laptop: WASD hoặc phím mũi tên để đi, kéo chuột hoặc Q/E để xoay, lăn chuột để phóng to, Enter để chat, 1-6 biểu cảm,

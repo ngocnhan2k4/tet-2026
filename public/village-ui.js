@@ -86,7 +86,7 @@ const Vil = (() => {
     const q = my().tho, on = q && q.c && q.lot >= 0, here = on && q.lot === i;
     let h = `<h4>🧑‍🌾 Người làm</h4><p>${here ? `Đang trồng <b>${nm(q.c)}</b> mỗi khi bạn vắng.` : on ? `Đang làm ở ${V.LOTS[q.lot].name}. Chọn cây dưới đây để chuyển qua vườn này.` : 'Bạn thoát ra hay đứng yên 5 phút thì người làm tự hái và gieo lại. Chọn cây để thuê:'}</p>`;
     h += `<div class="vbtns">${V.FIELD.crops.map((c) => B(nm(c), { t: 'v_tho', lot: i, c }, here && q.c === c ? 'green' : '', here && q.c === c)).join('')}${on ? B('Cho nghỉ', { t: 'v_thonghi' }) : ''}</div>`;
-    return h + `<p class="note12">Không tốn tiền mặt: người làm tự mua giống và giữ nửa phần lời làm công, còn lại vào kho của bạn. Mỗi ngày làm tối đa ${span(V.HAND.ms)}, bạn vắng quá ${V.HAND.gone / 864e5} ngày thì nghỉ.</p>`;
+    return h + `<p class="note12">Không tốn xu trong ví: người làm tự mua giống và giữ nửa phần lời làm công, còn lại vào kho của bạn. Mỗi ngày làm tối đa ${span(V.HAND.ms)}, bạn vắng quá ${V.HAND.gone / 864e5} ngày thì nghỉ.</p>`;
   }
   function garden(i, own) {
     const l = L[i], r = ripe(l), d = dry(l), empty = l.pl.filter((p) => !p).length;
@@ -424,7 +424,7 @@ const Vil = (() => {
     stock: (a) => ({ h: `⛱️ BÀY ${nm(a.id)}`, p: `Mỗi món từ ${fmt(it(a.id).v * V.STALL_BAND[0])} tới ${fmt(it(a.id).v * V.STALL_BAND[1])}. Thương lái mua ${fmt(it(a.id).v)}.`, price: Math.round(it(a.id).v * 1.2), qty: Math.min(V.STALL_MAX, bagN(a.id)), msg: (x, n) => ({ t: 'v_stock', id: a.id, n, price: x }) }),
   };
   function askModal() {
-    const q = ask; $('#modalBody').innerHTML = `<h2>${q.h}</h2><p class="center">${q.p}</p>${q.text !== undefined ? `<input id="vText" type="text" maxlength="${q.max || V.NAME_MAX}" value="${esc(q.text)}" aria-label="${q.label || 'Tên nhà'}" placeholder="${q.tip || 'VD: Quán nhậu Bảo'}">` : q.danger ? '' : `<label for="vPrice">Giá (đồng) <span id="vPv"></span></label><input id="vPrice" type="text" inputmode="numeric" maxlength="11" value="${q.price}">`}${q.qty ? `<label for="vQty">Số lượng (có ${q.qty})</label><input id="vQty" type="number" min="1" max="${q.qty}" value="${q.qty}">` : ''}<div class="vbtns center"><button class="btn ${q.danger && !q.yes ? 'red' : 'green'}" data-ui='{"askok":1}'>${q.yes || (q.danger ? 'Trả đất' : 'Đồng ý')}</button><button class="btn" data-act="mclose">Thôi</button></div>`;
+    const q = ask; $('#modalBody').innerHTML = `<h2>${q.h}</h2><p class="center">${q.p}</p>${q.text !== undefined ? `<input id="vText" type="text" maxlength="${q.max || V.NAME_MAX}" value="${esc(q.text)}" aria-label="${q.label || 'Tên nhà'}" placeholder="${q.tip || 'VD: Quán nhậu Bảo'}">` : q.danger ? '' : `<label for="vPrice">Giá (xu) <span id="vPv"></span></label><input id="vPrice" type="text" inputmode="numeric" maxlength="11" value="${q.price}">`}${q.qty ? `<label for="vQty">Số lượng (có ${q.qty})</label><input id="vQty" type="number" min="1" max="${q.qty}" value="${q.qty}">` : ''}<div class="vbtns center"><button class="btn ${q.danger && !q.yes ? 'red' : 'green'}" data-ui='{"askok":1}'>${q.yes || (q.danger ? 'Trả đất' : 'Đồng ý')}</button><button class="btn" data-act="mclose">Thôi</button></div>`;
     const p = $('#vPrice'); if (p) { const show = () => { $('#vPv').textContent = '= ' + fmt(+p.value.replace(/\D/g, '') || 0); }; p.addEventListener('input', show); show(); }
   }
   function modal(kind) { if (kind === 'bag') bagModal(); else if (kind === 'map') mapModal(); else if (kind === 'ask') askModal(); else if (kind === 'mini') miniModal(); }

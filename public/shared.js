@@ -8,7 +8,7 @@
     MAP_W: 44,
     MAP_H: 53, // v5: thêm dãy cuối (lô tô, cây bốc lì xì, ao sen)
     SPAWN: { x: 16 * T, y: 22 * T }, // lối giữa Shop và Ông Địa: vào chợ là thấy cả hai
-    START_MONEY: 1000000, // tiền Việt: 1.000.000đ
+    START_MONEY: 1000000, // xu, không phải tiền Việt
     CHIPS: [10000, 50000, 100000, 500000],
     MAX_BET: 2000000, // trần cược mỗi ván, mọi khu như nhau
     BIG_WIN: 1000000, // lãi từ mức này thì cả chợ thấy
@@ -143,7 +143,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '8.22', list: ['🎁 Chợ Tết là món quà Ngọc Nhân tặng bạn bè: chỉ để giải trí, toàn bộ là tiền ảo, không có giải thưởng tiền thật', '🎟️ Vé số đổi tên thành Xổ số Ngọc Nhân'] },
+    NEWS: { v: '8.23', list: ['🪙 Chợ đổi sang dùng xu, số xu của bạn giữ nguyên', '🎁 Ngọc Nhân tặng mỗi người 10 triệu xu, đã cộng vào ví ngày 30/12'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -185,7 +185,7 @@
       ty_phu: { name: 'Tỷ phú phố chợ', desc: 'Tài sản từ 50 triệu' },
       dong_doi: { name: 'Đồng đội bể cá', desc: 'Góp sức xong 10 nhiệm vụ cả bể ở sạp bắn cá' },
       an_dam: { name: 'Ăn đậm', desc: 'Một ván lãi từ 1 triệu' },
-      chay_tui: { name: 'Cháy túi', desc: 'Tiền về 0đ' },
+      chay_tui: { name: 'Cháy túi', desc: 'Hết sạch xu' },
       con_no: { name: 'Con nợ Ông Địa', desc: 'Xin Ông Địa lì xì 10 lần' },
       ke_bua: { name: 'Vua kéo búa bao', desc: 'Thắng 10 ván oẳn tù tì' },
       trum_loto: { name: 'Trùm lô tô', desc: 'Kinh lô tô 5 lần' },
@@ -434,12 +434,12 @@
       style: ['Gọn', 'Dài', 'Búi', 'Đuôi ngựa'], // kiểu tóc; ba kiểu sau có hàng mi
     },
   };
-  S.fmt = (n) => Math.round(n).toLocaleString('vi-VN') + 'đ';
+  S.fmt = (n) => Math.round(n).toLocaleString('vi-VN') + '\u00a0xu'; // đơn vị là xu ảo, dấu cách không ngắt dòng
   S.short = (n) => {
     n = Math.round(n);
     if (Math.abs(n) >= 1e6) return (n / 1e6).toFixed(2).replace(/\.?0+$/, '').replace('.', ',') + 'tr';
     if (Math.abs(n) >= 1000) return (n / 1000).toFixed(1).replace(/\.0$/, '').replace('.', ',') + 'k';
-    return n + 'đ';
+    return n + '\u00a0xu';
   };
   // Ngày / tuần theo giờ Việt Nam (UTC+7, không đổi giờ mùa hè)
   const VN = 7 * 3600e3;

@@ -238,7 +238,7 @@ test('G5b', 'Ghi DB lỗi thì tự thử lại, không mất thay đổi', asyn
 test('G6', 'Tiền Việt: khởi đầu 1.000.000đ, chip 10k–500k, giá đồ chẵn nghìn, ghi gọn đúng', () => {
   eq(S.START_MONEY, 1000000); eq(S.CHIPS.join(), '10000,50000,100000,500000');
   ok(Object.values(S.ITEMS).every((it) => it.qua ? it.price === 0 : it.price % 1000 === 0 && it.price >= 40000), 'giá đồ');
-  eq(S.short(1250000), '1,25tr'); eq(S.short(500000), '500k'); eq(S.short(2000000), '2tr'); eq(S.short(12500), '12,5k'); eq(S.fmt(1250000), '1.250.000đ');
+  eq(S.short(1250000), '1,25tr'); eq(S.short(500000), '500k'); eq(S.short(2000000), '2tr'); eq(S.short(12500), '12,5k'); eq(S.fmt(1250000), '1.250.000\u00a0xu');
 });
 test('G7', 'BXH mọi lúc: tính cả người đã thoát, xếp theo tài sản', () => {
   const a = mkP('A'), b = mkP('B'), c = mkP('C'); a.money = 300 * K; b.money = 2000 * K; c.money = 900 * K; c.ws = null;
@@ -2216,6 +2216,12 @@ test('QL4', 'Xoá tài khoản: gõ đúng tên, không xoá quản lý hay ngư
   G.syncDirty(); await G.flushWrites(); eq(await st.findUserByName('nguoi_la'), null, 'không sống lại'); G.village.slow(Date.now()); G.gameTick && G.gameTick(Date.now()); ok(!(await G.login('nguoi_la', 'matkhau1', ip())).ok);
 });
 
+test('XU1', 'Đơn vị trong game là xu, không còn ghi tiền Việt', () => {
+  const fs = require('fs'); eq(S.fmt(0), '0\u00a0xu'); eq(S.short(500), '500\u00a0xu');
+  for (const f of ['public/index.html', 'lib/quan-ly.html', 'HUONG DAN.txt', 'server.js', ...['lib', 'games', 'public'].flatMap((d) => fs.readdirSync(d).filter((x) => x.endsWith('.js')).map((x) => d + '/' + x))]) {
+    const x = /(?:\d|\})\s?(?:đ|₫|VND)(?![\p{L}])/u.exec(fs.readFileSync(f, 'utf8')); ok(!x, f + ': ' + (x && x[0]));
+  }
+});
 // ---------- chạy & kết quả ----------
 (async () => {
   const [part, of] = (process.argv[2] || '0/1').split('/').map(Number); // node test.js 0/4 … 3/4: chia ra chạy song song cho nhanh

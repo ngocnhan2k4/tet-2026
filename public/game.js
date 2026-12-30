@@ -3,7 +3,7 @@
 const T = S.TILE;
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const fmt = S.fmt, sh = S.short; // 1.250.000đ · 1,25tr
+const fmt = S.fmt, sh = S.short; // 1.250.000 xu · 1,25tr
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
@@ -573,7 +573,7 @@ function onState() {
   const eqNames = ['hat', 'shirt', 'acc'].map((s) => ME.equip[s]).filter((id) => S.ITEMS[id]).map((id) => S.ITEMS[id].name);
   $('#me').innerHTML = `<div>🧑 <b>${esc(myName)}</b> <a href="#" data-act="logout" style="font-size:11px">Đăng xuất</a></div>
     <div class="money">🧧 ${fmt(ME.money)}</div>
-    <div style="font-size:12px;opacity:.85">Tài sản: ${fmt(mine ? mine.nw : ME.money)} (tiền ảo)${eqNames.length ? ' · Đang mặc: ' + esc(eqNames.join(', ')) : ''}</div>`;
+    <div style="font-size:12px;opacity:.85">Tài sản: ${fmt(mine ? mine.nw : ME.money)} (xu ảo)${eqNames.length ? ' · Đang mặc: ' + esc(eqNames.join(', ')) : ''}</div>`;
   // bảng xếp hạng mọi lúc (cả người đang offline)
   const top = st.top || [];
   const wk = (st.week && st.week.top) || [];
@@ -878,7 +878,7 @@ let bocAt = null, bocTill = 0;
 function sideBoc(side) {
   const b = ME.boc, t = performance.now(), show = b && t < bocTill;
   const key = `boc|${show ? b.at : ''}`; if (key === sideKey) return; sideKey = key;
-  const best = S.BOC.map(([v, w]) => `<span>${v ? sh(v) : '👻 0đ'} <b>${String(+(w * 100).toFixed(1)).replace('.', ',')}%</b></span>`).join('');
+  const best = S.BOC.map(([v, w]) => `<span>${v ? sh(v) : '👻 0 xu'} <b>${String(+(w * 100).toFixed(1)).replace('.', ',')}%</b></span>`).join('');
   side.innerHTML = `<h3>🌳 CÂY LÌ XÌ</h3><p class="note12" style="margin-top:0">Mỗi lần bốc ${sh(S.BOC_COST)}. Chọn một bao, mở ra xem hên xui, tám bao kia cũng lật cho coi luôn.</p>
     <div class="envs">${Array.from({ length: 9 }, (_, i) => show ? `<div class="env open ${i === b.i ? 'mine' : ''} ${b.vals[i] >= 250000 ? 'big' : ''}">${b.vals[i] ? sh(b.vals[i]) : '👻'}</div>` : `<button class="env" data-act="boc" data-i="${i}" aria-label="Bao số ${i + 1}">福</button>`).join('')}</div>
     <p class="center" style="min-height:22px;margin:6px 0"><b>${show ? (b.vals[b.i] >= 1e6 ? '🎊 ĐỘC ĐẮC!!!' : b.vals[b.i] > S.BOC_COST ? '🎉 Hên quá!' : b.vals[b.i] === S.BOC_COST ? '😌 Hoà vốn' : b.vals[b.i] ? '😅 Gỡ được chút' : '👻 Tiền âm phủ!') : 'Bốc bao nào đây?'}</b></p><div class="odd9">${best}</div>`;
@@ -1056,7 +1056,7 @@ function helpModal() {
   const li = (t, d) => `<div class="quest"><div><b>${t}</b><small style="display:block">${d}</small></div></div>`;
   const keys = IS_MOBILE ? 'Kéo joystick để đi, vuốt màn hình để xoay, chụm hai ngón để phóng to.' : 'WASD để đi, Space để nhảy, kéo chuột hoặc Q / E để xoay, lăn chuột để phóng to, Enter để chat.';
   $('#modalBody').innerHTML = '<h2>❓ CÁCH CHƠI</h2><div class="mscroll">' + li('🕹️ Đi lại', keys) +
-    li('🧧 Làm đầu tiên', 'Bấm 📜 Nhiệm vụ để điểm danh nhận lì xì và xem 3 việc hôm nay. Tiền trong game là tiền ảo, không nạp, không rút.') +
+    li('🧧 Làm đầu tiên', 'Bấm 📜 Nhiệm vụ để điểm danh nhận lì xì và xem 3 việc hôm nay. Xu trong game là xu ảo, không nạp, không rút.') +
     li('💰 Kiếm tiền chắc ăn', 'Câu cá, kiếm củi, hái sen, rồi mua đất trồng cây, nuôi con, chế biến, bán ở sạp. Xem hết ở 📜 → 💰 Kiếm tiền.') +
     li('🎲 Khu chơi', 'Lại gần bảng tên đỏ để mở bầu cua, đua con giáp, bài, đá gà, lô tô, bắn cá. Hên xui thật, chơi lâu thường lỗ, xem 📜 → 📊 Tỉ lệ.') +
     li('🗺️ Làng', 'Bấm 🗺️ Làng để xem bản đồ và đi nhanh tới nhà, ruộng, bến sông, rừng, đền, núi.') +
@@ -1082,7 +1082,7 @@ $('#modal').addEventListener('click', (e) => { if (e.target.id === 'modal') clos
 function moneyGuide() {
   const V = S.V, li = (t, d) => `<div class="quest"><div><b>${t}</b><small style="display:block">${d}</small></div></div>`;
   const lo = (id) => V.item(id).v, pens = Object.values(V.PENS).map((d) => `${d.n.toLowerCase()} ${sh(d.price)}`).join(', ');
-  return '<p class="center">Tiền ảo để vui. Làm việc thì chắc ăn, cờ bạc thì hên xui và về lâu dài thường lỗ.</p><h4>Chưa có vốn</h4>' +
+  return '<p class="center">Xu ảo để vui. Làm việc thì chắc ăn, cờ bạc thì hên xui và về lâu dài thường lỗ.</p><h4>Chưa có vốn</h4>' +
     li('🧧 Điểm danh và nhiệm vụ', 'Mỗi ngày ở tab Hôm nay.') + li('🧩 Ô chữ, 🐓 gà chiến', `Trong 🎪 Vui hội. Ô chữ mỗi ngày một từ, giải được có thưởng tới ${sh(S.OCHU.PRIZE[0])}. Gà chiến thắng mỗi trận ${sh(S.GACHIEN.THUONG)}, ngày ${S.GACHIEN.DAU} trận.`) + li('🎣 Câu cá, 🪓 kiếm củi, 🪷 hái sen', 'Ra Bến sông, Rừng tre, đình giữa Hồ sen rồi bán cho thương lái ở Chợ quê.') + li('🌉 Qua bờ Nam', `Câu cá biển, 🌿 hái chè, 🐚 nhặt vỏ sò (hên thì có ngọc trai ${sh(V.item('ngoc_trai').v)}). Mỗi ngày đào một kho báu được ${sh(V.KHO.pay[0])} tới ${sh(V.KHO.pay[1])}: nút đào báo nóng dần khi tới gần.`) + li('🛶 Bán cho ghe ở chợ nổi', `Mỗi ngày ghe cần ${V.GHE.n} món, trả cao hơn thương lái ${Math.round((V.GHE.k - 1) * 100)}%, mỗi món tối đa ${V.GHE.cap} cái.`) +
     li('📮 Đóng dấu danh thắng', `${fmt(V.TRIP.first)} mỗi nơi lần đầu. Đủ khu Danh lam thưởng thêm ${fmt(V.TRIP.all)}, đủ bờ Nam thưởng thêm ${fmt(V.TRIP.all2)}, đủ vùng cao thưởng thêm ${fmt(V.TRIP.all3)}, đủ miền di sản thưởng thêm ${fmt(V.TRIP.all4)}, đủ biển đảo thưởng thêm ${fmt(V.TRIP.all5)}.`) + li('🏯 Lộc phủ', `Có biệt phủ thì mỗi ngày điểm danh được thêm ${fmt(V.LOC_PHU)}.`) + li('🤝 Rủ bạn', `Bấm 👥 Bạn bè để lấy link mời. Bạn mới điểm danh đủ ${S.MOI.days} ngày thì bạn được ${fmt(S.MOI.inviter)}, họ được ${fmt(S.MOI.friend)} (tối đa ${S.MOI.max} người).`) +
     '<h4>Có vốn thì làm ăn</h4>' + li('🚕 Chạy xe chở khách', 'Có xe máy hay xe hơi thì lái xe rồi bấm Đón khách. Chở nhanh có thêm tiền boa, xe hơi được cước cao hơn.') + li('🌱 Trồng trọt', `Mua đất ${sh(V.LAND)}. Rau cải bán ${sh(lo('rau'))}, chậu mai ${sh(lo('mai'))}.`) + li('🐖 Chuồng trại', `Xây nhà rồi dựng ${pens}.<br>` + Object.entries(V.PENS).map(([id, d]) => { const r = V.penRate(id); return `${d.i} lãi chừng ${sh(Math.round(r.hour / 1000) * 1000)} một giờ, hoàn vốn ${r.payback.toFixed(1).replace('.', ',')} giờ`; }).join('<br>') + '<br>Tính theo giá gốc và thu đúng giờ.') +
