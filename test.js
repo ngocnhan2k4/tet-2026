@@ -2009,8 +2009,8 @@ test('XU1', 'Đơn vị trong game là xu, không còn ghi tiền Việt', () =>
 test('NHE1', 'Cảnh 3D: giới hạn điểm ảnh theo màn hình, mất cảnh thì tự hồi, không chạy quá nhịp cần thiết', () => {
   const fs = require('fs'), w = fs.readFileSync('public/world3d.js', 'utf8'), g = fs.readFileSync('public/game.js', 'utf8'), h = fs.readFileSync('public/index.html', 'utf8');
   const f = (low, mobile, muc = 'auto') => new Function('low', 'mobile', 'muc', w.match(/const netVua = [^\n]+/)[0] + '; return netVua;')(low, mobile, muc), px = (F, a, b, d) => a * b * F(a, b, d) ** 2;
-  for (const [a, b, d] of [[1920, 1000, 1], [2560, 1300, 1.25], [3840, 2000, 1], [1707, 900, 1.5], [1280, 700, 2]]) { ok(px(f(false, false), a, b, d) <= 4.01e6, a + '@' + d); ok(px(f(false, false, 'dep'), a, b, d) <= 7.01e6); ok(px(f(false, false, 'vua'), a, b, d) <= 2.21e6); ok(px(f(true, false), a, b, d) <= 1.41e6); }
-  eq(f(false, false)(1920, 1000, 1), 1, 'màn thường vẫn nét đủ'); ok(f(false, true)(850, 390, 3) <= 1.6);
+  for (const [a, b, d] of [[1920, 1000, 1], [2560, 1300, 1.25], [3840, 2000, 1], [1707, 900, 1.5], [1280, 700, 2]]) { ok(px(f(false, false), a, b, d) <= 2.21e6, a + '@' + d); ok(px(f(false, false, 'dep'), a, b, d) <= 7.01e6); ok(px(f(false, false, 'vua'), a, b, d) <= 2.21e6); ok(px(f(true, false), a, b, d) <= 1.41e6); }
+  eq(f(false, false)(1920, 1000, 1), 1, 'màn thường vẫn nét đủ'); ok(f(false, true)(850, 390, 3) <= 1.5);
   for (const x of ['webglcontextlost', 'webglcontextrestored', "Event('mat3d')", "Event('co3d')"]) ok(w.includes(x), x); ok(g.includes("addEventListener('mat3d'") && g.includes("addEventListener('co3d'") && h.includes('id="noglBtn"')); ok(/t - lastT < 11\.5/.test(g));
 });
 test('BO1', 'Oẳn tù tì, xổ số, đua con giáp, tiến lên, xì dách, cào đã gỡ sạch: không còn lệnh, không còn nhiệm vụ đòi chơi; bầu cua có đủ sáu hình mới', () => {

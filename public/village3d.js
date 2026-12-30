@@ -276,7 +276,7 @@ function build(env) {
     noi = [0, 1, 2, 3, 4].map((k) => { const m = new THREE.Mesh(new THREE.ConeGeometry(.17, .6, 6), new THREE.MeshBasicMaterial({ color: k % 2 ? '#ffd23f' : '#ff7a1f', transparent: true, opacity: .9 })); m.position.set(x + (k - 2) * .2, .2, z + .32 + (k % 2) * .12); m.visible = false; scene.add(m); return m; });
     hoi = [0, 1, 2, 3].map((k) => { const m = new THREE.Mesh(new THREE.SphereGeometry(.22, 7, 6), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, depthWrite: false })); m.userData.k = k / 4; m.position.set(x, 1.3, z); m.visible = false; scene.add(m); return m; }); }
   // một khu dựng lỗi thì chỉ thiếu khu đó, chợ vẫn mở được; lỗi vẫn báo về máy chủ như mọi lỗi khác
-  for (const dung of [() => outskirts(G, gl), buildDanh, buildNam, buildTay, buildDiSan, buildDao]) try { dung({ E, G, gl, post, WOOD, DARK }); } catch (e) { console.error(e); if (window.reportError) reportError(e); }
+  for (const dung of [() => outskirts(G, gl), buildDanh, buildNam, buildTay, buildDiSan, buildDao]) try { dung({ E, G, gl, post, WOOD, DARK }); } catch (e) { console.error(e); if (window.reportError) window.reportError(e); }
   for (const g of chunks.values()) scene.add(g.build());
   lots = V.LOTS.map(() => ({ d: null, dirty: false, roomDirty: false, plantKey: '' }));
 }

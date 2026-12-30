@@ -559,6 +559,7 @@ Bản mới nhất là v7.28.0 (26/12/2026): khu Danh lam, địa chỉ https://
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 30/12/2026 | v8.25.1 | Vá gấp: bản 8.25.0 sót một biến máy quay đường đua nên bước đi là cảnh 3D dừng; công cụ dò tên biến nay soát cả tệp 3D. Hạ mức hình tự chỉnh cho nhẹ lại, lưới nắng bắn cá chỉ vẽ ở mức Đẹp nhất |
 | 30/12/2026 | v8.25.0 | Bỏ hẳn oẳn tù tì, xổ số (vé chưa dò được hoàn đủ xu một lần), đua con giáp, tiến lên, xì dách, cào. Bầu cua đổi sáu hình: rồng, tàu thuỷ, xe tăng, cá, bầu, máy bay. Tết dương lịch tới 4/1 (`games/tetduong.js`, `public/tet-duong.js`): quà mỗi ngày, mừng tuổi 0 giờ, cây điều ước, mưa sao, quảng trường 2027. Hình nét hơn: chọn mức hình trong ⚙, bể bắn cá vẽ đúng cỡ màn, thêm lưới nắng và bóng đổ |
 | 30/12/2026 | v8.24.0 | Bớt giật và mất cảnh 3D: giới hạn số điểm ảnh vẽ (`netVua`), màn nét bỏ khử răng cưa, chạy tối đa khoảng 85 hình/giây, bóng đổ vẽ cách khung, dựng sẵn shader lúc đăng nhập, bể cá tự giảm nét khi chậm. Card đồ hoạ mất cảnh thì tự dựng lại ở chế độ nhẹ, không được thì có hướng dẫn và nút thử lại; báo khi trình duyệt vẽ bằng CPU. Ca test NHE1 |
 | 30/12/2026 | v8.23.0 | Đơn vị trong game đổi từ đồng sang xu (`S.fmt`, `S.short`), số giữ nguyên; `tools/tang-xu.js` tặng xu một lần cho mọi tài khoản (chạy lúc tắt game, mỗi tên đợt chỉ một lần); trang quản lý tự đặt được đường dẫn. Ca test XU1 |

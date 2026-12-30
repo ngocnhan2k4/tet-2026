@@ -32,6 +32,10 @@ function di(n, sc, f, cha) {
 }
 function dich(p, sc, f, gan) { if (!p) return; if (p.type === 'Identifier') { if (gan) di(p, sc, f); } else if (p.type === 'AssignmentPattern') { dich(p.left, sc, f, gan); di(p.right, sc, f); } else if (p.type === 'ObjectPattern') p.properties.forEach((q) => { if (q.type === 'RestElement') return dich(q.argument, sc, f, gan); if (q.computed) di(q.key, sc, f); dich(q.value, sc, f, gan); }); else if (p.type === 'ArrayPattern') p.elements.forEach((q) => dich(q, sc, f, gan)); else if (p.type === 'RestElement') dich(p.argument, sc, f, gan); else di(p, sc, f); }
 for (const { f, ast } of asts) ast.body.forEach((n) => di(n, null, f));
+// tệp 3D nạp kiểu module nên không nằm trong danh sách trên (bản 8.25.0 sót một biến ở đây làm người chơi không đi được)
+const ba = fs.readdirSync(path.join(root, 'public')).filter((x) => x.endsWith('3d.js')).map((x) => 'public/' + x);
+for (const f of ba) { const ast = acorn.parse(fs.readFileSync(path.join(root, f), 'utf8'), { ecmaVersion: 'latest', sourceType: 'module', locations: true }), s = { ten: new Set(), up: null }; for (const n of ast.body) if (n.type === 'ImportDeclaration') n.specifiers.forEach((q) => s.ten.add(q.local.name)); khai(ast, s.ten); for (const n of ast.body) { const d = n.type === 'ExportNamedDeclaration' ? n.declaration : n; if (d && d !== n) { khai({ type: 'Program', body: [d] }, s.ten); } }
+  ast.body.forEach((n) => { if (n.type === 'ImportDeclaration') return; const d = /^Export/.test(n.type) ? n.declaration : n; if (d) di(d, s, f); }); }
 // mã máy chủ: mỗi tệp một phạm vi riêng
 const may = ['server.js', ...['games', 'lib'].flatMap((d) => fs.readdirSync(path.join(root, d)).filter((x) => x.endsWith('.js')).map((x) => d + '/' + x))]; chung.clear(); [...CO, 'Buffer', 'global', 'setImmediate', '__filename'].forEach((x) => chung.add(x));
 for (const f of may) { const ast = acorn.parse(fs.readFileSync(path.join(root, f), 'utf8').replace(/^#!.*/, ''), { ecmaVersion: 'latest', sourceType: 'script', locations: true, allowReturnOutsideFunction: true }), s = { ten: new Set(), up: null }; khai(ast, s.ten); ast.body.forEach((n) => di(n, s, f)); }

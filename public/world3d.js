@@ -640,9 +640,9 @@ function frame(f) { // f: { time, dt, me, players, myId, st, sky:{dark,a,c}, cel
   // bám sau lưng: chỉ xoay nhẹ (tối đa khoảng 26 độ/giây) khi đi chéo tới trước. Đi ngang hoặc lùi thì không xoay, nếu không giữ A/D là quay vòng tròn; vừa tự xoay tay thì chờ 1,5 giây
   // mức 'lock' (góp ý của hild): luôn ở sau lưng, rẽ ngang cũng xoay theo, đứng lại thì máy quay từ từ về sau lưng
   if (f.joined) {
-    faceNow = f.me.face; const lock = follow === 'lock', go = follow && f.me.moving && !watch && time - handAt > 1.5; if (f.me.moving || time - handAt < 1.5) stillAt = time;
+    faceNow = f.me.face; const lock = follow === 'lock', go = follow && f.me.moving && time - handAt > 1.5; if (f.me.moving || time - handAt < 1.5) stillAt = time;
     turnV = lerp(turnV, go ? (lock ? (f.me.side || 0) * 1.8 : (f.me.turn || 0) * .9) : 0, ease(4, dt)); yaw += turnV * dt;
-    if (lock && !watch && (f.me.ride || time - stillAt > .5) && time - handAt > 1.5) { const d = faceNow + Math.PI - yaw; yaw += Math.atan2(Math.sin(d), Math.cos(d)) * ease(3, dt); }
+    if (lock && (f.me.ride || time - stillAt > .5) && time - handAt > 1.5) { const d = faceNow + Math.PI - yaw; yaw += Math.atan2(Math.sin(d), Math.cos(d)) * ease(3, dt); }
   }
   const Y = f.joined ? yaw : orbit * .6, P2 = f.joined ? pitch : .6, d2 = f.joined ? (inside ? Math.min(dist, 11) : dist) : 17;
   camera.position.set(camT.x + Math.sin(Y) * Math.cos(P2) * d2, rideY + Math.sin(P2) * d2, camT.z + Math.cos(Y) * Math.cos(P2) * d2); camera.lookAt(camT.x, rideY + .7 + Math.max(0, .5 - P2) * 9, camT.z); // góc càng thấp càng nhìn lên trời
@@ -732,7 +732,7 @@ function charPos(id, h = .9) { const e = charCache.get(id); if (!e) return null;
 
 // Card đồ hoạ chỉ gánh nổi chừng này điểm ảnh: màn 4K hay màn nét vẽ đủ độ phân giải thì vừa giật vừa dễ mất cảnh 3D
 let muc = 'auto'; // mức hình người chơi chọn: đẹp thì vẽ dư điểm ảnh rồi thu lại cho mịn, vừa thì đúng bằng màn
-const netVua = (w, h, dpr) => Math.min(low ? 1 : muc === 'dep' ? Math.min(Math.max(dpr, 1.5), 2.5) : Math.min(dpr, mobile ? 1.6 : muc === 'vua' ? 1.25 : 2), Math.sqrt((low ? 1.4e6 : muc === 'dep' ? 7e6 : mobile ? 1.9e6 : muc === 'vua' ? 2.2e6 : 4e6) / Math.max(1, w * h)));
+const netVua = (w, h, dpr) => Math.min(low ? 1 : muc === 'dep' ? Math.min(Math.max(dpr, 1.5), 2.5) : Math.min(dpr, mobile ? 1.5 : 1.25), Math.sqrt((low ? 1.4e6 : muc === 'dep' ? 7e6 : mobile ? 1.6e6 : 2.2e6) / Math.max(1, w * h)));
 let mat3D = false, bongN = 0;
 const World3D = window.World3D = {
   jump(id) { const e = charCache.get(id); if (e) e.jump = performance.now(); },

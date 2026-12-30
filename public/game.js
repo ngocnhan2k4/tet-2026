@@ -53,7 +53,7 @@ const stuns = {}; // id -> đứng khựng vì pháo tới lúc nào
 let selChip = 50000;
 // cài đặt riêng từng máy: âm lượng nhạc, hiệu ứng, chế độ máy yếu
 const settings = Object.assign({ music: 0.45, sfx: 0.7, low: false, autoDone: false, follow: true, talk: true }, (() => { try { return JSON.parse(store.get('chotet_settings') || '{}'); } catch { return {}; } })());
-if (!settings.net) { settings.net = settings.tay && settings.low ? 'nhe' : 'auto'; settings.low = settings.net === 'nhe'; settings.autoDone = settings.tay = false; } // bản trước tự hạ nét quá tay: cho mọi máy thử lại từ mức đẹp
+if (!settings.net) settings.net = settings.tay && settings.low ? 'nhe' : 'auto'; // máy đang tự chạy mức nhẹ thì giữ nguyên
 const saveSettings = () => store.set('chotet_settings', JSON.stringify(settings));
 (function boot3D() {
   const fail = (e) => { console.error(e); $('#nogl').classList.remove('hidden'); };
@@ -472,8 +472,8 @@ function autoScale(dt) {
   const fps = auto.n / auto.t; auto.n = auto.t = 0;
   if (fps >= 50) { auto.was = 0; return; }
   if (auto.was && fps < auto.was * 1.05) { auto.off = true; auto.k = auto.old; W3.setScale(auto.k); return; }
-  if (auto.k <= .75) { auto.off = true; return; }
-  auto.was = fps; auto.old = auto.k; auto.k = Math.max(.75, auto.k * .88); auto.wait = 1; W3.setScale(auto.k);
+  if (auto.k <= .62) { auto.off = true; return; }
+  auto.was = fps; auto.old = auto.k; auto.k = Math.max(.62, auto.k * (fps < 32 ? .7 : .85)); auto.wait = 1; W3.setScale(auto.k);
 }
 let yeuN = 0, yeuT = 0;
 function autoLow(dt) {
