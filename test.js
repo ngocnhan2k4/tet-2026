@@ -2028,6 +2028,12 @@ test('TD1', 'Tết dương lịch: quà mỗi ngày một lần, từ 1/1 có m�
   let t = setNow('2026-12-31T23:59:58'), m2 = a.money; T.tick(t); eq(a.money, m2); b.ws = null; t = setNow('2027-01-01T00:00:01'); T.tick(t); T.tick(t + 1000); eq(a.money - m2, C.GIAO); ok(a.wtitles.includes(C.TITLE)); ok(!b.wtitles.includes(C.TITLE), 'vắng thì không có');
   T.qua(a); eq(a.money - m2, C.GIAO + C.QUA); ok(a.owned.includes('mu_2027')); ok(G.events.kinds().includes('sao')); setNow('2027-01-05T00:00:01'); eq(T.pub(), null); const m3 = a.money; T.qua(a); eq(a.money, m3);
 });
+test('BN38', 'Bắn cá: tám trùm mới hoàn vốn như nhau và có hình; kiểu bơi mới không văng khỏi bể, đường đi liền mạch, cả đàn bơi cùng kiểu', () => {
+  const F = S.BANCA.FISH, art = require('fs').readFileSync('public/banca-vua.js', 'utf8'); for (const id of ['suanu', 'rongbang', 'khunglong', 'taungam', 'mapmay', 'dedinhmui', 'quylua', 'voiphao']) { const f = F.find((x) => x.id === id); eq(f.xs.reduce((a, b) => a + b, 0), f.x * 4, id); ok(f.boss && art.includes(`BancaArt.add('${id}'`), id); } ok(F.length <= 104, 'sổ cá chỉ chứa được 104 loài');
+  BC.open(); let lui = 0, kieu = new Set(); for (let i = 0; i < 400; i++) { const ds = BC.spawn(1e6, i % 5 ? undefined : F.findIndex((f) => f.id === ['suanu', 'long', 'caheo', 'mapmay'][i % 4])), f = ds[0]; BC.fish.clear(); if (!f.di) continue; ok(ds.every((q) => JSON.stringify(q.di) === JSON.stringify(f.di))); kieu.add(f.di[0]); let p = S.fishPos(f, f.b), q0 = 0;
+    for (let u = .01; u <= 1; u += .01) { const q = S.fishPos(f, f.b + f.d * u); ok(q.y >= 56 && q.y <= S.BANCA.H - 112, 'văng khỏi bể ' + F[f.k].id); ok(Math.hypot(q.x - p.x, q.y - p.y) / (f.d * 1e-5) < 460, 'nhảy cóc ' + F[f.k].id); if ((q.x - p.x) * f.dir < -.1) q0 = 1; p = q; } lui += q0; const cuoi = S.fishPos(f, f.b + f.d); ok(cuoi.x < 0 || cuoi.x > S.BANCA.W, 'phải ra khỏi bể'); }
+  eq([...kieu].sort().join(), '1,2,3,4'); ok(lui > 100, 'ít con quay đầu quá: ' + lui); BC.open();
+});
 // ---------- chạy & kết quả ----------
 (async () => {
   const [part, of] = (process.argv[2] || '0/1').split('/').map(Number); // node test.js 0/4 … 3/4: chia ra chạy song song cho nhanh

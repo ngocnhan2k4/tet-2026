@@ -102,10 +102,21 @@ function sweep(t) {
 }
 // trùm hiếm ra thì réo cả chợ vô bắn chung, mười phút réo một lần thôi cho khỏi phiền
 function call(K, t) { if (t < callAt || K.x < 90 || !seated().length || seated().length >= C.SEATS) return; callAt = t + 600000; toastAll(`🐟 ${K.name} đang lượn ở sạp bắn cá ông Cường, ai rảnh vô bắn chung!`); }
+// mỗi con một kiểu bơi: vọt rồi lướt, lộn vòng, quay đầu, trùm thì lượn giữa bể (đường đi tính ở S.fishPos). Chỉ đổi đường bơi, không đụng tới tỉ lệ ăn
+const LON = new Set(['long', 'ro', 'chep', 'he', 'buom', 'kiem', 'duoi', 'map', 'caheo', 'mucong', 'cavang', 'sathu', 'thantien', 'capira', 'cachuon', 'cangu', 'kimlong', 'tre']);
+function kieuBoi(f) {
+  const K = C.FISH[f.k], u = Math.random(), giua = f.y0 + (f.y1 - f.y0) * .5; if (K.sp === 'raid' || K.sp === 'doi') return f; // đôi sam bơi sát nhau nên giữ đường thẳng
+  if (K.boss || K.sp === 'nuot') f.di = [4, Math.round(core.rnd(70, 135)) * (Math.random() < .5 ? 1 : -1), 2 + Math.floor(Math.random() * 2)];
+  else if ((K.y && K.y[0] >= 330) || K.sp) f.di = [1, .7, 2 + Math.floor(Math.random() * 3)]; // cua ốc bò đáy và cá đặc biệt: đi khúc nhanh khúc chậm
+  else if (LON.has(K.id) && u < .42) f.di = [2, +core.rnd(.3, .7).toFixed(2), Math.round(core.rnd(34, 62)) * (giua > 240 ? -1 : 1)];
+  else if (u < .66) f.di = [3, Math.round(core.rnd(40, 90)) * (giua > 240 ? -1 : 1)];
+  else f.di = [1, +core.rnd(.7, .9).toFixed(2), 3 + Math.floor(Math.random() * 3)];
+  return f;
+}
 function spawn(t, k = randomKind()) {
-  const one = add(k, t), out = [one];
-  if (C.FISH[k].sp === 'doi') { const K = C.FISH[k], q = add(k, t + Math.round(one.d * K.r * 1.75 / (C.W + K.r * 4.4)), { dir: one.dir, y0: one.y0, y1: one.y1, a: one.a, w: one.w, ph: one.ph, d: one.d }); q.ban = one.i; one.ban = q.i; out.push(q); } // sam đi đâu cũng có đôi
-  if (C.FISH[k].school) for (let n = 2 + Math.floor(Math.random() * 3), j = 1; j <= n; j++) out.push(add(k, t + j * 420, { dir: one.dir, y0: one.y0 + (j % 2 ? 22 : -22), y1: one.y1 + (j % 2 ? 22 : -22), a: one.a, w: one.w, ph: one.ph, d: one.d })); // đi cả đàn
+  const one = kieuBoi(add(k, t)), out = [one];
+  if (C.FISH[k].sp === 'doi') { const K = C.FISH[k], q = add(k, t + Math.round(one.d * K.r * 1.75 / (C.W + K.r * 4.4)), { dir: one.dir, y0: one.y0, y1: one.y1, a: one.a, w: one.w, ph: one.ph, d: one.d, di: one.di }); q.ban = one.i; one.ban = q.i; out.push(q); } // sam đi đâu cũng có đôi
+  if (C.FISH[k].school) for (let n = 2 + Math.floor(Math.random() * 3), j = 1; j <= n; j++) out.push(add(k, t + j * 420, { dir: one.dir, y0: one.y0 + (j % 2 ? 22 : -22), y1: one.y1 + (j % 2 ? 22 : -22), a: one.a, w: one.w, ph: one.ph, d: one.d, di: one.di })); // đi cả đàn
   return out;
 }
 function fill(t) { // bể trống mà có người mới ngồi: thả sẵn cá đang bơi dở
@@ -529,8 +540,8 @@ function tick(t) {
   nuot(t);
   if (t >= tideAt) { sweep(t); return; }
   if (t >= bossAt) { // trùm thay phiên nhau, mỗi lúc một con
-    bossAt = t + 35000 + Math.random() * 20000;
-    if (![...fish.values()].some((f) => C.FISH[f.k].boss)) { if (Math.random() < C.DAU.P) { born.push(...tranMo(t)); say({ tran: 1 }); call(C.FISH[DOI[1]], t); } else { const k = core.pick(BOSSES.filter((i) => i !== lastBoss)); lastBoss = k; born.push(add(k, t)); say({ boss: k }); call(C.FISH[k], t); } }
+    bossAt = t + 25000 + Math.random() * 14000;
+    if (![...fish.values()].some((f) => C.FISH[f.k].boss)) { if (Math.random() < C.DAU.P) { born.push(...tranMo(t)); say({ tran: 1 }); call(C.FISH[DOI[1]], t); } else { const k = core.pick(BOSSES.filter((i) => i !== lastBoss)); lastBoss = k; born.push(kieuBoi(add(k, t))); say({ boss: k }); call(C.FISH[k], t); } }
   }
   if (t >= spawnAt && fish.size < (raid ? 13 : FULL)) {
     spawnAt = t + 450; const fresh = nv && Math.random() < .5 ? spawn(t, nv.k) : spawn(t);

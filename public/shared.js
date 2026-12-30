@@ -134,7 +134,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '8.25', list: ['🎆 Đón năm 2027: quà mỗi ngày, cây điều ước, 0 giờ 1/1 có mặt được mừng tuổi 2.027.000 xu', '🎲 Bầu cua sáu hình mới: rồng, tàu thuỷ, xe tăng, cá, bầu, máy bay', '🖼️ Hình nét hơn, nhất là bắn cá. Chỉnh trong Cài đặt, mục Hình ảnh', '🎟️ Đã bỏ oẳn tù tì, xổ số, đua con giáp, tiến lên, xì dách, cào. Vé số chưa dò đã hoàn đủ xu vào thư', '🏗️ Sắp mở: vẽ hình đoán chữ, ma sói, trốn tìm, đua xe, bếp Tết, vượt chướng ngại vật'] },
+    NEWS: { v: '8.26', list: ['👑 Bắn cá có thêm tám trùm: Sứa Nữ Hoàng, Rồng Băng, Khủng Long Biển, Tàu Ngầm Hải Tặc, Cá Mập Máy, Dê Vàng Đinh Mùi, Cá Quỷ Núi Lửa, Cá Voi Pháo Hoa', '🐬 Cá bơi sống động hơn: vọt lên, lộn vòng, quay đầu. Trùm lượn qua lại giữa bể, và ra thường xuyên hơn', '🎆 Đón năm 2027: quà mỗi ngày, cây điều ước, 0 giờ 1/1 có mặt được mừng tuổi 2.027.000 xu', '🎲 Bầu cua sáu hình mới: rồng, tàu thuỷ, xe tăng, cá, bầu, máy bay', '🏗️ Sắp mở: vẽ hình đoán chữ, ma sói, trốn tìm, đua xe, bếp Tết, vượt chướng ngại vật'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -352,6 +352,14 @@
         { id: 'sontinh', name: 'Sơn Tinh dời núi', x: 125, xs: [70, 100, 130, 200], r: 74, d: 31, w: 0, y: [240, 320], wave: 22, boss: 'Nước dâng bao nhiêu núi cao bấy nhiêu: ăn từ 70 tới 200 lần!' },
         { id: 'tacke', name: 'Cá tắc kè đổi màu', x: 10, mau: [10, 24, 60, 24], r: 42, d: 27, w: 1, y: [150, 380], wave: 20, sp: 'mau', tip: 'Cứ 2,6 giây đổi màu một lần: xanh ×10, cam ×24, cầu vồng ×60. Canh đúng màu mà bắn' },
         { id: 'trongdong', name: 'Trống đồng Đông Sơn', x: 24, r: 44, d: 25, w: .8, y: [160, 380], wave: 16, sp: 'trong', tip: 'Hạ được thì trống vang: cả bể nhân đôi phiếu trong 15 giây' },
+        { id: 'suanu', name: 'Sứa Nữ Hoàng', x: 115, xs: [60, 90, 120, 190], r: 70, d: 31, w: 0, y: [190, 310], wave: 26, boss: 'Tà váy phát sáng: ăn từ 60 tới 190 lần!' },
+        { id: 'rongbang', name: 'Rồng Băng', x: 150, xs: [80, 120, 160, 240], r: 70, d: 31, w: 0, y: [150, 320], wave: 38, boss: 'Hơi thở đóng băng: ăn từ 80 tới 240 lần!' },
+        { id: 'khunglong', name: 'Khủng Long Biển', x: 105, xs: [50, 80, 110, 180], r: 70, d: 32, w: 0, y: [200, 330], wave: 24, boss: 'Tỉnh giấc sau trăm triệu năm: ăn từ 50 tới 180 lần!' },
+        { id: 'taungam', name: 'Tàu Ngầm Hải Tặc', x: 100, xs: [50, 80, 100, 170], r: 70, d: 33, w: 0, y: [190, 330], wave: 14, boss: 'Bật đèn pha đi cướp biển: ăn từ 50 tới 170 lần!' },
+        { id: 'mapmay', name: 'Cá Mập Máy', x: 135, xs: [70, 110, 140, 220], r: 70, d: 27, w: 0, y: [150, 330], wave: 20, boss: 'Động cơ phản lực: ăn từ 70 tới 220 lần!' },
+        { id: 'dedinhmui', name: 'Dê Vàng Đinh Mùi', x: 125, xs: [70, 100, 130, 200], r: 70, d: 31, w: 0, y: [200, 310], wave: 24, boss: 'Linh vật năm mới rải vàng: ăn từ 70 tới 200 lần!' },
+        { id: 'quylua', name: 'Cá Quỷ Núi Lửa', x: 120, xs: [60, 100, 130, 190], r: 70, d: 30, w: 0, y: [190, 330], wave: 20, boss: 'Dung nham chảy trong vảy: ăn từ 60 tới 190 lần!' },
+        { id: 'voiphao', name: 'Cá Voi Pháo Hoa', x: 145, xs: [80, 120, 150, 230], r: 72, d: 34, w: 0, y: [220, 330], wave: 18, boss: 'Phun pháo hoa mừng năm 2027: ăn từ 80 tới 230 lần!' },
       ],
       // SĂN TRÙM CHUNG: Thuồng Luồng đứng giữa bể, mỗi viên trúng trừ 1 máu và quay `nho` [hệ số, xác suất] (tổng đúng bằng RTP trừ phần hũ). Hạ được trong MS thì chia phiếu theo công
       RAID: { MS: 90000, MAU: 280, THEM: 160, DAU: 240000, NGHI: [660000, 900000], VE: 200, CHIA: 500, AN_UI: 60 },
@@ -492,7 +500,18 @@
   S.dexCount = (st) => S.BANCA.FISH.reduce((n, f, k) => n + (S.dexHas(st, k) ? 1 : 0), 0);
   S.fishPos = (f, t) => {
     if (S.BANCA.FISH[f.k].sp === 'raid') { const q = Math.min(1, (t - f.b) / 1600); return { x: S.BANCA.W / 2 + Math.sin(t / 2300) * 46, y: 268 + Math.sin(t / 1700) * 9 + (1 - q) * (1 - q) * 460, ang: 0, u: (t - f.b) / f.d }; } // trùm chung trồi lên giữa bể rồi lượn tại chỗ
-    const B = S.BANCA, K = B.FISH[f.k], R = f.or || 0, /* or, ow, op: bơi quay quanh tâm: bán kính, số radian cả chuyến, góc đầu */ m = K.r * 2.2 + R, tt = f.fa !== undefined && t > f.fa ? Math.max(f.fa, t - f.fd) : t, u = (tt - f.b) / f.d, /* fa, fd: đóng băng từ lúc nào, bao lâu */ at = (v) => ({ x: (f.dir > 0 ? -m + (B.W + 2 * m) * v : B.W + m - (B.W + 2 * m) * v) + (R && Math.cos(f.op + v * f.ow) * R), y: f.y0 + (f.y1 - f.y0) * v + Math.sin(f.ph + v * f.w) * f.a + (R && Math.sin(f.op + v * f.ow) * R) });
+    const B = S.BANCA, K = B.FISH[f.k], R = f.or || 0, /* or, ow, op: bơi quay quanh tâm: bán kính, số radian cả chuyến, góc đầu */ m = K.r * 2.2 + R, tt = f.fa !== undefined && t > f.fa ? Math.max(f.fa, t - f.fd) : t, u = (tt - f.b) / f.d, /* fa, fd: đóng băng từ lúc nào, bao lâu */ at = (v0) => {
+      let v = v0, ox = 0, oy = 0; // f.di: kiểu bơi [kiểu, số, số], máy chủ chọn lúc thả cá
+      if (f.di && v0 > 0 && v0 < 1) {
+        const [q, p, n] = f.di, T2 = Math.PI * 2;
+        if (q === 1) v = v0 - p * Math.sin(T2 * n * v0) / (T2 * n); // vọt lên rồi lướt chậm lại, n nhịp
+        else if (q === 2) { let z = Math.min(1, Math.max(0, (v0 - p) / .2 + .5)); z = z * z * z * (z * (z * 6 - 15) + 10); ox = f.dir * Math.abs(n) * Math.sin(T2 * z); oy = n * (1 - Math.cos(T2 * z)); } // lộn một vòng quanh chỗ v = p, bán kính n (âm là lộn lên)
+        else if (q === 3) { v = v0 - .17 * Math.sin(T2 * 2 * v0); oy = p * (1 - Math.cos(T2 * 2 * v0)) / 2; } // bơi tới, quay đầu lại một quãng rồi đi tiếp
+        else if (q === 4) { const e = Math.sin(Math.PI * v0); v = v0 + .11 * Math.sin(T2 * v0); ox = p * Math.sin(T2 * n * v0) * e; oy = 30 * Math.sin(T2 * (n + 1) * v0) * e; } // trùm: vào nhanh, lượn qua lại giữa bể, ra nhanh
+      }
+      const x = (f.dir > 0 ? -m + (B.W + 2 * m) * v : B.W + m - (B.W + 2 * m) * v) + ox + (R && Math.cos(f.op + v * f.ow) * R), y = f.y0 + (f.y1 - f.y0) * v + Math.sin(f.ph + v * f.w) * f.a + oy + (R && Math.sin(f.op + v * f.ow) * R);
+      return { x, y: f.di ? Math.min(B.H - 112, Math.max(56, y)) : y };
+    };
     const a = at(u), b = at(u + 0.004); return { x: a.x, y: a.y, ang: Math.atan2(b.y - a.y, b.x - a.x), u };
   };
   // ---- bản đồ ô vuông: dùng chung cho va chạm (client), chỗ rơi lì xì (server) và dựng cảnh 3D ----

@@ -5,7 +5,7 @@ const Banca = (() => {
   const C = S.BANCA, W = C.W, H = C.H, BASE = H - 20, TAU = Math.PI * 2;
   const root = $('#banca'), cv = $('#bnCv'), g = cv.getContext('2d'), stage = cv.parentElement;
   const DAU = { no: '💥', set: '⚡', khoan: '🔩', xoay: '🌀', dan: '🎁', quay: '🎡', lien3: '🧨', nap: '🔫', nuot: '🍴', de: '🍼', doi: '💞', mau: '🎨', trong: '🥁' }, tre = new Map(); // tre: con dính vụ nổ sau thì chờ tới lượt mới chìm
-  const UPRIGHT = { trongdong: 1, antiem: 1, sontinh: 1, teu: 1, cuoi: 1, ocmuon: 1, thoivang: 1, kynhong: 1, tiendan: 1, laclongquan: 1, cuabom: 1, cuaphao: 1, kraken: 1, auco: 1, saobien: 1, cutcanh: 1, thachsanh: 1, thienloi: 1, tauma: 1, tam: 1, haicau: 1, giong: 1, changhang: 1, ongtao: 1, natra: 1, trai: 1, ngokhong: 1, thuytinh: 1, chantinh: 1, denlong: 1, cuavua: 1, kimquy: 1, congchua: 1, cocvang: 1, tuongtom: 1, haitac: 1, cua: 1, cuakhoan: 1, ngua: 1, sua: 1, bachtuoc: 1, tienca: 1, thantai: 1, longvuong: 1 }; // quay đầu thì lật ngang, không chổng ngược
+  const UPRIGHT = { suanu: 1, taungam: 1, dedinhmui: 1, trongdong: 1, antiem: 1, sontinh: 1, teu: 1, cuoi: 1, ocmuon: 1, thoivang: 1, kynhong: 1, tiendan: 1, laclongquan: 1, cuabom: 1, cuaphao: 1, kraken: 1, auco: 1, saobien: 1, cutcanh: 1, thachsanh: 1, thienloi: 1, tauma: 1, tam: 1, haicau: 1, giong: 1, changhang: 1, ongtao: 1, natra: 1, trai: 1, ngokhong: 1, thuytinh: 1, chantinh: 1, denlong: 1, cuavua: 1, kimquy: 1, congchua: 1, cocvang: 1, tuongtom: 1, haitac: 1, cua: 1, cuakhoan: 1, ngua: 1, sua: 1, bachtuoc: 1, tienca: 1, thantai: 1, longvuong: 1 }; // quay đầu thì lật ngang, không chổng ngược
   const fish = new Map(); let bullets = [], fx = [], coins = [], parts = [], seats = [], kick = [], angs = [], betOf = [], stacks = [];
   let on = false, mine = -1, off = null, bi = Math.max(0, C.BETS.indexOf(+store.get('chotet_dan'))), tia = +store.get('chotet_tia') === 3 ? 3 : 1, auto = false, lockOn = false, lock = null, armed = null, down = false, ang = 0, lastShot = 0, bid = 1, raf = 0, last = 0;
   const won = []; let dan = 0, danB = 0; /* đạn miễn phí còn lại và mức đạn của nó */ let pot = 0, potShown = 0, jp = null, shake = 0, scene = 0, surge = null, banner = null, big = null, frozen = 0, ready = 0, back = null, k = 1, dpr = 1, moneyTxt = '', barTxt = '', info = false, mouse = { x: W / 2, y: H / 2 };
@@ -15,13 +15,19 @@ const Banca = (() => {
   const payOf = (f) => (f.mau ? f.mau[0] + '–' + Math.max(...f.mau) : f.nho ? f.nho[f.nho.length - 1][0] + '–' + f.nho[0][0] : f.den ? f.x + '–' + f.den : f.nac ? f.nac[0] + '–' + f.nac[f.nac.length - 1] : f.xs ? f.xs[0] + '–' + f.xs[f.xs.length - 1] : f.x);
   const inView = (p) => p.u >= 0 && p.u <= 1 && p.x > 8 && p.x < W - 8;
 
-  const TALL = { antiem: 1.72, sontinh: 1.72, teu: 1.7, cuoi: 1.72, tiendan: 1.7, laclongquan: 1.9, kraken: 1.32, auco: 1.66, thachsanh: 1.72, thienloi: 1.74, tauma: 1.72, tam: 1.72, giong: 1.78, changhang: 1.72, ongtao: 1.72, natra: 1.7, kylan: 1.42, phuong: 1.5, ngokhong: 1.72, thuytinh: 1.62, chantinh: 1.7 }; // trùm đội mũ cao: tên treo trên đầu, sát mặt nước quá thì đưa xuống chân
+  const TALL = { suanu: 1.6, rongbang: 1.4, khunglong: 1.5, taungam: 1.5, dedinhmui: 1.6, quylua: 1.4, voiphao: 1.6, antiem: 1.72, sontinh: 1.72, teu: 1.7, cuoi: 1.72, tiendan: 1.7, laclongquan: 1.9, kraken: 1.32, auco: 1.66, thachsanh: 1.72, thienloi: 1.74, tauma: 1.72, tam: 1.72, giong: 1.78, changhang: 1.72, ongtao: 1.72, natra: 1.7, kylan: 1.42, phuong: 1.5, ngokhong: 1.72, thuytinh: 1.62, chantinh: 1.7 }; // trùm đội mũ cao: tên treo trên đầu, sát mặt nước quá thì đưa xuống chân
   const nameY = (F, y) => { const top = nv ? 98 : 58, up = y - F.r * (TALL[F.id] || 1) - (TALL[F.id] ? 6 : 22); return TALL[F.id] && up < top ? y + F.r * 1.12 + 20 : Math.max(top, up); };
-  function drawFish(ctx, id, r, x, y, a, t, alpha = 1) {
-    ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); const left = Math.cos(a) < 0;
-    if (UPRIGHT[id]) { if (left) ctx.scale(-1, 1); ctx.rotate(clamp(Math.atan2(Math.sin(a), Math.abs(Math.cos(a))), -.2, .2)); }
-    else { ctx.rotate(a); if (left) ctx.scale(1, -1); }
+  function drawFish(ctx, id, r, x, y, a, t, alpha = 1, h) { // h: hướng đang xoay dở, 1 nhìn phải, -1 nhìn trái; cá quay đầu thì lật mình từ từ
+    ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); const left = Math.cos(a) < 0; if (h === undefined) h = left ? -1 : 1; else if (Math.abs(h) < .14) h = h < 0 ? -.14 : .14;
+    if (UPRIGHT[id]) { ctx.scale(h, 1); ctx.rotate(clamp(Math.atan2(Math.sin(a), Math.abs(Math.cos(a))), -.2, .2)); }
+    else { ctx.rotate(a); ctx.scale(1, h); }
     BancaArt.draw(ctx, id, r, t); ctx.restore();
+  }
+
+  function nhipBoi(f, p, dt, ice, t) { // bơi nhanh thì quẫy nhanh, trúng đạn thì quẫy mạnh, quay đầu thì lật mình trong chừng một phần ba giây
+    const cu = f.cu, F = C.FISH[f.k]; f.cu = p; if (f.tg === undefined) { f.tg = t; f.h = Math.cos(p.ang) < 0 ? -1 : 1; return t; } if (ice) return f.tg;
+    const v = cu && dt ? Math.hypot(p.x - cu.x, p.y - cu.y) / dt : 0, tb = (W + F.r * 4.4) / f.d * 1000; f.nh = (f.nh || 1) + (clamp(.5 + .6 * v / tb, .6, 2.1) + f.hurt * 1.4 - (f.nh || 1)) * Math.min(1, dt * 6); f.tg += dt * f.nh;
+    const h = Math.cos(p.ang) < 0 ? -1 : 1; f.h += clamp(h - f.h, -dt * 6, dt * 6); return f.tg;
   }
 
   /* ---------- khung hình ---------- */
@@ -156,12 +162,12 @@ const Banca = (() => {
     // cá: con to vẽ sau cho nổi
     pos.sort((a, b) => a[2].r - b[2].r); if (!settings.low && net > .75) for (const [f, p, F] of pos) if (F.sp !== 'raid') BancaArt.bongDo(g, p.x + 5, Math.min(H - 14, p.y + F.r * (F.boss ? 1.25 : 1.15)), F.r * (f.vua ? 1.4 : 1));
     for (const [f, p, F] of pos) {
-      f.hurt = Math.max(0, (f.hurt || 0) - dt * 5); if (F.nac) BancaArt.nac = f.n || 0; if (F.mau) { const m = S.bnMau(f, T), con = 1 - Math.max(0, T - (f.m0 || f.b)) / 2600 % 1, c = ['#7dff6a', '#ffb02e', '#ff6ad8', '#ffb02e'][m]; BancaArt.nac = m; if (!f.vua) { g.save(); g.beginPath(); g.arc(p.x, p.y, F.r * 1.28, -Math.PI / 2, -Math.PI / 2 + TAU * con); line('rgba(10,16,40,.55)', 7); line(c, 4); g.restore(); } } if (F.sp === 'doi') BancaArt.ham = f.an ? 1 : 0; else if (F.den) BancaArt.ham = f.nhai = Math.max(0, (f.nhai || 0) - dt * 2.4); const to = F.den ? 1 + .3 * (S.bnHe(f) - F.x) / (F.den - F.x) : 1, j = f.hurt ? rnd(-3, 3) * f.hurt : 0, at2 = ice ? (f.still || (f.still = t)) : t; if (!ice) f.still = 0;
+      f.hurt = Math.max(0, (f.hurt || 0) - dt * 5); if (F.nac) BancaArt.nac = f.n || 0; if (F.mau) { const m = S.bnMau(f, T), con = 1 - Math.max(0, T - (f.m0 || f.b)) / 2600 % 1, c = ['#7dff6a', '#ffb02e', '#ff6ad8', '#ffb02e'][m]; BancaArt.nac = m; if (!f.vua) { g.save(); g.beginPath(); g.arc(p.x, p.y, F.r * 1.28, -Math.PI / 2, -Math.PI / 2 + TAU * con); line('rgba(10,16,40,.55)', 7); line(c, 4); g.restore(); } } if (F.sp === 'doi') BancaArt.ham = f.an ? 1 : 0; else if (F.den) BancaArt.ham = f.nhai = Math.max(0, (f.nhai || 0) - dt * 2.4); const to = F.den ? 1 + .3 * (S.bnHe(f) - F.x) / (F.den - F.x) : 1, j = f.hurt ? rnd(-3, 3) * f.hurt : 0, at2 = nhipBoi(f, p, dt, ice, t);
       if (F.boss) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = .16 + Math.sin(t * 4) * .06; g.fillStyle = '#ffd75e'; g.beginPath(); g.arc(p.x, p.y, F.r * (1.25 + Math.sin(t * 3) * .08), 0, TAU); g.fill(); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
-      if (f.vua) { g.save(); g.translate(p.x, p.y); g.rotate(t * 1.6); g.beginPath(); g.arc(0, 0, F.r * 1.7, 0, TAU); g.fillStyle = 'rgba(255,205,60,.2)'; g.fill(); g.setLineDash([10, 8]); line('#ffd23f', 3); g.restore(); g.save(); g.translate(p.x, p.y); g.scale(1.4, 1.4); drawFish(g, F.id, F.r, 0, 0, p.ang, at2 + f.i); g.restore(); tag('👑 VUA', p.x, p.y - F.r * 1.7 - 4, 15, '#ffe27a'); }
-      else drawFish(g, F.id, F.r * to, p.x + j, p.y + j, p.ang, at2 + f.i);
+      if (f.vua) { g.save(); g.translate(p.x, p.y); g.rotate(t * 1.6); g.beginPath(); g.arc(0, 0, F.r * 1.7, 0, TAU); g.fillStyle = 'rgba(255,205,60,.2)'; g.fill(); g.setLineDash([10, 8]); line('#ffd23f', 3); g.restore(); g.save(); g.translate(p.x, p.y); g.scale(1.4, 1.4); drawFish(g, F.id, F.r, 0, 0, p.ang, at2 + f.i, 1, f.h); g.restore(); tag('👑 VUA', p.x, p.y - F.r * 1.7 - 4, 15, '#ffe27a'); }
+      else drawFish(g, F.id, F.r * to, p.x + j, p.y + j, p.ang, at2 + f.i, 1, f.h);
       if (nv && f.k === nv.k && !f.vua) { const y = p.y - F.r - 9 - Math.abs(Math.sin(t * 5)) * 5; g.fillStyle = '#7dff9a'; g.beginPath(); g.moveTo(p.x - 8, y - 9); g.lineTo(p.x + 8, y - 9); g.lineTo(p.x, y + 2); g.closePath(); g.fill(); line('rgba(4,50,26,.8)', 2); } // con đang cần hạ
-      if (f.hurt > .25 && !settings.low && !f.vua && F.sp !== 'raid') { g.globalCompositeOperation = 'lighter'; drawFish(g, F.id, F.r, p.x + j, p.y + j, p.ang, at2 + f.i, f.hurt * .55); g.globalCompositeOperation = 'source-over'; }
+      if (f.hurt > .25 && !settings.low && !f.vua && F.sp !== 'raid') { g.globalCompositeOperation = 'lighter'; drawFish(g, F.id, F.r, p.x + j, p.y + j, p.ang, at2 + f.i, f.hurt * .55, f.h); g.globalCompositeOperation = 'source-over'; }
       if (ice) { g.fillStyle = 'rgba(190,235,255,.3)'; g.beginPath(); g.ellipse(p.x, p.y, F.r * 1.3, F.r * .95, 0, 0, TAU); g.fill(); g.strokeStyle = 'rgba(235,250,255,.8)'; g.lineWidth = 2; g.stroke(); }
       if (F.sp === 'raid') continue;
       if (F.boss) tag(`${F.name} ×${F.nac ? S.bnHe(f) : payOf(F)}`, p.x, nameY(F, p.y), 17, '#ffe27a') /* né biển số hũ trên đỉnh bể */; else if (F.x >= 10) tag(F.sp ? `×${F.sp === 'quay' ? '?' : S.bnHe(f, T)} ${DAU[F.sp] || '❄'}` : '×' + (F.xs ? '?' : F.x), p.x, p.y - F.r * to * (F.sp === 'khoan' ? 2.1 : 1) - 12, F.x >= 50 || F.den || F.mau ? 16 : 13, F.x >= 50 || F.den || F.mau ? '#ffe27a' : '#fff');

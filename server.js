@@ -73,7 +73,7 @@ const MIME = {
 const server = http.createServer((req, res) => {
   let p = '/';
   try { p = decodeURIComponent(req.url.split('?')[0]); } catch { }
-  if (p === '/healthz') { res.writeHead(200, { 'Content-Type': 'text/plain' }); return res.end('ok'); } // Render health check
+  if (p === '/healthz') { res.writeHead(200, { 'Content-Type': 'text/plain' }); return res.end('ok ' + online().length); } // số người đang chơi, xem trước khi khởi động lại
   if (quanly.duong && (p === quanly.duong || p.startsWith(quanly.duong + '/'))) return quanly.trang(req, res, p, { readJson, login, logout, userFromSession, ip: clientIp(req) }).catch((e) => { console.error('[!] Lỗi trang quản lý:', e.message); if (!res.headersSent) sendJson(res, 500, { loi: 'Lỗi máy chủ' }); });
   if (!cua.qua(req)) return cua.chan(req, res, p, { readJson, limited: () => rateLimited(clientIp(req)) });
   if (req.method === 'GET' && p === '/api/config') return sendJson(res, 200, clientConfig());
