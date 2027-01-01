@@ -134,7 +134,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '8.36', list: ['🧵 Nhà có bảy bộ vải: sofa, thảm, chăn, rèm và đệm ghế đổi màu cùng nhau. Vào nhà, mục 🎨 Sửa phòng, xem thử miễn phí', '🪙 Sạp bắn cá có quầy đổi xu: 1 xu chợ đổi 50 xu ông Cường, bắn xong đổi lại đúng giá', '👑 Thêm 8 trùm mới, trùm giờ có thể kéo nhau ra cả nhóm', '🎨 Nhân vật dưới bể vẽ lại oai hơn, hệ số nhảy ngay trên súng của từng người', '🔫 Bỏ laser, bom, ngư lôi và khoá mục tiêu. Siêu Pháo vẫn còn, đầy bình là bắn miễn phí'] },
+    NEWS: { v: '8.37', list: ['🪙 Quầy ông Cường đổi giá: 1.000 xu chợ được 1 xu ông Cường, mỗi xu bắn 50 điểm, bắn xong đổi lại đúng giá', '🎯 43 mức đạn từ 1 tới 500 điểm. Giữ nút cộng trừ để chạy nhanh, hoặc chạm vào số để chọn thẳng', '🧵 Nhà có bảy bộ vải: sofa, thảm, chăn, rèm và đệm ghế đổi màu cùng nhau, xem thử miễn phí ở mục 🎨 Sửa phòng', '👑 Bắn cá có thêm 8 trùm mới, trùm giờ có thể kéo nhau ra cả nhóm', '🎨 Nhân vật dưới bể vẽ lại oai hơn, hệ số nhảy ngay trên súng của từng người'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -252,7 +252,8 @@
     BOC: [[0, 0.367], [25 * K, 0.3], [50 * K, 0.17], [100 * K, 0.11], [250 * K, 0.045], [1000 * K, 0.008]], // [tiền trong bao, xác suất]
     // ---- sạp bắn cá ông Cường ---- x: hệ số ăn (xs: rút ngẫu nhiên, trung bình bằng x) · r: bán kính trúng · d: số giây bơi qua bể · w: độ hay gặp · y: tầng nước
     BANCA: {
-      W: 960, H: 540, SEATS: 6, RTP: 0.94, SPEED: 820, BETS: [1 * K, 2 * K, 5 * K, 10 * K, 20 * K, 50 * K], OC: 50, // OC: 1 xu chợ đổi bao nhiêu xu ông Cường. Mọi số tính theo xu chợ, chỉ lúc hiện trong sạp mới nhân lên
+      W: 960, H: 540, SEATS: 6, RTP: 0.94, SPEED: 820, XU: 1000, DIEM: 50, DV: 20, // 1.000 xu chợ đổi 1 xu ông Cường, 1 xu ông Cường bắn được 50 điểm, vậy 1 điểm là DV = 20 xu chợ. Máy chủ tính hết theo xu chợ, trong sạp mới hiện điểm
+      BETS: [1, 2, 3, 5, 7, 10, 12, 15, ...Array.from({ length: 31 }, (_, i) => 20 + i), 100, 200, 300, 500].map((d) => d * 20), // mức đạn theo điểm, chủ game chọn
       // vũ khí đặc biệt (từ v8.35 người chơi chỉ còn Siêu Pháo; laser, bom, ngư lôi đã bỏ nút và máy chủ không nhận): giá = số lần tiền đạn đang chọn, chia đều cho mọi con trong tầm; bom nổ trong bán kính r, laser quét dọc nòng súng
       // SIEU (cạnh SKILLS): mỗi viên trúng cất 3% tiền đạn vào bình năng lượng của người bắn, đủ 10 viên thì được một phát Siêu Pháo miễn phí trị giá đúng số đã cất
       JACKPOT: 0.02, JP_SEED: 100 * K, // hũ Thần Tài: phần hoàn vốn dành cho hũ (nằm trong RTP), và tiền mồi mỗi lần hũ nổ
@@ -406,7 +407,7 @@
       MUA: { N: 30, MS: 10000, TRAN: 12, DAU: 150000, NGHI: [300000, 480000], GIA: [[5, 0.5], [10, 0.3], [20, 0.15], [50, 0.05]] },
       NGOC: { P: 0.0015, QUAY: [[500, 0.42], [1000, 0.35], [2000, 0.17], [5000, 0.05], [10000, 0.01]] }, // bảy viên ngọc: mỗi phiếu kiếm được có P cơ may kèm một viên còn thiếu; đủ bảy viên thì Rồng Thần quay [phiếu, xác suất]
       // PHIẾU QUÀ như máy ngoài siêu thị: hạ cá được phiếu = hệ số × hệ số mức đạn, đem đổi quà ở quầy. Phiếu không đổi ra tiền, quà chỉ để khoe.
-      VE: [1, 1.2, 1.5, 2, 2.5, 3], THI: { PHUT: 30, MS: 300000, TRAN: 120, MOC: [[200, 300], [600, 600], [1200, 1000]], HANG: [1000, 600, 300] }, /* hội thi: mỗi giờ lúc rưỡi, 5 phút; điểm là hệ số cá hạ được (một lần tối đa TRAN) nên đạn to nhỏ ngang nhau; MOC [điểm, phiếu], HANG cộng thêm cho ba người đầu khi có từ hai người */
+      THI: { PHUT: 30, MS: 300000, TRAN: 120, MOC: [[200, 300], [600, 600], [1200, 1000]], HANG: [1000, 600, 300] }, /* hội thi: mỗi giờ lúc rưỡi, 5 phút; điểm là hệ số cá hạ được (một lần tối đa TRAN) nên đạn to nhỏ ngang nhau; MOC [điểm, phiếu], HANG cộng thêm cho ba người đầu khi có từ hai người */
       VANG: { H: [12, 20], X: 2 }, // Giờ vàng: trong các giờ này (giờ Việt Nam) hạ cá được gấp đôi phiếu
       DAN: [['mai', 'Hoa Mai', 800], ['lixi', 'Lì Xì', 1800], ['den', 'Đèn Lồng', 3000], ['sao', 'Sao Băng', 5000], ['xu', 'Tiền Vàng', 9000], ['sen', 'Hoa Sen', 15000], ['phao', 'Pháo Hoa', 28000], ['rong', 'Rồng Lửa', 60000]].map(([id, n, ve]) => ({ id, n, ve })), // kiểu đạn và lưới, đổi bằng phiếu, chỉ khác bề ngoài
       QUA: [
@@ -436,6 +437,9 @@
     },
   };
   S.fmt = (n) => Math.round(n).toLocaleString('vi-VN') + '\u00a0xu'; // đơn vị là xu ảo, dấu cách không ngắt dòng
+  // đạn to được nhiều phiếu hơn: 1 điểm ×0,5 · 50 điểm ×1 · 500 điểm ×2. bnBac: cỡ súng và màu đạn, 0 tới 5
+  S.bnVe = (bet) => { const d = bet / S.BANCA.DV; return d <= 50 ? .5 + d / 100 : 1 + (d - 50) / 450; };
+  S.bnBac = (i) => { const d = S.BANCA.BETS[i] / S.BANCA.DV; return d < 10 ? 0 : d < 20 ? 1 : d < 35 ? 2 : d <= 50 ? 3 : d < 300 ? 4 : 5; };
   S.short = (n) => {
     n = Math.round(n);
     if (Math.abs(n) >= 1e6) return (n / 1e6).toFixed(2).replace(/\.?0+$/, '').replace('.', ',') + 'tr';

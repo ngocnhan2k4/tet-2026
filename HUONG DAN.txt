@@ -1,4 +1,4 @@
-CHỢ TẾT v8.36 - game 3D nhiều người, có tài khoản, lưu tiền ở MongoDB
+CHỢ TẾT v8.37 - game 3D nhiều người, có tài khoản, lưu tiền ở MongoDB
 Tiền trong game là xu ảo để vui: không nạp, không rút. Không có giải thưởng tiền thật.
 Mọi trò đều hên xui thật, không ai bịp được.
 
@@ -54,7 +54,7 @@ Mọi trò đều hên xui thật, không ai bịp được.
    Bắn cá, Sơn Tinh đấu Thuỷ Tinh: lâu lâu hai trùm vào bể từ hai phía. Bên nào bị hạ thì thua, ai bắn trúng bên thua từ 8 phát được 60 phiếu, người hạ thêm 40.
    Bắn cá, mưa lì xì: năm tới tám phút một lần bao đỏ rơi khắp bể, chạm bao nào lượm phiếu bao đó, mỗi trận tối đa 12 bao, ai lượm phần nấy.
    Bắn cá, bạn máy và cấp tay súng: bể vắng thì có một hai bạn máy (tên có 🤖) ngồi bắn cho vui, không ăn tiền, hũ hay phiếu của ai, bấm vào ghế đó là họ nhường. Kiếm phiếu thì lên cấp từ Tập sự tới Huyền thoại biển cả, mỗi cấp thưởng phiếu một lần, xem ở quầy quà.
-   Sạp Bắn cá ông Cường: kiểu máy bắn cá siêu thị. Ngồi vào là gặp quầy ông Cường: 1 xu chợ đổi 50 xu ông Cường, có xu mới bắn được.
+   Sạp Bắn cá ông Cường: kiểu máy bắn cá siêu thị. Ngồi vào là gặp quầy ông Cường: 1.000 xu chợ đổi 1 xu ông Cường, mỗi xu bắn được 50 điểm. Đạn từ 1 tới 500 điểm một viên, chạm vào số để chọn.
    Chạm ô 🪙 ở đầu bể để mua thêm hay đổi lại, đứng dậy thì tự đổi hết về xu chợ đúng giá lúc mua. Giữ để bắn, đổi mức đạn là đổi súng.
    Hạ cá được phiếu quà, bấm nút 🎟️ để đổi súng rồng, súng cá mập, gấu bông, mũ cá mập (chỉ để khoe). Trùm thay phiên nhau: cá chép hoá rồng, nàng tiên cá, Thần Tài lặn biển,
    Long Vương, Lạc Long Quân, Tiên cá gảy đàn, hải tặc kho báu, Công chúa Thuỷ Cung, Thần Kim Quy, Cua Hoàng Đế, cá đèn lồng, Tề Thiên Đại Thánh, Thuỷ Tinh, Chằn Tinh, Kình Ngư nhả ngọc, Hoả Kỳ Lân, Phượng Hoàng lửa. Cá vòng quay hạ được là quay thưởng.

@@ -25,6 +25,7 @@ const gone = (f, t, slack = 0) => t > f.b + f.d + (f.fd || 0) + slack;
 const gunX = (i) => (i + .5) * C.W / C.SEATS, GUN_Y = C.H - 20;
 
 const seatOf = (p) => seats.findIndex((s) => s && s.p === p);
+const MUC_MAY = [5, 10, 20, 50, 100].map((d) => C.BETS.indexOf(d * C.DV)); // mức đạn của bạn máy
 const seated = () => seats.filter(Boolean);
 const say = (msg, except) => { const str = JSON.stringify(Object.assign({ t: 'bn', now: now(), pot: Math.round(pot) }, msg)); for (const s of seated()) if (s.p !== except) send(s.p, str); };
 const seatPub = () => seats.map((s, i) => (s ? { id: s.p.id, name: s.p.name, g: s.p.stats.sung || 0, d: s.p.stats.caKieu || 0, l: s.p.stats.caLinh || 0, c: s.p.stats.caCap || 0 } : may[i] ? { id: -1 - i, name: '🤖 ' + may[i].ten, g: 0, may: 1 } : null));
@@ -145,15 +146,15 @@ function sit(p, m) {
   send(p, { t: 'bn', now: t, pot: Math.round(pot), hu: huPub(), scene, xu: conXu(seats[i]), open: i, seats: seatPub(), fish: [...fish.values()], nv: nvPub(t), thi: thiPub(p), raid: raidPub(t), ...(trongDen > now() ? { trong: trongDen - now() } : {}), ...(mua ? { mua: { at: mua.at, ds: mua.ds, co: [...((mua.by.get(p.token) || {}).co || [])] } } : {}) });
 }
 const freeVal = (s) => (s.free || 0) * (s.fbet || 0); // đạn miễn phí còn lại quy ra tiền: đã tính đủ vào hệ số con cá nên không ai lời hơn khi đứng dậy sớm
-// XU ÔNG CƯỜNG: 1 xu chợ đổi C.OC xu của sạp, đổi về đúng giá đó. s.xu là phần xu chợ người đó đã đem đổi; tiền vẫn nằm nguyên trong p.money nên rớt mạng hay
+// XU ÔNG CƯỜNG: C.XU xu chợ đổi 1 xu của sạp, mỗi xu bắn được C.DIEM điểm, đổi về đúng giá đó. s.xu là phần xu chợ người đó đã đem đổi; tiền vẫn nằm nguyên trong p.money nên rớt mạng hay
 // máy chủ khởi động lại cũng không mất đồng nào. Bắn thì trừ cả hai, ăn thì cộng cả hai; đứng dậy là coi như đổi hết về xu chợ
 const conXu = (s) => (s.xu = Math.max(0, Math.min(s.xu, s.p.money)));
 const cong = (s, n) => { s.p.money += n; s.xu += n; };
 const tra = (s, n) => { if (conXu(s) < n || !pay(s.p, n)) return false; s.xu -= n; return true; };
-const quayXu = (p, m) => { // mua: n xu chợ; n = 0 là đổi hết về
+const quayXu = (p, m) => { // mua: n xu chợ, tròn xu ông Cường; n = 0 là đổi hết về
   const s = seats[seatOf(p)]; if (!s || !m || !Number.isSafeInteger(m.n) || m.n < 0) return; conXu(s);
   if (!m.n) { if (!s.xu) return toast(p, 'Bạn chưa có xu ông Cường để đổi'); const n = s.xu; s.xu = 0; toast(p, `🪙 Ông Cường đổi lại ${fmt(n)} chợ cho bạn`); }
-  else { if (m.n > p.money - s.xu) return toast(p, 'Không đủ xu chợ để mua chừng đó'); s.xu += m.n; }
+  else { if (m.n % C.XU) return; if (m.n > p.money - s.xu) return toast(p, 'Không đủ xu chợ để mua chừng đó'); s.xu += m.n; }
   send(p, { t: 'bn', now: now(), xu: s.xu });
 };
 const refund = (s) => { for (const b of s.live.values()) cong(s, b.bet); cong(s, freeVal(s)); s.free = 0; s.live.clear(); };
@@ -198,7 +199,7 @@ function hit(p, m, t = now()) {
     if (win) { cong(s, win); say({ roi: { f: f.i, s: i, win } }); } return P.seasonNet(p, win - b.bet);
   }
   const nap = sp === 'nap' ? K.nap : 0, x = caught.length ? total : K.xs ? core.pick(K.xs) : HX, win = b.bet * (x - nap), net = win - b.bet; // nap: phần thưởng đổ vào bình Siêu Pháo thay vì trả tiền
-  if (nap) { p.stats.caNo = Math.round((p.stats.caNo || 0) + nap * b.bet); send(p, { t: 'bn', now: t, nap: C.BETS.indexOf(b.bet) }); }
+  if (nap) { p.stats.caNo = Math.round(((p.stats.caNo || 0) + nap * b.bet) * 10) / 10; send(p, { t: 'bn', now: t, nap: C.BETS.indexOf(b.bet) }); }
   board.add('banca', b.bet, win); cong(s, win); P.seasonNet(p, net);
   if (sp === 'dan') { cong(s, freeVal(s) - K.free * b.bet); s.free = K.free; s.fbet = b.bet; send(p, { t: 'bn', now: t, dan: K.free, db: C.BETS.indexOf(b.bet) }); } // một phần thưởng là đạn; đạn miễn phí cũ quy ra tiền
   if (chain) { const at = S.fishPos(f, t); say({ fx: { k: sp, s: i, x: Math.round(at.x), y: Math.round(at.y), ids: caught.map((q) => q.i), ...(sp === 'lien3' ? { pts: caught.pts, lan: caught.lan } : {}) } }); }
@@ -222,8 +223,8 @@ function huPhieu(p, i, v) {
 // Hũ Thần Tài: mỗi viên đạn trúng cá góp vào hũ 2% tiền đạn, và có cơ may nổ đúng bằng (2% tiền đạn / tiền trong hũ),
 // nên trung bình ai cũng được lại đúng phần mình góp, hũ to hay nhỏ cũng vậy
 function jackpot(p, i, bet, muc = bet) {
-  huPhieu(p, i, C.VE[C.BETS.indexOf(muc)] * bet / muc);
-  const add = C.JACKPOT * bet; p.stats.caNo = Math.round((p.stats.caNo || 0) + C.SIEU * bet);
+  huPhieu(p, i, S.bnVe(muc) * bet / muc);
+  const add = C.JACKPOT * bet; p.stats.caNo = Math.round(((p.stats.caNo || 0) + C.SIEU * bet) * 10) / 10; /* giữ một số lẻ: đạn 1 điểm chỉ cất 0,6 xu, làm tròn là lệch */
   potDirty = true;
   if (!(Math.random() > 1 - add / pot)) { pot += add; return; }
   const win = Math.round(pot); pot = C.JP_SEED; cong(seats[i], win); P.seasonNet(p, win); board.add('banca', 0, win);
@@ -278,7 +279,7 @@ function raidTick(t) {
 let trongDen = 0; // trống đồng đang vang tới lúc này
 function danhTrong(p) { trongDen = now() + C.TRONG.MS; say({ trong: C.TRONG.MS, ten: p.name }); }
 function tickets(p, x, bet) {
-  const n = Math.max(1, Math.round(x * C.VE[C.BETS.indexOf(bet)] * (S.bnVang(core.time()) ? C.VANG.X : 1) * (now() < trongDen ? C.TRONG.X : 1))), d = P.ensureDay(p); p.stats.caVe += n; p.stats.caVeAll += n; d.ca = (d.ca || 0) + n; congTuan(p, n); thiDiem(p, x); nhatNgoc(p, n); lenCap(p);
+  const n = Math.max(1, Math.round(x * S.bnVe(bet) * (S.bnVang(core.time()) ? C.VANG.X : 1) * (now() < trongDen ? C.TRONG.X : 1))), d = P.ensureDay(p); p.stats.caVe += n; p.stats.caVeAll += n; d.ca = (d.ca || 0) + n; congTuan(p, n); thiDiem(p, x); nhatNgoc(p, n); lenCap(p);
 }
 core.sangTuan = () => tuanTick();
 // BẢNG VÀNG HÔM NAY: mỗi người một cú ăn hệ số cao nhất trong ngày; nửa đêm trao phiếu ba người đầu. Lưu chung với hũ
@@ -314,13 +315,13 @@ function mayTick(t) {
   const can = C.MAY.SO[seated().length] || 0, co = may.filter(Boolean).length;
   if (t >= mayAt && co !== can) {
     mayAt = t + core.rnd(4000, 9000); if (co > can) may[may.findIndex(Boolean)] = null;
-    else { const trong = seats.map((s, i) => (!s && !may[i] ? i : -1)).filter((i) => i >= 0), ten = C.MAY.TEN.filter((n) => !may.some((q) => q && q.ten === n)); if (trong.length) may[core.pick(trong)] = { ten: core.pick(ten), lv: core.pick([0, 0, 1, 2]), ban: t + 1500, ha: t + 7000 }; }
+    else { const trong = seats.map((s, i) => (!s && !may[i] ? i : -1)).filter((i) => i >= 0), ten = C.MAY.TEN.filter((n) => !may.some((q) => q && q.ten === n)); if (trong.length) may[core.pick(trong)] = { ten: core.pick(ten), lv: core.pick(MUC_MAY), ban: t + 1500, ha: t + 7000 }; }
     say({ seats: seatPub() });
   }
   may.forEach((q, i) => {
     if (!q || t < q.ban) return; const ds = visible(t).filter((z) => C.FISH[z.f.k].sp !== 'raid' && z.at.x > 40 && z.at.x < C.W - 40); if (!ds.length) return; const nho = ds.filter((z) => { const F = C.FISH[z.f.k]; return F.x <= 12 && !F.sp && !F.boss && !z.f.vua && !(nv && nv.k === z.f.k); });
     if (t >= q.ha && nho.length) { q.ha = t + core.rnd(5000, 12000); const z = core.pick(nho), F = C.FISH[z.f.k]; fish.delete(z.f.i); say({ die: z.f.i, by: i, win: F.x * C.BETS[q.lv], x: F.x }); }
-    const z = core.pick(ds), xa = Math.hypot(z.at.x - gunX(i), GUN_Y - z.at.y), toi = S.fishPos(z.f, t + xa / C.SPEED * 1000); q.ban = t + (Math.random() < .08 ? core.rnd(1800, 4200) : core.rnd(230, 620)); if (Math.random() < .04) q.lv = core.pick([0, 1, 1, 2]);
+    const z = core.pick(ds), xa = Math.hypot(z.at.x - gunX(i), GUN_Y - z.at.y), toi = S.fishPos(z.f, t + xa / C.SPEED * 1000); q.ban = t + (Math.random() < .08 ? core.rnd(1800, 4200) : core.rnd(230, 620)); if (Math.random() < .04) q.lv = core.pick(MUC_MAY);
     say({ shot: [i, Math.round(core.clamp(Math.atan2(toi.x - gunX(i), Math.max(1, GUN_Y - toi.y)), -1.4, 1.4) * 1000) / 1000, q.lv] });
   });
 }
@@ -518,7 +519,7 @@ function skill(p, m, t = now()) {
   else { if (!core.isNum(m.a)) return; a = Math.round(core.clamp(m.a, -1.5, 1.5) * 1000) / 1000; const dx = Math.sin(a), dy = -Math.cos(a); dist = (q) => { const u = q.at.x - gx, v = q.at.y - GUN_Y; return u * dx + v * dy < 0 ? 1 : Math.abs(u * dy - v * dx) - C.FISH[q.f.k].r * .8 - K.wide; }; }
   const list = visible(t).filter((q) => dist(q) <= 0).sort((q, w) => Math.hypot(q.at.x - gx, q.at.y - GUN_Y) - Math.hypot(w.at.x - gx, w.at.y - GUN_Y)).slice(0, C.SKILL_MAX);
   if (!list.length) return toast(p, 'Không có con cá nào trong tầm, chưa tốn tiền');
-  const cost = m.bet * K.cost; if (sieu) { p.stats.caNo -= cost; p.stats.caSieu++; } else if (!tra(s, cost)) return toast(p, `${K.n} tốn ${core.S.short(cost * C.OC)} xu ông Cường, ghé quầy mua thêm nhé`);
+  const cost = m.bet * K.cost; if (sieu) { p.stats.caNo = Math.round((p.stats.caNo - cost) * 10) / 10; p.stats.caSieu++; } else if (!tra(s, cost)) return toast(p, `${K.n} tốn ${cost / C.DV} điểm, ghé quầy mua thêm nhé`);
   if (!sieu) rate(p, t).skillAt = t + C.SKILL_CD; s.last = t; if (!s.counted) { s.counted = true; p.stats.games++; }
   say({ fx: { k: m.k, s: i, x, y, a, ids: list.map((q) => q.f.i) } });
   if (!sieu) jackpot(p, i, cost, m.bet); const von = sieu ? 0 : cost, them = sieu ? 1 / NEN : 1; // Siêu Pháo trả lại đủ phần đã cất nên tính theo 100%
