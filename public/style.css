@@ -720,6 +720,7 @@ body.phongon #btCam, body.fishing #btCam { display: none; } body.mobile #bnChup 
 @media (max-height: 800px) { body:not(.mobile) #side .ticket { margin-bottom: 4px; padding: 3px; } body:not(.mobile) #side .trow { padding: 1px; } body:not(.mobile) #side .trow span { padding: 1px 0; line-height: 17px; } body:not(.mobile) #side .lotoTop { margin-bottom: 4px; } } /* ba vé lô tô vừa một màn hình thấp */
 .btAnh { max-height: min(70vh, 560px); object-fit: contain; } #btSoan h2 { text-shadow: none; letter-spacing: 0; } body.mobile.fishing #btChip { padding: 4px 4px 4px 12px; bottom: calc(52px + env(safe-area-inset-bottom)); max-width: 300px; } body.mobile.fishing #btChip canvas { display: none; } body.mobile.fishing #btChip p { font-size: 12px; }
 @media (max-width: 1240px) { body:not(.mobile):not(.fishing):not(.phongon) #btChip { top: 178px; bottom: auto; } } /* cửa sổ hẹp: nút Khoe nằm trên bảng bên phải, không đè ô chat */
+@media (max-width: 1040px) { body:not(.mobile) #vact, body:not(.mobile) #tut:not(.hidden) ~ #vact { left: 200px; top: 178px; bottom: auto; } } /* cửa sổ hẹp: nút việc (Ra ngoài, Chặt tre...) không đè bảng bên phải */
 /* bản đồ: dòng của lô đang chọn nằm ngoài khung cuộn, luôn thấy nút Tới đây */
 #modalBody #vinfo { margin: 8px 0 0; }
 /* hộp hỏi của game */
