@@ -197,6 +197,15 @@ function stairs(g, r, up) { // cầu thang góc phải trong cùng; trên lầu 
   g.box(x0 + 1.22, .005, z, 2.4, .02, .95, '#1c110b'); for (let k = 0; k < 5; k++) g.box(x0 + 2.2 - k * .3, .03, z, .24, .01, .86, ['#a8743a', '#86592c', '#64421f', '#452c14', '#2c1b0d'][k]);
   g.box(x0 + .9, .62, z + .5, 1.8, .07, .08, '#8a3a20'); g.box(x0, .62, z, .08, .07, 1.05, '#8a3a20'); for (let k = 0; k <= 6; k++) g.box(x0 + k * .3, 0, z + .5, .05, .64, .05, '#8a3a20'); for (const q of [-.4, 0]) g.box(x0, 0, z + q, .05, .64, .05, '#8a3a20');
 }
+function denPhong(g, gl, r, cx, k) { // đèn đóm theo kiểu ánh sáng của nhà: treo sát vách trong để không che người
+  const z = r.y + .32;
+  if (k === 1) for (const s of [-.5, 0, .5]) { const x = cx + s * r.w * .62; g.bar(x, 2.4, z, x, 2.05, z, .015, '#5a3420'); g.tor(x, 2.03, z, .2, .025, '#d9a02a', { rx: Math.PI / 2 }); for (let n = 0; n < 5; n++) gl.sph(x + Math.cos(n * 1.257) * .2, 2.1, z + Math.sin(n * 1.257) * .2, .055, '#ffe2a0', { sy: 1.5, seg: 7 }); }
+  else if (k === 2) { g.bar(r.x + .2, 2.36, z, r.x + r.w - .2, 2.36, z, .014, '#5a3420'); const n = Math.floor(r.w); for (let a = 0; a < n; a++) { const x = r.x + (a + .5) * r.w / n; gl.sph(x, 2.12, z, .15, '#ff4a35', { sy: 1.1, seg: 10 }); g.cyl(x, 2.27, z, .07, .07, .04, '#ffd23f', { seg: 8 }); g.cyl(x, 1.93, z, .07, .07, .04, '#ffd23f', { seg: 8 }); g.cyl(x, 1.74, z, .012, .03, .18, '#ffd23f', { seg: 5 }); } }
+  else if (k === 3) { gl.sph(cx - r.w * .3, 2.95, r.y - .3, .42, '#fff3c4', { sz: .3, seg: 18 }); for (const [a, b, q] of [[-.38, -.1, .2], [-.05, -.16, .26], [.3, -.1, .18]]) g.sph(cx - r.w * .3 + a, 2.9 + b, r.y - .1, q, '#c9d6ff', { sy: .5, sz: .4, seg: 9 }); }
+  else if (k === 4) { const n = Math.round(r.w); for (let a = 0; a < n; a++) gl.box(r.x + (a + .5) * r.w / n, 2.24, r.y + .07, r.w / n * .96, .07, .05, a % 2 ? '#ff5ccf' : '#8a7bff'); for (const s of [r.x + .05, r.x + r.w - .05]) for (let b = 0; b < r.h; b++) gl.box(s, .98, r.y + b + .5, .05, .05, .94, b % 2 ? '#8a7bff' : '#ff5ccf'); }
+  else if (k === 5) for (let n = 0; n < 46; n++) { const a = (n * .618) % 1, b = (n * .414) % 1, back = n < 32; gl.ico(back ? r.x + a * r.w : n % 2 ? r.x + .03 : r.x + r.w - .03, back ? .5 + b * 2.4 : .3 + b * .7, back ? r.y + (b > .74 ? -.25 : .05) : r.y + a * r.h, .028 + (n % 4) * .011, ['#fff6cf', '#cfe0ff', '#ffe08a'][n % 3], { d: 0 }); }
+}
+const sangPhong = () => (room && room.a && room.a.a ? room.a : null);
 function buildRoom(i, up) {
   const l = lots[i].d; if (room) { for (const m of room.m) dispose(m); room = null; } if (!l || !l.lv) return;
   const pp = V.STYLE.paper[l.pp || 0], fs = V.STYLE.floor[l.fl || 0], r = V.room(i, l.lv, up), g = new E.Geo(), wall = new E.Geo(), cx = r.x + r.w / 2, wc = pp.c || V.STYLE.wall[l.wl || 0].c || ['', '#d9b676', '#fbe8c0', '#fff3d6'][l.lv], tr = ['', '#8a6030', '#8a3a20', '#a4161a'][l.lv], fl = fs.c || ['', ['#b98f63', '#ad8458'], ['#c96f4a', '#bd6440'], ['#8a4a24', '#7d4120']][l.lv];
@@ -211,7 +220,8 @@ function buildRoom(i, up) {
   for (const s of [-1, 1]) { const x = cx + s * r.w * .3; wall.box(x, .95, r.y + .01, 1, .85, .05, tr); wall.box(x, 1.02, r.y + .03, .84, .7, .04, '#bfe6f5'); wall.box(x, 1.02, r.y + .055, .05, .7, .03, tr); wall.box(x, 1.35, r.y + .055, .84, .05, .03, tr); }
   wall.box(cx, 1.05, r.y + .02, .8, .95, .04, '#c1121f'); wall.sph(cx, 1.52, r.y + .05, .24, '#ffd23f', { sz: .1 });
   for (const d of l.d) if (d.y >= V.ROOM_Y && V.isUp(d.y * T) === up && FURN[d.id]) { g.at(d.x, 0, d.y, d.r * Math.PI / 2); FURN[d.id](g); g.pop(); }
-  const m1 = put(g, true), m2 = wall.build(); E.fader(m2, 0, 0, 0, 0); room = { i, up, m: [m1, m2] }; lots[i].roomDirty = false;
+  const gl = new E.Geo(); denPhong(g, gl, r, cx, l.lt || 0);
+  const m1 = put(g, true), m2 = wall.build(); E.fader(m2, 0, 0, 0, 0); room = { i, up, m: [m1, m2, put(gl, true, E.GLOW, false)], a: V.STYLE.light[l.lt || 0] }; lots[i].roomDirty = false;
 }
 
 /* ---- sạp hàng ở chợ quê ---- */
@@ -323,4 +333,4 @@ function tick(f, camT, low) {
   if (budget && time > aheadAt) { const o = order.find(([, q]) => q.d && q.dirty); if (o) { buildLot(o[2]); buildPlants(o[2]); show(o[1], !!o[1].on); aheadAt = time + .15; } }
   for (const k in stallMesh) stallMesh[k].m.visible = Math.hypot(stallMesh[k].x - camT.x, stallMesh[k].z - camT.z) < far;
 }
-export { build, update, tick };
+export { build, update, tick, sangPhong };

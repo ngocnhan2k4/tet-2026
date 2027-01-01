@@ -606,10 +606,10 @@ function frame(f) { // f: { time, dt, me, players, myId, st, sky:{dark,a,c}, cel
   const { dt, time, st } = f;
   // ---- ánh sáng theo giờ ----
   dark = f.sky.dark; const dusk = clamp(1 - Math.abs(f.sky.a - .3) / .22, 0, 1) * (f.sky.c[0] > 120 ? 1 : .2);
-  TMP.copy(DAY).lerp(NIGHT, dark).lerp(DUSK, dusk * .6); const inside = f.joined && f.me.y / T > S.V.ROOM_Y - 2; if (inside) TMP.set('#24130e'); scene.background.copy(TMP); scene.fog.color.copy(TMP);
+  TMP.copy(DAY).lerp(NIGHT, dark).lerp(DUSK, dusk * .6); const inside = f.joined && f.me.y / T > S.V.ROOM_Y - 2; const sp = inside ? Village.sangPhong() : null; if (inside) TMP.set(sp ? sp.nen : '#24130e'); scene.background.copy(TMP); scene.fog.color.copy(TMP);
   sun.intensity = lerp(2.7, .55, dark); sun.color.set(dark > .6 ? '#8fa8ff' : '#fff1d6').lerp(DUSK, dusk * .5); hemi.intensity = lerp(1.75, .95, dark); hemi.color.set('#e8f4ff').lerp(NIGHT, dark * .35); hemi.groundColor.set(dark > .5 ? '#5a4a6a' : '#b8a27a');
-  if (inside) { sun.intensity = 1.5; sun.color.set('#ffe2b0'); hemi.intensity = 1.5; hemi.color.set('#fff0d8'); }
-  GLOW.color.setScalar(lerp(.95, 1.9, dark)); glowPts.material.opacity = lerp(.05, .85, dark) * (.94 + Math.sin(time * 7) * .06); stars.material.opacity = dark; stars.visible = dark > .05 && !inside; if (stars.visible) { stars.position.copy(camera.position); stars.scale.setScalar(camera.far / 125); }
+  if (inside) { sun.intensity = 1.5; sun.color.set('#ffe2b0'); hemi.intensity = 1.5; hemi.color.set('#fff0d8'); if (sp) { sun.color.set(sp.a[0]); sun.intensity = sp.a[1]; hemi.color.set(sp.a[2]); hemi.intensity = sp.a[3]; } }
+  GLOW.color.setScalar(inside ? 1 : lerp(.95, 1.9, dark)); glowPts.material.opacity = lerp(.05, .85, dark) * (.94 + Math.sin(time * 7) * .06); stars.material.opacity = dark; stars.visible = dark > .05 && !inside; if (stars.visible) { stars.position.copy(camera.position); stars.scale.setScalar(camera.far / 125); }
   // ---- người chơi ----
   for (const e of charCache.values()) e.seen = false;
   const mx = f.me.x / T, mz = f.me.y / T;

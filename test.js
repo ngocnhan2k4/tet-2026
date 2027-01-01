@@ -946,9 +946,9 @@ test('NH9', 'Kiểu nhà đã mua thì đổi lại không tốn tiền, còn gi
   eq(VL.cleanLot(LO, { owner: a.token, lv: 1, had: ['wall:1', 'wall:1', 'wall:99', 'owner:1', '__proto__:0', 7, null] }).had.join(), 'wall:1');
 });
 test('NH3', 'Sửa nhà: cửa, mặt nhà, tường và sàn bên trong; có nhà mới làm được, trừ đúng tiền, lưu lại, bán thì đi theo nhà', async () => {
-  const a = await acc('sua_a'), b = await acc('sua_b'); landlord(a, LO, 0); a.money = 50000 * K; const go = (p, k, v) => vh.v_style(p, { lot: LO, k, v }), ks = ['door', 'front', 'paper', 'floor'];
+  const a = await acc('sua_a'), b = await acc('sua_b'); landlord(a, LO, 0); a.money = 50000 * K; const go = (p, k, v) => vh.v_style(p, { lot: LO, k, v }), ks = ['door', 'front', 'paper', 'floor', 'light'];
   for (const k of ks) { go(a, k, 1); eq(VL.lots[LO][k], 0, 'chưa có nhà'); } vh.v_build(a, { lot: LO }); let m = a.money; for (const k of ks) { go(a, k, 2); go(b, k, 1); eq(VL.lots[LO][k], 2); m -= V.STYLE[k][2].p; } eq(a.money, m);
-  const pub = VL.lotPub(LO); eq([pub.dr, pub.fr, pub.pp, pub.fl].join(), '2,2,2,2'); eq(new Set(Object.values(V.STYLE_KEY)).size, Object.keys(V.STYLE).length); for (const k in V.STYLE) { ok(V.STYLE_KEY[k]); eq(V.STYLE[k][0].p, 0); ok(V.STYLE[k].slice(1).every((s) => s.p > 0)); }
+  const pub = VL.lotPub(LO); eq([pub.dr, pub.fr, pub.pp, pub.fl, pub.lt].join(), '2,2,2,2,2'); ok(V.STYLE.light.slice(1).every((s) => s.nen && s.a.length === 4)); eq(new Set(Object.values(V.STYLE_KEY)).size, Object.keys(V.STYLE).length); for (const k in V.STYLE) { ok(V.STYLE_KEY[k]); eq(V.STYLE[k][0].p, 0); ok(V.STYLE[k].slice(1).every((s) => s.p > 0)); }
   G.syncDirty(); await G.flushWrites(); VL.reset(); await VL.load(mem); for (const k of ks) eq(VL.lots[LO][k], 2); const old = VL.cleanLot(LO, { owner: a.token, lv: 1, wall: 3 }); eq(old.floor, 0, 'nhà cũ chưa có mục mới'); eq(old.wall, 3); eq(old.name, '');
 });
 test('NH5', 'Vào nhà: đứng đâu trong sân cũng vào được, ngoài đường thì không, đang ở trong thì thôi', async () => {

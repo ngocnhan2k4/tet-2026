@@ -119,7 +119,7 @@ const Vil = (() => {
     if (c === 'mai' && l.lv < 2) return h + '<p class="note12">🌾 Nhà lá lợp tranh nên không sơn mái được. Nâng lên nhà ngói là chọn được 6 màu.</p>';
     if (c === 'mai') return h + `<h4>Màu mái <small>miễn phí</small></h4><div class="vbtns">${V.ROOFS.map((x, k) => `<button class="vsw ${l.rf === k ? 'on' : ''}" style="background:${x}" data-msg='${js({ t: 'v_roof', lot: i, c: k })}' aria-label="Màu mái ${k + 1}"></button>`).join('')}</div>`;
     h += styleRows(i, c, { wall: '🏠 Sơn tường ngoài', door: '🚪 Màu cửa', front: '🏮 Trang trí hiên nhà', gate: '⛩️ Cổng', fence: '🪵 Hàng rào' }[c]) + PAY1;
-    return h + (l.lv ? '<p class="note12">🛋️ Vào trong nhà để đổi tường và sàn bên trong.</p>' : '<p class="note12">Xây nhà rồi thì sơn được tường, cửa, mái và sửa bên trong.</p>');
+    return h + (l.lv ? '<p class="note12">🛋️ Vào trong nhà để đổi tường, sàn và đèn bên trong.</p>' : '<p class="note12">Xây nhà rồi thì sơn được tường, cửa, mái và sửa bên trong.</p>');
   }
   /* ---- sắp đồ: chọn một món rồi chạm vào sàn để dời, hoặc bấm mũi tên ---- */
   let sel = null, fresh = null; // sel: món đang chọn {i, k, id}; fresh: vừa bấm đặt, chờ server báo xong thì chọn luôn món đó
@@ -161,7 +161,7 @@ const Vil = (() => {
   }
   function sideRoom(i) {
     const l = L[i]; if (!l || !l.lv) return ''; const up = V.isUp(me.y), n = l.d.filter((d) => spotOf(d) === here()).length; let h = `<h3>🛋️ ${mine(i) ? 'NHÀ CỦA BẠN' : 'NHÀ ' + esc(l.on).toUpperCase()}${up ? ' · TRÊN LẦU' : ''}</h3>`;
-    if (mine(i)) { const [c, t] = tabs('phong', [['do', '🛋️ Đồ đạc'], ['bo', '🏅 Bộ'], ['sua', '🎨 Tường, sàn'], ['nghe', '💼 Nghề']]); if (c === 'bo') return h + t + boTab(l) + `<div class="vbtns">${B('🚪 Ra ngoài', { t: 'v_exit' }, 'red')}</div>`; if (c === 'nghe') return h + t + ngheTab(i) + `<div class="vbtns">${B('🚪 Ra ngoài', { t: 'v_exit' }, 'red')}</div>`; if (c === 'sua') return h + t + styleRows(i, 'paper', '🖼️ Tường trong nhà') + styleRows(i, 'floor', '🟫 Sàn nhà') + PAY1 + `<div class="vbtns">${B('🚪 Ra ngoài', { t: 'v_exit' }, 'red')}</div>`; h += t; }
+    if (mine(i)) { const [c, t] = tabs('phong', [['do', '🛋️ Đồ đạc'], ['bo', '🏅 Bộ'], ['sua', '🎨 Sửa phòng'], ['nghe', '💼 Nghề']]); if (c === 'bo') return h + t + boTab(l) + `<div class="vbtns">${B('🚪 Ra ngoài', { t: 'v_exit' }, 'red')}</div>`; if (c === 'nghe') return h + t + ngheTab(i) + `<div class="vbtns">${B('🚪 Ra ngoài', { t: 'v_exit' }, 'red')}</div>`; if (c === 'sua') return h + t + styleRows(i, 'light', '💡 Ánh sáng trong nhà') + styleRows(i, 'paper', '🖼️ Tường trong nhà') + styleRows(i, 'floor', '🟫 Sàn nhà') + PAY1 + `<div class="vbtns">${B('🚪 Ra ngoài', { t: 'v_exit' }, 'red')}</div>`; h += t; }
     return h + (mine(i) ? `<p class="note12">Đã bày ${n}/${up ? V.LAU.decor : V.HOUSES[l.lv].decor} món</p>` + decorBox(0) : `<p>${up ? 'Trên lầu' : 'Trong nhà'} bày ${n} món.</p>` + guestBox(i)) + `<div class="vbtns">${B('🚪 Ra ngoài', { t: 'v_exit' }, 'red')}</div>`;
   }
 
