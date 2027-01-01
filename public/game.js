@@ -85,6 +85,23 @@ function showLook() {
   $('#joinBtn').disabled = false; $('#joinBtn').textContent = 'VÀO CHỢ ▶';
 }
 function clearSession() { session = null; user = null; store.set('chotet_session', ''); store.set('chotet_user', ''); }
+// Hộp hỏi của game, thay cho hộp mặc định của trình duyệt. Trả về true khi bấm nút đồng ý; không có chữ cho nút "không" thì chỉ là lời báo.
+let hopDong = null;
+function hopHoi({ hinh = '', dau, noi = '', co = 'Đồng ý', khong = '', do: nguy = false }) {
+  if (hopDong) hopDong(false);
+  return new Promise((xong) => {
+    const nen = document.createElement('div'), truoc = document.activeElement; nen.id = 'hopHoi'; nen.setAttribute('role', 'alertdialog'); nen.setAttribute('aria-modal', 'true'); nen.setAttribute('aria-labelledby', 'hhDau'); nen.setAttribute('aria-describedby', 'hhNoi');
+    nen.innerHTML = `<div class="hhKhung">${hinh ? `<div class="hhHinh" aria-hidden="true">${hinh}</div>` : ''}<h2 id="hhDau">${esc(dau)}</h2><p id="hhNoi">${esc(noi)}</p><div class="hhHang">${khong ? `<button class="btn" data-hh="0">${esc(khong)}</button>` : ''}<button class="btn ${nguy ? 'red' : 'green'}" data-hh="1">${esc(co)}</button></div></div>`;
+    hopDong = (r) => { hopDong = null; nen.remove(); if (truoc && truoc.isConnected && truoc !== document.body) truoc.focus(); xong(r); };
+    nen.addEventListener('click', (e) => { const b = e.target.closest('[data-hh]'); if (b) { Sound.play('click'); hopDong(b.dataset.hh === '1'); } else if (e.target === nen) hopDong(false); });
+    for (const k in keys) keys[k] = false; document.body.append(nen); nen.querySelector('[data-hh]').focus();
+  });
+}
+addEventListener('keydown', (e) => { // hộp đang mở thì phím không lọt xuống game
+  if (!hopDong) return; e.stopImmediatePropagation(); if (e.key === 'Escape') { e.preventDefault(); return hopDong(false); } if (e.key !== 'Tab') return;
+  e.preventDefault(); const a = [...document.querySelectorAll('#hopHoi [data-hh]')], i = a.indexOf(document.activeElement); a[(i + (e.shiftKey ? -1 : 1) + a.length) % a.length].focus();
+}, true);
+const hoiThoat = async () => { if (await hopHoi({ hinh: '👋', dau: 'Đăng xuất hả?', noi: `Xu, nhà cửa và đồ đạc của ${(user && user.username) || 'bạn'} vẫn còn nguyên. Lần sau đăng nhập lại là chơi tiếp.`, co: 'Đăng xuất', khong: 'Ở lại chơi', do: true })) doLogout(); };
 async function doLogout() {
   const s = session; clearSession();
   try { await fetch('/api/logout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ session: s }) }); } catch { }
@@ -127,7 +144,7 @@ async function doLogout() {
     } catch { $('#authErr').textContent = 'Không kết nối được máy chủ'; }
     finally { btn.disabled = false; }
   });
-  $('#logoutLink').addEventListener('click', (e) => { e.preventDefault(); doLogout(); });
+  $('#logoutLink').addEventListener('click', (e) => { e.preventDefault(); hoiThoat(); });
   $('#rejoinBtn').addEventListener('click', () => { kicked = false; $('#kicked').classList.add('hidden'); connect(); });
   if (session && user) showLook(); else showAuth();
 })();
@@ -911,7 +928,7 @@ document.addEventListener('click', (e) => {
     case 'equip': sendMsg({ t: 'equip', id: b.dataset.id }); break;
     case 'unequip': sendMsg({ t: 'equip', id: null, slot: b.dataset.slot }); break;
     case 'beg': sendMsg({ t: 'beg' }); break;
-    case 'logout': e.preventDefault(); if (confirm('Đăng xuất khỏi tài khoản này?')) doLogout(); break;
+    case 'logout': e.preventDefault(); hoiThoat(); break;
     case 'dgbet': if (st && st.daga && st.daga.phase === 'bet') { sendMsg({ t: 'dg_bet', side: i, amount: selChip }); Analytics.log('bet', { game: 'daga', amount: selChip }); } break;
     case 'dgundo': sendMsg({ t: 'dg_undo' }); break;
     case 'ltbuy': sendMsg({ t: 'lt_buy' }); Analytics.log('bet', { game: 'loto', amount: S.LOTO.price }); break;

@@ -559,6 +559,7 @@ Bản mới nhất là v7.28.0 (26/12/2026): khu Danh lam, địa chỉ https://
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 01/01/2027 | v8.31.4 | - **Hộp hỏi của game**: đăng xuất và lời báo máy chưa vẽ được 3D dùng hộp riêng của chợ, bỏ hộp mặc định của trình duyệt. |
 | 01/01/2027 | v8.31.3 | - **Bảng tin**: ảnh giữ 7 ngày thay vì 30 ngày. |
 | 01/01/2027 | v8.31.2 | - **Sửa**: cửa sổ hẹp thì thông báo không còn bị bảng trò chơi che nửa câu; màn hình thấp thấy trọn ba vé lô tô. |
 | 01/01/2027 | v8.31.1 | - **Sửa**: đang viết lời ghi cho ảnh trong sạp bắn cá thì phím chữ không còn điều khiển súng, súng tự bắn tạm dừng; phím P chụp được cả ở bắn cá và phòng chơi. Công cụ tặng xu gửi kèm lời chúc. |
