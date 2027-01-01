@@ -137,5 +137,13 @@ const Sound = (() => {
   }
   function start() { if (!ensure()) return; moLoa(); startMusic(); }
   function note(f, d = .3) { if (!ac || !(vol.sfx > 0)) return; const t = ac.currentTime + .004; tone(sfxG, 'triangle', f, t, d, .2, { vib: [5.5, 3] }); tone(sfxG, 'sine', f * 2, t, d * .6, .06); } // một nốt nhạc
-  return { start, play, note, setVolume, arcade(v) { arcade = !!v; }, get volumes() { return { ...vol }; } };
+  // tiếng đồ trong nhà: đàn piano, máy hát đĩa (ba khúc ngắn năm cung tự soạn), chó, mèo
+  const KHUC = [[0, 2, 4, 7, 4, 2, 4, 0, 2, 4, 7, 9, 7], [7, 9, 12, 9, 7, 4, 7, 4, 2, 0, 2, 4, 0], [4, 4, 7, 9, 7, 4, 2, 4, 7, 2, 0, 2, 0]];
+  function nha(k, s) {
+    if (!ac || vol.sfx <= 0 || ac.state !== 'running') return; const t = ac.currentTime + .02;
+    if (k === 'cho') for (const d of [0, .24]) { tone(sfxG, 'sawtooth', 420, t + d, .12, .13, { slide: 210, filter: ['lowpass', 1500] }); noise(sfxG, t + d, .07, .1, 'bandpass', 900, 1); }
+    else if (k === 'meo') { tone(sfxG, 'triangle', 620, t, .22, .13, { slide: 880, vib: [6, 8] }); tone(sfxG, 'triangle', 880, t + .2, .34, .12, { slide: 520, vib: [6, 8] }); }
+    else (KHUC[s] || KHUC[0]).forEach((n, i) => { const f = (k === 'dan' ? 262 : 349) * Math.pow(2, n / 12), q = t + i * .19; if (k === 'dan') { tone(sfxG, 'triangle', f, q, .5, .17); tone(sfxG, 'sine', f * 2, q, .3, .05); if (i % 4 === 0) tone(sfxG, 'sine', f / 2, q, .7, .1); } else tone(sfxG, 'square', f, q, .26, .07, { vib: [5.5, 4], filter: ['bandpass', 1500] }); });
+  }
+  return { start, play, note, nha, setVolume, arcade(v) { arcade = !!v; }, get volumes() { return { ...vol }; } };
 })();

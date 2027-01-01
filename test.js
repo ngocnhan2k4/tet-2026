@@ -1254,6 +1254,20 @@ test('GY3', 'Đặt đồ vào chỗ vướng thì tự nhích sang chỗ trốn
   eq(l.decor.length, 3); ok(!p.bag[id]); for (const a of l.decor) for (const b of l.decor) if (a !== b) ok(Math.hypot(a.x - b.x, a.y - b.y) >= 0.45, 'không chồng lên nhau');
 });
 
+test('DN1', 'Dùng đồ bày: ngồi, nằm đúng chỗ, hai người một sofa, hết chỗ thì thôi; đi chỗ khác hay cất đồ thì đứng dậy', async () => {
+  const a = await acc('ngoi_a'), b = await acc('ngoi_b'), c = await acc('ngoi_c'); a.money = 9e9; landlord(a, LO, 1); const l = VL.lots[LO], r = V.room(LO, 1, false);
+  for (const p of [a, b, c]) { p.inside = LO; spot(p, { x: r.x + 3, y: r.y + 3 }); }
+  l.decor = [{ id: 'sofa', x: r.x + 3, y: r.y + 3, r: 1 }, { id: 'giuong', x: r.x + 3.5, y: r.y + 4, r: 0 }, { id: 'tham', x: r.x + 3, y: r.y + 3, r: 0 }, { id: 'meo', x: r.x + 3, y: r.y + 4, r: 0 }];
+  vh.v_dung(a, { k: 0 }); vh.v_dung(b, { k: 0 }); vh.v_dung(c, { k: 0 }); eq(VL.seat(a)[0], 1); eq(VL.seat(a)[2], 1, 'quay theo sofa'); ok(VL.seat(b)); eq(VL.seat(c), 0, 'sofa hai chỗ'); ok(a.ngoi.n !== b.ngoi.n && Math.hypot(a.x - b.x, a.y - b.y) > 5);
+  vh.v_dung(c, { k: 2 }); vh.v_dung(c, { k: 99 }); vh.v_dung(c, { k: '0' }); vh.v_dung(c, {}); eq(VL.seat(c), 0); vh.v_dung(c, { k: 1 }); eq(VL.seat(c)[0], 2, 'nằm giường');
+  c.x += 20; eq(VL.seat(c), 0, 'đi là đứng dậy'); vh.v_dung(b, { k: -1 }); eq(VL.seat(b), 0); vh.v_dung(b, { k: 3 }); eq(b.emote, 5, 'vuốt mèo'); eq(VL.seat(b), 0);
+  vh.v_pick(a, { k: 0, id: 'sofa' }); eq(VL.seat(a), 0, 'cất sofa');
+  for (const [id, f] of Object.entries(V.DUNG)) { ok(V.FURN[id], id); ok(!!f.g !== (!f.g && !!f.am), id); for (let n = 0; f.g && n < f.g.length; n++) for (let q = 0; q < 4; q++) { const s = V.choNgoi({ id, x: 5, y: 5, r: q }, n); ok(Math.hypot(s.x - 5, s.y - 5) < 1 && s.r >= 0 && s.r < 4, id); } }
+});
+test('BN1', 'Bộ sưu tập nhà: món nào cũng có thật, đủ bộ mới thêm điểm, thiếu một món thì không', async () => {
+  const fs = require('fs'), v3 = fs.readFileSync(require('path').join(__dirname, 'public/village3d.js'), 'utf8'); for (const id of Object.keys(V.FURN)) ok(new RegExp('\\n  ' + id + '\\(g').test(v3), 'chưa vẽ ' + id); for (const b of V.BONHA) { eq(b.d.length, 4); for (const id of b.d) ok(V.FURN[id], id); }
+  await nhaCo('bo_nha', 2); const l = VL.lots[LO], b = V.BONHA[0], at = (id, k) => ({ id, x: k, y: 1, r: 0 }); l.decor = b.d.slice(1).map(at); eq(V.duBo(l.decor).length, 0); const s = NG.score(LO); l.decor = b.d.map(at); eq(V.duBo(l.decor).length, 1); eq(NG.score(LO) - s, V.SCORE.kind + V.SCORE.item + V.SCORE.bo);
+});
 test('CL1', 'Mọi file chạy trên trình duyệt đều đúng cú pháp (sai một dấu là trắng cả chợ)', async () => {
   const fs = require('fs'), path = require('path'), { spawn } = require('child_process'), dir = path.join(__dirname, 'public'), todo = fs.readdirSync(dir).filter((x) => x.endsWith('.js')), n = todo.length; let seen = 0;
   const check = (f) => new Promise((done, no) => {

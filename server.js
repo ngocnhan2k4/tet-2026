@@ -479,7 +479,7 @@ const CHAT = {
 };
 const CORE_HANDLERS = {
   pos(p, m) {
-    if (!isNum(m.x) || !isNum(m.y) || p.ride) return; // ngồi nhờ xe thì đi theo xe
+    if (!isNum(m.x) || !isNum(m.y) || p.ride || village.justSat(p)) return; // ngồi nhờ xe thì đi theo xe
     // vừa ra hay vào nhà mà máy người chơi còn báo chỗ cũ thì kéo về đúng chỗ
     if ((p.inside !== null) !== (m.y >= (S.V.ROOM_Y - 2) * S.TILE) || (p.inside !== null && S.V.isUp(m.y) !== S.V.isUp(p.y))) { if (now() - (p.lastTp || 0) > 300) { p.lastTp = now(); send(p, { t: 'tp', x: p.x, y: p.y }); } return; }
     let x = clamp(m.x, S.V.X0 * S.TILE, S.V.X1 * S.TILE), y = clamp(m.y, S.V.Y0 * S.TILE, S.V.Y1 * S.TILE);
@@ -621,7 +621,7 @@ function broadcast(t) {
   const now1 = new Map(); // từng người: vị trí (đổi liên tục) và phần ít đổi (quần áo, tiền)
   for (const p of online()) now1.set(p.id, [JSON.stringify({
       id: p.id, name: p.name, x: Math.round(p.x), y: Math.round(p.y), dir: p.dir, moving: p.moving, title: p.title,
-      chat: p.chatUntil > t ? p.chat : '', emote: p.emoteUntil > t ? p.emote : -1, act: p.fish ? 1 : p.chop && p.chopAt === 'rung' ? 2 : 0, xe: p.drive ? p.equip.xe : 0, ride: p.ride ? p.ride.id : 0,
+      chat: p.chatUntil > t ? p.chat : '', emote: p.emoteUntil > t ? p.emote : -1, act: p.fish ? 1 : p.chop && p.chopAt === 'rung' ? 2 : 0, xe: p.drive ? p.equip.xe : 0, ride: p.ride ? p.ride.id : 0, ng: village.seat(p),
   }), JSON.stringify({ look: p.look, equip: p.equip, money: p.money, nw: netWorth(p) })]);
   const whoStr = (list) => '{' + list.map(([id, v]) => JSON.stringify(id) + ':' + v[1]).join() + '}', all1 = [...now1];
   const full = '"players":[' + all1.map(([, v]) => v[0]).join() + '],"who":' + whoStr(all1), diff = [];

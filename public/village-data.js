@@ -72,7 +72,29 @@
     tivi: { n: 'Tivi', i: '📺', v: 800 * K }, ca_canh: { n: 'Bể cá', i: '🐠', v: 600 * K },
     bonsai: { n: 'Bonsai', i: '🪴', v: 250 * K, out: 1 }, xich_du: { n: 'Xích đu', i: '🎠', v: 144 * K, go: 36, out: 1 }, cong_hoa: { n: 'Cổng hoa', i: '🌺', v: 176 * K, go: 44, out: 1 },
     ho_ca: { n: 'Hồ cá nhỏ', i: '⛲', v: 700 * K, out: 1 }, tuong: { n: 'Sư tử đá', i: '🦁', v: 900 * K, out: 1 }, cho: { n: 'Chó vàng', i: '🐕', v: 500 * K, out: 1 },
+    sofa: { n: 'Ghế sofa', i: '🛋️', v: 300 * K }, ban_an: { n: 'Bàn ăn tròn', i: '🍽️', v: 200 * K, go: 50 }, tu_ao: { n: 'Tủ áo', i: '🚪', v: 176 * K, go: 44 }, dong_ho: { n: 'Đồng hồ quả lắc', i: '🕰️', v: 220 * K },
+    dan: { n: 'Đàn piano', i: '🎹', v: 1200 * K }, may_hat: { n: 'Máy hát đĩa', i: '📻', v: 350 * K }, gau: { n: 'Gấu bông', i: '🧸', v: 80 * K }, meo: { n: 'Mèo mướp', i: '🐈', v: 500 * K },
+    mam_qua: { n: 'Mâm ngũ quả', i: '🍊', v: 110 * K }, chau_cay: { n: 'Chậu cây xanh', i: '🌿', v: 70 * K },
+    ban_da: { n: 'Bàn ghế đá', i: '🪨', v: 400 * K, out: 1 }, cot_den: { n: 'Đèn vườn', i: '💡', v: 180 * K, out: 1 }, cay_dao: { n: 'Cây đào lớn', i: '🌸', v: 650 * K, out: 1 }, cay_mai: { n: 'Cây mai lớn', i: '🌼', v: 650 * K, out: 1 },
+    chum: { n: 'Chum nước', i: '🪣', v: 90 * K, out: 1 }, vong: { n: 'Võng tre', i: '🏕️', v: 112 * K, go: 28, out: 1 },
+  }; // số món phải không chia hết cho 5 (xem hxDeal)
+  // dùng đồ bày: h = mặt ngồi cao bao nhiêu, g = các chỗ [x, z, hướng] tính từ giữa món đồ, nam = nằm, am = phát tiếng
+  const QUANH = (r) => [[0, -r, 0], [0, r, 2], [-r, 0, 1], [r, 0, 3]];
+  V.DUNG = {
+    ghe: { n: '🪑 Ngồi ghế', h: .37, g: [[0, .04, 0]] }, sofa: { n: '🛋️ Ngồi sofa', h: .4, g: [[-.42, .08, 0], [.42, .08, 0]] }, sap: { n: '🟫 Ngồi sập', h: .4, g: [[-.6, .25, 0], [.6, .25, 0]] },
+    ban_an: { n: '🍽️ Ngồi vào bàn', h: .36, g: QUANH(.85) }, ban_da: { n: '🪨 Ngồi ghế đá', h: .36, g: QUANH(.85) }, xich_du: { n: '🎠 Ngồi xích đu', h: .51, g: [[-.25, 0, 0], [.25, 0, 0]] },
+    giuong: { n: '🛏️ Nằm nghỉ', h: .5, nam: 1, g: [[-.3, .5, 0], [.3, .5, 0]] }, vong: { n: '🏕️ Nằm võng', h: .5, nam: 1, g: [[0, .5, 0]] },
+    dan: { n: '🎹 Ngồi vào đàn', h: .4, am: 'dan', g: [[0, .72, 2]] }, may_hat: { n: '📻 Mở đĩa nhạc', am: 'hat' }, cho: { n: '🐕 Vuốt ve chó', am: 'cho' }, meo: { n: '🐈 Vuốt ve mèo', am: 'meo' },
   };
+  V.choNgoi = (d, n) => { const s = V.DUNG[d.id].g[n], a = d.r * Math.PI / 2, c = Math.cos(a), q = Math.sin(a); return { x: d.x + s[0] * c + s[1] * q, y: d.y - s[0] * q + s[1] * c, r: (d.r + s[2]) % 4 }; };
+  // bộ sưu tập: bày đủ món của một bộ trong cùng một nhà (kể cả lầu và sân) thì nhà được thêm điểm đẹp
+  V.BONHA = [
+    { n: 'Phòng khách sum họp', i: '🛋️', d: ['sofa', 'ban', 'tivi', 'tham'] }, { n: 'Phòng ngủ êm đềm', i: '🛏️', d: ['giuong', 'tu_ao', 'gau', 'dong_ho'] },
+    { n: 'Gian thờ ngày Tết', i: '🙏', d: ['tu', 'mam_qua', 'binh', 'den'] }, { n: 'Bữa cơm nhà', i: '🍽️', d: ['ban_an', 'chau_cay', 'ca_canh', 'meo'] },
+    { n: 'Góc nghệ sĩ', i: '🎹', d: ['dan', 'may_hat', 'ke', 'tranh'] }, { n: 'Sân đón Tết', i: '🌸', d: ['cay_dao', 'cay_mai', 'cong_hoa', 'tuong'] },
+    { n: 'Vườn thư giãn', i: '🌿', d: ['ban_da', 'bonsai', 'ho_ca', 'cot_den'] }, { n: 'Sân quê', i: '🐕', d: ['cho', 'chum', 'vong', 'xich_du'] },
+  ];
+  V.duBo = (decor) => { const co = new Set(decor.map((d) => d.id)); return V.BONHA.filter((b) => b.d.every((id) => co.has(id))); };
   V.item = (id) => V.GOODS[id] || V.FURN[id] || null;
   // ---- cây trồng: seed = giá giống, ms = lớn trong bao lâu, y = thu được mấy cái ----
   V.CROPS = {
@@ -147,7 +169,7 @@
     const d = V.PENS[id], sum = (o) => Object.entries(o).reduce((a, [k, n]) => a + V.item(k).v * n, 0), hour = (sum(d.out) - sum(d.feed)) * 3600e3 / d.ms;
     return { hour: Math.round(hour), payback: d.price / hour };
   };
-  V.SCORE = { level: 30, kind: 10, item: 1, style: 8, heart: 2, heartMax: 30, perDay: 5, min: 60, prize: [2000 * K, 1000 * K, 500 * K] };
+  V.SCORE = { level: 30, kind: 10, item: 1, style: 8, bo: 15, heart: 2, heartMax: 30, perDay: 5, min: 60, prize: [2000 * K, 1000 * K, 500 * K] };
   V.HX_MAX = 20; V.HX_DAY = 60; /* mỗi người mỗi ngày mua của cô tối đa 60 cái mỗi thứ, để không ai mua đi bán lại kiếm lời mãi */ V.HX_DEAL = 1.5; // mỗi lần mua tối đa 20 cái; hàng hời: mỗi ngày một món bày nhà, xưởng bán gấp 2 thì cô bán gấp 1,5, mỗi người một cái
   V.hxPrice = (id) => Math.ceil(V.item(id).v * V.HX[id] / 1000) * 1000;
   V.hxDeal = (t) => { const ids = Object.keys(V.FURN); return ids[Math.floor(Date.parse(S.vnDay(t)) / 86400000) * 5 % ids.length]; }; // 5 không chia hết số món nên lần lượt đủ mọi món

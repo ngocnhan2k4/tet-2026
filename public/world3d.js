@@ -138,7 +138,7 @@ function makeChar(look = {}, eq = {}) {
     hat(b, eq.hat);
   });
   const blob = new THREE.Mesh(BLOB_G, BLOB_M); blob.position.y = .012; blob.rotation.x = -Math.PI / 2; g.add(blob);
-  g.userData = { legL, legR, body, armL, armR, head, t: rnd(9), ry: 0 };
+  g.userData = { legL, legR, body, armL, armR, head, blob, t: rnd(9), ry: 0 };
   return g;
 }
 function hat(b, id) {
@@ -180,7 +180,7 @@ function hop(ch, k) { const u = ch.userData; ch.position.y += Math.sin(k * Math.
 function animChar(ch, dt, { moving = false, face = null, emote = -1, stun = false } = {}) {
   const u = ch.userData; u.t += dt * (moving ? 11 : 2.2);
   if (face !== null) { let d = face - u.ry; d = Math.atan2(Math.sin(d), Math.cos(d)); u.ry += d * Math.min(1, dt * 14); }
-  ch.rotation.y = u.ry; ch.position.y = 0;
+  ch.rotation.y = u.ry; ch.rotation.x = 0; ch.position.y = 0; u.blob.visible = true;
   const s = Math.sin(u.t), w = moving ? .75 : 0;
   u.legL.rotation.x = s * w; u.legR.rotation.x = -s * w; u.armL.rotation.set(-s * w * .9, 0, -.08); u.armR.rotation.set(s * w * .9, 0, .08);
   u.head.rotation.set(0, 0, 0); u.body.rotation.x = moving ? .1 : 0; u.body.scale.y = moving ? 1 : 1 + s * .012; u.head.position.y = 1.08 + (moving ? Math.abs(s) * .035 : s * .008);
@@ -192,6 +192,13 @@ function animChar(ch, dt, { moving = false, face = null, emote = -1, stun = fals
   else if (emote === 3) { u.head.rotation.x = -.25 + Math.sin(q * 22) * .06; ch.position.y = Math.abs(Math.sin(q * 16)) * .05; }
   else if (emote === 4) { u.head.rotation.x = .4; u.armL.rotation.set(-2, .6, 0); u.armR.rotation.set(-2, -.6, 0); }
   else if (emote === 5) { u.armL.rotation.set(-2.4, .4, 0); u.armR.rotation.set(-2.4, -.4, 0); ch.position.y = Math.abs(Math.sin(q * 7)) * .08; }
+}
+
+// ngồi hay nằm lên đồ bày trong nhà: g = [1 ngồi | 2 nằm, độ cao mặt ghế × 100, hướng theo góc vuông]
+function ngoi(ch, g, emote) {
+  const u = ch.userData, h = g[1] / 100; u.blob.visible = false;
+  if (g[0] === 2) { ch.rotation.order = 'YXZ'; ch.rotation.x = -Math.PI / 2; ch.position.y = h + .16; u.legL.rotation.x = u.legR.rotation.x = 0; if (emote < 0) { u.armL.rotation.set(0, 0, -.15); u.armR.rotation.set(0, 0, .15); } return; }
+  ch.position.y = h - .34; u.legL.rotation.x = u.legR.rotation.x = -1.4; if (emote < 0) { u.armL.rotation.set(-.75, 0, .1); u.armR.rotation.set(-.75, 0, -.1); }
 }
 
 /* ================= CON VẬT ================= */
@@ -609,9 +616,9 @@ function frame(f) { // f: { time, dt, me, players, myId, st, sky:{dark,a,c}, cel
   for (const p of f.players) {
     if (p.id === f.myId) continue;
     const e = getChar(p.id, p.look, p.equip); glide(e, p.x / T, p.y / T); e.c.position.set(e.x, 0, e.z); seen(e.c, e.x, e.z);
-    const dx = p.x / T - e.x, dz = p.y / T - e.z; animChar(e.c, dt, { moving: p.moving || Math.hypot(dx, dz) > .06, face: Math.hypot(dx, dz) > .06 ? Math.atan2(dx, dz) : DIR[p.dir], emote: p.emote, stun: f.stunned(p.id) }); if (e.jump) { const k = (performance.now() - e.jump) / 550; if (k < 1) hop(e.c, k); else e.jump = 0; } work(e.c, p.act, time);
+    const dx = p.x / T - e.x, dz = p.y / T - e.z; animChar(e.c, dt, { moving: !p.ng && (p.moving || Math.hypot(dx, dz) > .06), face: p.ng ? p.ng[2] * Math.PI / 2 : Math.hypot(dx, dz) > .06 ? Math.atan2(dx, dz) : DIR[p.dir], emote: p.emote, stun: f.stunned(p.id) }); if (p.ng) ngoi(e.c, p.ng, p.emote); if (e.jump) { const k = (performance.now() - e.jump) / 550; if (k < 1) hop(e.c, k); else e.jump = 0; } work(e.c, p.act, time);
   }
-  if (f.joined) { const e = getChar('me', f.me.look, f.me.equip); if (rideK >= 0) { const c = Nam.cabin(rideK); e.c.position.set(c.x, c.y - 1, c.z); } else e.c.position.set(mx, 0, mz); animChar(e.c, dt, { moving: f.me.moving, face: f.me.face, emote: f.me.emote, stun: f.stunned(f.myId) }); if (e.jump) { const k = (performance.now() - e.jump) / 550; if (k < 1) hop(e.c, k); else e.jump = 0; } work(e.c, f.me.act, time, f.me.bite); }
+  if (f.joined) { const e = getChar('me', f.me.look, f.me.equip); if (rideK >= 0) { const c = Nam.cabin(rideK); e.c.position.set(c.x, c.y - 1, c.z); } else e.c.position.set(mx, 0, mz); animChar(e.c, dt, { moving: f.me.moving, face: f.me.ng ? f.me.ng[2] * Math.PI / 2 : f.me.face, emote: f.me.emote, stun: f.stunned(f.myId) }); if (f.me.ng) ngoi(e.c, f.me.ng, f.me.emote); if (e.jump) { const k = (performance.now() - e.jump) / 550; if (k < 1) hop(e.c, k); else e.jump = 0; } work(e.c, f.me.act, time, f.me.bite); }
   D.fare = null; if (f.joined && f.taxi && f.taxi.x !== undefined) { // khách gọi xe: đứng vẫy ở chỗ đón, lên xe thì ngồi ghế sau
     const q = f.taxi, k = q.who.length + q.who.charCodeAt(0), e = D.fare = getChar('khach', { skin: k % 3, hair: k % 5, shirt: k % 6, pants: k % 4 }, { hat: ['non_la', null, 'khan_dong'][k % 3], shirt: ['ao_ba_ba', 'ao_dai_do', null][k % 3] });
     e.ride = q.ph === 'ride'; if (!e.ride) { e.c.position.set(q.x / T, 0, q.y / T); seen(e.c, q.x / T, q.y / T); animChar(e.c, dt, { moving: false, face: Math.atan2(mx - q.x / T, mz - q.y / T), emote: 0 }); }

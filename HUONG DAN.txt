@@ -1,4 +1,4 @@
-CHỢ TẾT v8.31 - game 3D nhiều người, có tài khoản, lưu tiền ở MongoDB
+CHỢ TẾT v8.32 - game 3D nhiều người, có tài khoản, lưu tiền ở MongoDB
 Tiền trong game là xu ảo để vui: không nạp, không rút. Không có giải thưởng tiền thật.
 Mọi trò đều hên xui thật, không ai bịp được.
 

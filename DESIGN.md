@@ -559,6 +559,7 @@ Bản mới nhất là v7.28.0 (26/12/2026): khu Danh lam, địa chỉ https://
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 01/01/2027 | v8.32.0 | - **Thêm**: 16 món bày nhà mới (sofa, piano, bàn ăn, tủ áo, đồng hồ quả lắc, máy hát, gấu bông, mèo, mâm ngũ quả, chậu cây; ngoài sân có bàn ghế đá, đèn vườn, cây đào, cây mai, chum, võng); ngồi, nằm, đàn, vuốt ve được (`V.DUNG`, `v_dung`, trường `ng` trong tin trạng thái); tám bộ sưu tập, đủ bộ cộng `V.SCORE.bo` điểm nhà đẹp (`V.BONHA`). |
 | 01/01/2027 | v8.31.8 | - **Sửa**: iPhone mở game trong Zalo mà loa chưa bật được thì chạm lần sau tự bật lại; cửa sổ hẹp thì nút CHÈO, GIẬT CẦN không lệch sang cột nút. |
 | 01/01/2027 | v8.31.7 | - **Sửa**: cửa sổ hẹp thì thẻ việc cho người mới nằm bên phải, không đè khung chat. |
 | 01/01/2027 | v8.31.6 | - **Sửa**: cửa sổ hẹp thì nút việc to (Ra ngoài, Chặt tre...) không đè bảng bên phải, bày đồ trong nhà bấm được hết. |

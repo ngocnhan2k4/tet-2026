@@ -204,7 +204,7 @@ module.exports = (vil) => { // vil: { time, today, has, give, take, itemName, te
   function score(i) {
     const l = lots()[i]; if (!l.owner || !l.lv) return 0;
     const P = V.SCORE, styles = Object.keys(V.STYLE).filter((k) => l[k]).length;
-    return l.lv * P.level + new Set(l.decor.map((d) => d.id)).size * P.kind + l.decor.length * P.item + styles * P.style + Math.min(l.hearts.length, P.heartMax) * P.heart;
+    return l.lv * P.level + new Set(l.decor.map((d) => d.id)).size * P.kind + l.decor.length * P.item + styles * P.style + V.duBo(l.decor).length * P.bo + Math.min(l.hearts.length, P.heartMax) * P.heart;
   }
   function heart(p, m) {
     const i = m.lot, l = Number.isInteger(i) ? lots()[i] : null; if (!l || !l.owner || !l.lv || l.owner === p.token || !core.playing()) return;
