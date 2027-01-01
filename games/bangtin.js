@@ -1,5 +1,5 @@
 'use strict';
-// BẢNG TIN: đăng ảnh chụp trong game cho cả chợ xem, thả cảm xúc, bình luận, trang riêng của từng người. Ảnh giữ 30 ngày, không giới hạn số bài.
+// BẢNG TIN: đăng ảnh chụp trong game cho cả chợ xem, thả cảm xúc, bình luận, trang riêng của từng người. Ảnh giữ 7 ngày, không giới hạn số bài.
 // Ảnh gửi qua POST /api/anh (ổ cắm chỉ nhận gói nhỏ) rồi lệnh bt_dang mới thành bài. Ảnh nằm trên đĩa máy chủ, phần chữ nằm trong kho dữ liệu.
 // Chuyện đáng khoe do máy chủ ghi (core.khoe), nên số tiền, tên con cá trên bài là thật, không tự gõ vào được.
 const crypto = require('crypto'), fs = require('fs'), path = require('path');
