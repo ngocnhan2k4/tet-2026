@@ -559,6 +559,7 @@ Bản mới nhất là v7.28.0 (26/12/2026): khu Danh lam, địa chỉ https://
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 01/01/2027 | v8.31.2 | - **Sửa**: cửa sổ hẹp thì thông báo không còn bị bảng trò chơi che nửa câu; màn hình thấp thấy trọn ba vé lô tô. |
 | 01/01/2027 | v8.31.1 | - **Sửa**: đang viết lời ghi cho ảnh trong sạp bắn cá thì phím chữ không còn điều khiển súng, súng tự bắn tạm dừng; phím P chụp được cả ở bắn cá và phòng chơi. Công cụ tặng xu gửi kèm lời chúc. |
 | 01/01/2027 | v8.31.0 | - **Bảng tin**: nút 📰 và 📸 (phím P). Chụp cảnh đang chơi (chợ, bắn cá, phòng chơi), máy đóng khung có tên và chuyện vừa làm được, đăng cho cả chợ xem; thả ❤️😂😮, bình luận, trang riêng, thông báo. Ăn cá lớn, nổ hũ, hạ trùm, thắng phòng chơi, sắm đồ, xây nhà, bày đồ thì hiện nút Khoe, nội dung khoe do máy chủ ghi. Ảnh giữ 30 ngày, không giới hạn số bài. Ảnh nằm ở thư mục `anh-bang-tin` trên máy chủ (không lên git), gửi qua `POST /api/anh`. Trang quản lý có mục xoá bài, cấm chat và đăng ảnh, tắt cả bảng tin. |
 | 30/12/2026 | v8.30.4 | Vượt chướng ngại vật và Đua xe: bạn máy về đích không còn cắt giờ của người chơi, bạn máy chạy vừa sức |
