@@ -141,7 +141,7 @@ const Banca = (() => {
     if (lock !== null) { const q = at.get(lock); if (!(lockOn || (auto && nham)) || !q || !inView(q[1])) lock = null; }
     if (lockOn && lock === null && auto) lock = biggest(T); else if (nham && auto && !lockOn && lock === null) lock = chon(T);
     if (lock !== null) ang = aimAt(at.get(lock)[1].x, at.get(lock)[1].y);
-    if ((down || auto) && mine >= 0 && !armed) fire(performance.now());
+    if ((down || auto) && mine >= 0 && !armed && !window.BT_SOAN) fire(performance.now());
     // đạn bay, dội thành bể, chạm cá
     for (let n = bullets.length - 1; n >= 0; n--) {
       const b = bullets[n]; b.t += dt; if (b.t > (b.own ? 7 : 5)) { bullets.splice(n, 1); continue; }
@@ -522,10 +522,10 @@ const Banca = (() => {
   stage.addEventListener('pointermove', (e) => { mouse = point(e); if (lock === null) ang = aimAt(mouse.x, mouse.y); }); for (const q of ['pointerup', 'pointercancel']) stage.addEventListener(q, () => { down = false; });
   $('#bnUp').addEventListener('click', () => step(1)); $('#bnDn').addEventListener('click', () => step(-1)); $('#bnAuto').addEventListener('click', () => { auto = !auto; bar(); }); $('#bnTia').addEventListener('click', doiTia); $('#bnNham').addEventListener('click', () => { nham = (nham + 1) % 4; store.set('chotet_nham', nham); lock = null; Sound.play('click'); if (nham === 3 && don().every((q) => q.co >= q.n)) addFeed('📋 Đơn hôm nay xong hết rồi, súng bắn tự do nghen'); bar(); }); $('#bnDon').addEventListener('click', () => panel('don')); $('#bnLock').addEventListener('click', toggleLock); $('#bnLaser').addEventListener('click', () => arm(phao())); $('#bnBom').addEventListener('click', () => arm('bom')); $('#bnLoi').addEventListener('click', () => (lock !== null ? skill('nguloi') : arm('nguloi'))); $('#bnHelp').addEventListener('click', () => panel('help')); $('#bnQua').addEventListener('click', () => panel('qua')); $('#bnX').addEventListener('click', () => hide());
   addEventListener('keydown', (e) => {
-    if (!on || modalKind) return; e.stopImmediatePropagation(); if (document.activeElement === chatEl) { if (e.code === 'Escape') chatEl.blur(); return; } if (e.key === 'Enter') { down = false; e.preventDefault(); openChat(); return; }
+    if (!on || modalKind || window.BT_SOAN) return; e.stopImmediatePropagation(); if (document.activeElement === chatEl) { if (e.code === 'Escape') chatEl.blur(); return; } if (e.key === 'Enter') { down = false; e.preventDefault(); openChat(); return; }
     if (e.code === 'Escape') { if (info) { info = false; bar(); } else if (armed) { armed = null; bar(); } else hide(); } else if (e.code === 'Space') { down = true; if (!e.repeat) fire(performance.now()); e.preventDefault(); }
     else if (!e.repeat && (e.code === 'ArrowUp' || e.code === 'KeyE')) step(1); else if (!e.repeat && (e.code === 'ArrowDown' || e.code === 'KeyQ')) step(-1);
-    else if (!e.repeat && e.code === 'KeyF') toggleLock(); else if (!e.repeat && e.code === 'KeyR') doiTia(); else if (!e.repeat && e.code === 'KeyT') { auto = !auto; bar(); }
+    else if (!e.repeat && e.code === 'KeyP') { e.preventDefault(); BangTin.chup(); } else if (!e.repeat && e.code === 'KeyF') toggleLock(); else if (!e.repeat && e.code === 'KeyR') doiTia(); else if (!e.repeat && e.code === 'KeyT') { auto = !auto; bar(); }
     else if (!e.repeat && (e.code === 'KeyZ' || e.code === 'KeyX')) skill(e.code === 'KeyZ' ? phao() : 'bom', mouse.x, mouse.y);
     else if (!e.repeat && e.code === 'KeyC') skill('nguloi');
     else if (e.code === 'ArrowLeft' || e.code === 'KeyA') { lock = null; ang = Math.max(-1.45, ang - .06); } else if (e.code === 'ArrowRight' || e.code === 'KeyD') { lock = null; ang = Math.min(1.45, ang + .06); }

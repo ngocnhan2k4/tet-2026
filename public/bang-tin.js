@@ -51,9 +51,9 @@ const BangTin = (() => {
   function moSoan(c, k) {
     anMoi(); if (bai && bai.url) URL.revokeObjectURL(bai.url); const b = bai = { k, gui: false, blob: null, url: '' }; for (const q in keys) keys[q] = false; if (chatEl === document.activeElement) chatEl.blur();
     soan.innerHTML = `<form><h2>📸 Đăng lên bảng tin</h2><img alt="Ảnh vừa chụp"><input maxlength="${C.CHU}" placeholder="Viết vài lời (không bắt buộc)" aria-label="Lời ghi" autocomplete="off"><small>Cả chợ đều xem được ảnh này. Ảnh tự xoá sau ${C.GIU / 864e5} ngày, bạn xoá sớm lúc nào cũng được.</small><p class="btLoi" role="alert"></p><div class="btNut"><button class="btn green" type="submit" disabled>Đăng</button><button class="btn" type="button" data-bt="tai">💾 Lưu về máy</button><button class="btn" type="button" data-bt="dongsoan">Thôi</button></div></form>`;
-    soan.classList.remove('hidden'); khung(c, k ? k.s : '', (bl) => { if (bai !== b) return; if (!bl) return loi('Máy này chưa chụp được ảnh.'); b.blob = bl; b.url = URL.createObjectURL(bl); soan.querySelector('img').src = b.url; soan.querySelector('[type=submit]').disabled = false; }); if (!IS_MOBILE) soan.querySelector('input').focus();
+    window.BT_SOAN = true; soan.classList.remove('hidden'); khung(c, k ? k.s : '', (bl) => { if (bai !== b) return; if (!bl) return loi('Máy này chưa chụp được ảnh.'); b.blob = bl; b.url = URL.createObjectURL(bl); soan.querySelector('img').src = b.url; soan.querySelector('[type=submit]').disabled = false; }); if (!IS_MOBILE) soan.querySelector('input').focus();
   }
-  function dongSoan() { clearTimeout(hen); if (bai && bai.url) URL.revokeObjectURL(bai.url); bai = null; soan.classList.add('hidden'); soan.innerHTML = ''; }
+  function dongSoan() { clearTimeout(hen); if (bai && bai.url) URL.revokeObjectURL(bai.url); bai = null; window.BT_SOAN = false; soan.classList.add('hidden'); soan.innerHTML = ''; }
   function loi(s) { clearTimeout(hen); const e = soan.querySelector('.btLoi'), n = soan.querySelector('[type=submit]'); if (!e) return; e.textContent = s; if (bai) bai.gui = false; n.textContent = 'Đăng'; n.disabled = !(bai && bai.blob); }
   async function dang() {
     const b = bai; if (!b || !b.blob || b.gui) return; b.gui = true; const n = soan.querySelector('[type=submit]'), s = soan.querySelector('input').value.trim(); n.disabled = true; n.textContent = 'Đang đăng...'; soan.querySelector('.btLoi').textContent = '';
@@ -114,7 +114,7 @@ const BangTin = (() => {
     if (soan.contains(e.target)) { e.preventDefault(); return void dang(); } if (!e.target.classList.contains('btG')) return; e.preventDefault(); const i = e.target.querySelector('input'), s = i.value.trim(); if (!s) return; sendMsg({ t: 'bt_bl', id: e.target.dataset.id, s }); i.value = '';
   });
   const chan = (e) => { if (!soanMo()) return; e.stopImmediatePropagation(); if (e.type === 'keydown' && e.key === 'Escape') dongSoan(); }; addEventListener('keydown', chan, true); addEventListener('keyup', chan, true); // đang soạn thì phím không điều khiển nhân vật
-  addEventListener('keydown', (e) => { if (e.code !== 'KeyP' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || !joined || modalKind || /INPUT|TEXTAREA/.test(document.activeElement && document.activeElement.tagName)) return; chup(); }, true);
+  addEventListener('keydown', (e) => { if (e.code !== 'KeyP' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || !joined || modalKind || /INPUT|TEXTAREA/.test(document.activeElement && document.activeElement.tagName)) return; e.preventDefault(); chup(); }, true);
   $('#btBtn').addEventListener('click', () => openModal('bangtin'));
   return { chup, sau, giu, caLon, onMsg, onState, mo, trang };
 })();
