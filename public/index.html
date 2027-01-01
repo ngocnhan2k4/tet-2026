@@ -59,7 +59,7 @@
         <p id="authErr" class="err" role="alert"></p>
         <button id="authBtn" class="btn big" type="submit">ĐĂNG NHẬP ▶</button>
         <p class="hint" id="authHint">Chưa có tài khoản? Chọn tab Đăng ký.</p>
-        <p class="hint">Trang chỉ lưu tên đăng nhập, mật khẩu đã mã hoá, câu chat, góp ý và tiến trình chơi. Đừng ghi tên thật, số điện thoại. Muốn xoá tài khoản thì nhắn chủ chợ.</p>
+        <p class="hint">Trang chỉ lưu tên đăng nhập, mật khẩu đã mã hoá, câu chat, góp ý, ảnh bạn đăng lên bảng tin (30 ngày) và tiến trình chơi. Đừng ghi tên thật, số điện thoại. Muốn xoá tài khoản thì nhắn chủ chợ.</p>
       </form>
     </div>
     <div id="lookStep" class="hidden">
@@ -128,6 +128,7 @@
     <button id="questBtn" title="Nhiệm vụ, lì xì, thành tựu">📜<span>Nhiệm vụ</span></button>
     <button id="mapBtn" title="Bản đồ làng, đi nhanh">🗺️<span>Làng</span></button>
     <button id="hoiBtn" title="Đèn trời, pháo hoa, chụp ảnh, ô ăn quan, sổ cá">🎪<span>Vui hội</span></button>
+    <button id="btBtn" title="Bảng tin: ảnh cả chợ đăng">📰<span>Bảng tin</span></button>
     <button id="tdBtn" class="hidden" title="Tết dương lịch 2027">🎆<span>Năm mới</span></button>
     <button id="bagBtn" title="Túi đồ">🎒<span>Túi đồ</span></button>
     <button id="setBtn" title="Cài đặt">⚙<span>Cài đặt</span></button>
@@ -144,8 +145,8 @@
   </section>
   <!-- sạp bắn cá -->
   <div id="banca" class="hidden" role="dialog" aria-label="Bắn cá">
-    <div class="bnTop"><b class="bnName">🐟 Bắn cá ông Cường</b><span id="bnMoney"></span><button id="bnQua" aria-label="Quầy quà">🎟️ <span id="bnVe">0</span></button><button id="bnDon" aria-label="Đơn hàng hôm nay">📋 <span id="bnDonN">0/3</span></button><button id="bnHelp" aria-label="Bảng hệ số">📖 <span>Hệ số</span></button><button id="bnX" aria-label="Rời bàn">✕</button></div>
-    <div class="bnStage"><canvas id="bnCv"></canvas><button id="bnKhoe" class="hidden">📸 Khoe ảnh trúng lớn</button><div class="bnSkill"><button id="bnLaser" aria-label="Tia laser">⚡<span>Laser</span><small></small></button><button id="bnBom" aria-label="Bom sấm">💣<span>Bom</span><small></small></button><button id="bnLoi" aria-label="Ngư lôi">🚀<span>Ngư lôi</span><small></small></button><button id="bnLock" aria-label="Khoá mục tiêu">🔒<span>Khoá</span><small>F</small></button></div><div id="bnRuong" class="hidden" role="dialog" aria-label="Chọn rương phiếu"></div><div id="bnInfo" class="hidden"></div></div>
+    <div class="bnTop"><b class="bnName">🐟 Bắn cá ông Cường</b><span id="bnMoney"></span><button id="bnChup" data-bt="chup" aria-label="Chụp ảnh" title="Chụp ảnh">📸</button><button id="bnQua" aria-label="Quầy quà">🎟️ <span id="bnVe">0</span></button><button id="bnDon" aria-label="Đơn hàng hôm nay">📋 <span id="bnDonN">0/3</span></button><button id="bnHelp" aria-label="Bảng hệ số">📖 <span>Hệ số</span></button><button id="bnX" aria-label="Rời bàn">✕</button></div>
+    <div class="bnStage"><canvas id="bnCv"></canvas><div class="bnSkill"><button id="bnLaser" aria-label="Tia laser">⚡<span>Laser</span><small></small></button><button id="bnBom" aria-label="Bom sấm">💣<span>Bom</span><small></small></button><button id="bnLoi" aria-label="Ngư lôi">🚀<span>Ngư lôi</span><small></small></button><button id="bnLock" aria-label="Khoá mục tiêu">🔒<span>Khoá</span><small>F</small></button></div><div id="bnRuong" class="hidden" role="dialog" aria-label="Chọn rương phiếu"></div><div id="bnInfo" class="hidden"></div></div>
     <div class="bnBar"><button id="bnDn" aria-label="Giảm mức đạn">−</button><div class="bnBet"><small>Mỗi viên</small><b id="bnBet"></b></div><button id="bnUp" aria-label="Tăng mức đạn">+</button><button id="bnAuto">🎯 Tự bắn</button><button id="bnTia" title="Bắn một tia hay chùm ba tia (phím R)">1 tia</button><button id="bnNham" class="hidden" aria-label="Tự bắn nhắm loại cá nào"></button><small class="bnTip">Giữ để bắn · Q / E đổi đạn · R ba tia · F khoá · Z laser · X bom · C ngư lôi</small></div>
   </div>
   <!-- điều khiển cho điện thoại -->
@@ -196,6 +197,7 @@
 <script src="banca.js"></script>
 <script src="oaq-rules.js"></script>
 <script src="ngua-rules.js"></script>
+<script src="bang-tin.js"></script>
 <script src="hoi.js"></script>
 <script src="tet-duong.js"></script>
 <script src="co-ngua.js"></script>

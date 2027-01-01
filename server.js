@@ -43,6 +43,7 @@ const ngua = require('./games/ngua');
 const caro = require('./games/caro');
 const cotuong = require('./games/cotuong');
 const banbe = require('./games/banbe');
+const bangtin = require('./games/bangtin');
 const ochu = require('./games/ochu');
 const thiep = require('./games/thiep');
 const gachien = require('./games/gachien');
@@ -55,7 +56,7 @@ const keoco = require('./games/keoco');
 const taxi = require('./games/taxi');
 const thuyen = require('./games/thuyen');
 const choitrau = require('./games/choitrau');
-const GAMES = [baucua, shop, thaydo, daga, loto, bocGame, banca, events, noel, tetduong, phongchoi, village, xe, taxi, hoi, oaq, ngua, caro, cotuong, banbe, ochu, thiep, gachien, dapnieu, cong, nemcon, nhaysap, dotrangan, hoca, gapthu, keoco, thuyen, choitrau];
+const GAMES = [baucua, shop, thaydo, daga, loto, bocGame, banca, events, noel, tetduong, phongchoi, village, xe, taxi, hoi, oaq, ngua, caro, cotuong, banbe, bangtin, ochu, thiep, gachien, dapnieu, cong, nemcon, nhaysap, dotrangan, hoca, gapthu, keoco, thuyen, choitrau];
 
 const PORT = Number(process.env.PORT) || 3979;
 const IS_MAIN = require.main === module; // false khi test.js require file này
@@ -78,6 +79,8 @@ const server = http.createServer((req, res) => {
   if (quanly.duong && (p === quanly.duong || p.startsWith(quanly.duong + '/'))) return quanly.trang(req, res, p, { readJson, login, logout, userFromSession, ip: clientIp(req) }).catch((e) => { console.error('[!] Lỗi trang quản lý:', e.message); if (!res.headersSent) sendJson(res, 500, { loi: 'Lỗi máy chủ' }); });
   if (!cua.qua(req)) return cua.chan(req, res, p, { readJson, limited: () => rateLimited(clientIp(req)) });
   if (req.method === 'GET' && p === '/api/config') return sendJson(res, 200, clientConfig());
+  if (req.method === 'POST' && p === '/api/anh') return bangtin.nhan(req, res, { sendJson, userFromSession }).catch((e) => { console.error('[!] Lỗi nhận ảnh:', e.message); if (!res.headersSent) sendJson(res, 500, { ok: false, error: 'Lỗi máy chủ, thử lại sau' }); });
+  if ((req.method === 'GET' || req.method === 'HEAD') && p.startsWith('/bt/')) return bangtin.tra(req, res, p).catch((e) => { console.error('[!] Lỗi gửi ảnh:', e.message); if (!res.headersSent) { res.writeHead(500); res.end(); } });
   if (req.method === 'POST' && p.startsWith('/api/')) return handleApi(req, res, p);
   if (p === '/') p = '/index.html';
   if (p.includes('\0')) { res.writeHead(400); return res.end(); } // fs.readFile ném lỗi ngay với ký tự này, từng làm sập server
@@ -152,7 +155,7 @@ function newPlayer(token) {
     owned: [], equip: { hat: null, shirt: null, acc: null, chu: null },
     money: S.START_MONEY, mute: 0, ban: 0, duyet: false, dy: quanly.cleanDy(), lastAct: 0, chat: '', chatUntil: 0, emote: -1, emoteUntil: 0, tutorial: false,
     lastBeg: 0, lastChatQ: 0, ws: null,
-    daily: P.blankDaily(), stats: P.blankStats(), ach: [], title: '', wtitles: [], bb: { f: [], x: [] }, ochu: null, thiep: { in: [], day: '', to: [] }, gc: null, hc: null, thu: null, cs: null, tt: null, season: { week: '', profit: 0, prev: null },
+    daily: P.blankDaily(), stats: P.blankStats(), ach: [], title: '', wtitles: [], bb: { f: [], x: [] }, bt: bangtin.clean(), ochu: null, thiep: { in: [], day: '', to: [] }, gc: null, hc: null, thu: null, cs: null, tt: null, season: { week: '', profit: 0, prev: null },
     ...village.blankPlayer(),
   };
 }
@@ -202,7 +205,7 @@ function playerFromDoc(d) {
   for (const slot of S.SLOTS) { const id = d.equip && d.equip[slot]; p.equip[slot] = id && p.owned.includes(id) && S.ITEMS[id].slot === slot ? id : null; }
   p.moi = d.moi && typeof d.moi.by === 'string' ? { by: d.moi.by, days: num(d.moi.days), done: !!d.moi.done } : null; p.moiN = num(d.moiN);
   p.lastSeen = d.lastSeen || 0; p.born = d.createdAt ? +new Date(d.createdAt) || 0 : 0;
-  p.bb = banbe.clean(d.bb); p.ochu = ochu.clean(d.ochu); p.thiep = thiep.clean(d.thiep); p.gc = gachien.clean(d.gc); p.hc = hoca.clean(d.hc); p.thu = gapthu.clean(d.thu); p.cs = banca.cleanSo(d.cs); p.tt = P.cleanTT(d.tt); p.net = typeof d.net === 'string' ? d.net.slice(0, 12) : '';
+  p.bb = banbe.clean(d.bb); p.bt = bangtin.clean(d.bt); p.ochu = ochu.clean(d.ochu); p.thiep = thiep.clean(d.thiep); p.gc = gachien.clean(d.gc); p.hc = hoca.clean(d.hc); p.thu = gapthu.clean(d.thu); p.cs = banca.cleanSo(d.cs); p.tt = P.cleanTT(d.tt); p.net = typeof d.net === 'string' ? d.net.slice(0, 12) : '';
   p.daily = cleanDaily(d.daily);
   if (d.stats && typeof d.stats === 'object') for (const k of Object.keys(p.stats)) p.stats[k] = Math.max(0, num(d.stats[k]));
   p.ach = Array.isArray(d.ach) ? [...new Set(d.ach.filter((id) => S.ACHIEVEMENTS[id]))] : [];
@@ -330,6 +333,7 @@ function saveMisc(t, all) {
     store.getMeta('board').then((d) => board.rebase(d)).catch(() => { misc.based = false; }).finally(() => { misc.jobs--; }); return;
   }
   if (banca.potDirty() && (all || t - misc.jpAt > 20000)) { misc.jpAt = t; put('jackpot', banca.savePot(), () => banca.touchPot()); }
+  if (all) bangtin.luu(t, true);
   if (tetduong.dirty()) put('uoc', tetduong.chup(), () => tetduong.touch());
   if (board.dirty && (all || t - misc.boardAt > 60000)) { board.dirty = false; misc.boardAt = t; put('board', JSON.parse(JSON.stringify(board.data)), () => { board.dirty = true; }); }
 }
@@ -410,7 +414,7 @@ async function feedback(p, m) {
 function snapshot(p) {
   return {
     displayName: p.name, look: p.look, money: p.money + pendingFor(p.token), owned: p.owned, equip: p.equip, lastSeen: p.lastSeen || 0,
-    daily: p.daily, stats: p.stats, ach: p.ach, title: p.title, wtitles: p.wtitles, season: p.season, tutorial: p.tutorial, moi: p.moi, moiN: p.moiN, village: village.snap(p), vso: null, net: p.net, bb: p.bb, ochu: p.ochu, thiep: p.thiep, gc: p.gc, hc: p.hc, thu: p.thu, cs: p.cs, tt: p.tt, mute: p.mute, ban: p.ban, duyet: !!p.duyet, dy: p.dy,
+    daily: p.daily, stats: p.stats, ach: p.ach, title: p.title, wtitles: p.wtitles, season: p.season, tutorial: p.tutorial, moi: p.moi, moiN: p.moiN, village: village.snap(p), vso: null, net: p.net, bb: p.bb, bt: p.bt, ochu: p.ochu, thiep: p.thiep, gc: p.gc, hc: p.hc, thu: p.thu, cs: p.cs, tt: p.tt, mute: p.mute, ban: p.ban, duyet: !!p.duyet, dy: p.dy,
   };
 }
 function markSaved(p) { p._saved = JSON.stringify(snapshot(p)); }
@@ -445,7 +449,7 @@ async function drainWrites(id, q) {
 async function flushWrites(timeoutMs = 5000) {
   syncDirty(); if (store) saveMisc(now(), true);
   const until = now() + timeoutMs;
-  while (misc.jobs || P.season.busy || village.busy() || [...writeQ.values()].some((q) => q.busy || q.next)) {
+  while (misc.jobs || P.season.busy || village.busy() || bangtin.busy() || [...writeQ.values()].some((q) => q.busy || q.next)) {
     if (now() > until) return false;
     await new Promise((r) => setTimeout(r, 20));
   }
@@ -695,7 +699,7 @@ async function main() {
   for (const id of await st.seasonIds()) P.season.closed.add(id);
   P.season.last = await st.lastSeason();
   shop.loadMarket(await st.getMeta('market'));
-  await village.load(st); await quanly.nap(st);
+  await village.load(st); await quanly.nap(st); await bangtin.nap(st, process.env.ANH_DIR || path.join(__dirname, 'anh-bang-tin'));
   board.load(await st.getMeta('board')); await loadChat(); banca.loadPot(await st.getMeta('jackpot')); tetduong.nap(await st.getMeta('uoc')); chocu.nap(await st.getMeta('chocu'), now());
   openMarket();
   startLoops();
@@ -738,7 +742,7 @@ async function main() {
     console.log('\n  Tắt server: đóng cửa sổ này hoặc Ctrl+C\n');
   });
 }
-quanly.noi({ village, uoc: tetduong, chat: CHAT, luuNguoi: () => syncDirty(), dungBanCa: () => { for (const p of online()) if (banca.seatOf(p) >= 0) HANDLERS.bn_leave(p, {}); }, async choGhi(id) { const q = writeQ.get(id); if (!q) return; for (q.next = null; q.busy;) { q.next = null; await new Promise((r) => setTimeout(r, 20)); } writeQ.delete(id); } });
+quanly.noi({ village, bangtin, uoc: tetduong, chat: CHAT, luuNguoi: () => syncDirty(), dungBanCa: () => { for (const p of online()) if (banca.seatOf(p) >= 0) HANDLERS.bn_leave(p, {}); }, async choGhi(id) { const q = writeQ.get(id); if (!q) return; for (q.next = null; q.busy;) { q.next = null; await new Promise((r) => setTimeout(r, 20)); } writeQ.delete(id); } });
 if (IS_MAIN) main();
 
 // ---------- xuất cho test.js ----------
@@ -746,7 +750,7 @@ module.exports = {
   S, core, P, TG, players, newPlayer, netWorth, wearing, GAMES,
   ...pick(baucua, ['bcNew', 'bcBet', 'bcUndo', 'bcTick', 'bcPayout']),
   buy: shop.buy, sell: shop.sell, equip: shop.equip, beg: shop.beg, shop, thaydo, daga, loto, boc: bocGame, banca, tetduong, events, noel, village, changePassword, lixi: checkin,
-  openMarket, pendingFor, topList, short, fmt, feedback, HANDLERS, chatLog, board, admin, safeName, syncOnce, loadChat, broadcast, gameTick, guard, xe, hoi, oaq, ngua, caro, cotuong, banbe, ochu, thiep, gachien, dapnieu, cong, nemcon, nhaysap, dotrangan, hoca, gapthu, keoco, phongchoi, taxi, clientIp,
+  openMarket, pendingFor, topList, short, fmt, feedback, HANDLERS, chatLog, board, admin, safeName, syncOnce, loadChat, broadcast, gameTick, guard, xe, hoi, oaq, ngua, caro, cotuong, banbe, bangtin, ochu, thiep, gachien, dapnieu, cong, nemcon, nhaysap, dotrangan, hoca, gapthu, keoco, phongchoi, taxi, clientIp,
   thuyen, choitrau, cua, quanly, clientError, useStore, signup, login, logout, userFromSession, playerFromDoc, snapshot, syncDirty, flushWrites, verifyPassword, server, startLoops, stopLoops, clientConfig,
   get phase() { return core.state.phase; }, set phase(v) { core.state.phase = v; },
   get bc() { return baucua.bc; },

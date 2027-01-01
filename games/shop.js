@@ -48,6 +48,7 @@ function buy(p, id) {
   // mua, trả, mua lại cùng một món thì không báo cả chợ lần nữa (trả lại không mất tiền nên từng spam được)
   const again = (p.shown = p.shown || new Set()).has(id); p.shown.add(id);
   if (again && !it.rare) return;
+  core.khoe(p, 'do', `Sắm ${it.name}`);
   if (it.rare) {
     market.sold[id] = (market.sold[id] || 0) + 1; saveMarket();
     toastAll(`💎 ${p.name} vừa tậu đồ hiếm ${it.name} (${fmt(it.price)})! Còn ${stockLeft(id)} cái.`, 'big');

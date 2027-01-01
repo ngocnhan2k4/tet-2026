@@ -13,6 +13,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:12px}bu
 <h2>Cửa chợ</h2><div class="hang"><b id="cuaTxt"></b><button id="cua"></button></div>
 <h2>Mã mời</h2><div class="hang"><input id="link" readonly aria-label="Link mời"><button id="chep">Chép link mời</button><button id="doi">Đổi mã</button></div><p>Chỉ gửi link này cho bạn bè. Đổi mã thì mọi người phải nhận link mới.</p>
 <h2>Bật tắt từng trò</h2><div id="tro"></div>
+<h2>Bảng tin</h2><div id="tin"></div>
 <h2 id="dsTxt"></h2><div class="hang"><input id="tim" placeholder="Tìm tên" aria-label="Tìm tên"></div><div id="ds"></div></main>
 <p id="loi" class="an" role="alert"></p>
 <script>
@@ -31,6 +32,7 @@ function ve() {
   $('cuaTxt').textContent = D.dong ? 'Đang đóng, chỉ quản lý vào được' : 'Đang mở'; $('cua').textContent = D.dong ? 'Mở chợ' : 'Đóng chợ khẩn cấp'; $('cua').className = D.dong ? 'xanh' : 'do';
   $('link').value = D.ma ? location.origin + '/#ma=' + D.ma : 'Không dùng mã, ai cũng vào được';
   $('tro').replaceChildren(...D.tro.map((t) => { const l = document.createElement('label'), c = document.createElement('input'); c.type = 'checkbox'; c.checked = t.on; c.onchange = () => goi({ viec: 'tro', k: t.k, on: c.checked }); l.append(t.n, c); return l; }));
+  $('tin').replaceChildren(...(D.tin.length ? D.tin.map((b) => { const h = document.createElement('div'), t = document.createElement('div'), a = document.createElement('a'), i = document.createElement('img'), s = document.createElement('small'), n = document.createElement('b'); h.className = 'nguoi'; t.className = 'hang'; a.href = i.src = '/bt/' + b.id + '.jpg'; a.target = '_blank'; i.alt = 'Ảnh của ' + b.n; i.loading = 'lazy'; i.width = 96; a.append(i); n.textContent = b.n; s.textContent = gio(b.at) + (b.kh ? ' · ' + b.kh : '') + (b.s ? ' · ' + b.s : ''); const c = document.createElement('div'); c.append(n, s); t.append(a, c); h.append(t, nut('Xoá bài', 'do', async () => { if (confirm('Xoá ảnh này của ' + b.n + '? Không lấy lại được.')) await goi({ viec: 'xoabai', bai: b.id }); })); return h; }) : ['Chưa có ảnh nào.']));
   const q = $('tim').value.trim().toLowerCase(), cho = D.ds.filter((p) => !p.duyet && !p.ql).length;
   $('dsTxt').textContent = `Người chơi (${D.ds.length}, chờ duyệt ${cho})`;
   $('ds').replaceChildren(...D.ds.filter((p) => !q || (p.u + ' ' + p.n).toLowerCase().includes(q)).sort((a, b) => b.on - a.on || b.vao - a.vao).map((p) => {
@@ -41,6 +43,7 @@ function ve() {
     n.append(nut(p.duyet ? 'Bỏ duyệt' : 'Duyệt', p.duyet ? '' : 'xanh', () => goi({ viec: 'duyet', id: p.id, on: !p.duyet })));
     if (p.on) n.append(nut('Đuổi', '', () => goi({ viec: 'duoi', id: p.id })));
     n.append(p.ban ? nut('Mở khoá', '', () => goi({ viec: 'khoa', id: p.id, phut: 0 })) : nut('Khoá 1 ngày', '', () => goi({ viec: 'khoa', id: p.id, phut: 1440 })));
+    n.append(p.im ? nut('Cho nói lại', '', () => goi({ viec: 'im', id: p.id, phut: 0 })) : nut('Cấm chat, đăng ảnh 1 ngày', '', () => goi({ viec: 'im', id: p.id, phut: 1440 })));
     n.append(nut('Xoá', 'do', async () => { const x = prompt(`Xoá hẳn tài khoản ${p.u} cùng dữ liệu, không lấy lại được. Gõ ${p.u} để xác nhận:`); if (x !== null) await goi({ viec: 'xoa', id: p.id, xacnhan: x.trim() }); }));
     return h;
   }));

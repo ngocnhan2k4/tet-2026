@@ -21,7 +21,7 @@ function eq(actual, expected, what = '') {
 function ok(cond, what) { if (!cond) throw new Error(what); }
 function reset() {
   G.players.clear(); G.phase = 'playing'; mem = new MemoryStore(); G.useStore(mem);
-  G.core.clock.now = () => Date.now(); G.P.season.closed.clear(); G.P.season.week = ''; G.P.season.last = null; G.shop.market.day = ''; G.village.reset(); G.oaq.open();
+  G.core.clock.now = () => Date.now(); G.P.season.closed.clear(); G.P.season.week = ''; G.P.season.last = null; G.shop.market.day = ''; G.village.reset(); G.oaq.open(); G.bangtin.reset();
   delete process.env.TELEGRAM_BOT_TOKEN; delete process.env.TELEGRAM_CHAT_ID;
 }
 const VN = (s) => Date.parse(s + '+07:00'); // giờ Việt Nam → ms
@@ -1966,6 +1966,42 @@ test('CV2', 'Không còn giải tiền thật, mã nhận tiền hay tên xổ s
   for (const f of [...fs.readdirSync('public').filter((q) => /\.(js|html|css)$/.test(q)).map((q) => 'public/' + q), 'HUONG DAN.txt']) { const s = fs.readFileSync(f, 'utf8'); ok(!/momo|kiến thiết|giàu nhất.{0,20}(thưởng|quà)|(thưởng|quà|trao).{0,30}giàu nhất/i.test(s), f); }
 });
 
+// ---------- Bảng tin ----------
+function anhJpg(w = 800, h = 500, n = 3000) { const b = Buffer.alloc(n, 0x11); b.set([0xff, 0xd8, 0xff, 0xc0, 0, 17, 8, h >> 8, h & 255, w >> 8, w & 255, 3], 0); b.set([0xff, 0xda, 0, 4], 21); b.set([0xff, 0xd9], n - 2); return b; }
+const bt = (p, t, m = {}) => G.HANDLERS[t](p, m), btMoi = (p, k) => p.msgs.filter((m) => m.t === 'bt' && k in m).pop();
+async function btDang(p, s, k) { p.btAnh = { b: anhJpg(), w: 800, h: 500, at: Date.now() }; p.lastDang = 0; bt(p, 'bt_dang', { s, k }); for (let i = 0; i < 50 && p.btAnh === null && !btMoi(p, 'dang'); i++) await new Promise((r) => setTimeout(r, 2)); await new Promise((r) => setTimeout(r, 5)); return G.bangtin.bai[G.bangtin.bai.length - 1]; }
+test('BT1', 'Gửi ảnh: phải đăng nhập và đang ở chợ, chỉ nhận JPEG đúng cỡ, ảnh xem được sau cửa mã mời', async () => {
+  const a = await acc('nguoi_dang'), ses = (await G.login('nguoi_dang', 'matkhau1', ip())).session; await new Promise((r) => G.server.listen(0, '127.0.0.1', r)); const g = 'http://127.0.0.1:' + G.server.address().port;
+  const gui = (body, s = ses) => { a.lastAnh = 0; return fetch(g + '/api/anh', { method: 'POST', headers: { 'Content-Type': 'image/jpeg', ...(s ? { Authorization: 'Bearer ' + s } : {}) }, body }); };
+  try {
+    eq((await gui(anhJpg(), '')).status, 401); eq((await gui(anhJpg(), 'a'.repeat(64))).status, 401); eq((await gui(Buffer.from('<script>alert(1)</script>'.repeat(20)))).status, 400, 'không phải ảnh'); eq((await gui(anhJpg(5000, 500))).status, 400, 'quá rộng'); eq((await gui(anhJpg(800, 500, S.BANGTIN.NANG + 10))).status, 413);
+    a.mute = Date.now() + 60000; eq((await gui(anhJpg())).status, 403); a.mute = 0; G.quanly.dat({ tat: ['bangtin'] }); eq((await gui(anhJpg())).status, 403, 'quản lý tắt'); G.quanly.dat({});
+    bt(a, 'bt_dang', { s: 'chưa có ảnh' }); ok(btMoi(a, 'loi'), 'chưa gửi ảnh'); eq(G.bangtin.bai.length, 0);
+    eq((await gui(anhJpg())).status, 200); bt(a, 'bt_dang', { s: '<b>Chào</b> cả chợ' }); await new Promise((r) => setTimeout(r, 20)); const b = G.bangtin.bai[0]; ok(b && btMoi(a, 'dang')); ok(!/[<>]/.test(b.s)); eq(b.w, 800); eq(a.btAnh, null);
+    const r = await fetch(g + `/bt/${b._id}.jpg`); eq(r.status, 200); eq(r.headers.get('content-type'), 'image/jpeg'); eq(r.headers.get('x-content-type-options'), 'nosniff'); eq((await r.arrayBuffer()).byteLength, 3000);
+    eq((await fetch(g + '/bt/0123456789abcdef.jpg')).status, 404); eq((await fetch(g + '/bt/..%2f..%2f.env')).status, 404); G.cua.dat('abcdefgh2345'); eq((await fetch(g + `/bt/${b._id}.jpg`)).status, 401, 'chưa có mã mời');
+    a.ws = null; G.cua.dat(null); eq((await gui(anhJpg())).status, 401, 'chưa vào chợ');
+  } finally { G.cua.dat(null); G.quanly.dat({}); await new Promise((r) => { G.server.close(r); G.server.closeAllConnections(); }); }
+});
+test('BT2', 'Bảng tin: thả và bỏ cảm xúc, bình luận, chặn dồn dập và người bị khoá chat, ai xoá được gì', async () => {
+  const a = await acc('chu_bai'), c = await acc('ban_xem'), d = await acc('nguoi_la'), ad = await acc('admin'), b = await btDang(a, 'nhà mới'); ok(b); bt(c, 'bt_ds'); const ds = btMoi(c, 'ds').ds; eq(ds.tin.length, 1); eq(ds.tin[0].x, 0); eq(ds.het, 1);
+  bt(c, 'bt_tim', { id: b._id, k: 0 }); eq(b.tim[c.id], 0); eq(a.bt.moi, 1); ok(said(a, /ban_xem vừa thả/)); c.lastTha = 0; bt(c, 'bt_tim', { id: b._id, k: 2 }); eq(b.tim[c.id], 2); eq(a.bt.moi, 1, 'đổi cảm xúc không báo lại'); c.lastTha = 0; bt(c, 'bt_tim', { id: b._id, k: 2 }); ok(!(c.id in b.tim), 'bấm lại là bỏ');
+  for (const k of [-1, 3, 1.5, '0', null, {}]) { c.lastTha = 0; bt(c, 'bt_tim', { id: b._id, k }); } eq(Object.keys(b.tim).length, 0); bt(c, 'bt_tim', { id: { a: 1 }, k: 0 }); bt(c, 'bt_tim', { id: '__proto__', k: 0 });
+  bt(c, 'bt_bl', { id: b._id, s: 'đẹp <quá>' }); eq(b.bl.length, 1); eq(b.bl[0].s, 'đẹp quá'); bt(c, 'bt_bl', { id: b._id, s: 'nữa' }); eq(b.bl.length, 1, 'dồn dập'); d.mute = Date.now() + 60000; bt(d, 'bt_bl', { id: b._id, s: 'bị khoá' }); eq(b.bl.length, 1); bt(c, 'bt_bl', { id: b._id, s: '   ' }); eq(b.bl.length, 1);
+  bt(d, 'bt_xbl', { id: b._id, c: b.bl[0].id }); eq(b.bl.length, 1, 'người lạ không xoá được'); bt(a, 'bt_xbl', { id: b._id, c: b.bl[0].id }); eq(b.bl.length, 0, 'chủ bài xoá được');
+  bt(a, 'bt_tb'); ok(btMoi(a, 'tb').tb.length >= 1); eq(a.bt.moi, 0); bt(d, 'bt_xoa', { id: b._id }); eq(G.bangtin.bai.length, 1); bt(ad, 'bt_xoa', { id: b._id }); eq(G.bangtin.bai.length, 0); eq(G.bangtin.kho.mem.size, 0); ok(said(a, /quản lý gỡ/));
+  const e = await btDang(a, 'bài hai'); eq(await G.quanly.lam({ viec: 'xoabai', bai: e._id }, ad), ''); ok(/không còn/.test(await G.quanly.lam({ viec: 'xoabai', bai: e._id }, ad))); await G.quanly.lam({ viec: 'im', id: a.id, phut: 10 }, ad); ok(a.mute > Date.now()); eq((await btDang(a, 'đang bị cấm')), undefined);
+});
+test('BT3', 'Bảng tin: chuyện khoe là thật, không giới hạn số bài, phân trang, lưu qua khởi động lại, 30 ngày thì hết, xoá tài khoản thì đi theo', async () => {
+  setNow('2027-01-05T10:00:00'); const a = await acc('hay_khoe'), c = await acc('xem_ké'.replace('é', 'e')); G.core.khoe(a, 'ca', 'Hạ Rồng ×100, ăn 1tr xu'); const k = btMoi(a, 'khoe').khoe; const b = await btDang(a, 'ghê chưa', k.id); eq(b.kh, 'Hạ Rồng ×100, ăn 1tr xu'); eq(b.l, 'ca'); eq((await btDang(a, 'x', k.id)).kh, '', 'mỗi chuyện khoe một lần'); eq((await btDang(a, 'x', 'bua')).kh, '');
+  G.core.khoe(c, 'ca', 'của người khác'); eq((await btDang(a, 'x', btMoi(c, 'khoe').khoe.id)).kh, '', 'không mượn được'); for (let i = 0; i < 20; i++) await btDang(a, 'bài ' + i); eq(G.bangtin.bai.length, 24);
+  const thay = new Set(); let truoc = 0; for (let i = 0; i < 9; i++) { c.lastBt = 0; bt(c, 'bt_ds', { truoc }); const d = btMoi(c, 'ds').ds; d.tin.forEach((x) => thay.add(x.id)); if (d.het) break; truoc = d.tin[d.tin.length - 1].at; } eq(thay.size, 24, 'xem hết các trang'); eq(G.bangtin.me(c).bt[0], 0, 'đã xem'); c.lastBt = 0; bt(c, 'bt_ds', { ai: a.id }); eq(btMoi(c, 'ds').ds.ho.bai, 24);
+  bt(c, 'bt_tim', { id: b._id, k: 0 }); bt(c, 'bt_bl', { id: b._id, s: 'chúc mừng' }); G.bangtin.luu(Date.now(), true); ok(await G.flushWrites()); await G.bangtin.nap(mem); eq(G.bangtin.bai.length, 24); const b2 = G.bangtin.bai[0]; eq(b2.kh, b.kh); eq(b2.tim[c.id], 0); eq(b2.bl[0].s, 'chúc mừng'); eq(G.playerFromDoc({ _id: 'x', username: 'x', ...G.snapshot(a) }).bt.tb.length, 2);
+  G.bangtin.xoaCua(c.id); eq(b2.bl.length, 0); ok(!(c.id in b2.tim)); await btDang(c, 'bài mới hơn'); setNow('2027-02-04T09:00:00'); G.bangtin.tick(1e15); eq(G.bangtin.bai.length, 25, 'chưa đủ 30 ngày'); setNow('2027-02-04T10:01:00'); G.bangtin.tick(2e15); eq(G.bangtin.bai.length, 0); eq(G.bangtin.bytes, 0); G.bangtin.luu(Date.now(), true); await G.flushWrites(); eq((await mem.docBai()).length, 0);
+});
+test('BT4', 'Bảng tin: ảnh ghi ra đĩa, xoá bài thì xoá tệp, tệp lạ trong thư mục không bị đụng', async () => {
+  const fs = require('fs'), path = require('path'), dir = fs.mkdtempSync(path.join(require('os').tmpdir(), 'bt-')); try { await G.bangtin.nap(mem, dir); const a = await acc('ra_dia'); fs.writeFileSync(path.join(dir, 'ghi-chu.txt'), 'x'); const b = await btDang(a, 'x'); await new Promise((r) => setTimeout(r, 30)); ok(fs.existsSync(path.join(dir, G.bangtin.bai[0]._id + '.jpg'))); bt(a, 'bt_xoa', { id: G.bangtin.bai[0]._id }); await new Promise((r) => setTimeout(r, 60)); eq(fs.readdirSync(dir).join(), 'ghi-chu.txt'); await G.bangtin.nap(mem, dir); eq(fs.readdirSync(dir).join(), 'ghi-chu.txt'); } finally { G.bangtin.reset(); fs.rmSync(dir, { recursive: true, force: true }); }
+});
 test('QL1', 'Trang quản lý: đường dẫn ẩn, không cần mã mời nhưng phải đăng nhập quản lý; người thường và nơi gửi lạ bị chặn', async () => {
   const Q = G.quanly; await acc('admin'); const a = await acc('dan_thuong'); Q.dat({}, '/ql-thu'); G.cua.dat('abcdefgh2345'); await new Promise((r) => G.server.listen(0, '127.0.0.1', r)); const g = 'http://127.0.0.1:' + G.server.address().port;
   const goi = (b, h = {}) => fetch(g + '/ql-thu/lam', { method: 'POST', headers: { 'x-real-ip': '8.8.4.1', ...h }, body: JSON.stringify(b) });

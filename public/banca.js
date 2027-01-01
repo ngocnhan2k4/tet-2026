@@ -267,7 +267,6 @@ const Banca = (() => {
     const q2 = g.createLinearGradient(0, 0, W, 0); q2.addColorStop(0, 'rgba(122,10,18,0)'); q2.addColorStop(.5, 'rgba(150,14,24,.93)'); q2.addColorStop(1, 'rgba(122,10,18,0)'); g.fillStyle = q2; g.fillRect(0, y - 48, W, 96);
     tag(banner.a, W / 2, y - 4, 38 * (.7 + z * .3), '#ffe27a'); tag(banner.b, W / 2, y + 30, 17, '#fff'); g.globalAlpha = 1;
   }
-  let khoeTm = 0; $('#bnKhoe').addEventListener('click', () => { $('#bnKhoe').classList.add('hidden'); Hoi.khoe(); Analytics.log('hoi', { act: 'khoe_ca' }); });
   function bigWin(dt, t) { // vòng quay trúng lớn: tia sáng, hệ số, tiền chạy số
     big.t += dt; const wheel = big.xs, wait = wheel ? 2.2 : 0, len = 3.2 + wait, q = big.t / len; if (q >= 1) { big = null; return; } const z = big.t < .3 ? 1.25 - Math.pow(1 - big.t / .3, 2) * 1.25 : q > .85 ? (1 - q) / .15 : 1, x = W / 2, y = 225;
     g.save(); g.globalAlpha = Math.min(1, z); g.fillStyle = 'rgba(10,4,20,.38)'; g.fillRect(0, 0, W, H); g.translate(x, y); g.scale(z, z);
@@ -277,7 +276,7 @@ const Banca = (() => {
     if (wheel && big.t < wait + .35) spin(wheel, wait, t);
     else { tag(big.ve ? 'PHIẾU QUÀ!' : big.x >= 90 ? 'ĐẠI THẮNG!' : 'TRÚNG LỚN!', 0, -54, 27, '#fff'); tag(big.ve ? num(big.x) : '×' + big.x, 0, 20, big.x > 9999 ? 54 : 70, '#ffe27a'); tag(big.name, 0, 56, 16, '#fff');
       if (big.ve) tag('+' + num(big.x) + ' phiếu quà', 0, 146, 36, '#ffe27a'); else tag('+' + S.fmt(Math.round(big.win * Math.min(1, (big.t - wait) / 1.4))), 0, 146, 36, '#ffe27a'); }
-    g.restore(); if (!big.anh && big.t > wait + 1.6) { big.anh = 1; if (big.ve || big.x >= 40) Hoi.luuAnh(cv, () => { const b = $('#bnKhoe'); if (!on) return; b.classList.remove('hidden'); clearTimeout(khoeTm); khoeTm = setTimeout(() => b.classList.add('hidden'), 14000); }); } // giữ lại khoảnh khắc để khoe
+    g.restore(); if (!big.anh && big.t > wait + 1.6) { big.anh = 1; if (big.ve || big.x >= 40) BangTin.caLon(cv); } // giữ lại khoảnh khắc để khoe
     if (Math.random() < dt * 14) coins.push({ x: rnd(80, W - 80), y: rnd(-20, 40), dx: rnd(-40, 40), dy: 60, tx: sx(mine), ty: BASE - 10, t: -.1 });
   }
 
@@ -447,7 +446,7 @@ const Banca = (() => {
 
   /* ---------- mở / đóng, điều khiển ---------- */
   function show(i) { mine = i; if (on) return; dan = 0; nang = (ME && ME.prog && ME.prog.stats.caNo) || 0; ngoc = (ME && ME.prog && ME.prog.stats.caNgoc) || 0; vien = []; rong = null; root.classList.remove('hidden'); document.body.classList.add('fishing'); back = null; resize(); repaint(); on = window.BANCA_ON = true; for (const q in keys) keys[q] = false; bullets = []; fx = []; coins = []; parts = []; stacks = []; down = auto = lockOn = false; lock = armed = banner = big = jp = mua = lh = null; won.length = 0; Sound.arcade(true); root.classList.remove('hidden'); document.body.classList.add('fishing'); info = false; barTxt = ''; bar(); resize(); last = performance.now(); raf = requestAnimationFrame(frame); Analytics.log('bet', { game: 'banca', amount: C.BETS[bi] }); }
-  function hide(tell = true) { if (tell) sendMsg({ t: 'bn_leave' }); if (!on) return; on = window.BANCA_ON = false; Talk.refresh(); down = auto = false; mine = -1; Sound.arcade(false); cancelAnimationFrame(raf); root.classList.add('hidden'); $('#bnRuong').classList.add('hidden'); $('#bnKhoe').classList.add('hidden'); nv = null; document.body.classList.remove('fishing'); fish.clear(); }
+  function hide(tell = true) { if (tell) sendMsg({ t: 'bn_leave' }); if (!on) return; on = window.BANCA_ON = false; Talk.refresh(); down = auto = false; mine = -1; Sound.arcade(false); cancelAnimationFrame(raf); root.classList.add('hidden'); $('#bnRuong').classList.add('hidden'); nv = null; document.body.classList.remove('fishing'); fish.clear(); }
   function skills(cd) { const f = day(), z = $('#bnLaser'), full = f >= 1; z.style.setProperty('--no', Math.round(f * 100) + '%'); if (z.classList.contains('sieu') !== full) { z.classList.toggle('sieu', full); z.querySelector('span').textContent = full ? 'Siêu Pháo' : 'Laser'; z.firstChild.textContent = full ? '🌟' : '⚡'; z.setAttribute('aria-label', full ? 'Siêu Pháo miễn phí' : 'Tia laser'); if (armed === 'laser' || armed === 'sieu') armed = null; if (full && on) { addFeed('🌟 Bình năng lượng đầy! Bấm Siêu Pháo để bắn một phát miễn phí'); Sound.play('ach', 200); } }
     for (const [id, key] of [['#bnLaser', 'laser'], ['#bnBom', 'bom'], ['#bnLoi', 'nguloi']]) { const b = $(id); b.querySelector('small').textContent = cd ? cd + 's' : S.short(C.BETS[bi] * C.SKILLS[key].cost); b.disabled = cd > 0; b.classList.toggle('on', armed === key || (armed === 'sieu' && key === 'laser')); b.setAttribute('aria-pressed', b.classList.contains('on')); }
     if (full) { z.disabled = false; z.querySelector('small').textContent = 'miễn phí'; } }

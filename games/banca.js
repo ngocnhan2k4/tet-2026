@@ -199,6 +199,7 @@ const huPub = () => hu.map((q) => Math.floor(q.v));
 function huPhieu(p, i, v) {
   hu.forEach((q, k) => {
     q.v += C.HU[k].gop * v; if (q.v < q.no) return; const ve = Math.floor(q.v); hu[k] = huMoi(k); potDirty = true; themVe(p, ve); say({ huNo: { k, s: i, ve }, hu: huPub() });
+    if (k) core.khoe(p, 'ca', `Nổ Hũ ${C.HU[k].n}, được ${ve.toLocaleString('vi-VN')} phiếu`);
     if (k) toastAll(`🏺 ${p.name} làm nổ Hũ ${C.HU[k].n} ở sạp bắn cá, được ${ve.toLocaleString('vi-VN')} phiếu!`, k === 2 ? 'big' : undefined);
   });
 }
@@ -213,6 +214,7 @@ function jackpot(p, i, bet, muc = bet) {
   if (win - bet > p.stats.bestWin) p.stats.bestWin = win - bet;
   if (win - bet >= 300000) P.track(p, 'big_win');
   say({ jp: { s: i, win } }); board.result('banca', `Nổ hũ ${fmt(win)}`);
+  core.khoe(p, 'ca', `Nổ Hũ Thần Tài ${fmt(win)}`);
   toastAll(`🏮 NỔ HŨ! ${p.name} trúng Hũ Thần Tài ${fmt(win)} ở sạp bắn cá!`, 'big');
 }
 // HỘI THI: mỗi giờ lúc rưỡi, trong 5 phút ai hạ được nhiều cá nhất. Điểm giữ theo người nên đứng dậy ngồi lại không mất
@@ -248,7 +250,7 @@ function raidMo(t = now()) {
 function danhRaid(p, d, t) { if (!raid) return; const q = raid.by.get(p.token) || { p, d: 0 }; q.p = p; q.d += Math.min(d, raid.mau); raid.by.set(p.token, q); raid.mau -= d; raid.moi = 1; if (raid.mau <= 1e-6) raidXong(t, true); }
 function raidXong(t, won) {
   const R = C.RAID, o = raid, x = [...o.by.values()].sort((a, b) => b.d - a.d), du = x.filter((q) => q.d >= 5), all = du.reduce((a, q) => a + q.d, 0) || 1; raid = null; raidAt = t + core.rnd(...R.NGHI); fish.delete(o.f.i); say({ raid: null, die: o.f.i, by: -1, win: 0, x: 0 });
-  for (const q of du) { const p = q.p, v = won ? R.VE + Math.round(R.CHIA * du.length * q.d / all) : R.AN_UI; q.ve = v; themVe(p, v); if (won) { p.stats.caRaid++; collect(p, [o.f.k]); P.checkAch(p); } }
+  for (const q of du) { const p = q.p, v = won ? R.VE + Math.round(R.CHIA * du.length * q.d / all) : R.AN_UI; q.ve = v; themVe(p, v); if (won) { p.stats.caRaid++; collect(p, [o.f.k]); P.checkAch(p); core.khoe(p, 'ca', `Hạ trùm ${C.FISH[o.f.k].name}${du.length > 1 ? ` cùng ${du.length - 1} người` : ''}`); } }
   const top = x.slice(0, 3).map((q) => [q.p.name, Math.round(q.d / o.dau * 100)]); for (const s of seated()) { const q = x.find((z) => z.p === s.p); send(s.p, { t: 'bn', now: t, raidXong: { k: o.f.k, won: won ? 1 : 0, top, ve: q && q.ve || 0 } }); }
   if (won) toastAll(`${C.FISH[o.f.k].bt} ${du.map((q) => q.p.name).slice(0, 4).join(', ')} đã hạ ${C.FISH[o.f.k].name} ở sạp bắn cá!`, 'big');
 }
@@ -425,6 +427,7 @@ function celebrate(p, K, x, win, net, n) {
   if (net > p.stats.bestWin) p.stats.bestWin = net; ghiBang(p, C.FISH.indexOf(K), x, win);
   for (let k = 0; k < n; k++) P.track(p, 'ban_ca');
   if (net >= 300000) P.track(p, 'big_win');
+  if (x >= 40 || net >= S.BIG_WIN) core.khoe(p, 'ca', `${K.nac ? 'Bắn trúng' : 'Hạ'} ${K.name} ×${x}, ăn ${fmt(win)}`);
   if (net >= S.BIG_WIN) toastAll(`🐟 ${p.name} ${K.nac ? 'bắn trúng' : 'hạ'} ${K.name} ở sạp ông Cường, ăn ${fmt(win)}!`, 'big');
   else if (x >= 50) toastZone('banca', `🐟 ${p.name} ${K.nac ? 'bắn trúng' : 'hạ được'} ${K.name} ×${x}!`);
 }

@@ -179,7 +179,7 @@ function build(p, m) {
   if (!atLot(p, i)) return toast(p, 'Về tận đất của mình mới xây được');
   if (!pay(p, h.price)) return toast(p, `💸 Xây ${h.name.toLowerCase()} cần ${fmt(h.price)}`);
   for (const q of players.values()) if (q.inside === i) leave(q);
-  l.lv++; l.sale = 0; clearStairs(i, p); mark(i); toastAll(`🏠 ${p.name} vừa xây xong ${h.name}!`, l.lv > 1 ? 'big' : undefined);
+  l.lv++; l.sale = 0; clearStairs(i, p); mark(i); toastAll(`🏠 ${p.name} vừa xây xong ${h.name}!`, l.lv > 1 ? 'big' : undefined); core.khoe(p, 'nha', `Xây xong ${h.name}`);
   for (const q of online()) if (atLot(q, i)) put(q, V.gate(i)); // không để ai kẹt trong tường
   P.checkAch(p);
 }
@@ -197,7 +197,7 @@ function moveHouse(p, m) {
   const o = V.LOTS[i], n = V.LOTS[j], room = V.roomX(j) - V.roomX(i);
   for (const d of b.decor) if (floorOf(d)) d.x += room; else { d.x += n.x - o.x; d.y += n.y - o.y; }
   a.sale = b.sale = 0; if (p.nha === i) p.nha = j; for (const k in p.cho) if (p.cho[k] === i) p.cho[k] = j;
-  mark(i); mark(j); toastAll(`🚚 ${p.name} vừa dời nhà sang ${n.name}!`, 'big');
+  mark(i); mark(j); toastAll(`🚚 ${p.name} vừa dời nhà sang ${n.name}!`, 'big'); core.khoe(p, 'nha', `Dời nhà sang ${n.name}`);
   for (const q of online()) for (const k of [i, j]) if (atLot(q, k)) put(q, V.gate(k));
 }
 function clearStairs(i, p) { // đồ nằm chỗ cầu thang thì trả về túi chủ nhà
@@ -211,7 +211,7 @@ function addFloor(p, m) { // xây thêm lầu
   if (!atLot(p, i)) return toast(p, 'Về tận đất của mình mới xây được');
   if (!pay(p, u.price)) return toast(p, `💸 Xây lầu cần ${fmt(u.price)}`);
   for (const q of players.values()) if (q.inside === i) leave(q);
-  l.up = 1; l.sale = 0; clearStairs(i, p); mark(i); toastAll(`🏠 ${p.name} vừa xây thêm lầu cho nhà mình!`, 'big');
+  l.up = 1; l.sale = 0; clearStairs(i, p); mark(i); toastAll(`🏠 ${p.name} vừa xây thêm lầu cho nhà mình!`, 'big'); core.khoe(p, 'nha', 'Xây thêm lầu cho nhà mình');
 }
 function climb(p) { // lên xuống lầu
   const i = p.inside; if (i === null || i === undefined) return; const l = L[i], up = V.isUp(p.y), s = V.stairs(i, l.lv, up);
@@ -338,6 +338,7 @@ function place(p, m) {
   if (!at) return toast(p, 'Quanh đây kín đồ rồi, qua góc khác nhé');
   if (!take(p, m.id)) return toast(p, 'Trong túi không có món này');
   l.decor.push({ id: m.id, x: at.x, y: at.y, r: { up: 0, left: 1, down: 2, right: 3 }[p.dir] || 0 }); mark(i);
+  const da = p.khoeDo = p.khoeDo || new Set(); if (!da.has(m.id)) { da.add(m.id); core.khoe(p, 'nha', `Bày ${f.n.toLowerCase()} ở nhà mình`); } // mỗi món chỉ mời khoe một lần
 }
 function nearestDecor(p, i) { let b = null, bd = 2.2; for (const d of L[i].decor) { const q = Math.hypot(d.x - p.x / T, d.y - p.y / T); if (q < bd) { bd = q; b = d; } } return b; }
 function chosen(p, i, m) { // món người chơi đã chọn trên bảng; không chọn thì lấy món gần nhất

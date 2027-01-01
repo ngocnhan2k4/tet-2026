@@ -2,7 +2,7 @@
 /* VUI HỘI: đèn trời, pháo hoa, chụp ảnh, ô ăn quan, sổ cá, hồ sơ người chơi. Dùng chung biến với game.js (st, ME, me, sendMsg, $…). */
 const Hoi = (() => {
   const V = S.V, H = S.HOI, R = OAQ, B = (label, act, cls = '', data = '', dis = false) => `<button class="btn ${cls}" data-hoi="${act}" ${data} ${dis ? 'disabled' : ''}>${label}</button>`;
-  let tab = 'tro', wish = '', kl = null, prof = null, shot = null, want = false;
+  let tab = 'tro', wish = '', kl = null, prof = null;
   const paint = (h) => { if (h === modalKey) return; const y = ($('#modalBody .mscroll') || {}).scrollTop || 0; modalKey = h; $('#modalBody').innerHTML = h; const s = $('#modalBody .mscroll'); if (s) s.scrollTop = y; };
 
   /* ---- cửa sổ chính ---- */
@@ -11,7 +11,7 @@ const Hoi = (() => {
     let h = `<h2>🎪 VUI HỘI</h2><div class="tabs mtabs hoiTabs">${tabs.map(([k, l]) => `<button class="tab ${tab === k ? 'on' : ''}" data-hoi="tab" data-k="${k}">${l}</button>`).join('')}</div><div class="mscroll">`;
     if (tab === 'vui') h += `<h4>🏮 Thả đèn trời <small>${sh(H.DEN)}</small></h4><p>Viết một điều ước, đèn bay lên cho cả chợ cùng thấy.</p><input id="hWish" type="text" maxlength="${H.WISH}" placeholder="VD: Năm mới cả nhà mạnh khoẻ" aria-label="Điều ước"><div class="vbtns">${B('🏮 Thả đèn', 'den', 'green')}</div>
       <h4>🎆 Bắn pháo hoa <small>${sh(H.PHAO)}</small></h4><p>Một dàn pháo bắn ngay chỗ bạn đứng, ai ở gần cũng xem được.</p><div class="vbtns">${B('🎆 Bắn pháo hoa', 'phao', 'green')}</div>
-      <h4>📸 Chụp ảnh khoe</h4><p>Chụp góc đang nhìn, đóng khung chợ Tết để gửi bạn bè. Miễn phí.</p><div class="vbtns">${B('📸 Chụp ảnh', 'chup', 'green')}</div>`;
+      <h4>📸 Chụp ảnh khoe</h4><p>Chụp góc đang nhìn rồi đăng lên 📰 Bảng tin cho cả chợ xem, hoặc tải về máy.</p><div class="vbtns">${B('📸 Chụp ảnh', 'chup', 'green')}</div>`;
     else if (tab === 'oaq') h += `<p>Trò chơi dân gian: bốc dân một ô rồi rải mỗi ô một quân. Rải hết mà ô kế trống, ô sau nữa có quân thì ăn cả ô đó. Quan 10 điểm, dân 1 điểm. Hết hai quan thì ai nhiều điểm hơn là thắng.</p><p class="sub3">Không ăn tiền. Thắng máy từ mức vừa thì ván đầu trong ngày được ${sh(S.OAQ.reward)}.</p>
       <h4>Đánh với máy</h4><div class="vbtns">${S.OAQ.BOTS.map((b, i) => B(`${b.name} · ${['dễ', 'vừa', 'khó'][i]}`, 'bot', i === 1 ? 'green' : '', `data-i="${i}"`)).join('')}</div><h4>Đánh với bạn</h4><p>Đứng gần ai thì trên tên người đó có nút ♟️ để rủ.</p>`;
     else if (tab === 'gapthu') h += `<p>Máy gắp thú như ngoài siêu thị: đưa càng tới ngay trên con thú, chờ bớt đung đưa rồi bấm gắp. Mỗi ngày một lượt miễn phí, chơi thêm ${S.GAP.GIA} phiếu bắn cá một lượt. Có ${S.GAP.THU.length} loại thú bông để sưu tầm.</p><div class="vbtns">${GapThu.nut()}</div>`;
@@ -43,32 +43,11 @@ const Hoi = (() => {
       ${p.ca ? `<h4>🎯 Tay súng bắn cá</h4><div class="tuK"><canvas width="220" height="150" id="tuCa"></canvas><div><b>${S.BANCA.CAP[p.ca.cap][2]} ${S.BANCA.CAP[p.ca.cap][1]}</b><span>📘 Sổ cá ${p.ca.dex}/${p.ca.n} loài</span><span>🥇 ${p.ca.bac[2]} · 🥈 ${p.ca.bac[1]} · 🥉 ${p.ca.bac[0]}</span>${p.ca.to ? `<span>Ăn lớn nhất: ${S.BANCA.FISH[p.ca.to[0]].name}, ${fmt(p.ca.to[1])}</span>` : ''}${p.ca.thi || p.ca.rong ? `<span>${[p.ca.thi ? `🏆 ${p.ca.thi} lần vô địch hội thi` : '', p.ca.rong ? `🐉 ${p.ca.rong} lần gọi Rồng Thần` : ''].filter(Boolean).join(' · ')}</span>` : ''}</div></div>` : ''}
       ${p.thu && p.thu.length ? `<h4>🧸 Thú bông ${p.thu.length}/${S.GAP.THU.length}</h4><div class="tuT">${p.thu.map((k) => `<canvas width="120" height="120" data-thu="${k}" title="${S.GAP.THU[k].n}"></canvas>`).join('')}</div>` : ''}
       ${fish.length ? '<h4>🐟 Con cá to nhất</h4><p>' + fish.map(([id, g]) => `${V.item(id).i} ${V.item(id).n} ${V.kg(g)}`).join(' · ') + '</p>' : ''}
-      <h4>🏅 Thành tựu ${p.ach.length}</h4><p>${p.ach.filter((id) => S.ACHIEVEMENTS[id]).map((id) => S.ACHIEVEMENTS[id].name).join(' · ') || 'Chưa có'}</p></div><div class="vbtns">${BanBe.profBtn(p.id, p.bb)}${Thiep.profBtn(p.id, p.name, p.bb)}${p.hc ? HoCa.nut(p.id, `🐠 Hồ cá ${p.hc} con`) : ''}${near ? B('♟️ Rủ đánh ô ăn quan', 'inv', 'green', `data-id="${p.id}"`) : ''}</div>`);
+      <h4>🏅 Thành tựu ${p.ach.length}</h4><p>${p.ach.filter((id) => S.ACHIEVEMENTS[id]).map((id) => S.ACHIEVEMENTS[id].name).join(' · ') || 'Chưa có'}</p></div><div class="vbtns">${p.bt ? `<button class="btn" data-bt="trang" data-id="${p.id}">📰 Ảnh đã đăng (${p.bt})</button>` : ''}${BanBe.profBtn(p.id, p.bb)}${Thiep.profBtn(p.id, p.name, p.bb)}${p.hc ? HoCa.nut(p.id, `🐠 Hồ cá ${p.hc} con`) : ''}${near ? B('♟️ Rủ đánh ô ăn quan', 'inv', 'green', `data-id="${p.id}"`) : ''}</div>`);
     document.querySelectorAll('#modalBody [data-thu]').forEach((c) => c.getContext('2d').drawImage(GapThu.hinh(+c.dataset.thu), 0, 0, 120, 120)); const c = $('#tuCa'); if (c) { const f = S.BANCA.FISH[p.ca.to ? p.ca.to[0] : 0], x = c.getContext('2d'), z = Math.min(2, 56 / f.r); x.setTransform(1, 0, 0, 1, 0, 0); BancaArt.back(x, 220, 150, 0); x.translate(110, 80); x.scale(z, z); if (f.nac) BancaArt.nac = 3; BancaArt.draw(x, f.id, f.r, 1); BancaArt.nac = 0; }
   }
   function friend(id, s) { if (prof && prof.id === id) { prof.bb = s; if (modalKind === 'prof') profModal(); } }
   function openProf(id) { prof = null; openModal('prof'); sendMsg({ t: 'prof', id }); }
-
-  /* ---- chụp ảnh ---- */
-  function snap() { // gọi ngay sau khi vẽ xong một khung hình, lúc ảnh 3D còn trong bộ nhớ
-    if (!want) return; want = false; khung([$('#world'), $('#game')], (bl) => { luu(bl); Sound.play('pop'); openModal('photo'); }); Analytics.log('hoi', { act: 'photo' });
-  }
-  const luu = (bl) => { if (shot) URL.revokeObjectURL(shot.url); shot = { url: URL.createObjectURL(bl), file: new File([bl], 'cho-tet.jpg', { type: 'image/jpeg' }) }; };
-  function khung(lop, xong) { // chồng các lớp hình, đóng khung vàng, ghi tên và địa chỉ chợ
-    const a = lop[0], w = Math.min(1600, a.width), k = w / a.width, hh = Math.round(a.height * k), c = document.createElement('canvas'), bar = Math.round(w * .07), x = c.getContext('2d');
-    c.width = w; c.height = hh + bar; for (const b of lop) x.drawImage(b, 0, 0, w, hh);
-    x.fillStyle = '#7a0f14'; x.fillRect(0, hh, w, bar); x.strokeStyle = '#ffd23f'; x.lineWidth = Math.max(4, w * .006); x.strokeRect(x.lineWidth / 2, x.lineWidth / 2, w - x.lineWidth, hh + bar - x.lineWidth); x.fillStyle = '#ffd23f'; x.fillRect(0, hh, w, x.lineWidth * .6);
-    x.textBaseline = 'middle'; x.fillStyle = '#ffe08a'; x.font = `900 ${bar * .42}px "Segoe UI",sans-serif`; x.textAlign = 'left'; x.fillText('🧧 CHỢ TẾT ĐINH MÙI 2027', bar * .4, hh + bar * .54, w * .55); x.textAlign = 'right'; x.font = `700 ${bar * .3}px "Segoe UI",sans-serif`; x.fillText(`${myName} · ${location.host}`, w - bar * .4, hh + bar * .54, w * .4);
-    c.toBlob((bl) => { if (!bl) return addFeed('📸 Máy này chưa chụp được'); xong(bl); }, 'image/jpeg', .9);
-  }
-  function goiChiaSe() { // kèm link mời: người nhận bấm vào được ngay, người gửi được tính là rủ
-    let ru = ''; try { ru = JSON.parse(store.get('chotet_user')).username || ''; } catch { }
-    navigator.share({ files: [shot.file], title: 'Chợ Tết', text: `Vào chợ Tết chơi với tui nè! ${location.origin}/${ru ? '?ru=' + encodeURIComponent(ru) : ''}` }).catch(() => { });
-  }
-  function khoe() { // gửi ảnh vừa lưu; máy không có nút chia sẻ thì tải về
-    if (!shot) return; if (navigator.canShare && navigator.canShare({ files: [shot.file] })) return void goiChiaSe(); const l = document.createElement('a'); l.href = shot.url; l.download = 'cho-tet.jpg'; l.click(); addFeed('📸 Đã tải ảnh về máy, gửi bạn bè khoe đi!');
-  }
-  function photoModal() { if (!shot) return; const can = navigator.canShare && navigator.canShare({ files: [shot.file] }); paint(`<h2>📸 ẢNH CHỢ TẾT</h2><img class="hshot" src="${shot.url}" alt="Ảnh vừa chụp"><div class="vbtns"><a class="btn green" href="${shot.url}" download="cho-tet.jpg">💾 Tải về</a>${can ? B('📤 Chia sẻ', 'share') : ''}${B('📸 Chụp lại', 'chup')}</div>`); }
 
   /* ---- ô ăn quan ---- */
   let bd = null, shownN = -1, anim = null, pick = -1, had = false; // bd: bàn đang vẽ, chạy theo từng bước rải quân
@@ -122,7 +101,7 @@ const Hoi = (() => {
     else if (a === 'tab' && b.dataset.k === 'nieu') openModal('dapnieu');
     else if (a === 'tab') { tab = b.dataset.k; if (tab === 'ca') sendMsg({ t: 'kyluc' }); hoiModal(); }
     else if (a === 'den') sendWish(); else if (a === 'phao') { sendMsg({ t: 'hoi_phao' }); closeModal(); Analytics.log('hoi', { act: 'phao' }); }
-    else if (a === 'chup') { closeModal(); want = true; } else if (a === 'share') goiChiaSe();
+    else if (a === 'chup') { closeModal(); BangTin.chup(); }
     else if (a === 'bot') { closeModal(); sendMsg({ t: 'oq_bot', lv: i }); Analytics.log('oaq', { lv: i }); } else if (a === 'inv') { closeModal(); sendMsg({ t: 'oq_inv', to: b.dataset.id }); }
     else if (a === 'yes' || a === 'no') { sendMsg({ t: 'oq_ans', ok: a === 'yes' }); if (modalKind === 'oaq') closeModal(); } else if (a === 'board') openModal('oaq');
     else if (a === 'pick') { pick = pick === i ? -1 : i; draw(); } else if (a === 'go') { if (pick >= 0) sendMsg({ t: 'oq_go', i: pick, dir: +b.dataset.d }); pick = -1; draw(); }
@@ -132,7 +111,7 @@ const Hoi = (() => {
   });
   $('#hoiBtn').addEventListener('click', () => openModal('hoi'));
   const show = (k) => { tab = k; openModal('hoi'); };
-  function modal(k) { if (k === 'hoi') { if (tab === 'ca') sendMsg({ t: 'kyluc' }); hoiModal(); } else if (k === 'prof') profModal(); else if (k === 'oaq') draw(); else if (k === 'photo') photoModal(); else return false; return true; }
+  function modal(k) { if (k === 'hoi') { if (tab === 'ca') sendMsg({ t: 'kyluc' }); hoiModal(); } else if (k === 'prof') profModal(); else if (k === 'oaq') draw(); else return false; return true; }
   function onMsg(m) { if (m.k === 'kyluc') kl = m.d; else if (m.k === 'prof') { prof = m.d; if (modalKind === 'prof') profModal(); } }
-  return { show, friend, modal, onMsg, onState, eventHTML, snap, tug, khoe, luuAnh: (cv, xong) => khung([cv], (bl) => { luu(bl); xong(); }) };
+  return { show, friend, modal, onMsg, onState, eventHTML, tug };
 })();

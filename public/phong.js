@@ -3,7 +3,7 @@
    Từng trò đăng ký bằng Phong.reg(mã, { luat, dung(el), ve(g, r), su(m), khung(dt, t), phim(e, xuong), dong() }). */
 const Phong = (() => {
   const TRO = {}, box = document.createElement('div'); box.id = 'phong'; box.className = 'hidden'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'Phòng chơi');
-  box.innerHTML = '<div class="phTop"><b id="phTen"></b><span id="phGio"></span><button id="phLuat" aria-label="Cách chơi">❔ <span>Cách chơi</span></button><button id="phX" aria-label="Rời phòng">✕</button></div><div id="phMan"></div><div id="phNoi"></div><div id="phLuatB" class="hidden"></div>';
+  box.innerHTML = '<div class="phTop"><b id="phTen"></b><span id="phGio"></span><button data-bt="chup" aria-label="Chụp ảnh" title="Chụp ảnh">📸</button><button id="phLuat" aria-label="Cách chơi">❔ <span>Cách chơi</span></button><button id="phX" aria-label="Rời phòng">✕</button></div><div id="phMan"></div><div id="phNoi"></div><div id="phLuatB" class="hidden"></div>';
   document.body.append(box); const man = box.querySelector('#phMan'), noi = box.querySelector('#phNoi');
   let r = null, hetAt = 0, dang = '', xin = 0, lastT = 0; const B = (t, viec, k = '', d = '') => `<button class="btn ${k}" data-ph="${viec}"${d}>${t}</button>`;
   const nguoi = (i) => r && r.ng.find((n) => n[0] === i), ten = (i) => { const n = nguoi(i); return n ? n[1] : '?'; };
@@ -28,7 +28,7 @@ const Phong = (() => {
   function nhan(m) {
     xin = 0; if (!m.r) return dong(); const cu = r, M = TRO[m.r.k]; if (!M) return; if (cu && cu.k !== m.r.k && dang === 'choi' && TRO[cu.k].dong) TRO[cu.k].dong(); r = m.r; hetAt = performance.now() + r.con; mo(); box.dataset.k = r.k; $('#phTen').textContent = `${S.TRO[r.k].i} ${S.TRO[r.k].n}`;
     if (r.ph === 'cho') { if (dang === 'choi' && M.dong) M.dong(); return cho(); } if (!r.g) return;
-    if (r.ph === 'het') { if (dang === 'choi') { M.ve(r.g, r); if (M.dong) M.dong(); } else if (dang !== 'het') man.innerHTML = ''; return ketQua(); }
+    if (r.ph === 'het') { if (dang === 'choi') { BangTin.giu(); M.ve(r.g, r); if (M.dong) M.dong(); } else if (dang !== 'het') man.innerHTML = ''; return ketQua(); }
     if (dang !== 'choi') { if (M.ba && !Tro3D.san()) { sendMsg({ t: 'ph_ra' }); dong(); return alert('Máy bạn chưa vẽ được cảnh 3D nên chưa chơi được trò này.'); } Sound.play('notify'); man.innerHTML = ''; dang = 'choi'; M.dung(man, r); } M.ve(r.g, r);
   }
   function su(m) { if (!r) return; const M = TRO[r.k]; if (m.a === 'vao') { Sound.play('pop'); return bao(`${m.s} vào phòng`); } if (m.a === 'loi') return bao('Ván vừa rồi bị lỗi, chơi lại nhé'); if (m.a === 'chat' && dang !== 'choi') return bao(`${ten(m.i)}: ${m.s}`); if (M.su && dang === 'choi') M.su(m); }

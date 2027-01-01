@@ -24,7 +24,7 @@ const X = { // đồ nghề cho từng trò
   },
   ket(r, ds, loi) { // xong ván. ds: [[ghế, mức thưởng hoặc -1, chữ ghi điểm]] xếp từ nhất xuống
     r.ph = 'het'; r.het = now() + C.NGHI; r.kq = { loi, ds: ds.map(([n, muc, chu]) => [n.i, n.tk && muc >= 0 ? X.thuong(r, n, muc) : 0, chu]) };
-    X.gui(r);
+    X.gui(r); for (const [n, muc, chu] of ds) if (n.tk && muc === 0) core.khoe(nguoi(n), 'tro', `Thắng ${S.TRO[r.k].n}: ${chu}`);
   },
   ngau: (a) => a[Math.floor(Math.random() * a.length)],
   tron(a) { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; },

@@ -245,6 +245,7 @@ function connect() {
     } else if (m.t === 'dn') { DapNieu.onMsg(m);
     } else if (m.t === 'thiep') { Thiep.onMsg(m);
     } else if (m.t === 'bb') { BanBe.onMsg(m);
+    } else if (m.t === 'bt') { BangTin.onMsg(m);
     } else if (m.t === 'hoi') { Hoi.onMsg(m);
     } else if (m.t === 'bn') { Banca.onMsg(m);
     } else if (m.t === 'fx') { onFx(m);
@@ -464,7 +465,7 @@ function render(time, dt) {
     me: { x: me.x, y: me.y, face: me.face, moving: me.moving, turn: me.turn, side: me.side, ride: me.ride, quay: me.quay, look, equip: (ME && ME.equip) || {}, emote: mine ? mine.emote : -1, act: mine ? mine.act : 0, bite: !!(ME && ME.vil && ME.vil.fish === 2) },
     taxi: ME && ME.taxi, stunned: (id) => (stuns[id] || 0) > performance.now(), onPop: () => Sound.play('pop', 120),
   });
-  drawOverlay(time, dt, plist, mine); Hoi.snap();
+  drawOverlay(time, dt, plist, mine); BangTin.sau([$('#world'), $('#game')]);
   autoScale(dt); autoLow(dt);
 }
 // Máy yếu: 6 giây đầu mà dưới 24 hình/giây thì tự chuyển sang chế độ nhẹ (chỉ tự làm một lần)
@@ -605,7 +606,7 @@ function onState() {
   }
   $('#questBtn').classList.toggle('alert', !!(ME.prog && !ME.prog.claimed));
   renderTopbar(); renderNoel();
-  Vil.onState(); TetDuong.onState(); Phong.onState(); Tro.onState(); renderSide(); renderSocial(); Hoi.onState(); Ngua.onState(); Caro.onState(); CoTuong.onState(); OChu.onState(); BanBe.onState(); Thiep.onState(); renderTut();
+  Vil.onState(); TetDuong.onState(); Phong.onState(); Tro.onState(); renderSide(); renderSocial(); Hoi.onState(); BangTin.onState(); Ngua.onState(); Caro.onState(); CoTuong.onState(); OChu.onState(); BanBe.onState(); Thiep.onState(); renderTut();
   sideW = $('#side').classList.contains('hidden') ? 0 : $('#side').offsetWidth;
   if (modalKind === 'quest') renderQuestModal();
   if (sure) paintSure();
@@ -955,7 +956,7 @@ let modalKind = null, modalKey = '', questTab = 'today', fbKind = 'idea', BOARD 
 function openModal(kind) {
   modalKind = kind; modalKey = '';
   $('#modal').classList.remove('hidden');
-  if (kind === 'tetduong') TetDuong.open(); else if (kind === 'ngua') Ngua.open(); else if (kind === 'caro') Caro.open(); else if (kind === 'cotuong') CoTuong.open(); else if (kind === 'ochu') OChu.open(); else if (kind === 'thiep') Thiep.open(); else if (kind === 'gachien') GaChien.open(); else if (kind === 'dapnieu') DapNieu.open(); else if (kind === 'cong') Cong.open(); else if (kind === 'chodo') ChoDo.open(); else if (kind === 'hoca') HoCa.open(); else if (kind === 'gapthu') GapThu.open(); else if (kind === 'nemcon') NemCon.open(); else if (kind === 'nhaysap') NhaySap.open(); else if (kind === 'keoco') KeoCo.open(); else if (kind === 'banbe') BanBe.open(); else if (kind === 'quest') renderQuestModal(); else if (kind === 'help') helpModal(); else if (kind === 'settings') renderSettings(); else if (kind === 'feedback') renderFeedback(); else if (!Hoi.modal(kind)) Vil.modal(kind);
+  if (kind === 'bangtin') BangTin.mo(); else if (kind === 'tetduong') TetDuong.open(); else if (kind === 'ngua') Ngua.open(); else if (kind === 'caro') Caro.open(); else if (kind === 'cotuong') CoTuong.open(); else if (kind === 'ochu') OChu.open(); else if (kind === 'thiep') Thiep.open(); else if (kind === 'gachien') GaChien.open(); else if (kind === 'dapnieu') DapNieu.open(); else if (kind === 'cong') Cong.open(); else if (kind === 'chodo') ChoDo.open(); else if (kind === 'hoca') HoCa.open(); else if (kind === 'gapthu') GapThu.open(); else if (kind === 'nemcon') NemCon.open(); else if (kind === 'nhaysap') NhaySap.open(); else if (kind === 'keoco') KeoCo.open(); else if (kind === 'banbe') BanBe.open(); else if (kind === 'quest') renderQuestModal(); else if (kind === 'help') helpModal(); else if (kind === 'settings') renderSettings(); else if (kind === 'feedback') renderFeedback(); else if (!Hoi.modal(kind)) Vil.modal(kind);
   Analytics.log('open_panel', { panel: kind });
 }
 function closeModal() { modalKind = null; $('#modal').classList.add('hidden'); $('#modalBody').innerHTML = ''; }
@@ -970,6 +971,7 @@ function helpModal() {
     li('💰 Kiếm tiền chắc ăn', 'Câu cá, kiếm củi, hái sen, rồi mua đất trồng cây, nuôi con, chế biến, bán ở sạp. Xem hết ở 📜 → 💰 Kiếm tiền.') +
     li('🎲 Khu chơi', 'Lại gần bảng tên đỏ để mở bầu cua, đá gà, lô tô, bắn cá. Hên xui thật, chơi lâu thường lỗ, xem 📜 → 📊 Tỉ lệ.') +
     li('🎮 Trò chơi chung', 'Vẽ hình đoán chữ, ma sói, trốn tìm, đua xe, bếp Tết, vượt chướng ngại vật. Vào bằng 🎪 Vui hội → 🎮 Trò mới hoặc lại gần bảng tên. Không cược xu, ' + S.PHONG.LUOT + ' ván đầu mỗi ngày có thưởng.') +
+    li('📰 Bảng tin', 'Bấm 📸 (phím P) để chụp cảnh đang chơi rồi đăng cho cả chợ xem, thả tim, bình luận. Ăn cá lớn, thắng trò, sắm đồ, xây nhà thì có nút Khoe hiện ra. Ảnh giữ ' + S.BANGTIN.GIU / 864e5 + ' ngày.') +
     li('🗺️ Làng', 'Bấm 🗺️ Làng để xem bản đồ và đi nhanh tới nhà, ruộng, bến sông, rừng, đền, núi.') +
     li('🐃 Chọi trâu', 'Ra Đồng lúa mở hội, chọn Trâu Đỏ hoặc Xanh rồi bấm HÒ. Không cược tiền, phe thắng có thưởng.') +
     li('🚣 Đua thuyền', 'Ra Bến sông bấm Mở đua thuyền, rủ người khác lên, rồi bấm CHÈO thật nhanh. Không cược tiền, thắng có thưởng.') +

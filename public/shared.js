@@ -134,7 +134,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '8.30', list: ['🏃 Vượt chướng ngại vật dễ thở hơn: người mới có đủ ba phút, bạn máy bỏ xa thì chậm lại'] },
+    NEWS: { v: '8.31', list: ['📰 Có Bảng tin: đăng ảnh chụp trong game cho cả chợ xem, thả tim, bình luận, có trang riêng', '📸 Bấm nút máy ảnh (phím P) để chụp cảnh đang chơi bất cứ lúc nào', '🐟 Ăn cá lớn, thắng trò, sắm đồ, xây nhà thì hiện nút Khoe. Ảnh giữ 30 ngày, tự xoá được'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -492,6 +492,7 @@
     beptet: { i: '🍲', n: 'Bếp Tết hỗn loạn', d: 'Hai tới bốn người chung một bếp: thái, nấu, bày món cho kịp khách. Để lửa quá tay là cháy bếp.' },
     vuot: { i: '🏃', n: 'Vượt chướng ngại vật', d: 'Nhảy cầu khỉ, né cối xay, tránh pháo lăn. Ai về đích trước thì thắng.' },
   };
+  S.BANGTIN = { GIU: 30 * 86400000, NANG: 320 * 1024, RONG: 1280, KHO: 3 * 1024 ** 3, CACH: 6000, KHOE: 20 * 60000, CHU: 140, BL: 120, BLMAX: 200, TRANG: 8, BAO: 30, TIM: ['❤️', '😂', '😮'] }; // bảng tin: giữ ảnh 30 ngày, cỡ ảnh, kho ảnh trên đĩa, giãn cách hai lần đăng, chuyện khoe còn hạn bao lâu, độ dài lời ghi và bình luận
   S.PHONG = { MAX: 40, LUOT: 3, THUONG: [60 * K, 40 * K, 20 * K], NGHI: 60000, // số phòng nhiều nhất; mỗi trò mỗi ngày thưởng 3 ván đầu: nhất, nhì, có chơi
     MAU: ['#1d1d24', '#ffffff', '#e02b3a', '#ff8a1e', '#ffd02e', '#4fc04a', '#1f7a35', '#8ed8ff', '#2a6fe0', '#8d4fd8', '#ff86b8', '#7a4a26', '#9aa3ad', '#ffd7b0', '#1fb5a8', '#c79a5e'],
     MAY: ['Bác Ba Phi', 'Cô Tấm', 'Chú Cuội', 'Chị Hằng', 'Thằng Bờm', 'Cụ Rùa', 'Bà Tám', 'Anh Khoai', 'Tí Sún', 'Mẹ Đốp', 'Cô Út', 'Cậu Tèo', 'Ông Năm', 'Dì Sáu'] };

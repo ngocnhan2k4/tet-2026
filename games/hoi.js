@@ -37,7 +37,7 @@ function profile(p, m) { // chỉ những gì ai trong chợ cũng thấy đư�
   const fish = {}; for (const id of Object.keys(V.FISH_G)) if (q.stats['w_' + id]) fish[id] = q.stats['w_' + id];
   const F = S.BANCA.FISH, bac = [0, 0, 0]; let to = null; if (q.cs) q.cs.n.forEach((n, k) => { const b = S.huyBac(k, n); if (b) bac[b - 1]++; if (q.cs.m[k] && (!to || q.cs.m[k] > to[1])) to = [k, q.cs.m[k]]; });
   const ca = S.dexCount(q.stats) ? { cap: q.stats.caCap || 0, dex: S.dexCount(q.stats), n: F.length, bac, to, thi: q.stats.caThi || 0, rong: q.stats.caRong || 0 } : null, thu = (q.thu || []).map((n, k) => (n ? k : -1)).filter((k) => k >= 0);
-  send(p, { t: 'hoi', k: 'prof', d: { ca, thu, id: q.id, name: q.name, title: q.title, on: !!q.ws, nw: core.netWorth(q), look: q.look, equip: q.equip, ach: q.ach, own, fish, games: q.stats.games, nfish: q.stats.fish, crops: q.stats.crops, oaq: q.stats.oaqWins, dau: V.DANH.filter((x) => q.trip && q.trip[x.id]).map((x) => x.id), seen: q.ws ? 0 : q.lastSeen || 0, split: q === p ? split(p) : undefined, hc: q.hc ? q.hc.ca.length : 0, bb: require('./banbe').status(p, q) } });
+  send(p, { t: 'hoi', k: 'prof', d: { ca, thu, id: q.id, name: q.name, title: q.title, on: !!q.ws, nw: core.netWorth(q), look: q.look, equip: q.equip, ach: q.ach, own, fish, games: q.stats.games, nfish: q.stats.fish, crops: q.stats.crops, oaq: q.stats.oaqWins, dau: V.DANH.filter((x) => q.trip && q.trip[x.id]).map((x) => x.id), seen: q.ws ? 0 : q.lastSeen || 0, split: q === p ? split(p) : undefined, hc: q.hc ? q.hc.ca.length : 0, bb: require('./banbe').status(p, q), bt: require('./bangtin').soBai(q.id) } });
 }
 module.exports = {
   lantern, fireworks, records, profile,
