@@ -3,7 +3,7 @@
   const seen = new Set();
   const report = (m, s) => {
     m = String(m || '').slice(0, 200); s = String(s || '').replace(location.origin, '').slice(0, 120);
-    if (!m || m === 'Script error.' || /extension:/.test(s) || seen.has(m) || seen.size >= 3) return;
+    if (!m || m === 'Script error.' || /zaloJS/.test(m) || /* mã Zalo tự chèn khi mở link trong Zalo */ /extension:/.test(s) || seen.has(m) || seen.size >= 3) return;
     seen.add(m); fetch('/api/loi', { method: 'POST', body: JSON.stringify({ m, s, ua: navigator.userAgent.slice(0, 120) }) }).catch(() => { });
   };
   addEventListener('error', (e) => report(e.message, `${e.filename || ''}:${e.lineno || 0}`));

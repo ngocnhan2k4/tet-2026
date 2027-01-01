@@ -24,6 +24,7 @@ const Sound = (() => {
   const LOOP = melSteps.length, EIGHTH = 60 / (NOEL ? 168 : 104) / 2; // 104 BPM, Noel nhanh hơn
 
   const freq = (m) => 440 * Math.pow(2, (m - 69) / 12);
+  const moLoa = () => { const mo = ac.resume(); if (mo) mo.catch(() => { }); };
   function ensure() {
     if (ac) return true;
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
@@ -33,7 +34,8 @@ const Sound = (() => {
     sfxG = ac.createGain(); sfxG.gain.value = vol.sfx; sfxG.connect(master);
     noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
     const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-    document.addEventListener('visibilitychange', () => { if (!ac) return; document.hidden ? ac.suspend() : ac.resume(); });
+    document.addEventListener('visibilitychange', () => { if (!ac) return; if (!document.hidden) return moLoa(); const lam = ac.suspend(); if (lam) lam.catch(() => { }); });
+    for (const k of ['click', 'touchend', 'keydown']) document.addEventListener(k, () => { if (ac.state !== 'running' && !document.hidden) moLoa(); }, { capture: true, passive: true }); // iPhone trong Zalo, hoặc vừa nghe điện thoại xong: loa chưa mở thì chạm lần sau mở lại
     return true;
   }
   // ---- khối dựng ----
@@ -133,7 +135,7 @@ const Sound = (() => {
     if (kind === 'music') { musicG.gain.setTargetAtTime(vol.music * 0.5, ac.currentTime, 0.05); if (vol.music <= 0) stopMusic(); else startMusic(); }
     else sfxG.gain.setTargetAtTime(vol.sfx, ac.currentTime, 0.05);
   }
-  function start() { if (!ensure()) return; ac.resume(); startMusic(); }
+  function start() { if (!ensure()) return; moLoa(); startMusic(); }
   function note(f, d = .3) { if (!ac || !(vol.sfx > 0)) return; const t = ac.currentTime + .004; tone(sfxG, 'triangle', f, t, d, .2, { vib: [5.5, 3] }); tone(sfxG, 'sine', f * 2, t, d * .6, .06); } // một nốt nhạc
   return { start, play, note, setVolume, arcade(v) { arcade = !!v; }, get volumes() { return { ...vol }; } };
 })();

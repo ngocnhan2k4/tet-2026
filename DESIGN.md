@@ -559,6 +559,7 @@ Bản mới nhất là v7.28.0 (26/12/2026): khu Danh lam, địa chỉ https://
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 01/01/2027 | v8.31.8 | - **Sửa**: iPhone mở game trong Zalo mà loa chưa bật được thì chạm lần sau tự bật lại; cửa sổ hẹp thì nút CHÈO, GIẬT CẦN không lệch sang cột nút. |
 | 01/01/2027 | v8.31.7 | - **Sửa**: cửa sổ hẹp thì thẻ việc cho người mới nằm bên phải, không đè khung chat. |
 | 01/01/2027 | v8.31.6 | - **Sửa**: cửa sổ hẹp thì nút việc to (Ra ngoài, Chặt tre...) không đè bảng bên phải, bày đồ trong nhà bấm được hết. |
 | 01/01/2027 | v8.31.5 | - **Sửa**: bấm một lô trên bản đồ làng thì dòng thông tin và nút Tới đây luôn hiện, không phải cuộn xuống; cửa sổ hẹp thì nút Khoe không đè bảng bên phải và ô chat. |
