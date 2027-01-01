@@ -559,6 +559,7 @@ Bản mới nhất là v7.28.0 (26/12/2026): khu Danh lam, địa chỉ https://
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 01/01/2027 | v8.35.0 | Sạp bắn cá: 8 trùm mới và 15 nhóm trùm đi chung, 21 nhân vật vẽ lại có khớp tay chân và sắc nét hơn, hệ số nhảy ngay trên súng từng người (bỏ vòng quay). Quầy đổi xu ông Cường: `seats[i].xu` là phần xu chợ đã đem đổi, tiền vẫn nằm trong `p.money` nên không mất khi rớt mạng; hiện trong sạp nhân `BANCA.OC` = 50. Bỏ laser, bom, ngư lôi, khoá mục tiêu; Siêu Pháo có nút riêng. Sổ cá thêm ngăn `caDex3`. |
 | 01/01/2027 | v8.34.0 | - **Thêm**: tám món treo tường (liễn đỏ, tranh cá chép, dây pháo, lịch, rèm, đồng hồ, tranh non nước, gương), mỗi tầng treo 8 món, đếm riêng với đồ dưới sàn (`V.TREO`); hai bộ sưu tập mới. Lầu bày được 30 món (trước là 15), ntpt_ góp ý. |
 | 01/01/2027 | v8.33.0 | - **Thêm**: năm kiểu ánh sáng trong nhà (đèn chùm vàng, dãy đèn lồng, đêm trăng, dải đèn tím hồng, trời sao), xem thử rồi mua như tường và sàn (`V.STYLE.light`). |
 | 01/01/2027 | v8.32.0 | - **Thêm**: 16 món bày nhà mới (sofa, piano, bàn ăn, tủ áo, đồng hồ quả lắc, máy hát, gấu bông, mèo, mâm ngũ quả, chậu cây; ngoài sân có bàn ghế đá, đèn vườn, cây đào, cây mai, chum, võng); ngồi, nằm, đàn, vuốt ve được (`V.DUNG`, `v_dung`, trường `ng` trong tin trạng thái); tám bộ sưu tập, đủ bộ cộng `V.SCORE.bo` điểm nhà đẹp (`V.BONHA`). |

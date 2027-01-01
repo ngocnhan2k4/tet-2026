@@ -134,7 +134,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '8.34', list: ['🖼️ Tám món treo tường ở Xưởng nghề: liễn đỏ, tranh cá chép, dây pháo, rèm cửa, gương... không chiếm chỗ dưới sàn', '🏠 Trên lầu bày được 30 món, gấp đôi trước (ntpt_ góp ý)', '🏅 Hai bộ sưu tập mới: Vách nhà ngày Tết và Căn phòng tươm tất', '💡 Năm kiểu đèn cho trong nhà: vào nhà, mở Sửa phòng, bấm Xem để thử miễn phí'] },
+    NEWS: { v: '8.35', list: ['🪙 Sạp bắn cá có quầy đổi xu: ông Cường ngồi ngay trước, 1 xu chợ đổi 50 xu ông Cường, bắn xong đổi lại đúng giá đó. Đứng dậy thì ông tự đổi hết về cho bạn', '👑 Thêm 8 trùm mới, trùm giờ có thể kéo nhau ra cả nhóm', '🎨 Nhân vật dưới bể vẽ lại oai hơn, tay chân biết cử động, nét hơn', '💥 Hạ cá lớn thì hệ số nhảy ngay trên súng của từng người, không còn vòng quay', '🔫 Bỏ laser, bom, ngư lôi và khoá mục tiêu. Siêu Pháo vẫn còn, đầy bình là bắn miễn phí'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },
@@ -252,8 +252,8 @@
     BOC: [[0, 0.367], [25 * K, 0.3], [50 * K, 0.17], [100 * K, 0.11], [250 * K, 0.045], [1000 * K, 0.008]], // [tiền trong bao, xác suất]
     // ---- sạp bắn cá ông Cường ---- x: hệ số ăn (xs: rút ngẫu nhiên, trung bình bằng x) · r: bán kính trúng · d: số giây bơi qua bể · w: độ hay gặp · y: tầng nước
     BANCA: {
-      W: 960, H: 540, SEATS: 6, RTP: 0.94, SPEED: 820, BETS: [1 * K, 2 * K, 5 * K, 10 * K, 20 * K, 50 * K],
-      // vũ khí đặc biệt: giá = số lần tiền đạn đang chọn, chia đều cho mọi con trong tầm; bom nổ trong bán kính r, laser quét dọc nòng súng
+      W: 960, H: 540, SEATS: 6, RTP: 0.94, SPEED: 820, BETS: [1 * K, 2 * K, 5 * K, 10 * K, 20 * K, 50 * K], OC: 50, // OC: 1 xu chợ đổi bao nhiêu xu ông Cường. Mọi số tính theo xu chợ, chỉ lúc hiện trong sạp mới nhân lên
+      // vũ khí đặc biệt (từ v8.35 người chơi chỉ còn Siêu Pháo; laser, bom, ngư lôi đã bỏ nút và máy chủ không nhận): giá = số lần tiền đạn đang chọn, chia đều cho mọi con trong tầm; bom nổ trong bán kính r, laser quét dọc nòng súng
       // SIEU (cạnh SKILLS): mỗi viên trúng cất 3% tiền đạn vào bình năng lượng của người bắn, đủ 10 viên thì được một phát Siêu Pháo miễn phí trị giá đúng số đã cất
       JACKPOT: 0.02, JP_SEED: 100 * K, // hũ Thần Tài: phần hoàn vốn dành cho hũ (nằm trong RTP), và tiền mồi mỗi lần hũ nổ
       // nhiệm vụ cả bể: loài cần hạ (số con khi một người, mỗi người thêm), thời gian, nghỉ giữa hai lần; rương [phiếu, xác suất]
@@ -302,9 +302,9 @@
         { id: 'tiepdan', name: 'Cá tiếp đạn', x: 30, r: 38, d: 21, w: 1.5, y: [130, 380], sp: 'dan', free: 20, tip: 'Ăn ×10 và 20 viên đạn miễn phí' },
         { id: 'mucong', name: 'Mực ống', x: 7, r: 26, d: 14, w: 8, wave: 30 },
         { id: 'mattrang', name: 'Cá mặt trăng', x: 16, r: 38, d: 27, w: 4, y: [140, 360] },
-        { id: 'kylan', name: 'Hoả Kỳ Lân', x: 160, xs: [80, 120, 160, 280], r: 72, d: 32, w: 0, y: [180, 320], wave: 28, boss: 'Linh thú đạp lửa: vòng quay ăn từ 80 tới 280 lần!' },
-        { id: 'phuong', name: 'Phượng Hoàng lửa', x: 115, xs: [60, 90, 120, 190], r: 70, d: 28, w: 0, y: [190, 320], wave: 44, boss: 'Chim lửa bay qua thuỷ cung: vòng quay ăn từ 60 tới 190 lần!' },
-        { id: 'vongquay', name: 'Cá vòng quay', x: 40, xs: [10, 20, 30, 60, 80], r: 42, d: 23, w: 1.5, y: [150, 370], sp: 'quay', tip: 'Hạ được là quay thưởng: ×10, ×20, ×30, ×60 hay ×80' },
+        { id: 'kylan', name: 'Hoả Kỳ Lân', x: 160, xs: [80, 120, 160, 280], r: 72, d: 32, w: 0, y: [180, 320], wave: 28, boss: 'Linh thú đạp lửa: ăn từ 80 tới 280 lần!' },
+        { id: 'phuong', name: 'Phượng Hoàng lửa', x: 115, xs: [60, 90, 120, 190], r: 70, d: 28, w: 0, y: [190, 320], wave: 44, boss: 'Chim lửa bay qua thuỷ cung: ăn từ 60 tới 190 lần!' },
+        { id: 'vongquay', name: 'Cá vòng quay', x: 40, xs: [10, 20, 30, 60, 80], r: 42, d: 23, w: 1.5, y: [150, 370], sp: 'quay', tip: 'Hạ được là hệ số nhảy trên súng: ×10, ×20, ×30, ×60 hay ×80' },
         { id: 'thuongluong', name: 'Thuồng Luồng ba đầu', x: 200, r: 122, d: 95, w: 0, sp: 'raid', moc: ['Một đầu đã gục!', 'Chỉ còn một đầu!'], bt: '🐉', nho: [[20, 0.011], [5, 0.06], [2, 0.185]], tip: 'Trùm chung cả bể: có thanh máu, trúng là có thể rơi ×2, ×5, ×20' },
         { id: 'ongtao', name: 'Ông Táo cưỡi cá chép', x: 105, xs: [60, 90, 110, 160], r: 72, d: 31, w: 0, y: [215, 320], wave: 20, boss: 'Về trời báo cáo: ăn từ 60 tới 160 lần!' },
         { id: 'natra', name: 'Na Tra', x: 135, xs: [70, 110, 140, 220], r: 68, d: 26, w: 0, y: [225, 320], wave: 32, boss: 'Đạp phong hoả luân: ăn từ 70 tới 220 lần!' },
@@ -360,7 +360,22 @@
         { id: 'dedinhmui', name: 'Dê Vàng Đinh Mùi', x: 125, xs: [70, 100, 130, 200], r: 70, d: 31, w: 0, y: [200, 310], wave: 24, boss: 'Linh vật năm mới rải vàng: ăn từ 70 tới 200 lần!' },
         { id: 'quylua', name: 'Cá Quỷ Núi Lửa', x: 120, xs: [60, 100, 130, 190], r: 70, d: 30, w: 0, y: [190, 330], wave: 20, boss: 'Dung nham chảy trong vảy: ăn từ 60 tới 190 lần!' },
         { id: 'voiphao', name: 'Cá Voi Pháo Hoa', x: 145, xs: [80, 120, 150, 230], r: 72, d: 34, w: 0, y: [220, 330], wave: 18, boss: 'Phun pháo hoa mừng năm 2027: ăn từ 80 tới 230 lần!' },
+        { id: 'voi9', name: 'Voi Chín Ngà', x: 120, xs: [70, 100, 120, 190], r: 74, d: 33, w: 0, y: [235, 320], wave: 16, boss: 'Sính lễ vua Hùng: ăn từ 70 tới 190 lần!' },
+        { id: 'ga9', name: 'Gà Chín Cựa', x: 100, xs: [60, 80, 100, 160], r: 70, d: 30, w: 0, y: [230, 320], wave: 22, boss: 'Gáy một tiếng vang cả bể: ăn từ 60 tới 160 lần!' },
+        { id: 'ngua9', name: 'Ngựa Chín Hồng Mao', x: 110, xs: [60, 90, 110, 180], r: 72, d: 28, w: 0, y: [230, 320], wave: 20, boss: 'Bờm đỏ như lửa: ăn từ 60 tới 180 lần!' },
+        { id: 'ronglua', name: 'Rồng Lửa', x: 150, xs: [80, 120, 160, 240], r: 72, d: 31, w: 0, y: [170, 320], wave: 34, boss: 'Phun lửa sôi cả bể: ăn từ 80 tới 240 lần!' },
+        { id: 'rongvang', name: 'Rồng Vàng Thăng Long', x: 170, xs: [90, 140, 170, 280], r: 76, d: 33, w: 0, y: [180, 320], wave: 36, boss: 'Rồng vàng đuổi ngọc: ăn từ 90 tới 280 lần!' },
+        { id: 'duoisao', name: 'Cá Đuối Tinh Vân', x: 130, xs: [70, 110, 130, 210], r: 74, d: 32, w: 0, y: [180, 320], wave: 30, boss: 'Chở cả bầu trời sao trên cánh: ăn từ 70 tới 210 lần!' },
+        { id: 'cuangoc', name: 'Cua Ngọc Lưu Ly', x: 115, xs: [60, 90, 120, 190], r: 70, d: 32, w: 0, y: [230, 340], wave: 14, boss: 'Mai mọc đầy pha lê: ăn từ 60 tới 190 lần!' },
+        { id: 'hoanghau', name: 'Hoàng Hậu Cá Vàng', x: 140, xs: [80, 120, 140, 220], r: 72, d: 32, w: 0, y: [190, 320], wave: 28, boss: 'Đuôi lụa bảy lớp: ăn từ 80 tới 220 lần!' },
       ],
+      // TRÙM ĐI CHUNG: P lượt trùm là cả nhóm cùng ra, giữ nguyên hàng khi bơi; mỗi con vẫn tính riêng nên hoàn vốn không đổi
+      NHOM: { P: .5, DS: [
+        ['Sính lễ vua Hùng', ['voi9', 'ga9', 'ngua9']], ['Tứ linh hội tụ', ['rongvang', 'kylan', 'kimquy', 'phuong']], ['Song long băng hoả', ['rongbang', 'ronglua']],
+        ['Con Rồng cháu Tiên', ['laclongquan', 'auco']], ['Cung trăng xuống biển', ['cuoi', 'changhang']], ['Thạch Sanh đuổi Chằn Tinh', ['chantinh', 'thachsanh']],
+        ['Long cung vi hành', ['longvuong', 'congchua']], ['Đại náo thuỷ cung', ['ngokhong', 'natra']], ['Hạm đội cướp biển', ['haitac', 'tauma', 'taungam']],
+        ['Song ca tiên cá', ['tienca', 'tiendan']], ['Đêm hội phát sáng', ['suanu', 'duoisao', 'denlong']], ['Kho báu long cung', ['hoanghau', 'cuangoc']],
+        ['Táo quân gặp Thần Tài', ['ongtao', 'thantai']], ['Thuỷ quái trỗi dậy', ['kraken', 'khunglong', 'quylua']], ['Ngày hội làng', ['teu', 'tam', 'antiem']]] },
       // SĂN TRÙM CHUNG: Thuồng Luồng đứng giữa bể, mỗi viên trúng trừ 1 máu và quay `nho` [hệ số, xác suất] (tổng đúng bằng RTP trừ phần hũ). Hạ được trong MS thì chia phiếu theo công
       RAID: { MS: 90000, MAU: 280, THEM: 160, DAU: 240000, NGHI: [660000, 900000], VE: 200, CHIA: 500, AN_UI: 60 },
       // cấp tay súng theo tổng phiếu từng kiếm: [phiếu, tên, hình, phiếu thưởng khi lên cấp]
@@ -500,11 +515,12 @@
   S.noelParty = (t) => t >= S.NOEL_PARTY.from && t < S.NOEL_PARTY.to;
   // vị trí một con cá trong bể lúc t (server và mọi máy tính ra như nhau)
   // sổ cá: mỗi loài một bit (dùng phép chia cho khỏi tràn số 32 bit khi thêm loài)
-  S.dexHas = (st, k) => Math.floor((st[k < 52 ? 'caDex' : 'caDex2'] || 0) / 2 ** (k % 52)) % 2 === 1; // sổ cá: mỗi ô số giữ 52 loài, số thực giữ đúng tới 53 bit
+  S.dexO = (k) => ['caDex', 'caDex2', 'caDex3'][Math.floor(k / 52)];
+  S.dexHas = (st, k) => Math.floor((st[S.dexO(k)] || 0) / 2 ** (k % 52)) % 2 === 1; // sổ cá: mỗi ô số giữ 52 loài, số thực giữ đúng tới 53 bit
   S.dexCount = (st) => S.BANCA.FISH.reduce((n, f, k) => n + (S.dexHas(st, k) ? 1 : 0), 0);
   S.fishPos = (f, t) => {
     if (S.BANCA.FISH[f.k].sp === 'raid') { const q = Math.min(1, (t - f.b) / 1600); return { x: S.BANCA.W / 2 + Math.sin(t / 2300) * 46, y: 268 + Math.sin(t / 1700) * 9 + (1 - q) * (1 - q) * 460, ang: 0, u: (t - f.b) / f.d }; } // trùm chung trồi lên giữa bể rồi lượn tại chỗ
-    const B = S.BANCA, K = B.FISH[f.k], R = f.or || 0, /* or, ow, op: bơi quay quanh tâm: bán kính, số radian cả chuyến, góc đầu */ m = K.r * 2.2 + R, tt = f.fa !== undefined && t > f.fa ? Math.max(f.fa, t - f.fd) : t, u = (tt - f.b) / f.d, /* fa, fd: đóng băng từ lúc nào, bao lâu */ at = (v0) => {
+    const B = S.BANCA, K = B.FISH[f.k], R = f.or || 0, /* or, ow, op: bơi quay quanh tâm: bán kính, số radian cả chuyến, góc đầu */ m = K.r * 2.2 + R + (f.om || 0) /* ox, om: chỗ đứng trong nhóm trùm và phần lề thêm */, tt = f.fa !== undefined && t > f.fa ? Math.max(f.fa, t - f.fd) : t, u = (tt - f.b) / f.d, /* fa, fd: đóng băng từ lúc nào, bao lâu */ at = (v0) => {
       let v = v0, ox = 0, oy = 0; // f.di: kiểu bơi [kiểu, số, số], máy chủ chọn lúc thả cá
       if (f.di && v0 > 0 && v0 < 1) {
         const [q, p, n] = f.di, T2 = Math.PI * 2;
@@ -513,7 +529,7 @@
         else if (q === 3) { v = v0 - .17 * Math.sin(T2 * 2 * v0); oy = p * (1 - Math.cos(T2 * 2 * v0)) / 2; } // bơi tới, quay đầu lại một quãng rồi đi tiếp
         else if (q === 4) { const e = Math.sin(Math.PI * v0); v = v0 + .11 * Math.sin(T2 * v0); ox = p * Math.sin(T2 * n * v0) * e; oy = 30 * Math.sin(T2 * (n + 1) * v0) * e; } // trùm: vào nhanh, lượn qua lại giữa bể, ra nhanh
       }
-      const x = (f.dir > 0 ? -m + (B.W + 2 * m) * v : B.W + m - (B.W + 2 * m) * v) + ox + (R && Math.cos(f.op + v * f.ow) * R), y = f.y0 + (f.y1 - f.y0) * v + Math.sin(f.ph + v * f.w) * f.a + oy + (R && Math.sin(f.op + v * f.ow) * R);
+      const x = (f.dir > 0 ? -m + (B.W + 2 * m) * v : B.W + m - (B.W + 2 * m) * v) + ox + (f.ox || 0) + (R && Math.cos(f.op + v * f.ow) * R), y = f.y0 + (f.y1 - f.y0) * v + Math.sin(f.ph + v * f.w) * f.a + oy + (R && Math.sin(f.op + v * f.ow) * R);
       return { x, y: f.di ? Math.min(B.H - 112, Math.max(56, y)) : y };
     };
     const a = at(u), b = at(u + 0.004); return { x: a.x, y: a.y, ang: Math.atan2(b.y - a.y, b.x - a.x), u };

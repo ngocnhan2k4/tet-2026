@@ -25,8 +25,8 @@ const BancaArt = (() => {
   /* bóng đổ mềm phía trong hình: lộ ra ở phía ngược với (dx,dy). Chỉ dùng khi tạc hình, không dùng mỗi khung. */
   function inner(x, p, dx, dy, color, blur) {
     x.save(); x.clip(p);
-    const o = new Path2D(); o.rect(-3000, -3000, 6000, 6000); o.addPath(p, new DOMMatrix([1, 0, 0, 1, dx, dy]));
-    const m = x.getTransform(), far = 9000;
+    const m = x.getTransform(), far = 9000, c = x.canvas, v = m.inverse(), q = [[0, 0], [c.width, 0], [0, c.height], [c.width, c.height]].map(([a, b]) => [v.a * a + v.c * b + v.e, v.b * a + v.d * b + v.f]), X = q.map((i) => i[0]), Y = q.map((i) => i[1]), L = Math.min(...X) - 60, T = Math.min(...Y) - 60; // khung vừa đủ trùm tấm vẽ: khung rộng quá thì máy yếu tạc hình rất lâu
+    const o = new Path2D(); o.rect(L, T, Math.max(...X) + 60 - L, Math.max(...Y) + 60 - T); o.addPath(p, new DOMMatrix([1, 0, 0, 1, dx, dy]));
     x.translate(-far, 0); x.shadowOffsetX = far * m.a; x.shadowOffsetY = far * m.b; x.shadowColor = color; x.shadowBlur = blur * Math.hypot(m.a, m.b);
     x.fillStyle = '#000'; x.fill(o, 'evenodd'); x.restore();
   }
