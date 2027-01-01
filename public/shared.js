@@ -134,7 +134,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '8.35', list: ['🪙 Sạp bắn cá có quầy đổi xu: ông Cường ngồi ngay trước, 1 xu chợ đổi 50 xu ông Cường, bắn xong đổi lại đúng giá đó. Đứng dậy thì ông tự đổi hết về cho bạn', '👑 Thêm 8 trùm mới, trùm giờ có thể kéo nhau ra cả nhóm', '🎨 Nhân vật dưới bể vẽ lại oai hơn, tay chân biết cử động, nét hơn', '💥 Hạ cá lớn thì hệ số nhảy ngay trên súng của từng người, không còn vòng quay', '🔫 Bỏ laser, bom, ngư lôi và khoá mục tiêu. Siêu Pháo vẫn còn, đầy bình là bắn miễn phí'] },
+    NEWS: { v: '8.36', list: ['🧵 Nhà có bảy bộ vải: sofa, thảm, chăn, rèm và đệm ghế đổi màu cùng nhau. Vào nhà, mục 🎨 Sửa phòng, xem thử miễn phí', '🪙 Sạp bắn cá có quầy đổi xu: 1 xu chợ đổi 50 xu ông Cường, bắn xong đổi lại đúng giá', '👑 Thêm 8 trùm mới, trùm giờ có thể kéo nhau ra cả nhóm', '🎨 Nhân vật dưới bể vẽ lại oai hơn, hệ số nhảy ngay trên súng của từng người', '🔫 Bỏ laser, bom, ngư lôi và khoá mục tiêu. Siêu Pháo vẫn còn, đầy bình là bắn miễn phí'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },

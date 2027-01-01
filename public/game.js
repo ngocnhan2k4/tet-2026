@@ -465,10 +465,10 @@ let lastT = performance.now(), sideW = 0;
 function frame(t) {
   if (t - lastT < 11.5) return requestAnimationFrame(frame); // màn 120, 144 Hz: vẽ 60 tới 85 hình là đủ mượt, máy khỏi nóng
   const dt = Math.min(0.1, (t - lastT) / 1000); lastT = t;
+  requestAnimationFrame(frame); // hẹn khung sau trước khi vẽ: một khung lỗi thì hình không đứng luôn
   if (joined) { updateMe(dt); netSend(t); }
   if (W3 && !window.BANCA_ON && !window.PHONG_ON) render(t / 1000, dt); // đang ngồi bắn cá thì khỏi vẽ chợ cho nhẹ máy
   if (joined && st) Vil.banDoNho();
-  requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 
