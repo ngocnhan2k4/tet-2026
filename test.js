@@ -1268,6 +1268,15 @@ test('BN1', 'Bộ sưu tập nhà: món nào cũng có thật, đủ bộ mới 
   const fs = require('fs'), v3 = fs.readFileSync(require('path').join(__dirname, 'public/village3d.js'), 'utf8'); for (const id of Object.keys(V.FURN)) ok(new RegExp('\\n  ' + id + '\\(g').test(v3), 'chưa vẽ ' + id); for (const b of V.BONHA) { eq(b.d.length, 4); for (const id of b.d) ok(V.FURN[id], id); }
   await nhaCo('bo_nha', 2); const l = VL.lots[LO], b = V.BONHA[0], at = (id, k) => ({ id, x: k, y: 1, r: 0 }); l.decor = b.d.slice(1).map(at); eq(V.duBo(l.decor).length, 0); const s = NG.score(LO); l.decor = b.d.map(at); eq(V.duBo(l.decor).length, 1); eq(NG.score(LO) - s, V.SCORE.kind + V.SCORE.item + V.SCORE.bo);
 });
+test('TR1', 'Đồ treo tường bám vách, không chiếm chỗ dưới sàn, rèm vào đúng cửa sổ', async () => {
+  const a = await acc('treo_a'), l = landlord(a, LO, 2), vh = G.HANDLERS; spot(a, V.door(LO)); vh.v_enter(a, { lot: LO }); a.dir = 'down'; const r = V.room(LO, 2), ids = Object.keys(V.FURN).filter((id) => V.FURN[id].treo); ok(ids.length >= 8); for (const id of Object.keys(V.FURN)) ok(!Object.prototype.hasOwnProperty.call(V.GOODS, id), 'trùng mã hàng ' + id);
+  a.bag = { ghe: 30, rem: 3, ...Object.fromEntries(ids.filter((x) => x !== 'rem').map((x) => [x, 2])) }; for (let n = 0; n < 2; n++) vh.v_place(a, { id: 'rem' });
+  const cs = V.cuaSo(r).filter((x) => !V.byStairs(LO, 2, l.up, x, r.y)); ok(l.decor.length === 2 && cs.length && cs.every((x) => l.decor.some((d) => d.id === 'rem' && d.x === x)), 'rèm ngay cửa sổ');
+  for (let n = 0; n < 12; n++) vh.v_place(a, { id: ids[n % ids.length] }); const tr = l.decor.filter((d) => V.FURN[d.id].treo); ok(tr.length >= 5 && tr.length <= V.TREO, 'treo ' + tr.length); ok(tr.every((d) => d.y === r.y + .1 && d.r === 0 && d.x > r.x && d.x < r.x + r.w));
+  for (const x of tr) for (const y of tr) if (x !== y) ok(Math.abs(x.x - y.x) >= .95, 'không đè nhau'); const n0 = l.decor.length; vh.v_place(a, { id: 'ghe' }); eq(l.decor.length, n0 + 1, 'sàn vẫn còn chỗ');
+  const k = l.decor.findIndex((d) => d.id !== 'rem' && V.FURN[d.id].treo), d = l.decor[k]; vh.v_turn(a, { k, id: d.id }); eq(d.r, 0); vh.v_move(a, { k, id: d.id, x: r.x + 3, y: r.y + 5 }); eq(d.y, r.y + .1); vh.v_pick(a, { k, id: d.id }); ok(!l.decor.includes(d));
+  const c = VL.cleanLot(LO, JSON.parse(JSON.stringify(l))); eq(c.decor.length, l.decor.length); ok(36 + V.LAU.decor + V.YARD_DECOR + V.TREO * 2 <= 120, 'lưu đủ mọi món'); a.inside = null; VL.reset();
+});
 test('CL1', 'Mọi file chạy trên trình duyệt đều đúng cú pháp (sai một dấu là trắng cả chợ)', async () => {
   const fs = require('fs'), path = require('path'), { spawn } = require('child_process'), dir = path.join(__dirname, 'public'), todo = fs.readdirSync(dir).filter((x) => x.endsWith('.js')), n = todo.length; let seen = 0;
   const check = (f) => new Promise((done, no) => {

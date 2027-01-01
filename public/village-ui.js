@@ -128,18 +128,19 @@ const Vil = (() => {
   function moveTo(x, y) { const d = picked(); if (d) sendMsg({ t: 'v_move', k: sel.k, id: sel.id, x, y }); }
   function nudge(vx, vy) { // mũi tên theo hướng đang nhìn; vướng món khác thì nhảy qua
     const d = picked(); if (!d) return; const a = W3 ? W3.yaw : 0, c = Math.cos(a), s = Math.sin(a), x = vx * c + vy * s, y = vy * c - vx * s, ux = Math.abs(x) >= Math.abs(y) ? Math.sign(x) : 0, uy = ux ? 0 : Math.sign(y);
-    for (let n = .5; n <= 3; n += .5) { const X = d.x + ux * n, Y = d.y + uy * n; if (!L[sel.i].d.some((q) => q !== d && (q.id === 'tham') === (d.id === 'tham') && Math.hypot(q.x - X, q.y - Y) < .45)) return moveTo(X, Y); }
+    for (let n = .5; n <= 3; n += .5) { const X = d.x + ux * n, Y = d.y + uy * n; if (!L[sel.i].d.some((q) => q !== d && V.vuong(q, d.id, X, Y))) return moveTo(X, Y); }
   }
   function tapAt(x, y) { // chạm vào cảnh: trúng món nào thì chọn món đó, chạm sàn thì dời món đang chọn tới
     const i = lotHere(), p = joined && W3 && place() && mine(i) && W3.ground(x, y); if (!p) return; const d0 = picked();
-    let b = -1, bd = .6; L[i].d.forEach((d, k) => { const q = Math.hypot(d.x - p.x, d.y - p.y); if (spotOf(d) === here() && q < bd) { bd = q; b = k; } });
+    const r = place() === 'room' ? V.room(i, L[i].lv, V.isUp(me.y)) : null, w = r && p.y < r.y ? W3.vach(x, y, r.y) : null, tren = w && w.h > .5 && w.h < 2.4; if (tren) { p.x = w.x; p.y = r.y + .1; } // chạm lên vách: chọn hoặc dời đồ treo
+    let b = -1, bd = .6; L[i].d.forEach((d, k) => { const q = Math.hypot(d.x - p.x, d.y - p.y); if (spotOf(d) === here() && !!V.FURN[d.id].treo === !!tren && q < bd) { bd = q; b = k; } });
     if (b >= 0 && !(d0 && L[i].d[b] === d0) && (tab.phong === 'do' || tab.lot === 'nha' || d0)) sel = { i, k: b, id: L[i].d[b].id }; else if (d0) return moveTo(p.x, p.y); else return;
     Sound.play('click'); sideKey = ''; renderSide();
   }
   function arrange(i, out) { // các món đã bày ở chỗ đang đứng
     const d = picked(), list = L[i].d.map((q, k) => [q, k]).filter(([q]) => spotOf(q) === (out ? 1 : here())); if (!list.length) return '';
     let h = '';
-    if (d) { const o = { k: sel.k, id: sel.id }, ar = (t, n) => U(t, { nd: n }); h += `<div class="vbox vsel"><b>${nm(d.id)}</b> <small>chạm vào sàn để dời tới đó</small><div class="vbtns">${ar('◀', [-1, 0])}${ar('▲', [0, -1])}${ar('▼', [0, 1])}${ar('▶', [1, 0])}${B('🔄 Xoay', { t: 'v_turn', ...o })}${B('📦 Cất', { t: 'v_pick', ...o })}${U('✅ Xong', { sel: -1 }, 'green')}</div></div>`; }
+    if (d) { const tr = V.FURN[d.id].treo, o = { k: sel.k, id: sel.id }, ar = (t, n) => U(t, { nd: n }); h += `<div class="vbox vsel"><b>${nm(d.id)}</b> <small>chạm vào ${tr ? 'vách' : 'sàn'} để dời tới đó</small><div class="vbtns">${ar('◀', [-1, 0])}${tr ? '' : ar('▲', [0, -1]) + ar('▼', [0, 1])}${ar('▶', [1, 0])}${tr ? '' : B('🔄 Xoay', { t: 'v_turn', ...o })}${B('📦 Cất', { t: 'v_pick', ...o })}${U('✅ Xong', { sel: -1 }, 'green')}</div></div>`; }
     return h + `<h4>${out ? '🌿 Đang bày ngoài sân' : here() === 2 ? '🛋️ Đang bày trên lầu' : '🛋️ Đang bày trong nhà'}</h4><div class="vgrid">${list.map(([q, k]) => `<button class="vi ${d === q ? 'on' : ''}" data-ui='${js({ sel: k })}'><b>${it(q.id).i}</b><small>${it(q.id).n}</small></button>`).join('')}</div>` + (d ? '' : '<p class="note12">Bấm vào một món để dời, xoay hoặc cất.</p>');
   }
   function decorBox(out) { // đồ trong túi bày được ở chỗ đang đứng
@@ -160,9 +161,9 @@ const Vil = (() => {
       V.BONHA.map((b) => { const n = b.d.filter((id) => co.has(id)).length, du = n === b.d.length; return row(`<b>${b.i} ${b.n}</b>`, du ? '<small class="okmsg">✅ Đủ bộ</small>' : `<small>${n}/${b.d.length}</small>`, b.d.map((id) => `${co.has(id) ? '✅' : bagN(id) ? '🎒' : '▫️'} ${it(id).n}`).join(' · ')); }).join('') + '<p class="note12">🎒 là món đang có trong túi, chưa bày.</p>';
   }
   function sideRoom(i) {
-    const l = L[i]; if (!l || !l.lv) return ''; const up = V.isUp(me.y), n = l.d.filter((d) => spotOf(d) === here()).length; let h = `<h3>🛋️ ${mine(i) ? 'NHÀ CỦA BẠN' : 'NHÀ ' + esc(l.on).toUpperCase()}${up ? ' · TRÊN LẦU' : ''}</h3>`;
+    const l = L[i]; if (!l || !l.lv) return ''; const up = V.isUp(me.y), n = l.d.filter((d) => spotOf(d) === here()).length, tr = l.d.filter((d) => spotOf(d) === here() && V.FURN[d.id].treo).length; let h = `<h3>🛋️ ${mine(i) ? 'NHÀ CỦA BẠN' : 'NHÀ ' + esc(l.on).toUpperCase()}${up ? ' · TRÊN LẦU' : ''}</h3>`;
     if (mine(i)) { const [c, t] = tabs('phong', [['do', '🛋️ Đồ đạc'], ['bo', '🏅 Bộ'], ['sua', '🎨 Sửa phòng'], ['nghe', '💼 Nghề']]); if (c === 'bo') return h + t + boTab(l) + `<div class="vbtns">${B('🚪 Ra ngoài', { t: 'v_exit' }, 'red')}</div>`; if (c === 'nghe') return h + t + ngheTab(i) + `<div class="vbtns">${B('🚪 Ra ngoài', { t: 'v_exit' }, 'red')}</div>`; if (c === 'sua') return h + t + styleRows(i, 'light', '💡 Ánh sáng trong nhà') + styleRows(i, 'paper', '🖼️ Tường trong nhà') + styleRows(i, 'floor', '🟫 Sàn nhà') + PAY1 + `<div class="vbtns">${B('🚪 Ra ngoài', { t: 'v_exit' }, 'red')}</div>`; h += t; }
-    return h + (mine(i) ? `<p class="note12">Đã bày ${n}/${up ? V.LAU.decor : V.HOUSES[l.lv].decor} món</p>` + decorBox(0) : `<p>${up ? 'Trên lầu' : 'Trong nhà'} bày ${n} món.</p>` + guestBox(i)) + `<div class="vbtns">${B('🚪 Ra ngoài', { t: 'v_exit' }, 'red')}</div>`;
+    return h + (mine(i) ? `<p class="note12">Dưới sàn ${n - tr}/${up ? V.LAU.decor : V.HOUSES[l.lv].decor} món · trên vách ${tr}/${V.TREO} món</p>` + decorBox(0) : `<p>${up ? 'Trên lầu' : 'Trong nhà'} bày ${n} món.</p>` + guestBox(i)) + `<div class="vbtns">${B('🚪 Ra ngoài', { t: 'v_exit' }, 'red')}</div>`;
   }
 
   /* ---- chợ quê ---- */
@@ -204,7 +205,7 @@ const Vil = (() => {
   /* ---- xưởng nghề ---- */
   function sideXuong() {
     const [c, t] = tabs('xuong', [['bep', '🔥 Bếp'], ['lo', '🍯 Mứt'], ['moc', '🪚 Mộc'], ['mua', '🛋️ Mua đồ']]); let h = '<h3>🔨 XƯỞNG NGHỀ</h3>' + t;
-    if (c === 'mua') return h + '<p class="note12">Đồ có gỗ thì tự đóng rẻ hơn. Bán lại chỉ được nửa giá.</p>' + [0, 1].map((ng) => `<h4>${ng ? '🌿 Bày ngoài sân' : '🛋️ Bày trong nhà'}</h4>` + Object.entries(V.FURN).filter(([, f]) => !!f.out === !!ng).map(([id, f]) => row(`<b>${nm(id)}</b> <span class="price">${sh(f.v * V.FURN_MARKUP)}</span>`, B('Mua', { t: 'v_furn', id }, '', ME.money < f.v * V.FURN_MARKUP, f.v * V.FURN_MARKUP), (f.go ? `Tự đóng ${f.go} gỗ` : '') + (V.DUNG[id] ? (f.go ? ' · ' : '') + V.DUNG[id].n.replace(/^\S+ /, '') : ''))).join('')).join('');
+    if (c === 'mua') return h + '<p class="note12">Đồ có gỗ thì tự đóng rẻ hơn. Bán lại chỉ được nửa giá.</p>' + [0, 2, 1].map((ng) => `<h4>${['🛋️ Bày trong nhà', '🌿 Bày ngoài sân', '🖼️ Treo tường'][ng]}</h4>` + Object.entries(V.FURN).filter(([, f]) => (f.out ? 1 : f.treo ? 2 : 0) === ng).map(([id, f]) => row(`<b>${nm(id)}</b> <span class="price">${sh(f.v * V.FURN_MARKUP)}</span>`, B('Mua', { t: 'v_furn', id }, '', ME.money < f.v * V.FURN_MARKUP, f.v * V.FURN_MARKUP), (f.go ? `Tự đóng ${f.go} gỗ` : '') + (V.DUNG[id] ? (f.go ? ' · ' : '') + V.DUNG[id].n.replace(/^\S+ /, '') : ''))).join('')).join('');
     const j = my().jobs[c]; if (j && j.g) h += gameBtn(c, j); if (j) h += `<div class="vbox"><b>${nm(j.id)} ×${j.n}</b> ${j.at <= now() ? B('✅ Lấy về', { t: 'v_collect', st: c }, 'green') : `đang làm, còn ${left(j.at)}`}</div>`;
     return h + Object.entries(V.CRAFT).filter(([, x]) => x.st === c).map(([id, x]) => { const max = Math.min(V.CRAFT_MAX, ...Object.entries(x.need).map(([k, q]) => Math.floor(bagN(k) / q))); return row(`<b>${nm(id)}</b> <span class="price">${sh(it(id).v)}</span>`, j ? '' : (([n, s]) => s + B(`Làm ×${n}`, { t: 'v_craft', id, n }, '', max < 1))(stepper('c_' + id, max)) + (max > 1 ? B('×' + max, { t: 'v_craft', id, n: max }, 'green') : ''), Object.entries(x.need).map(([k, q]) => `<span class="${bagN(k) >= q ? '' : 'neg'}">${it(k).i} ${it(k).n} ${bagN(k)}/${q}</span>`).join(' · ') + ` · ${span(x.ms)}`); }).join('') + '<p class="note12">Mỗi nơi làm một mẻ, chín rồi quay lại lấy lúc nào cũng được.</p>';
   }

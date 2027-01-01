@@ -134,7 +134,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '8.33', list: ['💡 Năm kiểu đèn cho trong nhà: đèn lồng đỏ, đêm trăng, trời sao... Vào nhà, mở Sửa phòng, bấm Xem để thử miễn phí', '🛋️ 16 món bày nhà mới ở Xưởng nghề: sofa, piano, bàn ăn, mèo mướp, võng tre, cây đào lớn...', '🧍 Lại gần ghế, giường, võng, đàn là ngồi, nằm, đàn được, rủ bạn sang ngồi chung sofa', '🏅 Tám bộ sưu tập nhà: đủ 4 món một bộ thì nhà thêm điểm đẹp'] },
+    NEWS: { v: '8.34', list: ['🖼️ Tám món treo tường ở Xưởng nghề: liễn đỏ, tranh cá chép, dây pháo, rèm cửa, gương... không chiếm chỗ dưới sàn', '🏠 Trên lầu bày được 30 món, gấp đôi trước (ntpt_ góp ý)', '🏅 Hai bộ sưu tập mới: Vách nhà ngày Tết và Căn phòng tươm tất', '💡 Năm kiểu đèn cho trong nhà: vào nhà, mở Sửa phòng, bấm Xem để thử miễn phí'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },

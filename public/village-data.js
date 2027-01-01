@@ -12,7 +12,7 @@
       { name: 'Nhà lá', price: 1000 * K, w: 7, h: 6, decor: 10, hens: 3 },
       { name: 'Nhà ngói', price: 5000 * K, w: 9, h: 7, decor: 20, hens: 5 },
       { name: 'Biệt phủ', price: 30000 * K, w: 12, h: 8, decor: 36, hens: 8 }],
-    LAU: { name: 'Lầu', price: 10000 * K, min: 2, decor: 15 }, // xây thêm một tầng trên nhà ngói hay biệt phủ
+    LAU: { name: 'Lầu', price: 10000 * K, min: 2, decor: 30 }, // xây thêm một tầng trên nhà ngói hay biệt phủ
     // kiểu nhà: mục 0 là mặc định, đổi về lúc nào cũng miễn phí
     STYLE: {
       wall: [{ n: 'Màu gốc', p: 0 }, { n: 'Vàng Hội An', p: 200 * K, c: '#f2b632' }, { n: 'Xanh ngọc', p: 200 * K, c: '#7fd1c0' }, { n: 'Hồng đào', p: 200 * K, c: '#f7a9b8' }, { n: 'Xanh trời', p: 200 * K, c: '#8fbfe8' }, { n: 'Tím sim', p: 200 * K, c: '#b79ad9' }, { n: 'Đỏ son', p: 200 * K, c: '#c8473c' }],
@@ -26,7 +26,7 @@
     },
     STYLE_KEY: { wall: 'wl', gate: 'gt', fence: 'fn', door: 'dr', front: 'fr', paper: 'pp', floor: 'fl', light: 'lt' }, // tên ngắn khi gửi cho trình duyệt
     NAME_MAX: 18, // tên nhà
-    YARD_DECOR: 12,
+    YARD_DECOR: 12, TREO: 8, // TREO: số món treo tường mỗi tầng, đếm riêng với đồ dưới sàn
     ROOFS: ['#b5452c', '#2f6f8f', '#3f7d4a', '#7a3f8f', '#d9a02a', '#3a3f4a'],
     MOVE_HOUSE: 2000 * K, // dời nhà sang lô khác của mình
     PLOTS: 6, FRONT_PLOTS: 8,
@@ -78,7 +78,14 @@
     mam_qua: { n: 'Mâm ngũ quả', i: '🍊', v: 110 * K }, chau_cay: { n: 'Chậu cây xanh', i: '🌿', v: 70 * K },
     ban_da: { n: 'Bàn ghế đá', i: '🪨', v: 400 * K, out: 1 }, cot_den: { n: 'Đèn vườn', i: '💡', v: 180 * K, out: 1 }, cay_dao: { n: 'Cây đào lớn', i: '🌸', v: 650 * K, out: 1 }, cay_mai: { n: 'Cây mai lớn', i: '🌼', v: 650 * K, out: 1 },
     chum: { n: 'Chum nước', i: '🪣', v: 90 * K, out: 1 }, vong: { n: 'Võng tre', i: '🏕️', v: 112 * K, go: 28, out: 1 },
+    // treo = treo lên vách trong, không chiếm chỗ dưới sàn
+    lien_doi: { n: 'Cặp liễn đỏ', i: '🧧', v: 90 * K, treo: 1 }, tranh_ca: { n: 'Tranh cá chép', i: '🎏', v: 180 * K, treo: 1 }, day_phao: { n: 'Dây pháo đỏ', i: '🧨', v: 70 * K, treo: 1 }, lich: { n: 'Lịch Tết', i: '📅', v: 50 * K, treo: 1 },
+    rem: { n: 'Rèm cửa sổ', i: '🪟', v: 120 * K, treo: 1 }, dong_ho_tuong: { n: 'Đồng hồ treo', i: '🕙', v: 130 * K, treo: 1 }, tranh_phong: { n: 'Tranh non nước', i: '🏞️', v: 160 * K, treo: 1 }, guong: { n: 'Gương soi', i: '🪞', v: 140 * K, treo: 1 },
   }; // số món phải không chia hết cho 5 (xem hxDeal)
+  // ba lớp không vướng nhau: thảm, đồ trên sàn, đồ treo tường
+  V.lop = (id) => (id === 'tham' ? 0 : V.FURN[id].treo ? 2 : 1);
+  V.vuong = (a, id, x, y) => V.lop(a.id) === V.lop(id) && Math.hypot(a.x - x, a.y - y) < (V.FURN[id].treo ? .95 : .45);
+  V.cuaSo = (r) => [-1, 1].map((s) => r.x + r.w / 2 + s * r.w * .3); // giữa hai cửa sổ ở vách trong
   // dùng đồ bày: h = mặt ngồi cao bao nhiêu, g = các chỗ [x, z, hướng] tính từ giữa món đồ, nam = nằm, am = phát tiếng
   const QUANH = (r) => [[0, -r, 0], [0, r, 2], [-r, 0, 1], [r, 0, 3]];
   V.DUNG = {
@@ -94,6 +101,7 @@
     { n: 'Gian thờ ngày Tết', i: '🙏', d: ['tu', 'mam_qua', 'binh', 'den'] }, { n: 'Bữa cơm nhà', i: '🍽️', d: ['ban_an', 'chau_cay', 'ca_canh', 'meo'] },
     { n: 'Góc nghệ sĩ', i: '🎹', d: ['dan', 'may_hat', 'ke', 'tranh'] }, { n: 'Sân đón Tết', i: '🌸', d: ['cay_dao', 'cay_mai', 'cong_hoa', 'tuong'] },
     { n: 'Vườn thư giãn', i: '🌿', d: ['ban_da', 'bonsai', 'ho_ca', 'cot_den'] }, { n: 'Sân quê', i: '🐕', d: ['cho', 'chum', 'vong', 'xich_du'] },
+    { n: 'Vách nhà ngày Tết', i: '🧧', d: ['lien_doi', 'tranh_ca', 'day_phao', 'lich'] }, { n: 'Căn phòng tươm tất', i: '🪞', d: ['rem', 'dong_ho_tuong', 'tranh_phong', 'guong'] },
   ];
   V.duBo = (decor) => { const co = new Set(decor.map((d) => d.id)); return V.BONHA.filter((b) => b.d.every((id) => co.has(id))); };
   V.item = (id) => V.GOODS[id] || V.FURN[id] || null;

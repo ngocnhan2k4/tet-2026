@@ -147,7 +147,7 @@ Khu chợ cũ nằm giữa, làng bao ba phía, ra vào qua 7 cổng. Cả thế
 
 - **Đất:** 22 lô thường giá 500k và 8 lô mặt tiền đấu giá từ 3tr. Mỗi người giữ tối đa một lô thường và một lô mặt tiền. Đấu giá đếm 10 phút từ lượt đầu, mỗi lượt hơn ít nhất 10%, trả giá phút cuối thì kéo dài thêm 1 phút, bị vượt thì hoàn tiền ngay.
 - **Nhà:** nhà lá 1tr, nhà ngói 5tr, biệt phủ 30tr (nâng lần lượt). Vào được trong nhà, bày tối đa 10 / 20 / 36 món, ngoài sân thêm 12 món. Đổi được màu mái từ nhà ngói.
-- **Lầu (`V.LAU`, góp ý của hild):** nhà ngói hay biệt phủ xây thêm được một lầu giá 10tr: bên ngoài cao thêm một tầng có ban công, bên trong có cầu thang lên một phòng riêng bày thêm 15 món. Không thêm gà, chuồng hay quán. Tài sản tính nửa giá, bán nhà thì lầu đi theo. Đồ đang bày ở góc cầu thang tự về túi chủ nhà.
+- **Lầu (`V.LAU`, góp ý của hild):** nhà ngói hay biệt phủ xây thêm được một lầu giá 10tr: bên ngoài cao thêm một tầng có ban công, bên trong có cầu thang lên một phòng riêng bày thêm 30 món. Không thêm gà, chuồng hay quán. Tài sản tính nửa giá, bán nhà thì lầu đi theo. Đồ đang bày ở góc cầu thang tự về túi chủ nhà.
 - **Dời nhà (quocbao góp ý):** 2tr mỗi lần, dời sang lô còn trống của chính mình (lô thường sang mặt tiền hoặc ngược lại). Nhà, lầu, kiểu dáng, đồ bày, gà, tim, sổ lưu bút, bếp, chuồng, quán đi theo; đất, cây đang trồng và người làm ở lại lô cũ. Đang cho thuê vườn thì chờ hết hạn.
 - **Vườn:** lô thường 6 luống, mặt tiền 8 luống. Cây lớn cả khi chủ vắng, không héo. Tưới một lần thì mau lớn hơn 20%.
 - **Người làm** (`games/tho.js`): mỗi người thuê được một người cho một vườn nhà. Chủ thoát ra hoặc đứng yên quá 5 phút thì người làm tự hái và gieo lại rau, nếp, gừng, dừa hay dưa. Người làm bỏ tiền giống và lấy công bằng nửa phần lời, trừ thẳng vào nông sản nên không tốn tiền mặt, không lỗ; phần của chủ nằm trong kho, ra vườn lấy. Tối đa 8 giờ mỗi ngày, chủ vắng quá 3 ngày thì nghỉ. Không làm ruộng thuê, chuồng hay vườn đang cho thuê.
@@ -394,7 +394,7 @@ Quy tắc: thêm hoặc sửa luật thì phải thêm hoặc sửa ca tương �
 | Tài sản | TS1 | Cây đang trồng tính nửa tiền giống, chín thì nửa giá nông sản |
 | Nút bấm | NB1 | Đang đè nút thì bảng khoan vẽ lại, nhả tay vẽ bù, đè quá lâu vẫn vẽ tiếp |
 | Dồn tiền | CG10 | Một người nhận từ mọi tài khoản mới tối đa 300k mỗi ngày; người chơi cũ không bị giới hạn |
-| Nhà đất | LAU1 | Lầu: từ nhà ngói, đúng 10tr, một lầu; bày tối đa 15 món, chừa cầu thang, không đi bộ xuyên tầng, lưu và sang tay đúng |
+| Nhà đất | LAU1 | Lầu: từ nhà ngói, đúng 10tr, một lầu; bày tối đa 30 món, chừa cầu thang, không đi bộ xuyên tầng, lưu và sang tay đúng |
 | Độ mượt | DC1 | Người khác đi được nối đều giữa các lần nhận vị trí, đứng lại đúng chỗ, dịch chuyển xa thì nhảy ngay |
 | Người làm | NL1–NL2 | Chủ vắng mới làm, chủ được đúng nửa phần lời, không trừ tiền mặt; tối đa 8 giờ mỗi ngày, vắng 3 ngày thì nghỉ; máy chủ ngủ vẫn tính đủ; bán đất, cho thuê, lưu rồi nạp lại đều đúng |
 | Taxi, hồ sen, chùa, hồ sơ tài sản | TX1–TX2, HS1, TS9 | Đón rồi chở tới nơi mới có tiền, tính trong mức chung mỗi ngày, xe hơi 1 đến 2,5 triệu một giờ; hái sen phải đứng yên; thắp hương mỗi ngày một lần; tài sản cộng đúng tổng, người khác không xem được phần chi tiết |
@@ -559,6 +559,7 @@ Bản mới nhất là v7.28.0 (26/12/2026): khu Danh lam, địa chỉ https://
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 01/01/2027 | v8.34.0 | - **Thêm**: tám món treo tường (liễn đỏ, tranh cá chép, dây pháo, lịch, rèm, đồng hồ, tranh non nước, gương), mỗi tầng treo 8 món, đếm riêng với đồ dưới sàn (`V.TREO`); hai bộ sưu tập mới. Lầu bày được 30 món (trước là 15), ntpt_ góp ý. |
 | 01/01/2027 | v8.33.0 | - **Thêm**: năm kiểu ánh sáng trong nhà (đèn chùm vàng, dãy đèn lồng, đêm trăng, dải đèn tím hồng, trời sao), xem thử rồi mua như tường và sàn (`V.STYLE.light`). |
 | 01/01/2027 | v8.32.0 | - **Thêm**: 16 món bày nhà mới (sofa, piano, bàn ăn, tủ áo, đồng hồ quả lắc, máy hát, gấu bông, mèo, mâm ngũ quả, chậu cây; ngoài sân có bàn ghế đá, đèn vườn, cây đào, cây mai, chum, võng); ngồi, nằm, đàn, vuốt ve được (`V.DUNG`, `v_dung`, trường `ng` trong tin trạng thái); tám bộ sưu tập, đủ bộ cộng `V.SCORE.bo` điểm nhà đẹp (`V.BONHA`). |
 | 01/01/2027 | v8.31.8 | - **Sửa**: iPhone mở game trong Zalo mà loa chưa bật được thì chạm lần sau tự bật lại; cửa sổ hẹp thì nút CHÈO, GIẬT CẦN không lệch sang cột nút. |

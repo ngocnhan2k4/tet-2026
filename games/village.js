@@ -308,36 +308,41 @@ function enter(p, m) {
 const floorOf = (d) => (d.y < V.ROOM_Y ? 0 : V.isUp(d.y * T) ? 2 : 1); // 0: ngoài sân, 1: tầng dưới, 2: trên lầu
 const standOn = (p, i) => (p.inside === i ? (V.isUp(p.y) ? 2 : 1) : 0);
 const stairsAt = (p, i, a) => p.inside === i && !!L[i].up && V.byStairs(i, L[i].lv, V.isUp(p.y), a.x, a.y);
-function placeSpot(p, i) { // món đồ đặt ngay trước mặt, quay mặt về phía người đặt, canh theo nửa ô
+function placeSpot(p, i, id) { // món đồ đặt ngay trước mặt, quay mặt về phía người đặt, canh theo nửa ô
   const dx = { left: -1, right: 1 }[p.dir] || 0, dy = { up: -1, down: 1 }[p.dir] || 0;
-  return fit(p, i, p.x / T + dx, p.y / T + dy);
+  return fit(p, i, p.x / T + dx, p.y / T + dy, id);
 }
-function fit(p, i, x, y) { // canh theo nửa ô và giữ trong phòng (hay trong phần sân bày đồ)
+function fit(p, i, x, y, id) { // canh theo nửa ô và giữ trong phòng (hay trong phần sân bày đồ)
   const l = L[i]; x = Math.round(x * 2) / 2; y = Math.round(y * 2) / 2;
-  if (p.inside === i) { const r = V.room(i, l.lv, V.isUp(p.y)); return { x: clamp(x, r.x + 0.7, r.x + r.w - 0.7), y: clamp(y, r.y + 0.6, r.y + r.h - 1.2) }; }
+  if (p.inside === i) { const r = V.room(i, l.lv, V.isUp(p.y)); if (V.FURN[id].treo) { const c = id === 'rem' ? V.cuaSo(r).find((q) => Math.abs(q - x) < .8) : undefined; return { x: c === undefined ? clamp(x, r.x + .7, r.x + r.w - .7) : c, y: r.y + .1 }; } return { x: clamp(x, r.x + 0.7, r.x + r.w - 0.7), y: clamp(y, r.y + 0.6, r.y + r.h - 1.2) }; }
   const o = V.LOTS[i]; return { x: clamp(x, o.x + 0.8, o.x + 5.5), y: clamp(y, o.y + 5, o.y + 8.2) };
 }
 // Chỗ trước mặt vướng món khác thì nhích dần sang chỗ trống gần nhất (vẫn trong phòng / trong sân)
 function freeNear(p, i, id) {
-  const want = placeSpot(p, i), l = L[i], inn = p.inside === i, r = inn ? V.room(i, l.lv, V.isUp(p.y)) : null, o = V.LOTS[i];
+  const want = placeSpot(p, i, id), l = L[i], inn = p.inside === i, r = inn ? V.room(i, l.lv, V.isUp(p.y)) : null, o = V.LOTS[i];
   const [x0, x1, y0, y1] = inn ? [r.x + 0.7, r.x + r.w - 0.7, r.y + 0.6, r.y + r.h - 1.2] : [o.x + 0.8, o.x + 5.5, o.y + 5, o.y + 8.2];
-  const free = (a) => !stairsAt(p, i, a) && !l.decor.some((d) => (d.id === 'tham') === (id === 'tham') && Math.hypot(d.x - a.x, d.y - a.y) < 0.45);
+  const free = (a) => !stairsAt(p, i, a) && !l.decor.some((d) => V.vuong(d, id, a.x, a.y));
+  if (inn && V.FURN[id].treo) { // dọc theo vách, gần người đặt trước; rèm tìm cửa sổ, món khác tránh cửa sổ và khung chính giữa
+    const cs = V.cuaSo(r), pts = id === 'rem' ? cs.map((x) => ({ x, y: want.y })) : []; for (let x = r.x + 1; x <= r.x + r.w - .7; x += .5) pts.push({ x, y: want.y });
+    const xa = (a) => Math.abs(a.x - want.x) + (id === 'rem' ? (cs.includes(a.x) ? 0 : 20) : cs.some((c) => Math.abs(c - a.x) < .9) || Math.abs(r.x + r.w / 2 - a.x) < .8 ? 20 : 0);
+    return pts.sort((a, b) => xa(a) - xa(b)).find(free) || null;
+  }
   const around = [];
   for (let dx = -2; dx <= 2; dx++) for (let dy = -2; dy <= 2; dy++) around.push({ x: clamp(want.x + dx / 2, x0, x1), y: clamp(want.y + dy / 2, y0, y1) });
   around.sort((a, b) => Math.hypot(a.x - want.x, a.y - want.y) - Math.hypot(b.x - want.x, b.y - want.y));
   return around.find(free) || null;
 }
-const blocked = (l, id, at, self) => l.decor.some((d) => d !== self && (d.id === 'tham') === (id === 'tham') && Math.hypot(d.x - at.x, d.y - at.y) < 0.45);
+const blocked = (l, id, at, self) => l.decor.some((d) => d !== self && V.vuong(d, id, at.x, at.y));
 const homeOf = (p) => (p.inside !== null && p.inside !== undefined ? p.inside : V.lotAt(p.x, p.y));
 function place(p, m) {
   const i = homeOf(p), f = typeof m.id === 'string' && Object.prototype.hasOwnProperty.call(V.FURN, m.id) ? V.FURN[m.id] : null; if (i < 0 || !f || L[i].owner !== p.token || !L[i].lv) return; const l = L[i], inn = p.inside === i;
   if (!!f.out === inn) return toast(p, f.out ? 'Món này bày ngoài sân' : 'Món này bày trong nhà');
-  const f0 = standOn(p, i), max = [V.YARD_DECOR, V.HOUSES[l.lv].decor, V.LAU.decor][f0], now = l.decor.filter((d) => floorOf(d) === f0).length;
-  if (now >= max) return toast(p, `Chỗ này bày tối đa ${max} món`);
+  const f0 = standOn(p, i), tr = !!f.treo, max = tr ? V.TREO : [V.YARD_DECOR, V.HOUSES[l.lv].decor, V.LAU.decor][f0], now = l.decor.filter((d) => floorOf(d) === f0 && !!V.FURN[d.id].treo === tr).length;
+  if (now >= max) return toast(p, tr ? `Vách này treo tối đa ${max} món` : `Chỗ này bày tối đa ${max} món`);
   const at = freeNear(p, i, m.id);
-  if (!at) return toast(p, 'Quanh đây kín đồ rồi, qua góc khác nhé');
+  if (!at) return toast(p, tr ? 'Vách này kín rồi, cất bớt một món nhé' : 'Quanh đây kín đồ rồi, qua góc khác nhé');
   if (!take(p, m.id)) return toast(p, 'Trong túi không có món này');
-  const bo0 = V.duBo(l.decor).length; l.decor.push({ id: m.id, x: at.x, y: at.y, r: { up: 0, left: 1, down: 2, right: 3 }[p.dir] || 0 }); mark(i);
+  const bo0 = V.duBo(l.decor).length; l.decor.push({ id: m.id, x: at.x, y: at.y, r: tr ? 0 : { up: 0, left: 1, down: 2, right: 3 }[p.dir] || 0 }); mark(i);
   const bo = V.duBo(l.decor); if (bo.length > bo0) { const b = bo.find((x) => x.d.includes(m.id)); toast(p, `🏅 Đủ bộ ${b.i} ${b.n}! Nhà thêm ${V.SCORE.bo} điểm đẹp`, 'win'); }
   const da = p.khoeDo = p.khoeDo || new Set(); if (!da.has(m.id)) { da.add(m.id); core.khoe(p, 'nha', `Bày ${f.n.toLowerCase()} ở nhà mình`); } // mỗi món chỉ mời khoe một lần
 }
@@ -348,10 +353,10 @@ function chosen(p, i, m) { // món người chơi đã chọn trên bảng; khô
 }
 function move(p, m) { // dời món đồ tới chỗ vừa chạm
   const i = homeOf(p); if (i < 0 || L[i].owner !== p.token || !isN(m.x) || !isN(m.y) || m.k === undefined) return; const d = chosen(p, i, m); if (!d) return;
-  const at = fit(p, i, m.x, m.y); if (at.x === d.x && at.y === d.y) return; if (stairsAt(p, i, at)) return toast(p, 'Chừa lối cho cầu thang nhé'); if (blocked(L[i], d.id, at, d)) return toast(p, 'Chỗ này vướng món khác rồi'); d.x = at.x; d.y = at.y; mark(i);
+  const at = fit(p, i, m.x, m.y, d.id); if (at.x === d.x && at.y === d.y) return; if (stairsAt(p, i, at)) return toast(p, 'Chừa lối cho cầu thang nhé'); if (blocked(L[i], d.id, at, d)) return toast(p, 'Chỗ này vướng món khác rồi'); d.x = at.x; d.y = at.y; mark(i);
 }
 function pickUp(p, m) { const i = homeOf(p); if (i < 0 || L[i].owner !== p.token) return; const d = chosen(p, i, m); if (!d) return toast(p, 'Đứng sát món đồ muốn cất'); L[i].decor.splice(L[i].decor.indexOf(d), 1); give(p, d.id); mark(i); }
-function turn(p, m) { const i = homeOf(p); if (i < 0 || L[i].owner !== p.token) return; const d = chosen(p, i, m); if (!d) return toast(p, 'Đứng sát món đồ muốn xoay'); d.r = (d.r + 1) % 4; mark(i); }
+function turn(p, m) { const i = homeOf(p); if (i < 0 || L[i].owner !== p.token) return; const d = chosen(p, i, m); if (!d) return toast(p, 'Đứng sát món đồ muốn xoay'); if (V.FURN[d.id].treo) return toast(p, 'Đồ treo tường thì chỉ dời qua lại thôi'); d.r = (d.r + 1) % 4; mark(i); }
 
 /* ---------- dùng đồ bày: ngồi, nằm, đàn, vuốt ve ---------- */
 function seat(p) { // đang ngồi ở đâu; đi chỗ khác, món đồ bị dời hay cất thì tự đứng dậy
@@ -655,7 +660,7 @@ function cleanLot(i, d) {
   if (Array.isArray(d.plots)) l.plots = plots();
   if (Array.isArray(d.hearts)) l.hearts = d.hearts.filter(who).slice(0, 200);
   if (Array.isArray(d.book)) l.book = d.book.filter((x) => x && who(x.i) && typeof x.s === 'string').slice(0, V.BOOK.max).map((x) => ({ i: x.i, n: core.cleanText(x.n, 16), s: core.cleanText(x.s, V.BOOK.len), at: int(x.at) }));
-  if (Array.isArray(d.decor)) l.decor = d.decor.filter((x) => x && V.FURN[x.id] && isN(x.x) && isN(x.y)).slice(0, 80).map((x) => ({ id: x.id, x: x.x, y: x.y, r: int(x.r) % 4 }));
+  if (Array.isArray(d.decor)) l.decor = d.decor.filter((x) => x && V.FURN[x.id] && isN(x.x) && isN(x.y)).slice(0, 120).map((x) => ({ id: x.id, x: x.x, y: x.y, r: int(x.r) % 4 }));
   if (d.rent && int(d.rent.price)) l.rent = { price: int(d.rent.price), tenant: who(d.rent.tenant), until: int(d.rent.until) };
   return l;
 }
