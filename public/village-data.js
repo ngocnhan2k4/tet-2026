@@ -80,6 +80,8 @@
     mam_qua: { n: 'Mâm ngũ quả', i: '🍊', v: 110 * K }, chau_cay: { n: 'Chậu cây xanh', i: '🌿', v: 70 * K },
     ban_da: { n: 'Bàn ghế đá', i: '🪨', v: 400 * K, out: 1 }, cot_den: { n: 'Đèn vườn', i: '💡', v: 180 * K, out: 1 }, cay_dao: { n: 'Cây đào lớn', i: '🌸', v: 650 * K, out: 1 }, cay_mai: { n: 'Cây mai lớn', i: '🌼', v: 650 * K, out: 1 },
     chum: { n: 'Chum nước', i: '🪣', v: 90 * K, out: 1 }, vong: { n: 'Võng tre', i: '🏕️', v: 112 * K, go: 28, out: 1 },
+    bep_lo: { n: 'Bếp nấu', i: '🍳', v: 450 * K }, tu_lanh: { n: 'Tủ lạnh', i: '🧊', v: 700 * K }, chan_bat: { n: 'Chạn bát', i: '🥣', v: 128 * K, go: 32 },
+    lo_suoi: { n: 'Lò sưởi', i: '🔥', v: 850 * K }, ghe_banh: { n: 'Ghế bành', i: '💺', v: 220 * K }, den_cay: { n: 'Đèn cây', i: '🔦', v: 140 * K }, ban_hoc: { n: 'Bàn làm việc', i: '💻', v: 160 * K, go: 40 },
     // treo = treo lên vách trong, không chiếm chỗ dưới sàn
     lien_doi: { n: 'Cặp liễn đỏ', i: '🧧', v: 90 * K, treo: 1 }, tranh_ca: { n: 'Tranh cá chép', i: '🎏', v: 180 * K, treo: 1 }, day_phao: { n: 'Dây pháo đỏ', i: '🧨', v: 70 * K, treo: 1 }, lich: { n: 'Lịch Tết', i: '📅', v: 50 * K, treo: 1 },
     rem: { n: 'Rèm cửa sổ', i: '🪟', v: 120 * K, treo: 1 }, dong_ho_tuong: { n: 'Đồng hồ treo', i: '🕙', v: 130 * K, treo: 1 }, tranh_phong: { n: 'Tranh non nước', i: '🏞️', v: 160 * K, treo: 1 }, guong: { n: 'Gương soi', i: '🪞', v: 140 * K, treo: 1 },
@@ -92,6 +94,7 @@
   const QUANH = (r) => [[0, -r, 0], [0, r, 2], [-r, 0, 1], [r, 0, 3]];
   V.DUNG = {
     ghe: { n: '🪑 Ngồi ghế', h: .37, g: [[0, .04, 0]] }, sofa: { n: '🛋️ Ngồi sofa', h: .4, g: [[-.42, .08, 0], [.42, .08, 0]] }, sap: { n: '🟫 Ngồi sập', h: .4, g: [[-.6, .25, 0], [.6, .25, 0]] },
+    ghe_banh: { n: '💺 Ngồi ghế bành', h: .4, g: [[0, .08, 0]] }, ban_hoc: { n: '💻 Ngồi vào bàn', h: .4, g: [[0, .68, 2]] },
     ban_an: { n: '🍽️ Ngồi vào bàn', h: .36, g: QUANH(.85) }, ban_da: { n: '🪨 Ngồi ghế đá', h: .36, g: QUANH(.85) }, xich_du: { n: '🎠 Ngồi xích đu', h: .51, g: [[-.25, 0, 0], [.25, 0, 0]] },
     giuong: { n: '🛏️ Nằm nghỉ', h: .5, nam: 1, g: [[-.3, .5, 0], [.3, .5, 0]] }, vong: { n: '🏕️ Nằm võng', h: .5, nam: 1, g: [[0, .5, 0]] },
     dan: { n: '🎹 Ngồi vào đàn', h: .4, am: 'dan', g: [[0, .72, 2]] }, may_hat: { n: '📻 Mở đĩa nhạc', am: 'hat' }, cho: { n: '🐕 Vuốt ve chó', am: 'cho' }, meo: { n: '🐈 Vuốt ve mèo', am: 'meo' },
@@ -119,6 +122,7 @@
     { n: 'Góc nghệ sĩ', i: '🎹', d: ['dan', 'may_hat', 'ke', 'tranh'] }, { n: 'Sân đón Tết', i: '🌸', d: ['cay_dao', 'cay_mai', 'cong_hoa', 'tuong'] },
     { n: 'Vườn thư giãn', i: '🌿', d: ['ban_da', 'bonsai', 'ho_ca', 'cot_den'] }, { n: 'Sân quê', i: '🐕', d: ['cho', 'chum', 'vong', 'xich_du'] },
     { n: 'Vách nhà ngày Tết', i: '🧧', d: ['lien_doi', 'tranh_ca', 'day_phao', 'lich'] }, { n: 'Căn phòng tươm tất', i: '🪞', d: ['rem', 'dong_ho_tuong', 'tranh_phong', 'guong'] },
+    { n: 'Căn bếp ấm', i: '🍳', d: ['bep_lo', 'tu_lanh', 'chan_bat', 'ghe'] }, { n: 'Góc lò sưởi', i: '🔥', d: ['lo_suoi', 'ghe_banh', 'den_cay', 'ban_hoc'] },
   ];
   V.duBo = (decor) => { const co = new Set(decor.map((d) => d.id)); return V.BONHA.filter((b) => b.d.every((id) => co.has(id))); };
   V.item = (id) => V.GOODS[id] || V.FURN[id] || null;
