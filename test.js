@@ -1277,6 +1277,17 @@ test('TH1', 'Chó mèo đi dạo: ở quanh chỗ đặt, không ra khỏi nhà,
   const a = await acc('thu_a'); a.money = 9e9; landlord(a, LO, 1); const l = VL.lots[LO], r = V.room(LO, 1, false); a.inside = LO; l.decor = [{ id: 'cho', x: r.x + 2, y: r.y + 2, r: 0 }, { id: 'sofa', x: r.x + 2, y: r.y + 3, r: 0 }]; spot(a, { x: r.x + 5.2, y: r.y + 2 });
   vh.v_dung(a, { k: 1 }); eq(VL.seat(a), 0, 'sofa ở xa thì không ngồi được'); vh.v_dung(a, { k: 0 }); eq(a.emote, 5, 'chó đi dạo ra xa vẫn vuốt được'); spot(a, { x: r.x + 6.5, y: r.y + 2 }); a.emote = 0; a.amAt = 0; vh.v_dung(a, { k: 0 }); eq(a.emote, 0, 'xa quá thì thôi');
 });
+test('TI1', 'Tiệc tại nhà: chỉ chủ nhà mở, khách vào thẳng được, hết giờ hay bán nhà thì tàn, không đụng tới tiền', async () => {
+  const a = await acc('tiec_a'), b = await acc('tiec_b'), c = await acc('tiec_c'), real = Date.now; let t = real(); a.money = 9e9; landlord(a, LO, 1); const l = VL.lots[LO]; l.xong = S.vnDay(t); // đã có người xông đất nên vào nhà không có thưởng
+  try {
+    Date.now = () => t; vh.v_tiec(a, {}); eq(VL.tiec(LO), 0, 'ngoài nhà thì chưa mở'); a.inside = b.inside = LO; vh.v_tiec(b, {}); eq(VL.tiec(LO), 0, 'khách không mở được'); b.inside = null; vh.v_tiec_den(b, { lot: LO }); eq(b.inside, null, 'chưa có tiệc');
+    const m = [a.money, b.money]; vh.v_tiec(a, {}); ok(VL.tiec(LO) > t); ok(b.msgs.some((q) => q.t === 'bb' && q.tiec && q.tiec.i === LO), 'khách nhận lời mời'); ok(!a.msgs.some((q) => q.t === 'bb' && q.tiec), 'chủ không tự mời mình');
+    for (const x of [{}, { lot: -1 }, { lot: 999 }, { lot: '0' }, { lot: null }, { lot: 1.5 }]) { b.lastGo = 0; vh.v_tiec_den(b, x); eq(b.inside, null); }
+    b.lastGo = 0; vh.v_tiec_den(b, { lot: LO }); eq(b.inside, LO, 'vào thẳng nhà'); ok(b.y / S.TILE >= V.ROOM_Y); eq(a.money, m[0]); eq(b.money, m[1]);
+    G.events.state.ev = { kind: 'congan' }; c.lastGo = 0; vh.v_tiec_den(c, { lot: LO }); eq(c.inside, null, 'công an đang kiểm tra thì không đi nhanh được'); G.events.state.ev = null;
+    t += V.TIEC.MS + 1; eq(VL.tiec(LO), 0, 'hết giờ'); vh.v_tiec(a, {}); eq(VL.tiec(LO), 0, 'phải nghỉ'); t += V.TIEC.NGHI; vh.v_tiec(a, {}); ok(VL.tiec(LO)); vh.v_tiec_dong(b, {}); ok(VL.tiec(LO), 'khách không dẹp được'); vh.v_tiec_dong(a, {}); eq(VL.tiec(LO), 0);
+  } finally { Date.now = real; G.events.state.ev = null; }
+});
 test('BN1', 'Bộ sưu tập nhà: món nào cũng có thật, đủ bộ mới thêm điểm, thiếu một món thì không', async () => {
   const fs = require('fs'), v3 = fs.readFileSync(require('path').join(__dirname, 'public/village3d.js'), 'utf8'); for (const id of Object.keys(V.FURN)) ok(new RegExp('\\n  ' + id + '\\(g').test(v3), 'chưa vẽ ' + id); for (const b of V.BONHA) { eq(b.d.length, 4); for (const id of b.d) ok(V.FURN[id], id); }
   await nhaCo('bo_nha', 2); const l = VL.lots[LO], b = V.BONHA[0], at = (id, k) => ({ id, x: k, y: 1, r: 0 }); l.decor = b.d.slice(1).map(at); eq(V.duBo(l.decor).length, 0); const s = NG.score(LO); l.decor = b.d.map(at); eq(V.duBo(l.decor).length, 1); eq(NG.score(LO) - s, V.SCORE.kind + V.SCORE.item + V.SCORE.bo);

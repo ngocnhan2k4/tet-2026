@@ -134,7 +134,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '8.38', list: ['🐕 Chó mèo trong nhà biết đi lại: dạo quanh chỗ bạn đặt, nghỉ một lát rồi về, lại gần là vuốt được'] },
+    NEWS: { v: '8.39', list: ['🎉 Mở tiệc tại nhà: vào nhà mình bấm Mở tiệc, cả chợ nhận lời mời và vào thẳng nhà bạn chơi trong 10 phút'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },

@@ -50,6 +50,7 @@ const farmer = (l) => (rented(l) ? l.rent.tenant : l.owner); // ai đang đượ
 const value = (i) => V.landValue(i, L[i].lv, L[i].up);
 const N = require('./nghe')({ time, today, has, give, take, itemName, tell, lots: () => L, lotsOf, mark, atLot });
 const H = require('./tho')({ time, lots: () => L, mark, atLot, give, itemName, rented });
+const TC = require('./tiec')({ lots: () => L, mark, goTo: (p, to) => goTo(p, to), vao: (p, i) => enter(p, { lot: i }) });
 const NAM = require('./bonam')({ today, has, give, take, itemName, earn: (p, a) => N.earn(p, a), pay });
 const D = require('./daugia')({ time, has, give, take, itemName, tell });
 const NB = require('./noibanh')({ time, give, take, itemName, tell, earn: (p, a) => N.earn(p, a) });
@@ -554,7 +555,7 @@ function hop(p, to) {
 
 function goTo(p, spot) { // tới chỗ một người bạn, cùng luật như đi nhanh
   events = events || require('./events'); const ev = events.state.ev; if (ev && ev.kind === 'congan') return toast(p, 'Công an đang kiểm tra, chạy bộ thôi!');
-  if (core.now() - (p.lastGo || 0) < V.TRAVEL_MS) return toast(p, 'Từ từ, vài giây nữa đi tiếp'); hop(p, spot);
+  if (core.now() - (p.lastGo || 0) < V.TRAVEL_MS) return toast(p, 'Từ từ, vài giây nữa đi tiếp'); hop(p, spot); return true;
 }
 
 /* ---------- vòng lặp ---------- */
@@ -578,7 +579,7 @@ function tick(t) {
 }
 function slow(t) {
   const now = time();
-  N.refill(); N.serve(t); N.weekly(); haggle(t); D.settle(); NB.tick(); for (const p of players.values()) H.work(p);
+  N.refill(); N.serve(t); N.weekly(); haggle(t); D.settle(); NB.tick(); TC.tick(); for (const p of players.values()) H.work(p);
   L.forEach((l, i) => {
     if (l.auc && l.auc.until <= now) { // chốt đấu giá
       const p = players.get(l.auc.by), amt = l.auc.amt; l.auc = null;
@@ -612,7 +613,7 @@ function lotPub(i) {
   const l = L[i];
   const q = players.get(l.owner);
   const at = (k) => !!q && l.lv > 0 && N.baseOf(q, k) === i, quan = q && q.quan && at('quan') ? q.quan : null;
-  return { pn: q ? Object.keys(q.pens || {}).filter(at) : [], sq: quan ? 1 : 0, sc: N.score(i), hb: l.hearts, bk: l.book, qg: quan ? quan.goods : null, o: l.owner, on: nm(l.owner), hd: l.had, lv: l.lv, up: l.up, rf: l.roof, nm: l.name, ...Object.fromEntries(STYLES.map((k) => [V.STYLE_KEY[k], l[k]])), pl: Array.from({ length: V.plots(i) }, (_, k) => { const x = l.plots[k]; return x ? { c: x.c, at: x.at, w: x.w, by: x.by, ...(x.h ? { h: 1 } : {}) } : null; }), h: l.hens, ea: l.eggAt, d: l.decor, sale: l.sale, rent: l.rent && { ...l.rent, tn: nm(l.rent.tenant) }, auc: l.auc && { ...l.auc, n: nm(l.auc.by) } };
+  return { ...(TC.con(i) ? { tc: TC.con(i) } : {}), pn: q ? Object.keys(q.pens || {}).filter(at) : [], sq: quan ? 1 : 0, sc: N.score(i), hb: l.hearts, bk: l.book, qg: quan ? quan.goods : null, o: l.owner, on: nm(l.owner), hd: l.had, lv: l.lv, up: l.up, rf: l.roof, nm: l.name, ...Object.fromEntries(STYLES.map((k) => [V.STYLE_KEY[k], l[k]])), pl: Array.from({ length: V.plots(i) }, (_, k) => { const x = l.plots[k]; return x ? { c: x.c, at: x.at, w: x.w, by: x.by, ...(x.h ? { h: 1 } : {}) } : null; }), h: l.hens, ea: l.eggAt, d: l.decor, sale: l.sale, rent: l.rent && { ...l.rent, tn: nm(l.rent.tenant) }, auc: l.auc && { ...l.auc, n: nm(l.auc.by) } };
 }
 const stallPub = (id) => { const p = stallOf(id); return p ? { n: p.name, spot: p.stall.spot, g: p.stall.goods } : null; };
 function push() {
@@ -714,7 +715,7 @@ core.locPhu = (p) => {
 core.houseOf = (p) => L.reduce((m, l) => (l.owner === p.token ? Math.max(m, l.lv) : m), 0);
 
 module.exports = {
-  goTo, vuong, traDat,
+  goTo, vuong, traDat, tiec: (i) => TC.con(i),
   get lots() { return L; },
   N, D, NB, NAM, blank, reset, load, save, busy, welcome, push, slow, tick, blankPlayer, cleanPlayer, snap, eggs, minBid, value, farmer, give, take, dirty, cleanLot, lotPub, leave,
   open() { },
@@ -725,6 +726,6 @@ module.exports = {
     v_land: buyLand, v_bid: bid, v_sell: sellLand, v_list: listLand, v_buy: buyListed, v_rent: setRent, v_rentin: rentIn, v_field: rentField, v_build: build, v_roof: roof, v_style: style, v_name: rename, v_movehouse: moveHouse, v_book: bookWrite, v_unbook: bookErase,
     v_plant: plant, v_water: water, v_harvest: harvest, v_hen: hen, v_egg: egg, v_enter: enter, v_exit: leave, v_lau: addFloor, v_stairs: climb, v_place: place, v_pick: pickUp, v_turn: turn, v_move: move, v_dung: useDecor,
     ...NAM.handlers, v_haggle: haggleAnswer, v_quiz: guard.answer, v_cast: cast, v_pull: pull, v_chop: chop, v_huong: incense, v_dau: stamp, v_craft: craft, v_collect: collect, v_furn: buyFurn,
-    v_trade: trade, v_hx: hangXen, v_stock: stock, v_unstock: unstock, v_shop: shopAt, v_gift: gift, v_go: travel, ...N.handlers, ...D.handlers, ...NB.handlers, ...H.handlers,
+    v_trade: trade, v_hx: hangXen, v_stock: stock, v_unstock: unstock, v_shop: shopAt, v_gift: gift, v_go: travel, ...N.handlers, ...D.handlers, ...NB.handlers, ...H.handlers, ...TC.handlers,
   },
 };

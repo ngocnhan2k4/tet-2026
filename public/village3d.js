@@ -244,8 +244,28 @@ function denPhong(g, gl, r, cx, k) { // đèn đóm theo kiểu ánh sáng của
   else if (k === 5) for (let n = 0; n < 46; n++) { const a = (n * .618) % 1, b = (n * .414) % 1, back = n < 32; gl.ico(back ? r.x + a * r.w : n % 2 ? r.x + .03 : r.x + r.w - .03, back ? .5 + b * 2.4 : .3 + b * .7, back ? r.y + (b > .74 ? -.25 : .05) : r.y + a * r.h, .028 + (n % 4) * .011, ['#fff6cf', '#cfe0ff', '#ffe08a'][n % 3], { d: 0 }); }
 }
 const sangPhong = () => (room && room.a && room.a.a ? room.a : null);
+// TIỆC: dây cờ và chùm bóng bay trên vách, quả cầu gương rọi đốm màu chạy quanh sàn, giấy vụn rơi
+const MAU = ['#ff4f6d', '#ffd23f', '#3fc1ff', '#5fe08a', '#c58bff', '#ff9a3c'];
+function dayTiec(g, r, cx, lau) {
+  const n = Math.round(r.w * 2.2); for (let a = 0; a < n; a++) { const u = (a + .5) / n, x = r.x + u * r.w, y = 2.3 - Math.abs(Math.sin(u * Math.PI * 3)) * .28; g.cone(x, y - .2, r.y + .16, .085, .2, MAU[a % 6], { rx: Math.PI, seg: 3 }); }
+  for (const s of [-1, 1]) for (let k = 0; k < 5; k++) { const X = cx + s * (r.w / 2 - .45) - (s > 0 && lau ? 2.5 : 0), x = X + (k % 3 - 1) * .2, // có cầu thang thì bóng bay dịch vào
+       y = 1.55 + (k % 2) * .3 + k * .05; g.sph(x, y, r.y + .3 + (k % 2) * .12, .15, MAU[(k + (s > 0 ? 3 : 0)) % 6], { sy: 1.2, seg: 10 }); g.bar(x, y - .17, r.y + .3, X, .75, r.y + .25, .006, '#f4f4f4'); }
+}
+function doTiec(r, cx) {
+  const T3 = E.THREE, nhom = new T3.Group(), cz = r.y + r.h * .42, them = (f, mat) => { const g = new E.Geo(); f(g); const m = new T3.Mesh(g.build().geometry, mat); nhom.add(m); return m; };
+  const cau = them((g) => { for (let a = 0; a < 5; a++) for (let b = 0; b < 10; b++) { const p = (a + .5) / 5 * Math.PI, t = b / 10 * Math.PI * 2; g.box(Math.sin(p) * Math.cos(t) * .2, Math.cos(p) * .2 - .05, Math.sin(p) * Math.sin(t) * .2, .09, .09, .09, (a + b) % 2 ? '#ffffff' : '#a9d8ff', { ry: -t }); } }, E.GLOW); cau.position.set(cx, 2.3, r.y + .55);
+  const dom = Array.from({ length: 10 }, (_, k) => them((g) => g.cyl(0, 0, 0, .26, .26, .006, MAU[k % 6], { seg: 14 }), E.GLOW));
+  const giay = Array.from({ length: 44 }, (_, k) => them((g) => g.box(0, 0, 0, .1, .012, .065, MAU[k % 6]), E.MAT));
+  scene.add(nhom); return { nhom, cau, dom, giay, r, cx, cz };
+}
+function boTiec(t) { if (!t) return; scene.remove(t.nhom); for (const m of t.nhom.children) m.geometry.dispose(); }
+function tickTiec(t, time) {
+  if (!t) return; const { r, cx, cz } = t; t.cau.rotation.y = time * 1.3;
+  t.dom.forEach((m, k) => { const a = time * (k % 2 ? .5 : -.42) + k * .63, q = .45 + (k % 3) * .25; m.position.set(cx + Math.cos(a) * r.w * .46 * q, .008 + k * .0008, cz + Math.sin(a) * r.h * .42 * q); m.scale.setScalar(.75 + Math.sin(time * 3 + k) * .25); });
+  t.giay.forEach((m, k) => { const u = (time * (.16 + (k % 5) * .02) + k * .137) % 1; m.position.set(r.x + .3 + ((k * .618) % 1) * (r.w - .6) + Math.sin(time * 2 + k) * .12, 2.7 * (1 - u), r.y + .3 + ((k * .414) % 1) * (r.h - .6)); m.rotation.set(time * 3 + k, time * 2 + k, 0); });
+}
 function buildRoom(i, up) {
-  const l = lots[i].d; if (room) { for (const m of room.m) dispose(m); boThu(room.thu); room = null; } if (!l || !l.lv) return;
+  const l = lots[i].d; if (room) { for (const m of room.m) dispose(m); boThu(room.thu); boTiec(room.tiec); room = null; } if (!l || !l.lv) return;
   const pp = V.STYLE.paper[l.pp || 0], fs = V.STYLE.floor[l.fl || 0], r = V.room(i, l.lv, up), g = new E.Geo(), wall = new E.Geo(), cx = r.x + r.w / 2, wc = pp.c || V.STYLE.wall[l.wl || 0].c || ['', '#d9b676', '#fbe8c0', '#fff3d6'][l.lv], tr = ['', '#8a6030', '#8a3a20', '#a4161a'][l.lv], fl = fs.c || ['', ['#b98f63', '#ad8458'], ['#c96f4a', '#bd6440'], ['#8a4a24', '#7d4120']][l.lv];
   for (let a = 0; a < r.w; a++) for (let b = 0; b < r.h; b++) g.box(r.x + a + .5, -.1, r.y + b + .5, .98, .1, .98, fl[(a + b) % 2]); if (fs.d) for (let a = 0; a < r.w; a++) for (let b = 0; b < r.h; b++) { const X = r.x + a + .5, Z = r.y + b + .5; g.box(X, -.008, Z, .34, .012, .34, fs.d, { ry: Math.PI / 4 }); g.box(X, -.004, Z, .16, .012, .16, fl[0], { ry: Math.PI / 4 }); }
   if (pp.k === 'soc') for (let a = .25; a < r.w; a += .5) wall.box(r.x + a, .18, r.y, .2, 2.17, .02, pp.c2);
@@ -259,8 +279,8 @@ function buildRoom(i, up) {
   wall.box(cx, 1.05, r.y + .02, .8, .95, .04, '#c1121f'); wall.sph(cx, 1.52, r.y + .05, .24, '#ffd23f', { sz: .1 });
   VAI = V.STYLE.vai[l.bv || 0].c || null;
   for (const d of l.d) if (d.y >= V.ROOM_Y && V.isUp(d.y * T) === up && FURN[d.id] && !V.laThu(d.id)) { const tr = V.FURN[d.id].treo, q = tr ? wall : g; q.at(d.x, 0, tr ? r.y + .09 : d.y, tr ? 0 : d.r * Math.PI / 2); FURN[d.id](q); q.pop(); } VAI = null;
-  const gl = new E.Geo(); denPhong(g, gl, r, cx, l.lt || 0);
-  const m1 = put(g, true), m2 = wall.build(); E.fader(m2, 0, 0, 0, 0); room = { i, up, m: [m1, m2, put(gl, true, E.GLOW, false)], a: V.STYLE.light[l.lt || 0], thu: dungThu(l, i, (d) => d.y >= V.ROOM_Y && V.isUp(d.y * T) === up) }; lots[i].roomDirty = false;
+  const gl = new E.Geo(), vui = l.tc > Date.now() + (window.gioLech || 0); denPhong(g, gl, r, cx, l.lt || 0); if (vui) dayTiec(g, r, cx, l.up);
+  const m1 = put(g, true), m2 = wall.build(); E.fader(m2, 0, 0, 0, 0); room = { i, up, m: [m1, m2, put(gl, true, E.GLOW, false)], a: V.STYLE.light[l.lt || 0], thu: dungThu(l, i, (d) => d.y >= V.ROOM_Y && V.isUp(d.y * T) === up), tiec: vui ? doTiec(r, cx) : null }; lots[i].roomDirty = false;
 }
 
 /* ---- sạp hàng ở chợ quê ---- */
@@ -358,7 +378,7 @@ let aheadAt = 0, noi = [], hoi = []; // lửa và hơi nước của nồi bánh
 const show = (q, v) => { for (const m of [q.base, q.house, q.glow, q.plants, ...(q.hens || []), ...(q.thu || []).map((t) => t.o)]) if (m) m.visible = v; };
 function tick(f, camT, low) {
   const { time, dt } = f, far = low ? 28 : 40;
-  if (camT.z > V.ROOM_Y - 10) { const i = V.roomAt(camT.x * T, camT.z * T), up = V.isUp(camT.z * T); if (lots[i] && lots[i].d && (!room || room.i !== i || room.up !== up || lots[i].roomDirty)) buildRoom(i, up); if (room) tickThu(room.thu, time, dt); return; }
+  if (camT.z > V.ROOM_Y - 10) { const i = V.roomAt(camT.x * T, camT.z * T), up = V.isUp(camT.z * T); if (lots[i] && lots[i].d && (!room || room.i !== i || room.up !== up || lots[i].roomDirty)) buildRoom(i, up); if (room) { tickThu(room.thu, time, dt); tickTiec(room.tiec, time); } return; }
   { const o = window.NOI, on = !!o && o.ph === 'nau' && Math.hypot(31 - camT.x, 61.5 - camT.z) < far; noi.forEach((m, k) => { m.visible = on; if (on) { const s = .35 + o.lua / 75 + Math.sin(time * 11 + k * 1.9) * .13; m.scale.set(.75 + s * .3, s, .75 + s * .3); m.position.y = .05 + s * .3; } }); hoi.forEach((m) => { m.visible = on; if (on) { const u = (time * .35 + m.userData.k) % 1; m.position.set(31 + Math.sin(u * 5 + m.userData.k * 9) * .2, 1.25 + u * 1.7, 61.5); m.scale.setScalar(.6 + u * 1.3); m.material.opacity = .34 * (1 - u); } }); }
   tickNam(time, dt, camT); tickTay(time, camT); tickDiSan(time, camT); tickDao(time, camT); if (!low && camT.z > 40 && camT.z < 100) { const p = river.geometry.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * .9 + time * 1.4) * .02 + Math.cos(p.getY(i) * 2 + time) * .012); p.needsUpdate = true; }
   let budget = 1; const check = time - checkAt > .5; if (check) checkAt = time; // mỗi khung hình dựng tối đa một lô để khỏi giật

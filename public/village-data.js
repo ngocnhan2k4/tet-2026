@@ -96,6 +96,7 @@
     giuong: { n: '🛏️ Nằm nghỉ', h: .5, nam: 1, g: [[-.3, .5, 0], [.3, .5, 0]] }, vong: { n: '🏕️ Nằm võng', h: .5, nam: 1, g: [[0, .5, 0]] },
     dan: { n: '🎹 Ngồi vào đàn', h: .4, am: 'dan', g: [[0, .72, 2]] }, may_hat: { n: '📻 Mở đĩa nhạc', am: 'hat' }, cho: { n: '🐕 Vuốt ve chó', am: 'cho' }, meo: { n: '🐈 Vuốt ve mèo', am: 'meo' },
   };
+  V.TIEC = { MS: 10 * 60000, NGHI: 30 * 60000 }; // tiệc tại nhà: kéo dài bao lâu, bao lâu mới mở lại được
   // Chó mèo đi dạo quanh chỗ đặt: đi ra một chỗ trống gần đó, nghỉ, rồi về. Tính theo đồng hồ máy chủ nên ai cũng thấy con vật ở cùng một chỗ
   V.THU_XA = 1.8; V.laThu = (id) => id === 'cho' || id === 'meo';
   const bam = (...a) => { let h = 2166136261; for (const v of a) { h ^= Math.round(v * 16) | 0; h = Math.imul(h, 16777619); h ^= h >>> 13; } return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };

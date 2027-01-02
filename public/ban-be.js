@@ -14,6 +14,7 @@ const BanBe = (() => {
   function open() { $('#modalBody').innerHTML = ''; paint(); ask(); clearInterval(tm); tm = setInterval(() => { if (modalKind !== 'banbe') return clearInterval(tm); if (Date.now() - asked > 3500) ask(); }, 4000); }
   function onMsg(m) {
     if (m.ds) { ds = m.ds; paint(); } if (m.st !== undefined) Hoi.friend(m.id, m.st);
+    if (m.tiec) chip(`<span>🎉 <b>${esc(m.tiec.n)}</b> mở tiệc tại nhà, mời bạn ghé chơi</span>${B('Vào tiệc', { t: 'v_tiec_den', lot: m.tiec.i }, 'green', 'data-bbx="1"')}`);
     if (m.ru) chip(`<span>👋 <b>${esc(m.ru.n)}</b> rủ bạn tới ${esc(m.ru.at)}</span>${B('Tới ngay', { t: 'bb_den', id: m.ru.id }, 'green', 'data-bbx="1"')}`);
   }
   function chip(h) { const c = $('#bbChip'); clearTimeout(ruTm); Sound.play('pop'); setHTML(c, h + '<button class="btn sm" data-bbx="1" aria-label="Bỏ qua">✕</button>'); c.classList.remove('hidden'); ruTm = setTimeout(() => c.classList.add('hidden'), 20000); }
