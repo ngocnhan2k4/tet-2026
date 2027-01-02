@@ -1288,6 +1288,17 @@ test('TI1', 'Tiệc tại nhà: chỉ chủ nhà mở, khách vào thẳng đư�
     t += V.TIEC.MS + 1; eq(VL.tiec(LO), 0, 'hết giờ'); vh.v_tiec(a, {}); eq(VL.tiec(LO), 0, 'phải nghỉ'); t += V.TIEC.NGHI; vh.v_tiec(a, {}); ok(VL.tiec(LO)); vh.v_tiec_dong(b, {}); ok(VL.tiec(LO), 'khách không dẹp được'); vh.v_tiec_dong(a, {}); eq(VL.tiec(LO), 0);
   } finally { Date.now = real; G.events.state.ev = null; }
 });
+test('MB1', 'Mẫu bày trí: lưu rồi bày lại đúng chỗ, không món nào sinh thêm hay mất, thiếu đồ thì bỏ qua, sai chỗ thì thôi, nhớ sau khi thoát', async () => {
+  const a = await acc('mau_a'), b = await acc('mau_b'); a.money = 9e9; landlord(a, LO, 2); const l = VL.lots[LO], r = V.room(LO, 2, false), y = V.LOTS[LO]; a.inside = LO; spot(a, { x: r.x + 4, y: r.y + 4 });
+  const dat = (id, x, z, q = 0) => ({ id, x: r.x + x, y: r.y + z, r: q }), san = { id: 'cho', x: y.x + 2, y: y.y + 6, r: 0 }, dem = () => { const o = { ...a.bag }; for (const d of l.decor) o[d.id] = (o[d.id] || 0) + 1; return JSON.stringify(Object.entries(o).filter(([, n]) => n).sort()); };
+  l.decor = [dat('sofa', 2, 2, 1), dat('meo', 4, 3), dat('tham', 2, 2), dat('tranh_ca', 2, .1), san]; a.bag = { gau: 2 }; const goc = JSON.stringify(l.decor.slice(0, 4)), co = dem();
+  for (const x of [{}, { k: 0 }, { k: 9, a: 'luu' }, { k: '0', a: 'luu' }, { k: -1, a: 'luu' }, { k: 0, a: 'bay' }, { k: 1, a: 'x' }]) vh.v_mau(a, x); ok(!a.mau.some(Boolean)); vh.v_mau(b, { k: 0, a: 'luu' }); ok(!b.mau.some(Boolean), 'không phải chủ');
+  vh.v_mau(a, { k: 0, a: 'luu' }); eq(a.mau[0].d.length, 4, 'không lẫn đồ ngoài sân'); l.decor[0].x += 2; l.decor[0].r = 3; l.decor[1].y += 1; l.decor.push(dat('gau', 6, 4)); a.bag.gau = 1; eq(dem(), co);
+  vh.v_mau(a, { k: 0, a: 'bay' }); eq(JSON.stringify(l.decor.filter((d) => d !== san)), goc, 'về đúng chỗ cũ'); ok(l.decor.includes(san), 'sân giữ nguyên'); eq(dem(), co, 'không sinh thêm, không mất');
+  l.decor = l.decor.filter((d) => d.id !== 'sofa'); vh.v_mau(a, { k: 0, a: 'bay' }); eq(l.decor.length, 4, 'thiếu sofa thì bày ba món còn lại'); ok(!l.decor.some((d) => d.id === 'sofa'));
+  const luu = JSON.parse(JSON.stringify({ village: VL.snap(a) })); eq(JSON.stringify(VL.cleanPlayer(luu).mau[0]), JSON.stringify(a.mau[0]), 'lưu lại đọc ra như cũ'); for (const x of ['a', 5, [1, 'x', {}], [{ f: 1, d: [{ id: '__proto__', x: 1, y: 1, r: 0 }, { id: 'sofa', x: NaN, y: 1, r: 0 }, { id: 'cho', x: 1, y: 1, r: 0 }] }]]) ok(!VL.cleanPlayer({ village: { mau: x } }).mau.some(Boolean), 'dữ liệu hỏng thì bỏ');
+  a.inside = null; spot(a, { x: y.x + 3, y: y.y + 6 }); const truoc = JSON.stringify(l.decor); vh.v_mau(a, { k: 0, a: 'bay' }); eq(JSON.stringify(l.decor), truoc, 'mẫu trong nhà không bày ra sân'); vh.v_mau(a, { k: 0, a: 'xoa' }); eq(a.mau[0], null);
+});
 test('BN1', 'Bộ sưu tập nhà: món nào cũng có thật, đủ bộ mới thêm điểm, thiếu một món thì không', async () => {
   const fs = require('fs'), v3 = fs.readFileSync(require('path').join(__dirname, 'public/village3d.js'), 'utf8'); for (const id of Object.keys(V.FURN)) ok(new RegExp('\\n  ' + id + '\\(g').test(v3), 'chưa vẽ ' + id); for (const b of V.BONHA) { eq(b.d.length, 4); for (const id of b.d) ok(V.FURN[id], id); }
   await nhaCo('bo_nha', 2); const l = VL.lots[LO], b = V.BONHA[0], at = (id, k) => ({ id, x: k, y: 1, r: 0 }); l.decor = b.d.slice(1).map(at); eq(V.duBo(l.decor).length, 0); const s = NG.score(LO); l.decor = b.d.map(at); eq(V.duBo(l.decor).length, 1); eq(NG.score(LO) - s, V.SCORE.kind + V.SCORE.item + V.SCORE.bo);

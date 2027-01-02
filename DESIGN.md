@@ -559,6 +559,7 @@ Bản mới nhất là v7.28.0 (26/12/2026): khu Danh lam, địa chỉ https://
 
 | Ngày | Bản | Thay đổi |
 | --- | --- | --- |
+| 02/01/2027 | v8.40.0 | Mẫu bày trí (`v_mau`, `V.MAU` = 3 mẫu mỗi người): lưu cách bày của sân, tầng dưới hay lầu, bấm là bày lại bằng đồ trong túi; lưu theo toạ độ trong phòng nên dời nhà vẫn dùng được. |
 | 02/01/2027 | v8.39.0 | Tiệc tại nhà (`games/tiec.js`, `V.TIEC`): chủ nhà mở 10 phút, cả chợ nhận lời mời và vào thẳng nhà, 30 phút mới mở lại được. Không dính tiền, chỉ nhớ trong bộ nhớ. Phòng có dây cờ, bóng bay, cầu gương, giấy vụn. |
 | 02/01/2027 | v8.38.0 | Chó mèo đi dạo quanh chỗ đặt (`V.thuDi`, bán kính `V.THU_XA` = 1,8 ô), tính theo giờ máy chủ nên máy nào cũng thấy cùng một chỗ mà không tốn gói tin; chân, đuôi cử động, mèo nghỉ thì nằm cuộn. Đang chọn món để sắp thì chúng về đúng chỗ. |
 | 01/01/2027 | v8.37.0 | Sạp bắn cá tính bằng điểm: 1.000 xu chợ = 1 xu ông Cường = 50 điểm (`BANCA.XU`, `DIEM`, `DV` = 20 xu chợ một điểm). 43 mức đạn từ 1 tới 500 điểm, giữ nút để chạy nhanh, chạm số để chọn thẳng. Phiếu theo cỡ đạn tính bằng `S.bnVe`, cỡ súng bằng `S.bnBac`; bình Siêu Pháo giữ một số lẻ. |

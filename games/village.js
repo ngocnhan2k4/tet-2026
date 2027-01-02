@@ -359,6 +359,23 @@ function move(p, m) { // dời món đồ tới chỗ vừa chạm
 function pickUp(p, m) { const i = homeOf(p); if (i < 0 || L[i].owner !== p.token) return; const d = chosen(p, i, m); if (!d) return toast(p, 'Đứng sát món đồ muốn cất'); L[i].decor.splice(L[i].decor.indexOf(d), 1); give(p, d.id); mark(i); }
 function turn(p, m) { const i = homeOf(p); if (i < 0 || L[i].owner !== p.token) return; const d = chosen(p, i, m); if (!d) return toast(p, 'Đứng sát món đồ muốn xoay'); if (V.FURN[d.id].treo) return toast(p, 'Đồ treo tường thì chỉ dời qua lại thôi'); d.r = (d.r + 1) % 4; mark(i); }
 
+/* ---------- mẫu bày trí: nhớ cách bày của sân, tầng dưới hay lầu, sau này bấm một cái là bày lại ---------- */
+const gocNha = (i, f) => (f ? V.room(i, L[i].lv, f === 2) : V.LOTS[i]);
+function mauBay(p, m) {
+  const i = homeOf(p), k = Number.isInteger(m.k) && m.k >= 0 && m.k < V.MAU ? m.k : -1; if (i < 0 || k < 0 || L[i].owner !== p.token || !L[i].lv) return; const l = L[i], f = standOn(p, i), o = gocNha(i, f), ds = l.decor.filter((d) => floorOf(d) === f);
+  while (p.mau.length < V.MAU) p.mau.push(null);
+  if (m.a === 'xoa') { p.mau[k] = null; return; }
+  if (m.a === 'luu') { if (!ds.length) return toast(p, 'Chỗ này chưa bày món nào'); p.mau[k] = { f, d: ds.map((d) => ({ id: d.id, x: Math.round((d.x - o.x) * 100) / 100, y: Math.round((d.y - o.y) * 100) / 100, r: d.r })) }; return toast(p, `📐 Đã lưu mẫu ${k + 1}: ${ds.length} món`, 'win'); }
+  const q = p.mau[k]; if (m.a !== 'bay' || !q) return; if (q.f !== f) return toast(p, `Mẫu này của ${['ngoài sân', 'tầng dưới', 'trên lầu'][q.f]}`);
+  l.decor = l.decor.filter((d) => floorOf(d) !== f); for (const d of ds) p.bag[d.id] = (p.bag[d.id] || 0) + 1; // cất hết chỗ này vào túi rồi mới lấy ra bày, nên không món nào sinh thêm hay mất đi
+  let thieu = 0, vuong = 0; const max = [V.YARD_DECOR, V.HOUSES[l.lv].decor, V.LAU.decor][f], dem = [0, 0];
+  for (const d of q.d) { const tr = V.FURN[d.id].treo ? 1 : 0, at = fit(p, i, o.x + d.x, o.y + d.y, d.id); if (dem[tr] >= (tr ? V.TREO : max) || stairsAt(p, i, at) || blocked(l, d.id, at)) { vuong++; continue; } if (!take(p, d.id)) { thieu++; continue; } dem[tr]++; l.decor.push({ id: d.id, x: at.x, y: at.y, r: d.r }); }
+  mark(i); toast(p, `📐 Đã bày ${dem[0] + dem[1]} món${thieu ? `, thiếu ${thieu} món không có trong túi` : ''}${vuong ? `, ${vuong} món không vừa chỗ` : ''}`, 'win');
+}
+const sachMau = (v) => (Array.isArray(v) ? v.slice(0, V.MAU) : []).map((q) => { // đọc lại từ bản ghi
+  if (!q || ![0, 1, 2].includes(q.f) || !Array.isArray(q.d)) return null; const d = q.d.filter((x) => x && typeof x.id === 'string' && V.FURN[x.id] && !!V.FURN[x.id].out === !q.f && isN(x.x) && isN(x.y) && [0, 1, 2, 3].includes(x.r)).slice(0, 60).map((x) => ({ id: x.id, x: x.x, y: x.y, r: x.r })); return d.length ? { f: q.f, d } : null;
+});
+
 /* ---------- dùng đồ bày: ngồi, nằm, đàn, vuốt ve ---------- */
 function seat(p) { // đang ngồi ở đâu; đi chỗ khác, món đồ bị dời hay cất thì tự đứng dậy
   const s = p.ngoi; if (!s) return 0; const f = V.DUNG[s.d.id], c = V.choNgoi(s.d, s.n);
@@ -673,9 +690,10 @@ async function load(st) {
 }
 function reset() { L = V.LOTS.map(() => blank()); V.levels.fill(0); V.ups.fill(0); dirty.clear(); unsent.clear(); N.reset(); D.reset(); NB.reset(); }
 
-const blankPlayer = () => ({ bag: {}, jobs: {}, home: {}, pens: {}, nha: -1, cho: {}, quan: null, tho: null, stall: null, mail: [], vday: { day: '' }, inside: null, fish: null, chop: 0, chopAt: 'rung', news: '', trip: {} });
+const blankPlayer = () => ({ mau: [], bag: {}, jobs: {}, home: {}, pens: {}, nha: -1, cho: {}, quan: null, tho: null, stall: null, mail: [], vday: { day: '' }, inside: null, fish: null, chop: 0, chopAt: 'rung', news: '', trip: {} });
 function cleanPlayer(d) { // đọc phần của làng trong bản ghi người chơi
   const o = blankPlayer(), v = d && d.village; if (!v || typeof v !== 'object') return o;
+  o.mau = sachMau(v.mau);
   if (v.bag) for (const k of Object.keys(v.bag)) if (V.item(k) && int(v.bag[k])) o.bag[k] = Math.min(BAG_MAX, int(v.bag[k]));
   if (v.jobs) for (const st of Object.keys(V.STATIONS)) {
     const j = v.jobs[st]; if (!j || !V.CRAFT[j.id] || !int(j.n)) continue;
@@ -693,7 +711,7 @@ function cleanPlayer(d) { // đọc phần của làng trong bản ghi người 
   if (v.vday && typeof v.vday.day === 'string') o.vday = { day: v.vday.day, ...NAM.load(v.vday), help: int(v.vday.help), gift: int(v.vday.gift), giftIn: int(v.vday.giftIn), xong: int(v.vday.xong), deal: int(v.vday.deal), chua: int(v.vday.chua), out: int(v.vday.out), inn: int(v.vday.inn), pals: Array.isArray(v.vday.pals) ? v.vday.pals.filter((x) => typeof x === 'string') : [], extra: int(v.vday.extra), hearts: int(v.vday.hearts), dl: (Array.isArray(v.vday.dl) ? v.vday.dl : []).filter(isN).slice(-9), hx: Object.fromEntries(Object.entries(v.vday.hx || {}).filter(([k]) => V.HX[k]).map(([k, n]) => [k, int(n)])), sold: Object.fromEntries(Object.entries(v.vday.sold || {}).filter(([k]) => V.item(k)).map(([k, n]) => [k, int(n)])) };
   return o;
 }
-const snap = (p) => ({ bag: p.bag, jobs: p.jobs, home: p.home, pens: p.pens, nha: p.nha, cho: p.cho, quan: p.quan, tho: p.tho, stall: p.stall, mail: p.mail, vday: p.vday, news: p.news, trip: p.trip });
+const snap = (p) => ({ mau: p.mau, bag: p.bag, jobs: p.jobs, home: p.home, pens: p.pens, nha: p.nha, cho: p.cho, quan: p.quan, tho: p.tho, stall: p.stall, mail: p.mail, vday: p.vday, news: p.news, trip: p.trip });
 // Tài sản: đất + nhà tính nửa giá, hàng hoá tính nửa giá thu mua, cây đang trồng tính nửa tiền giống (chín rồi thì nửa giá nông sản), tiền đang đấu giá tính đủ
 core.bidsOf = (p) => D.list.reduce((s, a) => s + (a.by === p.token ? a.amt : 0), 0) + L.reduce((s, l) => s + (l.auc && l.auc.by === p.token ? l.auc.amt : 0), 0); // tiền đang treo ở đấu giá
 core.extraWorth = (p) => {
@@ -721,10 +739,10 @@ module.exports = {
   open() { },
   pending() { return 0; }, pub() { return null; },
   seat, justSat,
-  me(p) { const t = core.now(); return { vil: { ...NAM.me(p), trip: p.trip, bag: p.bag, jobs: p.jobs, inside: p.inside, deal: p.vday.day === day() && p.vday.deal ? 1 : 0, chua: p.vday.day === day() && p.vday.chua ? 1 : 0, sold: p.vday.day === day() ? p.vday.sold || {} : {}, extra: p.vday.day === day() ? p.vday.extra || 0 : 0, home: p.home, pens: p.pens, nha: N.baseOf(p), cho: N.places(p), quan: p.quan, tho: p.tho, offer: p.offer || null, hx: p.vday.day === day() ? p.vday.hx || {} : {}, orders: N.orders, feast: N.feast(p), noi: NB.pub(p), auctions: D.pub(), day: day(), fish: p.fish ? (t >= p.fish.at ? 2 : 1) : 0, chop: p.chop ? Math.max(1, Math.ceil((p.chop - t) / 1000)) * 1000 : 0, quiz: guard.quizPub(p) } }; },
+  me(p) { const t = core.now(); return { vil: { ...NAM.me(p), trip: p.trip, bag: p.bag, mau: p.mau.map((q) => q && [q.f, q.d.length]), jobs: p.jobs, inside: p.inside, deal: p.vday.day === day() && p.vday.deal ? 1 : 0, chua: p.vday.day === day() && p.vday.chua ? 1 : 0, sold: p.vday.day === day() ? p.vday.sold || {} : {}, extra: p.vday.day === day() ? p.vday.extra || 0 : 0, home: p.home, pens: p.pens, nha: N.baseOf(p), cho: N.places(p), quan: p.quan, tho: p.tho, offer: p.offer || null, hx: p.vday.day === day() ? p.vday.hx || {} : {}, orders: N.orders, feast: N.feast(p), noi: NB.pub(p), auctions: D.pub(), day: day(), fish: p.fish ? (t >= p.fish.at ? 2 : 1) : 0, chop: p.chop ? Math.max(1, Math.ceil((p.chop - t) / 1000)) * 1000 : 0, quiz: guard.quizPub(p) } }; },
   handlers: {
     v_land: buyLand, v_bid: bid, v_sell: sellLand, v_list: listLand, v_buy: buyListed, v_rent: setRent, v_rentin: rentIn, v_field: rentField, v_build: build, v_roof: roof, v_style: style, v_name: rename, v_movehouse: moveHouse, v_book: bookWrite, v_unbook: bookErase,
-    v_plant: plant, v_water: water, v_harvest: harvest, v_hen: hen, v_egg: egg, v_enter: enter, v_exit: leave, v_lau: addFloor, v_stairs: climb, v_place: place, v_pick: pickUp, v_turn: turn, v_move: move, v_dung: useDecor,
+    v_plant: plant, v_water: water, v_harvest: harvest, v_hen: hen, v_egg: egg, v_enter: enter, v_exit: leave, v_lau: addFloor, v_stairs: climb, v_place: place, v_pick: pickUp, v_turn: turn, v_move: move, v_dung: useDecor, v_mau: mauBay,
     ...NAM.handlers, v_haggle: haggleAnswer, v_quiz: guard.answer, v_cast: cast, v_pull: pull, v_chop: chop, v_huong: incense, v_dau: stamp, v_craft: craft, v_collect: collect, v_furn: buyFurn,
     v_trade: trade, v_hx: hangXen, v_stock: stock, v_unstock: unstock, v_shop: shopAt, v_gift: gift, v_go: travel, ...N.handlers, ...D.handlers, ...NB.handlers, ...H.handlers, ...TC.handlers,
   },

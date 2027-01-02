@@ -145,9 +145,13 @@ const Vil = (() => {
     if (d) { const tr = V.FURN[d.id].treo, o = { k: sel.k, id: sel.id }, ar = (t, n) => U(t, { nd: n }); h += `<div class="vbox vsel"><b>${nm(d.id)}</b> <small>chạm vào ${tr ? 'vách' : 'sàn'} để dời tới đó</small><div class="vbtns">${ar('◀', [-1, 0])}${tr ? '' : ar('▲', [0, -1]) + ar('▼', [0, 1])}${ar('▶', [1, 0])}${tr ? '' : B('🔄 Xoay', { t: 'v_turn', ...o })}${B('📦 Cất', { t: 'v_pick', ...o })}${U('✅ Xong', { sel: -1 }, 'green')}</div></div>`; }
     return h + `<h4>${out ? '🌿 Đang bày ngoài sân' : here() === 2 ? '🛋️ Đang bày trên lầu' : '🛋️ Đang bày trong nhà'}</h4><div class="vgrid">${list.map(([q, k]) => `<button class="vi ${d === q ? 'on' : ''}" data-ui='${js({ sel: k })}'><b>${it(q.id).i}</b><small>${it(q.id).n}</small></button>`).join('')}</div>` + (d ? '' : '<p class="note12">Bấm vào một món để dời, xoay hoặc cất.</p>');
   }
+  function mauBox() { // mẫu bày trí của chỗ đang đứng
+    const f = [1, 0, 2][here()], co = L[lotHere()].d.some((d) => spotOf(d) === here()), ds = my().mau || [];
+    return '<h4>📐 Mẫu bày trí</h4>' + Array.from({ length: V.MAU }, (_, k) => { const q = ds[k], b = (t, a, c) => B(t, { t: 'v_mau', a, k }, c); return row(`<b>Mẫu ${k + 1}</b>`, (q ? (q[0] === f ? b('Bày lại', 'bay', 'green') : '') + b('✕', 'xoa') : co ? b('Lưu chỗ này', 'luu') : ''), q ? `${['🌿 Ngoài sân', '🛋️ Tầng dưới', '🪜 Trên lầu'][q[0]]}, ${q[1]} món` : 'Còn trống'); }).join('') + '<p class="note12">Bày lại thì đồ ở chỗ này về túi trước, rồi bày theo mẫu bằng đồ trong túi.</p>';
+  }
   function decorBox(out) { // đồ trong túi bày được ở chỗ đang đứng
     const have = Object.keys(V.FURN).filter((id) => bagN(id) && !!V.FURN[id].out === !!out);
-    return arrange(lotHere(), out) + `<h4>${out ? '🎒 Đồ ngoài sân trong túi' : '🎒 Đồ trong túi'}</h4>` + (have.length ? `<div class="vgrid">${have.map((id) => `<button class="vi" data-msg='${js({ t: 'v_place', id })}'><b>${it(id).i}</b><small>${it(id).n} ×${bagN(id)}</small></button>`).join('')}</div>` : `<p class="note12">Chưa có đồ ${out ? 'ngoài sân' : 'trong nhà'}. Đóng hoặc mua ở Xưởng nghề.</p>`) + (have.length ? '<p class="note12">Bấm vào món để bày ra, rồi chạm vào sàn để dời tới chỗ ưng ý.</p>' : '');
+    return arrange(lotHere(), out) + `<h4>${out ? '🎒 Đồ ngoài sân trong túi' : '🎒 Đồ trong túi'}</h4>` + (have.length ? `<div class="vgrid">${have.map((id) => `<button class="vi" data-msg='${js({ t: 'v_place', id })}'><b>${it(id).i}</b><small>${it(id).n} ×${bagN(id)}</small></button>`).join('')}</div>` : `<p class="note12">Chưa có đồ ${out ? 'ngoài sân' : 'trong nhà'}. Đóng hoặc mua ở Xưởng nghề.</p>`) + (have.length ? '<p class="note12">Bấm vào món để bày ra, rồi chạm vào sàn để dời tới chỗ ưng ý.</p>' : '') + mauBox();
   }
   function landTab(i) {
     const l = L[i], v = value(i); if (rented(l)) return `<p>🔑 Đang cho ${esc(l.rent.tn)} thuê vườn, còn ${left(l.rent.until)}. Hết hạn mới bán hay đổi giá được.</p>`;
