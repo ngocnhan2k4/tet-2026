@@ -96,6 +96,19 @@
     giuong: { n: '🛏️ Nằm nghỉ', h: .5, nam: 1, g: [[-.3, .5, 0], [.3, .5, 0]] }, vong: { n: '🏕️ Nằm võng', h: .5, nam: 1, g: [[0, .5, 0]] },
     dan: { n: '🎹 Ngồi vào đàn', h: .4, am: 'dan', g: [[0, .72, 2]] }, may_hat: { n: '📻 Mở đĩa nhạc', am: 'hat' }, cho: { n: '🐕 Vuốt ve chó', am: 'cho' }, meo: { n: '🐈 Vuốt ve mèo', am: 'meo' },
   };
+  // Chó mèo đi dạo quanh chỗ đặt: đi ra một chỗ trống gần đó, nghỉ, rồi về. Tính theo đồng hồ máy chủ nên ai cũng thấy con vật ở cùng một chỗ
+  V.THU_XA = 1.8; V.laThu = (id) => id === 'cho' || id === 'meo';
+  const bam = (...a) => { let h = 2166136261; for (const v of a) { h ^= Math.round(v * 16) | 0; h = Math.imul(h, 16777619); h ^= h >>> 13; } return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  const cach = (p, a, b) => { const X = b.x - a.x, Y = b.y - a.y, k = Math.max(0, Math.min(1, ((p.x - a.x) * X + (p.y - a.y) * Y) / (X * X + Y * Y || 1))); return Math.hypot(a.x + X * k - p.x, a.y + Y * k - p.y); }; // từ điểm p tới đoạn a-b
+  V.thuDi = (d, l, i, t) => {
+    const VONG = 20000, u = t / VONG + bam(d.x, d.y, d.id === 'cho' ? 1 : 2), n = Math.floor(u), s = (u - n) * VONG / 1000, nha = d.y >= V.ROOM_Y, r = nha ? V.room(i, l.lv, V.isUp(d.y * T)) : V.LOTS[i];
+    const [x0, y0, x1, y1] = nha ? [r.x + .5, r.y + .7, r.x + r.w - .5, r.y + r.h - .4] : [r.x + 1.4, r.y + 4.6, r.x + 8.4, r.y + 8.5];
+    const vat = l.d.filter((q) => q !== d && V.lop(q.id) === 1 && Math.abs(q.y - d.y) < 4 && Math.abs(q.x - d.x) < 4).map((q) => [q, V.laThu(q.id) ? .3 : .6]); // vật phải tránh
+    if (nha && l.up) vat.push([{ x: r.x + r.w - 1.3, y: r.y + .5 }, 1.2]); if (!nha && l.h) vat.push([{ x: r.x + 7.6, y: r.y + 6.4 }, .9]); if (!nha && l.sq) vat.push([{ x: r.x + 7.5, y: r.y + 5.35 }, .9]);
+    let p = null; for (let c = 0; c < 10 && !p; c++) { const a = bam(d.x, d.y, n % 9973, c) * Math.PI * 2, k = .8 + bam(d.y, d.x, c, n % 9973) * (V.THU_XA - .8), q = { x: d.x + Math.sin(a) * k, y: d.y + Math.cos(a) * k }; if (q.x > x0 && q.x < x1 && q.y > y0 && q.y < y1 && vat.every(([v, m]) => cach(v, d, q) > Math.min(m, Math.hypot(v.x - d.x, v.y - d.y) - .05))) p = q; }
+    if (!p) return { x: d.x, y: d.y }; const w = Math.hypot(p.x - d.x, p.y - d.y) / .7, k = s < 5 ? 0 : s < 5 + w ? (s - 5) / w : s < 14 ? 1 : s < 14 + w ? 1 - (s - 14) / w : 0;
+    return { x: d.x + (p.x - d.x) * k, y: d.y + (p.y - d.y) * k };
+  };
   V.choNgoi = (d, n) => { const s = V.DUNG[d.id].g[n], a = d.r * Math.PI / 2, c = Math.cos(a), q = Math.sin(a); return { x: d.x + s[0] * c + s[1] * q, y: d.y - s[0] * q + s[1] * c, r: (d.r + s[2]) % 4 }; };
   // bộ sưu tập: bày đủ món của một bộ trong cùng một nhà (kể cả lầu và sân) thì nhà được thêm điểm đẹp
   V.BONHA = [

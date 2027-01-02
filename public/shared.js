@@ -134,7 +134,7 @@
     // ---- giữ chân ----
     STREAK: [100 * K, 150 * K, 200 * K, 250 * K, 300 * K, 400 * K, 500 * K], // lì xì điểm danh ngày 1 → 7
     // tin bản mới: mỗi người vào chợ thấy đúng một lần; đổi v khi có tin mới
-    NEWS: { v: '8.37', list: ['🪙 Quầy ông Cường đổi giá: 1.000 xu chợ được 1 xu ông Cường, mỗi xu bắn 50 điểm, bắn xong đổi lại đúng giá', '🎯 43 mức đạn từ 1 tới 500 điểm. Giữ nút cộng trừ để chạy nhanh, hoặc chạm vào số để chọn thẳng', '🧵 Nhà có bảy bộ vải: sofa, thảm, chăn, rèm và đệm ghế đổi màu cùng nhau, xem thử miễn phí ở mục 🎨 Sửa phòng', '👑 Bắn cá có thêm 8 trùm mới, trùm giờ có thể kéo nhau ra cả nhóm', '🎨 Nhân vật dưới bể vẽ lại oai hơn, hệ số nhảy ngay trên súng của từng người'] },
+    NEWS: { v: '8.38', list: ['🐕 Chó mèo trong nhà biết đi lại: dạo quanh chỗ bạn đặt, nghỉ một lát rồi về, lại gần là vuốt được'] },
     QUESTS_PER_DAY: 3,
     QUESTS: {
       bc_play: { txt: 'Cược bầu cua {n} ván', goal: 5, reward: 50 * K },

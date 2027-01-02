@@ -125,6 +125,8 @@ const Vil = (() => {
   let sel = null, fresh = null; // sel: món đang chọn {i, k, id}; fresh: vừa bấm đặt, chờ server báo xong thì chọn luôn món đó
   const spotOf = (d) => (d.y < V.ROOM_Y ? 1 : V.isUp(d.y * T) ? 2 : 0), here = () => (place() !== 'room' ? 1 : V.isUp(me.y) ? 2 : 0); // 0: tầng dưới, 1: ngoài sân, 2: trên lầu
   function picked() { if (!sel) return null; const l = L[sel.i], d = l && l.d[sel.k]; if (!d || d.id !== sel.id || !mine(sel.i) || lotHere() !== sel.i || spotOf(d) !== here()) { sel = null; return null; } return d; }
+  const dauDau = (d, i) => (V.laThu(d.id) && !picked() ? V.thuDi(d, L[i], i, now()) : d); // chó mèo đang đi dạo ở đâu
+  V.thuYen = (i) => !!picked() && sel.i === i; // đang sắp đồ thì chó mèo về đứng đúng chỗ
   function moveTo(x, y) { const d = picked(); if (d) sendMsg({ t: 'v_move', k: sel.k, id: sel.id, x, y }); }
   function nudge(vx, vy) { // mũi tên theo hướng đang nhìn; vướng món khác thì nhảy qua
     const d = picked(); if (!d) return; const a = W3 ? W3.yaw : 0, c = Math.cos(a), s = Math.sin(a), x = vx * c + vy * s, y = vy * c - vx * s, ux = Math.abs(x) >= Math.abs(y) ? Math.sign(x) : 0, uy = ux ? 0 : Math.sign(y);
@@ -133,7 +135,7 @@ const Vil = (() => {
   function tapAt(x, y) { // chạm vào cảnh: trúng món nào thì chọn món đó, chạm sàn thì dời món đang chọn tới
     const i = lotHere(), p = joined && W3 && place() && mine(i) && W3.ground(x, y); if (!p) return; const d0 = picked();
     const r = place() === 'room' ? V.room(i, L[i].lv, V.isUp(me.y)) : null, w = r && p.y < r.y ? W3.vach(x, y, r.y) : null, tren = w && w.h > .5 && w.h < 2.4; if (tren) { p.x = w.x; p.y = r.y + .1; } // chạm lên vách: chọn hoặc dời đồ treo
-    let b = -1, bd = .6; L[i].d.forEach((d, k) => { const q = Math.hypot(d.x - p.x, d.y - p.y); if (spotOf(d) === here() && !!V.FURN[d.id].treo === !!tren && q < bd) { bd = q; b = k; } });
+    let b = -1, bd = .6; L[i].d.forEach((d, k) => { const o = dauDau(d, i), q = Math.hypot(o.x - p.x, o.y - p.y); if (spotOf(d) === here() && !!V.FURN[d.id].treo === !!tren && q < bd) { bd = q; b = k; } });
     if (b >= 0 && !(d0 && L[i].d[b] === d0) && (tab.phong === 'do' || tab.lot === 'nha' || d0)) sel = { i, k: b, id: L[i].d[b].id }; else if (d0) return moveTo(p.x, p.y); else return;
     Sound.play('click'); sideKey = ''; renderSide();
   }
@@ -349,7 +351,7 @@ const Vil = (() => {
   }
   function dungGan(r) { // món ngồi, nằm, nghe nhạc, vuốt ve được gần nhất: [món, số thứ tự]
     const i = lotHere(), l = L[i]; if (!l) return null; let b = null, m = r;
-    l.d.forEach((d, k) => { if (!V.DUNG[d.id] || spotOf(d) !== here()) return; const q = Math.hypot(d.x - me.x / T, d.y - me.y / T); if (q < m) { m = q; b = [d, k]; } }); return b;
+    l.d.forEach((d, k) => { if (!V.DUNG[d.id] || spotOf(d) !== here()) return; const o = dauDau(d, i), q = Math.hypot(o.x - me.x / T, o.y - me.y / T); if (q < m) { m = q; b = [d, k]; } }); return b;
   }
   function dungNut() { if (picked() || mySelf().xe || me.ride) return null; const d = dungGan(1.5); return d ? [V.DUNG[d[0].id].n, { t: 'v_dung', k: d[1] }] : null; }
   function action() {

@@ -568,7 +568,7 @@ test('NG2', 'Cờ cá ngựa: lập bàn, người khác vào chung, đủ giờ
   NG.join(a); NG.startNow(a); const v = NG.of.get(a.token); t = Date.now(); Math.random = real; for (let i = 0; i < 40000 && v.phase === 'play'; i++) { t += 700; NG.tick(t); } eq(v.phase, 'end', 'bỏ máy đó thì máy đánh hết ván'); ok(R.won(v.h, v.win)); NG.open();
 });
 test('BN5', 'Bắn cá: phiếu quà theo hệ số, đổi quà đúng giá một lần, chỉ dùng súng đã đổi; ngư lôi dồn vào một con; ốc xoáy chỉ hút cá nhỏ gần nó', async () => {
-  const real = Math.random, B = S.BANCA, H = G.HANDLERS; setNow('2026-12-29T09:00:00'); BC.open(); const a = await acc('doi_qua', 'banca'); a.money = 1e10; BC.sit(a); let t = Date.now(), n = 1;
+  const real = Math.random, B = S.BANCA, H = G.HANDLERS; setNow('2026-12-29T09:00:00'); BC.open(); const a = await acc('doi_qua', 'banca'); a.money = 1e10; PG.ensureDay(a).quests = []; /* nhiệm vụ ngày bốc ngẫu nhiên, trúng 'lãi 300k' là tiền bị cộng thêm thưởng */ BC.sit(a); let t = Date.now(), n = 1;
   const put = (k, x, y = 270) => { const f = BC.add(k, t, { d: 10000, y0: y, y1: y, a: 0, dir: 1 }); f.b = t - x * 10000; return f; }, idx = (id) => B.FISH.findIndex((f) => f.id === id);
   BC.fish.clear(); let f = put(3, .5); BC.shot(a, { b: n, a: 0, bet: K }, t); fixRandom(0); BC.hit(a, { b: n++, f: f.i }, t); eq(a.stats.caVe, 8); t += 1000; f = put(3, .5); BC.shot(a, { b: n, a: 0, bet: 10 * K }, t); BC.hit(a, { b: n++, f: f.i }, t); eq(a.stats.caVe, 8 + 16); eq(PG.ensureDay(a).ca, 24);
   H.bn_doi(a, { i: 0 }); eq(a.stats.caSung, 0, 'thiếu phiếu'); for (const i of [-1, 99, 1.5, '0', null]) H.bn_doi(a, { i }); H.bn_sung(a, { i: 1 }); eq(a.stats.sung, 0, 'chưa có súng');
@@ -1267,6 +1267,15 @@ test('DN1', 'Dùng đồ bày: ngồi, nằm đúng chỗ, hai người một so
   c.x += 20; eq(VL.seat(c), 0, 'đi là đứng dậy'); vh.v_dung(b, { k: -1 }); eq(VL.seat(b), 0); vh.v_dung(b, { k: 3 }); eq(b.emote, 5, 'vuốt mèo'); eq(VL.seat(b), 0);
   vh.v_pick(a, { k: 0, id: 'sofa' }); eq(VL.seat(a), 0, 'cất sofa');
   for (const [id, f] of Object.entries(V.DUNG)) { ok(V.FURN[id], id); ok(!!f.g !== (!f.g && !!f.am), id); for (let n = 0; f.g && n < f.g.length; n++) for (let q = 0; q < 4; q++) { const s = V.choNgoi({ id, x: 5, y: 5, r: q }, n); ok(Math.hypot(s.x - 5, s.y - 5) < 1 && s.r >= 0 && s.r < 4, id); } }
+});
+test('TH1', 'Chó mèo đi dạo: ở quanh chỗ đặt, không ra khỏi nhà, không đi xuyên đồ, máy nào tính cũng ra một chỗ', async () => {
+  for (const up of [false, true]) for (let a = 0; a < 12; a++) {
+    const r = V.room(LO, 3, up), d = { id: a % 2 ? 'cho' : 'meo', x: r.x + 1 + a * .8, y: r.y + 1 + (a % 4) * 1.2, r: 0 }, tu = { id: 'sofa', x: d.x + 1, y: d.y, r: 0 }, l = { lv: 3, up: 1, d: [d, tu] }; let xa = 0, truoc = null;
+    for (let t = 1.8e12; t < 1.8e12 + 200000; t += 100) { const p = V.thuDi(d, l, LO, t), q = Math.hypot(p.x - d.x, p.y - d.y); xa = Math.max(xa, q); ok(q <= V.THU_XA + .001); ok(p.x >= Math.min(d.x, r.x + .5) && p.x <= Math.max(d.x, r.x + r.w - .5) && p.y >= Math.min(d.y, r.y + .7) && p.y <= Math.max(d.y, r.y + r.h - .4), 'trong phòng'); ok(Math.hypot(p.x - tu.x, p.y - tu.y) > .55, 'không giẫm lên đồ'); if (truoc) ok(Math.hypot(p.x - truoc.x, p.y - truoc.y) < .1, 'đi từ từ'); truoc = p; eq(JSON.stringify(V.thuDi({ ...d }, { ...l, d: [d, tu] }, LO, t)).length > 5, true); }
+    ok(xa > .5, 'có đi thật');
+  }
+  const a = await acc('thu_a'); a.money = 9e9; landlord(a, LO, 1); const l = VL.lots[LO], r = V.room(LO, 1, false); a.inside = LO; l.decor = [{ id: 'cho', x: r.x + 2, y: r.y + 2, r: 0 }, { id: 'sofa', x: r.x + 2, y: r.y + 3, r: 0 }]; spot(a, { x: r.x + 5.2, y: r.y + 2 });
+  vh.v_dung(a, { k: 1 }); eq(VL.seat(a), 0, 'sofa ở xa thì không ngồi được'); vh.v_dung(a, { k: 0 }); eq(a.emote, 5, 'chó đi dạo ra xa vẫn vuốt được'); spot(a, { x: r.x + 6.5, y: r.y + 2 }); a.emote = 0; a.amAt = 0; vh.v_dung(a, { k: 0 }); eq(a.emote, 0, 'xa quá thì thôi');
 });
 test('BN1', 'Bộ sưu tập nhà: món nào cũng có thật, đủ bộ mới thêm điểm, thiếu một món thì không', async () => {
   const fs = require('fs'), v3 = fs.readFileSync(require('path').join(__dirname, 'public/village3d.js'), 'utf8'); for (const id of Object.keys(V.FURN)) ok(new RegExp('\\n  ' + id + '\\(g').test(v3), 'chưa vẽ ' + id); for (const b of V.BONHA) { eq(b.d.length, 4); for (const id of b.d) ok(V.FURN[id], id); }

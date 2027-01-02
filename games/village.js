@@ -374,7 +374,7 @@ function useDecor(p, m) {
   if (!playing() || p.drive || p.ride) return; const i = homeOf(p); if (i < 0) return;
   if (m.k === -1) { p.ngoi = null; return; }
   if (seat(p) && p.ngoi.d.id === 'dan' && m.k === -2) return void amNha(p, i, 'dan');
-  const d = Number.isInteger(m.k) ? L[i].decor[m.k] : null, f = d && V.DUNG[d.id]; if (!f || floorOf(d) !== standOn(p, i) || Math.hypot(d.x - p.x / T, d.y - p.y / T) > 2.2) return;
+  const d = Number.isInteger(m.k) ? L[i].decor[m.k] : null, f = d && V.DUNG[d.id]; if (!f || floorOf(d) !== standOn(p, i) || Math.hypot(d.x - p.x / T, d.y - p.y / T) > 2.2 + (V.laThu(d.id) ? V.THU_XA : 0)) return; // chó mèo đi dạo nên với xa hơn
   if (!f.g) { if (amNha(p, i, f.am) && f.am !== 'hat') { p.emote = 5; p.emoteUntil = core.now() + 2500; } return; }
   const ban = new Set(); for (const q of players.values()) if (q !== p && seat(q) && q.ngoi.d === d) ban.add(q.ngoi.n);
   const dist = (n) => { const c = V.choNgoi(d, n); return Math.hypot(c.x - p.x / T, c.y - p.y / T); }, n = f.g.map((_, k) => k).filter((k) => !ban.has(k)).sort((a, b) => dist(a) - dist(b))[0];
